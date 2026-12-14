@@ -1,0 +1,13 @@
+Classes from training/own/export_v2/data.yaml: ['Descent Holds', 'Holds', 'Volumes']
+
+Checked 21 label file(s).
+
+Per-class instance counts:
+  Descent Holds: 88
+  Holds: 1601
+  Volumes: 36
+
+2 problem(s) found:
+
+  training/own/export_v2/train/labels/IMG_2502_HEIC.rf.be2f82c7ec37815338df316bac50d8de.txt:95: 5 tokens — a box-format (detection) line in a segmentation file
+  training/own/export_v2/train/labels/IMG_2510_HEIC.rf.6745ad1e604ec7cebed3c6615aeea1bf.txt:21: 5 tokens — a box-format (detection) line in a segmentation file
