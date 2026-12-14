@@ -22,7 +22,7 @@ Working notes for the dissertation write-up: one section per topic, one referenc
 | F. Centre of mass | D-005, D-025, D-026 |
 | G. Smoothness metric | D-006 |
 | H. Four-state classifier and thresholds | D-003, D-004, D-015 |
-| I. Hold detection and colour calibration | D-009, D-017, D-017a, D-022 |
+| I. Hold detection and colour calibration | D-009, D-017, D-017a, D-022, D-031 |
 | J. Hold-relative analysis and attempt comparison | D-018, D-019, D-020 |
 
 D-025 (the full 14-joint segment-model CoM is not adopted as it stands; the trunk-centroid proxy remains the working CoM) and D-026 (the 2.2c candidate estimators, none adopted) are in topic F. D-024 (tracking failure) and D-027 (the lock-rule fix, implemented, not validated) are in topic C.
@@ -299,6 +299,7 @@ D-025 (the full 14-joint segment-model CoM is not adopted as it stands; the trun
 | D-017 | Hold detection — hybrid gym-specific detector + colour-matching, superseding D-009 | proposed — author has authorized starting implementation (2026-10-04). **Update (2026-10-04):** this entry originally flagged supervisor sign-off (`PROPOSAL.md` §9) as a required gate before/while building. The author has since ma … |
 | D-017a | Gym colour→grade mapping — partially supplied (grade bands known, HSV calibration still pending) | proposed — grade-band mapping implemented; HSV calibration outstanding, blocking real (non-"unassigned") colour-matching output. |
 | D-022 | Hold detector model — YOLOv8n-seg instance segmentation with polygon labels, three classes | proposed _(+3 addendum status line(s) in the file)_ |
+| D-031 | Train with a large external dataset as well as own photos (0.5.4a option (c)) | proposed. Data audit done; training not started, stopped on box-format lines in the own export. |
 
 **Question:** Can holds be localised and assigned to routes (by colour) with a gym-specific detector, and what model type and class set should it use? D-009 first ruled hold detection out; D-017 reversed that; D-022 changed the model to instance segmentation with three classes.
 
@@ -307,17 +308,18 @@ D-025 (the full 14-joint segment-model CoM is not adopted as it stands; the trun
 2. 2026-10-04, `9983bbe`: D-017 reverses D-009 (fine-tuned YOLOv8n box detector plus HSV colour matching) after the author authorised starting implementation; D-017a records the gym's colour-to-grade bands (the author's knowledge). `hold_detection.py`, `hold_colours_config.py`, `training/train_hold_detector.py` and `training/calibrate_hold_colours.py` were added.
 3. 2026-10-21, `7974bea`, `d96fcf4`, `c7e8254`: D-022 switches to YOLOv8n-seg with polygon labels and three classes (`hold`, `descent_hold`, `volume`); the code was rewritten for segmentation, and mask and eroded-mask pixel counts were added per detection.
 4. 2026-10-28, `2b09949`: two D-022 addenda (cut-off holds are annotated; overlapping polygons, smallest polygon wins, to be checked at task 0.5.7).
-5. No detector has been trained: no checkpoint, annotated dataset or training run is in the repo.
+5. No detector has been trained: no checkpoint or training run is in the repo.
+6. 2026-12-14, D-031 (step 0.5.4a): external set (version 29) converted from COCO, audited and compared with the own export; three arms defined. **Stopped before training:** the own export has 24 box-format lines among the polygons (second time; D-022 records an earlier export with two). Not repaired. No combined dataset built, nothing run on the CSF.
 
-**Data and sample sizes:** None for results. Number of annotated images, annotations per class, Roboflow project details, and the number of sample photos per colour for HSV calibration: not recorded in the repo. D-022 says the code was verified only against synthetic or hand-written polygon fixtures; those fixtures are not recorded in the repo (no hold-detection tests are in `tests/`).
+**Data and sample sizes:** 2026-12-14 audit: `evaluation/0.5.4a/stage1_report.md` (own 21 photos; external 4,931 images, augmented). Earlier: none for results. Number of annotated images, annotations per class, Roboflow project details, and the number of sample photos per colour for HSV calibration: not recorded in the repo. D-022 says the code was verified only against synthetic or hand-written polygon fixtures; those fixtures are not recorded in the repo (no hold-detection tests are in `tests/`).
 
-**Results (file paths):** None. `hold_colours_config.py` holds the grade bands (D-017a); the HSV reference is still `None`, so colour matching returns "unassigned". `DEFAULT_MASK_ERODE_PX` is an unvalidated placeholder (D-022 addendum).
+**Results (file paths):** `evaluation/0.5.4a/stage1_report.md`, `stage1_audit.json`, `own_box_lines.csv`, `own_photo_overlap.csv` (data audit only, no model result). `hold_colours_config.py` holds the grade bands (D-017a); the HSV reference is still `None`, so colour matching returns "unassigned". `DEFAULT_MASK_ERODE_PX` is an unvalidated placeholder (D-022 addendum).
 
 **Decision and status:** D-009 superseded (by D-017); D-017 proposed; D-017a proposed (grade bands implemented, HSV calibration outstanding); D-022 proposed. Statuses as in the table above. The planned sub-entries D-017b and D-017c were never written.
 
 **What it cannot show:** No detection accuracy, colour-matching accuracy or generalisation figure exists: nothing has been trained or run on real footage. The detector will be gym-specific by design (D-017 limitation 1). Whether YOLOv8n-seg is accurate enough on this gym's holds, and whether background holds will be detected, are open questions in D-022.
 
-**References:** register rows R1, R12, R13, R25.
+**References:** register rows R1, R12, R13, R25, R31, R32.
 
 ## J. Hold-relative analysis and attempt comparison
 
@@ -384,6 +386,8 @@ Every source cited in `DECISIONS.md`, `ARCHITECTURE.md` and `PROPOSAL.md`. **Ver
 | R28 | "A simplified marker set to define the center of mass for stability analysis in dynamic situations." Gait & Posture, 2016. | not yet cited in the repo docs | related work (reduced-segment CoM) | Abstract only (checked by Claude in chat via web search, 2026-10-28; not re-run by Claude Code). | **FLAG:** authors unverified.  |
 | R29 | Reveret, Chapelle, Quaine & Legreneur (2020). "3D Visualization of Body Motion in Speed Climbing." Frontiers in Psychology 11:2188. | not yet cited in the repo docs | related work (CoM in climbing) | Abstract and text read (checked by Claude in chat via web search, 2026-10-28; not re-run by Claude Code); it reports no validation numbers. Not the same paper as R15. |  |
 | R30 | SPARC reference code, S. Balasubramanian: github.com/siva82kb/SPARC, `scripts/smoothness.py`. | D-006 | method source (SPARC reference implementation) | Code read by the author 2026-11-01 at commit 3650934; Claude Code did not read it (the amp_th 0.05, fc 10 Hz, padlevel 4, nfft = 2^(ceil(log2 N) + padlevel) defaults and the docstring example value -1.41403 are the author's statement). Used for first-run SPARC parameters and one regression test. Licence: not recorded. | Not a published paper; the paper's own parameter text is in its Appendix A, not read. |
+| R31 | climbtag (2026). "Climbing Hold Detection Dataset". Roboflow Universe, Roboflow. https://universe.roboflow.com/climbtag/climbing-hold-detection-7uehq (visited 2026-12-14). CC BY 4.0. | D-031 | dataset | Title, author, licence and date: as shown on the dataset page, copied by the author 2026-12-14; not re-opened by Claude Code. The export's README shows the same licence and URL. Everything else about the data (counts, augmentation, annotations) is from the project's audit, `evaluation/0.5.4a/`. |  |
+| R32 | Lowe, D.G. (2004). "Distinctive image features from scale-invariant keypoints." IJCV 60(2). | D-031 (`training/own_photo_overlap.py`) | measurement tool (SIFT, ratio test) | Not checked in this project; cited from the assistant's background knowledge. | **FLAG:** unverified. |
 
 Not in the register: the original proposal PDF of 26 April 2026 (the formal submitted document, not a literature source), and sources that appear only inside R7 (Zatsiorsky et al., Gordon et al., Webb Associates and others), which the repo does not cite itself.
 
@@ -462,3 +466,5 @@ Things the repo does not record, to be filled in from memory. Rows 1 to 13 come 
 D-025 is committed (`87c8f0f`) and listed in topic F. Its status word "decided" is not one of the four in the `DECISIONS.md` template (proposed, implemented, validated, superseded); it is recorded as written.
 
 Citation caveats are listed in the register (rows marked FLAG), not repeated here.
+| 47 | I | D-031 external labels | Whether the external set labels every hold, and draws polygons as D-022 does, was not measured. The author reports about 50 images opened by hand with all visible holds labelled; which images is not recorded. | `evaluation/0.5.4a/stage1_report.md` |
+| 48 | I | D-031 own photos | Which wall each photo shows is not recorded; overlap was inferred from image matching and one pair by eye. | `evaluation/0.5.4a/own_photo_overlap.csv` |

@@ -271,3 +271,11 @@ evaluation/3.3/output_*/trials.csv
 
 # 5.1a raw per-window results (regenerable): evaluation/5.1a/run_sweep.py
 evaluation/5.1a/**/raw_results.npz
+
+# Step 0.5.4a: external and own hold datasets and the combined build (images
+# and labels stay out of git; scripts and the manifest are committed)
+training/external/
+training/own/
+training/combined/
+training/dist/
+training/weights/
