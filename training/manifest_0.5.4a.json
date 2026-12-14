@@ -1,0 +1,131 @@
+{
+ "step": "0.5.4a option (c)",
+ "decision": "D-031",
+ "sources": {
+  "external": {
+   "title": "Climbing Hold Detection Dataset",
+   "author": "climbtag",
+   "url": "https://universe.roboflow.com/climbtag/climbing-hold-detection-7uehq",
+   "licence": "CC BY 4.0",
+   "version": "29 (from the export's README and COCO info)",
+   "export_date": "2026-03-24",
+   "download_date": "2026-12-14",
+   "zip_sha256": "d0fd2959eb8678a7003fb993cb3541a6fe17a993fe8a926cee9b90aff54dc613"
+  },
+  "own": {
+   "title": "ClimbAnalytics (author's own gym photos)",
+   "author": "Muhammad Bobat",
+   "licence": "private",
+   "version": "4",
+   "download_date": "2026-12-14",
+   "zip_sha256": "abfd6f8e2c567551f338a55fcaff93933f8e1ecc8d9dbc4113b7f50770ed3766"
+  }
+ },
+ "classes": [
+  "hold",
+  "descent_hold",
+  "volume"
+ ],
+ "counts": {
+  "own_test": {
+   "images": 5,
+   "hold": 407,
+   "descent_hold": 19,
+   "volume": 7
+  },
+  "own_val": {
+   "images": 4,
+   "hold": 349,
+   "descent_hold": 24,
+   "volume": 9
+  },
+  "own_train": {
+   "images": 12,
+   "hold": 847,
+   "descent_hold": 45,
+   "volume": 20
+  },
+  "external_train": {
+   "images": 4587,
+   "hold": 165987,
+   "descent_hold": 0,
+   "volume": 11326
+  }
+ },
+ "own_split": {
+  "seed": 20261214,
+  "min_per_class_val_test": 5,
+  "min_val": 4,
+  "min_test": 4,
+  "shuffle_accepted": 7,
+  "overlap_groups": [
+   [
+    "IMG_2489",
+    "IMG_2492"
+   ],
+   [
+    "IMG_2493",
+    "IMG_2494"
+   ],
+   [
+    "IMG_2500",
+    "IMG_2502"
+   ],
+   [
+    "IMG_2501",
+    "IMG_2507"
+   ],
+   [
+    "IMG_2505",
+    "IMG_2506"
+   ],
+   [
+    "IMG_2508",
+    "IMG_2510"
+   ],
+   [
+    "IMG_2512",
+    "IMG_2513"
+   ]
+  ],
+  "test": [
+   "IMG_2489",
+   "IMG_2492",
+   "IMG_2503",
+   "IMG_2505",
+   "IMG_2506"
+  ],
+  "val": [
+   "IMG_2493",
+   "IMG_2494",
+   "IMG_2560",
+   "IMG_2561"
+  ],
+  "train": [
+   "IMG_2496",
+   "IMG_2498",
+   "IMG_2499",
+   "IMG_2500",
+   "IMG_2501",
+   "IMG_2502",
+   "IMG_2507",
+   "IMG_2508",
+   "IMG_2510",
+   "IMG_2511",
+   "IMG_2512",
+   "IMG_2513"
+  ]
+ },
+ "arm_b": {
+  "own_repeat": 96,
+  "own_entries": 1152,
+  "external_entries": 4587,
+  "own_share": 0.2007
+ },
+ "external_valid_test_used": false,
+ "archive": {
+  "name": "hold_054a.tar",
+  "sha256": "6fd7aa8fe4887b230746d4ec67385be80b0e02d339474ddeeb6a4fc855525a50",
+  "bytes": 700692480
+ }
+}

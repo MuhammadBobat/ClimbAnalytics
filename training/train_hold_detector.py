@@ -21,6 +21,12 @@ tuned values -- log whatever actually gets used, and why, as DECISIONS.md
 D-017b once training actually happens (per CLAUDE.md rule 9: do not report
 numbers that weren't produced by an actual run).
 
+Step 0.5.4a (D-017b, D-031) runs it on a GPU cluster with --auto-resume and
+--no-copy. It also turns off two automatic behaviours of ultralytics 8.4.108
+that would change a run without being asked: halving the batch after running out
+of memory, and reloading the last checkpoint after a NaN/Inf loss. Either now
+stops the run.
+
 Usage:
     python training/train_hold_detector.py --data training/dataset/data.yaml
 """
@@ -28,6 +34,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import math
 import shutil
 import subprocess
 import sys
@@ -54,6 +61,17 @@ def main():
                               "model's own name -- hold_detector.pt stays reserved for a possible future "
                               "box-model comparison run (D-022). Refuses to overwrite whatever file already "
                               "exists at the target path.")
+    parser.add_argument("--device", type=str, help="ultralytics device, e.g. 0 or cpu")
+    parser.add_argument("--seed", type=int, help="random seed (ultralytics default 0)")
+    parser.add_argument("--imgsz", type=int, help="training image size (ultralytics default 640)")
+    parser.add_argument("--batch", type=int, help="batch size (ultralytics default 16)")
+    parser.add_argument("--workers", type=int, help="data loader workers (ultralytics default 8)")
+    parser.add_argument("--patience", type=int, help="early-stopping patience (ultralytics default 100)")
+    parser.add_argument("--auto-resume", action="store_true",
+                        help="if <project-dir>/<run-name> has a DONE marker, do nothing; else if it has "
+                             "weights/last.pt, resume from it with the same settings; else start. "
+                             "last.pt is written every epoch.")
+    parser.add_argument("--no-copy", action="store_true", help="do not copy best.pt to hold_detection_weights/")
     args = parser.parse_args()
 
     if not args.data.exists():
@@ -87,36 +105,88 @@ def main():
             file=sys.stderr,
         )
 
-    target_dir = Path(__file__).parent.parent / "hold_detection_weights"
-    target_dir.mkdir(exist_ok=True)
-    target_path = target_dir / args.checkpoint_name
-    if target_path.exists():
-        raise SystemExit(
-            f"{target_path} already exists -- refusing to overwrite it. "
-            f"Pass --checkpoint-name to choose a different output filename."
-        )
+    target_path = None
+    if not args.no_copy:
+        target_dir = Path(__file__).parent.parent / "hold_detection_weights"
+        target_dir.mkdir(exist_ok=True)
+        target_path = target_dir / args.checkpoint_name
+        if target_path.exists():
+            raise SystemExit(
+                f"{target_path} already exists -- refusing to overwrite it. "
+                f"Pass --checkpoint-name to choose a different output filename."
+            )
 
+    run_dir = args.project_dir.resolve() / args.run_name
+    last = run_dir / "weights" / "last.pt"
+    if args.auto_resume and (run_dir / "DONE").exists():
+        print(f"{run_dir} is already complete; nothing to do.")
+        return
+    resume = args.auto_resume and last.exists()
+    if not resume and last.exists():
+        raise SystemExit(f"{last} exists; pass --auto-resume or choose another --run-name.")
+
+    import platform
+
+    import torch
+    import ultralytics
     from ultralytics import YOLO
 
-    model = YOLO(args.base_weights)
-    results = model.train(
-        data=str(args.data),
-        epochs=args.epochs,
-        project=str(args.project_dir),
-        name=args.run_name,
-    )
+    print(f"ENV python={platform.python_version()} torch={torch.__version__} cuda={torch.version.cuda} "
+          f"ultralytics={ultralytics.__version__} "
+          f"gpu={torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'none'} resume={resume}")
 
-    best_weights = Path(results.save_dir) / "weights" / "best.pt"
+    model = YOLO(str(last) if resume else args.base_weights)
+    add_stop_callbacks(model)
+    if resume:
+        results = model.train(resume=True)  # every setting comes from the checkpoint
+    else:
+        chosen = {k: getattr(args, k) for k in ("device", "seed", "imgsz", "batch", "workers", "patience")}
+        results = model.train(
+            data=str(args.data.absolute()),  # not resolved: the CSF job uses a stable symlink
+            epochs=args.epochs,
+            project=str(args.project_dir.resolve()),
+            name=args.run_name,
+            exist_ok=args.auto_resume,
+            **{k: v for k, v in chosen.items() if v is not None},
+        )
+
+    save_dir = Path(model.trainer.save_dir)
+    best_weights = save_dir / "weights" / "best.pt"
     if not best_weights.exists():
-        print(f"Training finished but no best.pt found at {best_weights} -- check {results.save_dir} manually.")
-        return
+        raise SystemExit(f"Training finished but no best.pt found at {best_weights} -- check {save_dir} manually.")
+    (save_dir / "DONE").write_text(f"epochs={args.epochs}\n")
 
+    if target_path is None:
+        print(f"Finished; best checkpoint at {best_weights} (not copied).")
+        return
     shutil.copy(best_weights, target_path)
     print(f"\nCopied fine-tuned checkpoint to {target_path}")
     print("hold_detection.py will pick this up automatically if the filename matches "
           "its expected default -- check hold_detection.py's load_detector() if you "
           "used a custom --checkpoint-name.")
     print(f"Log the epoch count used ({args.epochs}) and training outcome as DECISIONS.md D-017b.")
+
+
+def add_stop_callbacks(model):
+    """Make running out of memory or a NaN/Inf loss end the run (D-017b)."""
+
+    def no_batch_halving(trainer):
+        trainer._oom_retries = 3  # ultralytics re-raises once three retries are used up
+
+    def stop_on_nan(trainer):
+        original = trainer._handle_nan_recovery
+
+        def handle(epoch):
+            bad_loss = trainer.loss is not None and not trainer.loss.isfinite()
+            bad_fitness = trainer.fitness is not None and not math.isfinite(trainer.fitness)
+            if bad_loss or bad_fitness:
+                raise RuntimeError(f"DIVERGED at epoch {epoch + 1}: non-finite loss or fitness; stopping")
+            return original(epoch)  # ultralytics' own handling of anything else
+
+        trainer._handle_nan_recovery = handle
+
+    model.add_callback("on_train_batch_start", no_batch_halving)
+    model.add_callback("on_train_start", stop_on_nan)
 
 
 if __name__ == "__main__":

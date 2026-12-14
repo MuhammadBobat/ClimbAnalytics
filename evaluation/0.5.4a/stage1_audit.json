@@ -149,35 +149,35 @@
  "own": {
   "images": 21,
   "instances": {
-   "Holds": 1578,
-   "Descent Holds": 87,
+   "Holds": 1603,
+   "Descent Holds": 88,
    "Volumes": 36
   },
-  "box_lines": 24,
+  "box_lines": 0,
   "instances_per_image": {
    "p0": 34.0,
-   "p1": 37.6,
-   "p10": 56.0,
-   "p50": 75.0,
-   "p90": 106.0,
-   "p99": 151.6,
-   "p100": 161.0
+   "p1": 37.8,
+   "p10": 57.0,
+   "p50": 76.0,
+   "p90": 108.0,
+   "p99": 154.4,
+   "p100": 164.0
   },
   "images_with_no_instances": 0,
   "sqrt_area_px_by_class": {
    "Holds": {
     "p0": 8.2,
     "p1": 27.3,
-    "p10": 44.1,
-    "p50": 91.2,
-    "p90": 262.3,
-    "p99": 429.1,
+    "p10": 43.8,
+    "p50": 90.8,
+    "p90": 262.2,
+    "p99": 429.0,
     "p100": 537.0
    },
    "Descent Holds": {
     "p0": 51.5,
-    "p1": 61.2,
-    "p10": 83.3,
+    "p1": 61.3,
+    "p10": 83.4,
     "p50": 106.9,
     "p90": 122.6,
     "p99": 129.0,
@@ -196,7 +196,7 @@
   "polygon_flags": {
    "zero_area": 0,
    "area_under_16x16_px": 1,
-   "area_under_32x32_px": 33,
+   "area_under_32x32_px": 34,
    "area_over_25pct_of_image": 0,
    "area_over_50pct_of_image": 0,
    "self_intersecting": 0
@@ -504,62 +504,62 @@
  ],
  "own_vs_external_closest": [
   [
-   "training/own/export/train/images/IMG_2501_HEIC.rf.70fe22127b07be2e2a5e36d5f97c4d26.jpg",
+   "training/own/export_v4/train/images/IMG_2501_HEIC.rf.f6df635bccb50a1be30767465ac68185.jpg",
    "training/external/yolo/train/images/4CxHbNBoFdYmsXqNr_jpg.rf.bb396026adbc32f75fba79d1c41f04ce.jpg",
    12
   ],
   [
-   "training/own/export/train/images/IMG_2493_HEIC.rf.1d0ad74534d0e8512f9334c80cfaace6.jpg",
+   "training/own/export_v4/train/images/IMG_2493_HEIC.rf.7de51dd42fb8859bfecfdbcd3c07b5ee.jpg",
    "training/external/yolo/train/images/292_jpg.rf.7bd4ab2550788090a218ab22ed30fb1a.jpg",
    14
   ],
   [
-   "training/own/export/train/images/IMG_2494_HEIC.rf.550d8e122963fa07b851579d190ea4de.jpg",
+   "training/own/export_v4/train/images/IMG_2494_HEIC.rf.7f712a1f36a8651638e415d358d28796.jpg",
    "training/external/yolo/train/images/b9GzNtkRayWiQnPFC_jpg.rf.a476005e4d37472d687b2f9ef7f5279d.jpg",
    14
   ],
   [
-   "training/own/export/train/images/IMG_2496_HEIC.rf.2d8d233e267efbb39d46b2b869b3364f.jpg",
+   "training/own/export_v4/train/images/IMG_2496_HEIC.rf.2d8d233e267efbb39d46b2b869b3364f.jpg",
    "training/external/yolo/train/images/3w2erBciTjcqiHEKL_jpg.rf.2473a5fc3e5e4575a6b89e8d338235a3.jpg",
    14
   ],
   [
-   "training/own/export/train/images/IMG_2498_HEIC.rf.aba154118e30c6e9f14b7a8dafea5e82.jpg",
+   "training/own/export_v4/train/images/IMG_2498_HEIC.rf.ff99d991195766965b9fbaf239040bae.jpg",
    "training/external/yolo/train/images/4ZZKzTb3kbvw2YhxJ_jpg.rf.d3c33992ff1d40537058cd9fcca648da.jpg",
    14
   ],
   [
-   "training/own/export/train/images/IMG_2499_HEIC.rf.2b72f2ac3aecdf23279d8540e3c3b797.jpg",
+   "training/own/export_v4/train/images/IMG_2499_HEIC.rf.88cc26e05fcabc3b5eda4533730b425b.jpg",
    "training/external/yolo/train/images/194_jpg.rf.7c3c14697b5767e8ede49f4a94fd6d3f.jpg",
    14
   ],
   [
-   "training/own/export/train/images/IMG_2510_HEIC.rf.81ecfec04e5bdf75b7e4573f1c502996.jpg",
+   "training/own/export_v4/train/images/IMG_2510_HEIC.rf.22c22ce6b1ad7dc2f4c99309b74930bf.jpg",
    "training/external/yolo/train/images/PXL_20260217_153836018_jpg.rf.edac527206174c6b036607c1bf05bca4.jpg",
    14
   ],
   [
-   "training/own/export/train/images/IMG_2511_HEIC.rf.8e9e5a5650983c14f9bf66141eafe5b6.jpg",
+   "training/own/export_v4/train/images/IMG_2511_HEIC.rf.8e1f3cb0a43f16efe172249e546e0f4c.jpg",
    "training/external/yolo/valid/images/2LFZJmZJ8u9Rv8poj_jpg.rf.5fc74cb66ad48125e618960d0aee7b4e.jpg",
    14
   ],
   [
-   "training/own/export/train/images/IMG_2489_HEIC.rf.4c6bfc1929083583e729efcbef2bb067.jpg",
+   "training/own/export_v4/train/images/IMG_2489_HEIC.rf.438b19127d5ce6a59eaaad8e9360fc1d.jpg",
    "training/external/yolo/train/images/2022-12-10_11-55-49_UTC_jpg.rf.dea95a79afcdb1c9e8ce12785849160f.jpg",
    16
   ],
   [
-   "training/own/export/train/images/IMG_2492_HEIC.rf.64ca8a87833df1045daf87aef568f51e.jpg",
+   "training/own/export_v4/train/images/IMG_2492_HEIC.rf.64ca8a87833df1045daf87aef568f51e.jpg",
    "training/external/yolo/train/images/3PJYKGXpZHR3fLCXa_jpg.rf.5083f847b5586a13f70107fdec8f194b.jpg",
    16
   ],
   [
-   "training/own/export/train/images/IMG_2502_HEIC.rf.05e0140a84400ad6a01af6bfd5a38b4c.jpg",
+   "training/own/export_v4/train/images/IMG_2502_HEIC.rf.b927a9fa522b6726ef2b2808ed798ef4.jpg",
    "training/external/yolo/train/images/bmKyADCnm8gpxs6DS_jpg.rf.47ca50dedc2e169ab3d16cb48f630690.jpg",
    16
   ],
   [
-   "training/own/export/train/images/IMG_2508_HEIC.rf.c8e5fd8df607be50caa84b5afa03fb0f.jpg",
+   "training/own/export_v4/train/images/IMG_2508_HEIC.rf.2517b9211845352bc9a72d507c6eeb01.jpg",
    "training/external/yolo/train/images/255_jpg.rf.e074a891ef780c4a35ec1fa4dc714c62.jpg",
    16
   ]

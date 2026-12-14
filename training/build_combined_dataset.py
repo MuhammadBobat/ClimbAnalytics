@@ -5,9 +5,12 @@ train split, write one data yaml per arm, the manifest and the archive.
 
 Own photos are split by *group*: photos that show the same stretch of wall
 (own_photo_overlap.py, or MANUAL_PAIRS) always land in the same split. The
-split is the first shuffle from SPLIT_SEED for which train, val and test each
-contain every class. All four constants below are assistant choices with no
-literature source, fixed before any training.
+split is the first shuffle from SPLIT_SEED for which val and test each hold at
+least MIN_PER_CLASS instances of every class and train holds every class.
+MIN_PER_CLASS = 5 is the author's decision (2026-12-14, taken after seeing that
+the first rule, "at least one", left one volume in test; before any training).
+The other constants below are assistant choices with no literature source,
+fixed before any training.
 
 The external valid and test splits are not used. Labels are only re-numbered to
 the canonical class order (read by name from each data.yaml), never edited.
@@ -45,6 +48,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from check_seg_labels import load_class_names  # noqa: E402
 
 SPLIT_SEED = 20261214
+MIN_PER_CLASS = 5             # instances of each class in val and in test (author)
 N_VAL, N_TEST = 4, 4          # minimum photos; a whole group may overshoot
 OVERLAP_MIN_INLIERS = 100     # observed gap: 405+ for six pairs, 46 for the next
 MANUAL_PAIRS = [("IMG_2500", "IMG_2502")]  # two faces of one pillar, seen by eye
@@ -68,9 +72,9 @@ OWN_SOURCE = {
     "title": "ClimbAnalytics (author's own gym photos)",
     "author": "Muhammad Bobat",
     "licence": "private",
-    "version": "1",
+    "version": "4",
     "download_date": "2026-12-14",
-    "zip_sha256": "74743ceba04856f5c358f4cb3e7dc6d4ffe17c67d59d4edf74ca43318a555307",
+    "zip_sha256": "abfd6f8e2c567551f338a55fcaff93933f8e1ecc8d9dbc4113b7f50770ed3766",
 }
 
 
@@ -106,7 +110,7 @@ def place(img: Path, label: Path, names: list[str], dest: Path) -> Counter:
     return counts
 
 
-def split_own(ids: list[str], classes: dict[str, set], overlap_csv: Path):
+def split_own(ids: list[str], counts_by_id: dict[str, Counter], overlap_csv: Path):
     parent = {i: i for i in ids}
 
     def find(i):
@@ -132,9 +136,11 @@ def split_own(ids: list[str], classes: dict[str, set], overlap_csv: Path):
         for g in order:
             name = "test" if len(split["test"]) < N_TEST else "val" if len(split["val"]) < N_VAL else "train"
             split[name] += g
-        if all(set().union(*(classes[i] for i in v)) == set(CANONICAL) for v in split.values()):
+        totals = {k: sum((counts_by_id[i] for i in v), Counter()) for k, v in split.items()}
+        if (all(totals[k][c] >= MIN_PER_CLASS for k in ("val", "test") for c in CANONICAL)
+                and all(totals["train"][c] > 0 for c in CANONICAL)):
             return {k: sorted(v) for k, v in split.items()}, ordered, attempt
-    sys.exit("STOP: no split puts every class in train, val and test")
+    sys.exit("STOP: no split meets the per-class minimum")
 
 
 def main():
@@ -155,9 +161,10 @@ def main():
     own_names = load_class_names(args.own / "data.yaml")
     own = {photo_id(p): p for p in sorted((args.own / "train" / "images").iterdir())}
     label_of = lambda p: p.parent.parent / "labels" / f"{p.stem}.txt"
-    classes = {i: {NAME_MAP[own_names[int(l.split()[0])]] for l in label_of(p).read_text().splitlines() if l.strip()}
-               for i, p in own.items()}
-    split, groups, attempt = split_own(list(own), classes, args.overlap)
+    per_photo = {i: Counter(NAME_MAP[own_names[int(l.split()[0])]]
+                            for l in label_of(p).read_text().splitlines() if l.strip())
+                 for i, p in own.items()}
+    split, groups, attempt = split_own(list(own), per_photo, args.overlap)
 
     counts = {}
     for name, ids in split.items():
@@ -190,7 +197,7 @@ def main():
         "sources": {"external": EXTERNAL_SOURCE, "own": OWN_SOURCE},
         "classes": CANONICAL,
         "counts": counts,
-        "own_split": {"seed": SPLIT_SEED, "min_val": N_VAL, "min_test": N_TEST,
+        "own_split": {"seed": SPLIT_SEED, "min_per_class_val_test": MIN_PER_CLASS, "min_val": N_VAL, "min_test": N_TEST,
                       "shuffle_accepted": attempt, "overlap_groups": [g for g in groups if len(g) > 1], **split},
         "arm_b": {"own_repeat": repeat, "own_entries": repeat * len(split["train"]), "external_entries": len(ext),
                   "own_share": round(repeat * len(split["train"]) / (repeat * len(split["train"]) + len(ext)), 4)},
