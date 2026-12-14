@@ -315,6 +315,7 @@ D-025 (the full 14-joint segment-model CoM is not adopted as it stands; the trun
 8. 2026-12-14, third own export (v3): IMG_2510 now a polygon; one box-format line remains (`evaluation/0.5.4a/own_v3_label_check.txt`), the stray about-1-px box in IMG_2502 on a blue hold that still has no polygon. Still stopped.
 9. 2026-12-14, fourth own export (v4): label check passes (`evaluation/0.5.4a/own_v4_label_check.txt`). The author set a minimum of 5 instances of each class in validation and test (the first split had one test volume). Combined dataset built (`training/manifest_0.5.4a.json`).
 10. 2026-12-14, CSF test jobs (not arms): environment, speed, memory and resume checks. Failures recorded: the first test job stopped on a missing `__main__` guard in the test script. Settings fixed in D-017b before launch (`evaluation/0.5.4a/run_log.md`).
+11. 2026-12-14 22:49: arms A, B, C (two stages) and the one-time test job submitted to the CSF (L40S partition for training); job IDs in `evaluation/0.5.4a/run_log.md`. No training result yet.
 
 **Data and sample sizes:** 2026-12-14 audit: `evaluation/0.5.4a/stage1_report.md` (own 21 photos; external 4,931 images, augmented). Earlier: none for results. Number of annotated images, annotations per class, Roboflow project details, and the number of sample photos per colour for HSV calibration: not recorded in the repo. D-022 says the code was verified only against synthetic or hand-written polygon fixtures; those fixtures are not recorded in the repo (no hold-detection tests are in `tests/`).
 
