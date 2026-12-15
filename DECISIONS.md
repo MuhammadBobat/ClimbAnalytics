@@ -715,3 +715,20 @@ Selection among the boxes that pass stays "nearest to the last accepted centre";
 **Limits:** 20 frames from five clips of one gym; the same clips were used in development of other steps; one judge; arm A dropped after test scores were seen; one run per arm; CPU inference.
 **Source(s):** no literature source, engineering decision.
 **Status:** proposed.
+
+## D-033: Detect the hold layout once per setup from a climber-free reference frame, then keep it fixed for the clip
+**Date:** 2026-12-15
+**Decision (author's design decision; drafted by the assistant, not yet adopted):** the hold layout is detected **once per setup** on a **climber-free reference frame** (a still photo, or a video frame without the climber, from the same camera position as the clip). That layout is then kept fixed for the whole clip while pose estimation runs on every frame, and contact is judged against the fixed polygons (D-018, D-022). This would replace the sampled-frame merge of `ARCHITECTURE.md` §8.1 for clips that have a reference frame. `ARCHITECTURE.md` is **not** edited until the author adopts this entry.
+**Rationale (author's):** the detector never sees the climber, so the body cannot be detected as a hold; every hold is visible; hold IDs and colours are stable across the clip; occlusion of holds by the climber stops mattering for the layout. Context: in the blind B-versus-C comparison (D-032) the author saw parts of the climber detected as holds on most frames, in both arms (`evaluation/0.5.4/judgements_author_verbatim.md`, the author's observations, not counted).
+**Limits:**
+- needs a climber-free image per setup;
+- D-008 assumes a fixed camera, but a real camera is not strictly fixed, so the layout can drift against the clip; a camera-motion check would be needed. The author named it as "4.2 and 6.2/7.1a"; **those references were not found** in `ARCHITECTURE.md`, `PROPOSAL.md` or `DECISIONS.md` (4.2 is cumulative displacement), and no such check exists in the repo, so what it is and where it lives is open;
+- a route reset or a moved hold makes the fixed layout wrong;
+- none of the author's existing clips has a climber-free frame (author's statement), so they cannot use it and stay development footage under the §8.1 sampled-frame merge;
+- the contact test and its margin are unvalidated (task 0.5.7, D-018);
+- B versus C (D-032) was judged on climber frames and the test photos, not on climber-free video frames, so how either arm does on the input this decision would use is not measured.
+**Candidates, NOT decided (recorded so they are not lost):**
+- (a) A colour rule after calibration (task 0.5.5): a `volume` detection that is clearly coloured is retagged `hold`; a `hold` that is grey or between two colours is flagged for the user to confirm once per setup. Dark colours (black, purple, brown) are the hard case. The cut-offs must come from calibration data, not be guessed. Background check: `evaluation/0.5.4/external_volume/` (30 external `volume` instances, to be judged by eye by the author).
+- (b) A further training arm with climbers labelled around holds, only if a dataset with holds and people is found and audited, or if the author labels some of their own climber frames. Model training outside D-017/D-022 is otherwise out of scope (`CLAUDE.md` rule 4); this would need its own decision.
+**Source(s):** no literature source, engineering decision, validate empirically.
+**Status:** proposed.
