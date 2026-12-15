@@ -279,3 +279,8 @@ training/own/
 training/combined/
 training/dist/
 training/weights/
+
+# 0.5.4 blind comparison: sheets are images of own footage; detections kept until unblinding
+evaluation/0.5.4/sheets/
+evaluation/0.5.4/detections_by_panel.json
+evaluation/0.5.4/__pycache__/
