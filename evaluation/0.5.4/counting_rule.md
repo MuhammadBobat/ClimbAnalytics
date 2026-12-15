@@ -22,3 +22,5 @@ scorer saw the judgements). The scorer is the Claude chat, not Claude Code.
    on this evidence". Precision, recall and mAP do not enter this scoring.
 7. Limits printed with the result: climber frames only; one judge who has seen the sheets and knows
    the holds; 20 frames of 5 clips; free text interpreted by the scorer; no ground truth.
+
+This file was added in commit 9080b14.
