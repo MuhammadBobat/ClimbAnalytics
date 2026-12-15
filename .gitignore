@@ -284,3 +284,4 @@ training/weights/
 evaluation/0.5.4/sheets/
 evaluation/0.5.4/detections_by_panel.json
 evaluation/0.5.4/__pycache__/
+evaluation/0.5.4/external_volume/external_volume_sheet.png
