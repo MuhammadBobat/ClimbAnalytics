@@ -697,7 +697,7 @@ Selection among the boxes that pass stays "nearest to the last accepted centre";
 **Choices made by the assistant, no literature source:** external valid and test splits unused; own photos split by overlap group (photos showing the same wall stay together: SIFT + homography inliers >= 100, plus 2500/2502 by eye), seed 20261214, at least 4 test and 4 validation photos, every class present in train, val and test; arm B own share 20% of an epoch; near-duplicate cut-off Hamming <= 10 of 64. Code: `training/build_combined_dataset.py`, `training/own_photo_overlap.py`, `training/audit_hold_data.py`.
 **Limits:** the external labelling style differs from D-022 in ways not measured; domain shift from other gyms and product photos; no `descent_hold` in the external data; the download is already augmented by Roboflow (3 versions per source image) and resized to 1024x1024; it contains the same photo in more than one of its own splits (warning, those splits are unused); own test and validation photos come from one gym and are few; GPU training runs will not be bit-for-bit reproducible.
 **Source(s):** dataset as cited above (identity and licence only). Design choices: no literature source, engineering decision, validate empirically.
-**Status:** proposed. Data audit done (`evaluation/0.5.4a/stage1_report.md`); training not started, stopped on box-format lines in the own export.
+**Status:** proposed. Data audit done (`evaluation/0.5.4a/stage1_report.md`); the box-format lines that first stopped training were redrawn by the author (export v4); the three arms were trained and tested on 2026-12-14/15 (`evaluation/0.5.4a/stage2_results.md`); no arm chosen.
 
 ## D-017b: Hold detector training settings for the three-arm run (step 0.5.4a)
 **Date:** 2026-12-14
@@ -706,4 +706,4 @@ Selection among the boxes that pass stays "nearest to the last accepted centre";
 **Run controls added:** an out-of-memory error or a NaN/Inf loss stops the arm (ultralytics would otherwise halve the batch or reload and continue); such an arm is not retried. A job that fails for a technical reason is resumed from `last.pt` with the same settings, at most twice.
 **Limits:** arms get very different numbers of optimiser steps, so A against B or C is not a like-for-like training budget. A, C stage 2 and the model choice within each rest on 4 validation photos. GPU runs are not bit-for-bit reproducible, and arms may run on different GPU types. Environment: Python 3.14.7, torch 2.11.0+cu130, ultralytics 8.4.108.
 **Source(s):** no literature source, engineering decision; timings and memory from the CSF test job 26472291 (`evaluation/0.5.4a/run_log.md`).
-**Status:** proposed (code implemented; training not yet run).
+**Status:** proposed (code implemented; training run once per arm on 2026-12-14/15 with these settings, no setting changed; results in `evaluation/0.5.4a/stage2_results.md`; no arm chosen).

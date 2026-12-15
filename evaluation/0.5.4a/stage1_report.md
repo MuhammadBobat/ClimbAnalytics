@@ -1,5 +1,11 @@
 # Step 0.5.4a, Stage 1: convert, audit, build (2026-12-14)
 
+> **Update 2026-12-15:** this report is the state at the first stop (own export
+> v1). The author redrew the lines (v4 passes, `own_v4_label_check.txt`), the
+> minimum became 5 instances per class in validation and test, and the split below
+> from the dry run was replaced by the one in `training/manifest_0.5.4a.json`.
+> Training results: `stage2_results.md`.
+
 **Outcome: STOPPED before Stage 2.** Stop condition: the author's own export has
 24 box-format label lines, so `check_seg_labels.py` fails on it. No combined
 dataset or archive was built, nothing was trained, nothing was run on the CSF.
