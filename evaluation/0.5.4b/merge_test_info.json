@@ -1,0 +1,17 @@
+{
+ "ultralytics": "8.4.108",
+ "photos": [
+  "IMG_2493",
+  "IMG_2494",
+  "IMG_2560",
+  "IMG_2561"
+ ],
+ "arms": {
+  "B": {
+   "checkpoint_sha256": "7b27cbc304201ce2a3de7a31f56d9fede2284684be57a0add98d317d425a443e"
+  },
+  "C": {
+   "checkpoint_sha256": "b8605708351fd63b97fe4d2589d2fe30ca12cf6a686f024ac5dcb1655baa8cf1"
+  }
+ }
+}

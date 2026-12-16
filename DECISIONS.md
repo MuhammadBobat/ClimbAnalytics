@@ -735,3 +735,58 @@ Selection among the boxes that pass stays "nearest to the last accepted centre";
 - (b) A further training arm with climbers labelled around holds, only if a dataset with holds and people is found and audited, or if the author labels some of their own climber frames. Model training outside D-017/D-022 is otherwise out of scope (`CLAUDE.md` rule 4); this would need its own decision.
 **Source(s):** no literature source, engineering decision, validate empirically.
 **Status:** proposed.
+
+## D-034: Two detector classes (`hold`, `descent_hold`), with "volume" decided by a colour rule after calibration
+**Date:** 2026-12-16
+**Decision (author's proposal; drafted by the assistant, NOT adopted):** the detector learns **one class `hold` for holds and volumes together, plus `descent_hold`**. A grey object is called a volume by a colour rule after calibration (task 0.5.5). The author's own and the external `volume` polygons are remapped to `hold`, with no re-annotation. This would supersede D-022's three-class set only; D-022's meaning of "volume" (grey, never a route member) and its downstream roles stay. D-022, D-031, D-033, D-017b and `ARCHITECTURE.md` are not changed by this draft.
+
+**Why:** the external dataset's `volume` class means any volume shape in any colour, while D-022 says only grey volumes are `volume` (a coloured volume is a `hold`). Arms B and C learned mostly the external definition (11,326 external `volume` instances in their external train split against 36 of the author's). The author's reasoning: a colour rule applied to a shape-only detector reproduces D-022's meaning.
+
+**Evidence 1, the external `volume` class (author's eye, no measurement):** 30 of the 11,326 external train `volume` instances, drawn uniformly with seed 20261215, committed before the draw (`evaluation/0.5.4/external_volume_sheet.py`); marks in `evaluation/0.5.4/external_volume/judgements_template.csv`.
+
+| mark | count of 30 |
+|---|---|
+| coloured | 14 |
+| white | 2 |
+| grey | 8 |
+| incorrect (only part of a hold, or not a volume) | 4 |
+| unclear | 2 |
+
+"Not grey" (coloured plus white): 16 of 30. White is counted apart from coloured because it is the known confuser for a grey rule. The 2 unclear crops: the author could not tell muted blue from grey under chalk; they stay unclear. The 4 `incorrect` are a label-quality limit of the external data used by D-031, and would stay in the training data as `hold` labels after remapping. These are counts in a sample of 30, not a rate for the whole set.
+
+**Evidence 2, colour of the author's own polygons, no detector** (`evaluation/0.5.4b/colour_check.py`, `colour_check.md`, `colour_per_polygon.csv`, `colour_hue.png`, `colour_saturation.png`, `colour_value.png`; 21 photos, 1,603 `hold`, 88 `descent_hold`, 36 `volume`; median HSV over the mask eroded by the unvalidated 5 px placeholder; **not calibration photos**). Descriptive only, no cut-off: 509 of 1,603 `hold` and 60 of 88 `descent_hold` medians lie inside the volume medians' minimum-to-maximum range on all three channels at once. So a box around the volume colours does not by itself separate them from holds. This does not show that no rule can.
+**A label to check:** IMG_2561 label line 9 is labelled `volume`, but by the assistant's eye it is a pink hold mounted on a volume (the other 35 looked grey or dark grey to the assistant; not a measurement, not confirmed by the author). The label is unchanged. It sets the upper end of the volume hue, saturation and value ranges: without it the figures are 271 of 1,603 and 29 of 88 (same file, sensitivity section). It is in a validation photo.
+
+**Evidence 3, merge at inference, no training** (`evaluation/0.5.4b/merge_test.py`, `merge_test.csv`; arms B and C on the 4 **validation** photos; test photos not read). `volume` predictions and ground truth relabelled `hold`, with ultralytics' class-agnostic NMS at its default IoU 0.7. Box figures; mask figures are in the CSV.
+
+| arm | scoring | class | instances | precision | recall | mAP50 | mAP50-95 |
+|---|---|---|---|---|---|---|---|
+| B | three classes | hold | 349 | 0.977 | 0.868 | 0.959 | 0.845 |
+| B | three classes | descent_hold | 24 | 0.957 | 0.917 | 0.952 | 0.767 |
+| B | three classes | volume | 9 | 0.954 | 0.889 | 0.885 | 0.764 |
+| B | merged | hold | 358 | 0.954 | 0.930 | 0.960 | 0.843 |
+| B | merged | descent_hold | 24 | 0.957 | 0.917 | 0.913 | 0.748 |
+| C | three classes | hold | 349 | 0.921 | 0.934 | 0.955 | 0.844 |
+| C | three classes | descent_hold | 24 | 0.998 | 0.833 | 0.943 | 0.786 |
+| C | three classes | volume | 9 | 0.770 | 0.778 | 0.719 | 0.664 |
+| C | merged | hold | 358 | 0.913 | 0.933 | 0.954 | 0.842 |
+| C | merged | descent_hold | 24 | 0.996 | 0.833 | 0.835 | 0.709 |
+
+`descent_hold` mAP is lower when merged in both arms. Relabelling happens after NMS and does not touch `descent_hold`, so that change comes from the class-agnostic NMS, which also acts between `hold` and `descent_hold`. The merged `hold` row has 9 more ground-truth objects than the three-class one, so those two rows are not like for like. Limits: 4 photos is a very small sample; these photos picked each run's best epoch; all 9 validation volumes are in one photo (IMG_2561, including line 9 above); precision and recall are at the confidence ultralytics picks for best F1 on the scored set, over the classes present. This is a relabelled three-class model, not a trained two-class one.
+
+**Effect on the current code (read only):** `hold_detection.merge_detections_across_frames` suppresses only within one class. With one class `hold`, a mounted hold and its volume are in the same group, and the lower-confidence one is dropped if their box IoU is 0.5 or more (the unvalidated `DEFAULT_MERGE_IOU_THRESHOLD`); ultralytics' in-frame NMS would do the same above 0.7. For a hold fully inside a volume's box, box IoU is the ratio of the box areas, so only a hold whose box is at least half the volume's would be lost. On the own ground truth, no pair involving a volume reaches 0.5 (highest 0.321, `evaluation/0.5.4b/box_overlap.md`); detected boxes and other setups may differ. Separately, the code would send every volume to colour matching as a `hold`, and the colour rule does not exist yet. A volume's mask includes the pixels of holds mounted on it.
+
+**Limits of the proposal:**
+- grey has to be told from white, black and chalk; white and black are also route colours at this gym (D-017a);
+- muted blue against grey under chalk (the two unclear crops);
+- dark purple, brown and black are hard (D-033 candidate (a));
+- same-class overlapping polygons (holds mounted on volumes) now share one class;
+- a grey hold that is not a volume would be called a volume unless the rule uses more than colour;
+- calibration photos have not been taken;
+- the three-class B and C results stay as a record, and their `volume` numbers measure agreement with D-022 on 7 test instances;
+- the 5 test photos have been used once per arm; how two-class models would be tested on them or on new photos is not decided.
+
+**Order of what comes next (if adopted):** 1. calibration photos (0.5.5); 2. the colour rule, checked on labelled photos, with its cut-offs from calibration data; 3. retrain B and C as two-class models with the D-017b settings; 4. then the cross-validation (on hold until the author decides).
+**Fallback if grey cannot be separated:** undecided.
+**Source(s):** no literature source, engineering decision, validate empirically. Colour-rule idea: D-033 candidate (a).
+**Status:** proposed.
