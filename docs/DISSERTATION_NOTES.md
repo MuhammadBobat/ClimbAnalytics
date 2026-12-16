@@ -21,7 +21,7 @@ Working notes for the dissertation write-up: one section per topic, one referenc
 | E. Occlusion and gap handling | D-007, D-028, D-029, D-030 |
 | F. Centre of mass | D-005, D-025, D-026 |
 | G. Smoothness metric | D-006 |
-| H. Four-state classifier and thresholds | D-003, D-004, D-015 |
+| H. Four-state classifier and thresholds | D-003, D-004, D-015, D-035 |
 | I. Hold detection and colour calibration | D-009, D-017, D-017a, D-022, D-031 |
 | J. Hold-relative analysis and attempt comparison | D-018, D-019, D-020 |
 
@@ -270,22 +270,24 @@ D-025 (the full 14-joint segment-model CoM is not adopted as it stands; the trun
 | D-003 | Four-state motion detection method — z-score thresholding, not cusum | proposed |
 | D-004 | Threshold and duration values — empirical sweep methodology | proposed — actual swept values to be logged as sub-entries once footage is available (e.g. D-004a for the four-state z-score threshold, D-004b for hysteresis duration). |
 | D-015 | Known-groups validation as a supplementary check for threshold selection | proposed — not required for the core pipeline (`ARCHITECTURE.md` §1–§6); required as a prerequisite check before `threshold_z` (D-004) is finalised. |
+| D-035 | Four-state classifier as implemented (state_classifier.py, step 4.1) — every choice | proposed (implemented in code and unit-tested on synthetic data only; not run on footage; not validated) |
 
 **Question:** How can per-joint moving/static states be classified into the four Boulanger-derived states without ground truth, and how are the thresholds chosen? D-003 adopts z-score thresholding on joint velocity; D-004 says all thresholds are swept on real footage against the author's judgement; D-015 adds a known-groups check.
 
 **What was tried, in order (dates and commit hashes):** 
 1. 2026-07-27, D-003 and D-004 (`5181280`).
 2. 2026-10-04: D-003 addendum, Beltrán et al.'s method confirmed from their methodology text (Section 4.5, Eq. 9) and a possible refinement noted (comparison against 50% of the peak); first in git in `6f1eb27` (2026-10-07). D-015 (known-groups validation), reconstructed from `ARCHITECTURE.md` §7 because that section already referenced it (`e7140a7`, 2026-10-04).
-3. Planned for 4.1 (author's instruction, 2026-11-26): repeat the 5.1a sweep (`evaluation/5.1a/`, D-006 addendum) on real movement segments, then decide whether SPARC becomes co-primary with LDLJ. Not started.
-4. Nothing has been run for the classifier itself: there is no `state_classifier.py`, no threshold sweep and no known-groups check in the repo.
+3. Planned for 4.1 (author's instruction, 2026-11-26): repeat the 5.1a sweep (`evaluation/5.1a/`, D-006 addendum) on real movement segments, then decide whether SPARC becomes co-primary with LDLJ. Not started. Deferred (D-035 limit i, 2026-12-16): movement segments need a threshold, which does not exist until 4.2 to 4.4.
+4. 2026-12-16, step 4.1 (branch `classifier-4.1`; commit hash in the git log of that branch, the commit that adds `state_classifier.py`): proposal written and approved by the author with four answers (three-valued limb logic; minimum duration on the final states, merging back; z statistics from observed steps only; with no threshold, z-scores and no states) and five changes (run duration = N frame intervals, equal-to-minimum kept; chained short runs take the preceding run's state, a placeholder rule; fixed unknown-reason priority with per-signal reasons kept; only observed and Tier 2 steps usable, any tier1 frame = no velocity; work on local disk). Built `state_classifier.py` and `tests/test_state_classifier.py` (25 tests, synthetic, plus a smoke run on the committed fixture); full suite 347 passed, 3 skipped. `THRESHOLD_Z` and `MIN_STATE_DURATION_S` are `None`. Logged as D-035 (proposed). Not run on footage: no states have been computed on any clip.
+5. Work-environment note (not a method choice): the repo folder is in iCloud and 746 of 1,003 object files in its `.git` were cloud-only, so the step was built in a fresh clone on local disk (`~/dev/ClimbAnalytics-classifier-4.1`) instead of a worktree.
 
-**Data and sample sizes:** None. Climber experience level per clip, needed for the known-groups check: not recorded in the repo.
+**Data and sample sizes:** None for 4.1 (synthetic tests only; the fixture smoke run is a does-it-run check, its numbers are not results). Climber experience level per clip, needed for the known-groups check: not recorded in the repo.
 
-**Results (file paths):** None.
+**Results (file paths):** None. Code and tests: `state_classifier.py`, `tests/test_state_classifier.py`.
 
-**Decision and status:** D-003 proposed; D-004 proposed (the planned sub-entries D-004a and D-004b were never written); D-015 proposed. Statuses as in the table above.
+**Decision and status:** D-003 proposed; D-004 proposed (the planned sub-entries D-004a and D-004b were never written); D-015 proposed; D-035 proposed. Statuses as in the table above.
 
-**What it cannot show:** Nothing about classification quality: no states have been computed, no threshold chosen, no known-groups result obtained. D-015 itself states the Hold Interaction state is only an approximate proxy for the exploratory/performatory distinction, with no validated mapping.
+**What it cannot show:** Nothing about classification quality: no states have been computed on footage, no threshold chosen, no known-groups result obtained. The tests show the code does what D-035 specifies on synthetic signals, not that the states are right. D-035 limit (a): because the z-score is relative, a group difference or no difference at 4.4 cannot be read as a difference in the amount of movement; limit (b): the velocity is unfiltered. D-015 itself states the Hold Interaction state is only an approximate proxy for the exploratory/performatory distinction, with no validated mapping.
 
 **References:** register rows R1, R2, R3, R17, R20.
 
@@ -502,3 +504,8 @@ Citation caveats are listed in the register (rows marked FLAG), not repeated her
 | 57 | I | D-034 colour overlap | No colour rule, cut-off or calibration photo exists; whether grey can be separated from white, black, chalked and muted-blue holds is not known. Hue is a plain median, so reds are unreliable. | `evaluation/0.5.4b/` |
 | 58 | I | D-034 merge test | Mask mAP50-95 of the rerun three-class validation differs from the training log at the best epoch by about 0.04; cause not investigated. | `evaluation/0.5.4b/merge_test.csv`, `training/checkpoints/*/results.csv` |
 | 59 | I | D-034 testing two-class models | The 5 test photos were already used once per arm; how two-class models will be tested is not decided. | `DECISIONS.md` D-034 |
+| 60 | H | D-004a / D-004b (row 1, 2) | Still not written after 4.1: `state_classifier.THRESHOLD_Z` and `MIN_STATE_DURATION_S` are `None` and cite them as not yet written. | `DECISIONS.md` D-035 |
+| 61 | H | D-035 minimum statistics count | No minimum number of observed steps beyond 2 is set for the per-clip z statistics; whether short or heavily filled clips need one is not known. | `DECISIONS.md` D-035 item 4 |
+| 62 | H | D-035 relative z-score | How much of a known-groups difference (4.4) reflects distribution shape rather than amount of movement is not known; no alternative (absolute speed floor, per-group statistics) has been proposed or tested. | `DECISIONS.md` D-035 limit (a) |
+| 63 | H / G | 5.1a on movement segments | Planned for 4.1 (notes topic H item 3) but deferred until a threshold exists (after 4.2 to 4.4). Not started. | `DECISIONS.md` D-035 limit (i) |
+| 64 | H | D-035 smoothing rule | The "preceding run" merge rule is a placeholder; no alternative was compared, and the behaviour of the first and isolated short runs is the assistant's proposal, approved with the plan. | `DECISIONS.md` D-035 item 8 |

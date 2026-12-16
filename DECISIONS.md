@@ -801,3 +801,49 @@ Selection among the boxes that pass stays "nearest to the last accepted centre";
 - **Correction to "Why" above:** "against 36 of the author's" counts all 21 photos. The own **training** split had 20 `volume` instances (`training/manifest_0.5.4a.json`); 36 was the v4 total.
 - **Not done:** `training/combined/` and `training/build_combined_dataset.py` (which records own version "4") still use v4. A rebuild for two-class training would need to use v5.
 
+## D-035: Four-state classifier as implemented (state_classifier.py, step 4.1) — every choice
+**Date:** 2026-12-16
+**Decision:** Implement the classifier of ARCHITECTURE §4.4 (D-003, D-004) in `state_classifier.py` with the choices below. **Nothing is validated, and no threshold or duration is set:** `THRESHOLD_Z = None` (D-004a, not yet written) and `MIN_STATE_DURATION_S = None` (D-004b, not yet written) stay placeholders (`CLAUDE.md` rule 9). Their values come from the known-groups footage (steps 4.2 to 4.4). With `THRESHOLD_Z` None the code returns velocities and z-scores and every state is `unknown`; with `MIN_STATE_DURATION_S` None no smoothing is applied. The proposal was approved by the author on 2026-12-16 with five changes, all built in. Items marked "author" are the author's answers; the rest are the assistant's and were approved with the proposal.
+**Choices:**
+1. *Signals:* pelvis = hip midpoint (`metrics.compute_com` with weight 1 on each hip), not the CoM; limbs = left and right wrist, left and right ankle (ARCHITECTURE §4.4).
+2. *Input:* the output of `occlusion_handling.fill_gaps` (D-030), because the per-frame flags are needed. A position is usable only on `observed` and `tier2` (Kalman) frames. `tier3` frames have no position (D-030). **Any `tier1` frame (older input from before D-030) is treated as no velocity, reason `tier1_legacy` (author).** The pelvis is usable only where both hips are.
+3. *Velocity:* `metrics.compute_velocity` (step t−1 → t, real timestamps, unfiltered). The step provenance is `observed` when both ends are observed and `filled` when both are usable and at least one is `tier2`. Otherwise there is no velocity, with a reason: `first_frame`, `tier1_legacy`, `tier3`, `unavailable`, `excluded` or `nonpositive_dt`.
+4. *z-score (Beltrán Eq. 9), within clip and per signal:* the mean and std come from **steps of provenance `observed` only (author)**. z is then computed for every step with a velocity, including filled ones. The population std (ddof 0) is used; Eq. 9 does not state ddof. Statistics need at least 2 observed steps (`too_few_observed_steps`) and std > 0 (`zero_variance`); otherwise that signal has no z in the whole clip. **No stricter minimum count is set**; that would be a threshold for the D-004 sweep. `n_stats` and `n_filled_steps` are reported per signal.
+5. *Moving:* z > `threshold_z`, one threshold for all five signals, as in ARCHITECTURE.
+6. *Combination, three-valued (author):* "≥1 limb moving" is True if any known limb is moving, False if all four are known and static, otherwise unknown. A frame whose pelvis or limb value is unknown gets the state `unknown`, never a guess (consistent with D-018's provenance rule). A Tier 3 limb can therefore be outvoted only by another limb that is moving.
+7. *Unknown reasons, fixed priority (author: `threshold_z_not_set` first):* `threshold_z_not_set`, `excluded`, `first_frame`, `pelvis_stats_unusable`, `pelvis_no_velocity`, `limbs_undetermined`. The per-signal reasons are kept as well.
+8. *Minimum-duration smoothing on the final states (author):*
+   - **A run of N frames lasts N frame intervals:** t[last+1] − t[first]; at the clip end, t[last] − t[first] plus the clip's median interval (author).
+   - **A run exactly equal to the minimum is kept (author).** The comparison uses a 1e-9 s float tolerance; this is mechanical, not a threshold.
+   - One left-to-right pass: a short run takes the already smoothed state of the preceding known run. **Chained short runs therefore all take the preceding run's state.** For example, runs A long, B short, C short, D long become A, A, A, D. **This "preceding run" rule is a placeholder (author):** it is not sourced and not compared with alternatives.
+   - The first known run of a stretch (a stretch is bounded by unknown runs and the clip ends) takes the state of the first non-short run that follows it inside the stretch. If there is none it is left unchanged and counted (`n_short_runs_unmerged`).
+   - Unknown runs are never changed and act as walls.
+   - Hysteresis (two thresholds) is not implemented: ARCHITECTURE's "minimum-duration/hysteresis" names two mechanisms, and the author chose the first.
+9. *Output (`ClassificationResult`):*
+   - per signal: velocity, step provenance, z, moving, reason, mean, std, `n_stats`, status;
+   - per frame: `limb_any`, `states_raw`, `states`, `unknown_reason`, `frame_provenance` (`filled` if any signal with a z rests on a filled step), `smoothing_changed`;
+   - `params`, recording both placeholders, None included;
+   - `summary()`: counts, fractions over known frames and over all frames, unknown counts by reason, known frames resting on filled data, and the runs as (state, first, last) for a later tIoU (D-014).
+   - The D-015 statistics can be derived from the fractions; no new metric is added.
+**Tests:** `tests/test_state_classifier.py`, 25 tests, all synthetic and deterministic, with test-only threshold and duration values that are labelled so.
+- each of the four states, and z against a hand computation, invariant to pixel scale and translation;
+- gaps: a limb Tier 3 gap, a hip gap over 20 frames, a Tier 2 gap that is known, flagged filled and kept out of the statistics, a legacy tier1 frame, an excluded frame, and the reason priority;
+- the placeholders: None is the default, and with it there are z-scores and no states;
+- too few steps and zero variance;
+- smoothing: the boundary at exactly the minimum, the clip-end duration, the chain A/B/C/D, the first run of a stretch, the unknown wall and an isolated short run;
+- integrity;
+- a smoke run on the committed fixture `tests/fixtures/IMG_2412_first100_keypoints.csv`.
+The smoke run only checks that the code runs. No number from it is a result, and no real footage was classified.
+**Limits (every one):**
+- (a) **The z-score is relative by construction.** With one fixed threshold, the share of frames called moving depends on the shape of each clip's speed distribution, not on how much the climber moves overall: a calm clip and a busy clip can give similar fractions, and a nearly still pelvis still gets "moving" frames from its noise tail. **So at 4.4, a difference between experience groups, or the absence of one, cannot be read as a difference in the amount of movement**; it reflects how each clip's own movement is distributed. This works against the use D-015 makes of the fractions, and is stated, not changed (`CLAUDE.md` rule 3; D-003 calls the same property "self-calibrating").
+- (b) **The velocity is unfiltered** (5.1a adopted no filter; ARCHITECTURE §4.1 speaks of "smoothed, gap-filled" positions). Pixel jitter and the 1 ms timestamp rounding go straight into z; the minimum duration is the only anti-flicker step. Beltrán's 50%-of-peak refinement (D-003 addendum) is not implemented.
+- (c) One threshold for pelvis and limbs. Boulanger built per-sensor models; separate thresholds would need their own decision.
+- (d) The 2D pelvis speed misses motion toward or away from the wall (D-008, D-015).
+- (e) Statistics from observed steps only mean a clip with many filled frames has fewer steps behind its mean and std. Filled steps are scored against them, and the Kalman fills are smooth by construction (D-030).
+- (f) No ground truth. The hip midpoint, the limb set and the D-030 flags inherit their own unvalidated choices.
+- (g) Two threshold-selection criteria are not yet reconciled for 4.2 to 4.4: D-004 says to match the author's judgement, while D-015 and ARCHITECTURE §7 say to pick the cleanest known-groups separation.
+- (h) D-004's Source(s) still says hold detection is out of scope (reversed by D-017); not edited.
+- (i) The 5.1a sweep on movement segments, listed in the notes as planned for 4.1, cannot run until a threshold exists; it moves to after 4.2 to 4.4.
+**Source(s):** Boulanger et al. (2015), Section IV-A (states), and Beltrán et al. (2023), Section 4.5, Eq. 9 (z-score), both as already cited in D-003; neither was re-read in this session. Every other choice above has no literature source — engineering heuristic, validate empirically.
+**Status:** proposed (implemented in code and unit-tested on synthetic data only; not run on footage; not validated).
+
