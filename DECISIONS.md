@@ -234,6 +234,13 @@ What this does and does not show: in this sample, gaps in the pipeline joints ar
 **Source(s):** "known-groups validity" as a general technique — no single climbing-specific source; standard concept in measurement/instrument validation methodology generally, applied here rather than taken from a climbing-specific precedent. The exploratory/performatory distinction traces to the climbing motor-control literature associated with Seifert; the specific mapping onto this project's Hold Interaction state is this project's own approximation, not sourced from a paper that defines it that way — flagged above, not hidden.
 **Status:** proposed — not required for the core pipeline (`ARCHITECTURE.md` §1–§6); required as a prerequisite check before `threshold_z` (D-004) is finalised.
 
+**Addendum (2026-12-16) — predicted direction is a hypothesis; both kinds of measure reported (status unchanged):** this entry's predicted direction (more pelvis-immobile time for experienced climbers) is a **hypothesis, not an established finding**. The climbing studies on immobility and skill, as reported by Orth et al. (2017), point in mixed directions:
+- Seifert et al. (2013a): plateau duration shorter in intermediate than novice climbers.
+- Fryer et al. (2012): advanced climbers spent more of the climb static than intermediate ones.
+- Seifert et al. (2014b): experts had more stoppages, each one shorter.
+The author's literature search (plan research note, 2026-12-16; a search and partial page reads, not a systematic review) found no paper that compares groups using a within-clip z-score. The group comparison will therefore report **both** the z-score fractions of the four-state classifier (D-035) and the absolute, torso-normalised pelvis measures of D-036. Neither is presented as confirming the direction above.
+**Source(s):** Orth et al. (2017), review, PMC5635808 (opened by the author; full author list, title and journal not recorded or checked in the repo). Seifert et al. (2013a), Seifert et al. (2014b), Fryer et al. (2012): as reported by Orth et al. (2017); originals not opened.
+
 ## D-016: Foot keypoints — ViTPose-WholeBody and MediaPipe both explored, staying on ViTPose-L body-only for now
 **Date:** 2026-10-04
 **Decision:** Confirmed ViTPose-L's current checkpoint cannot produce foot/toe keypoints, explored two routes to get them (ViTPose-WholeBody via `dataset_index`, and MediaPipe Pose as a second model), and decided to stick with ViTPose-L's standard 17-keypoint body output for now rather than adopt either. Foot placement/smoothness metrics are not currently in `PROPOSAL.md` scope (§3, §5) — this entry is a feasibility note for if/when that changes, not a scope change itself.
@@ -847,3 +854,66 @@ The smoke run only checks that the code runs. No number from it is a result, and
 **Source(s):** Boulanger et al. (2015), Section IV-A (states), and Beltrán et al. (2023), Section 4.5, Eq. 9 (z-score), both as already cited in D-003; neither was re-read in this session. Every other choice above has no literature source — engineering heuristic, validate empirically.
 **Status:** proposed (implemented in code and unit-tested on synthetic data only; not run on footage; not validated).
 
+## D-036: Two measures — z-score states for segmentation inside a clip, absolute torso-normalised pelvis measures for group comparison
+**Date:** 2026-12-16
+**Decision (author's, 2026-12-16; NOT validated):**
+- **Keep the z-score classifier of D-035** for segmenting states inside a clip.
+- **Add absolute, scale-normalised pelvis-movement measures** for comparing clips and groups (D-015), in `absolute_immobility.py`. It imports `metrics` and `occlusion_handling` only and takes the `fill_gaps` output (D-030), as `classify_clip` does.
+- Nothing has been run on footage. Both plateau cut-offs stay `None` (`CLAUDE.md` rule 9).
+**Why:**
+- **D-035 limit (a):** the z-score is relative to each clip, so the share of frames called moving depends on the shape of a clip's speed distribution, not on how much the climber moves. D-015 compares groups on such shares.
+- **Literature:** the author's search (plan research note, 2026-12-16; a search and partial page reads, not a systematic review) found no paper treating this directly.
+- **Beltrán et al. (2023)** use the z-score on joint velocity to find motion phases inside one climb, not to compare groups.
+- **Climbing studies that compare skill groups on immobility use absolute, real-unit definitions:**
+  - Seifert et al. (2013a): a plateau of less than 0.15 m vertical displacement lasting more than 5 s.
+  - Billat et al. (1995) and Fryer et al. (2012): static time as no hip motion.
+  - All three are as reported by Orth et al. (2017); the originals were not opened.
+- **The skill direction in those results is mixed** (D-015 addendum of the same date).
+**Choices in `absolute_immobility.py` (source status of each stated):**
+1. *Pelvis* = hip midpoint (`metrics.compute_com`, weight 1 on each hip), as in D-035, not the CoM.
+   - A pelvis position exists only where both hips are `observed` or `tier2`.
+   - `tier1` (older input), `tier3`, `unavailable` and `excluded` frames have none.
+2. *Torso length:*
+   - It is the clip median of the hip-midpoint to shoulder-midpoint distance, over frames where all four trunk joints are **observed** (Kalman-filled trunk frames are not used).
+   - It is reported with the number of frames used, the 25th and 75th percentiles, and the interquartile range as a fraction of the median.
+   - With fewer than 2 such frames the status is `too_few_frames` and no normalised value is given.
+   - **No literature source — engineering heuristic, validate empirically.**
+   - **Provisional: whether to normalise by a per-frame torso length, the clip median or something else is open under plan step 2.3** (the plan file is not in the repo).
+3. *Pelvis speed:*
+   - Measured in torso lengths per second, from the step t−1 → t, real timestamps, unfiltered.
+   - **Observed steps only:** both hips must be observed at both ends.
+   - A step touching a `tier2` frame is flagged `filled` and gets no speed.
+   - A step touching a frame without a pelvis position gets no speed, with a reason; nothing is bridged.
+4. *Threshold-free summary per clip (`speed_summary`):*
+   - median, mean, and the 25th, 75th and 90th percentiles of the observed speeds (numpy linear interpolation);
+   - path length over duration (the sum of observed step lengths divided by the sum of their durations);
+   - the number of observed steps, and the share of steps with a pelvis at both ends that rest on filled data;
+   - the torso status.
+   - No cut-off is used. **The choice of percentiles has no literature source** (engineering heuristic).
+5. *Plateau-style stops (`plateau_stops`):*
+   - Placeholders `PLATEAU_DISPLACEMENT_TORSO = None` and `PLATEAU_MIN_DURATION_S = None`, to be set from data per D-004. The literature precedent, Seifert et al. 2013a, uses 0.15 m and 5 s (as reported by Orth et al. 2017, original not opened); it is **not adopted**, and no value is chosen or suggested here.
+   - With either placeholder `None` the function returns no stops and the status `placeholders_not_set`, naming which is unset.
+   - **Definition:** a plateau is a run of consecutive frames on which the pelvis has a position on every frame (observed or `tier2`), and the positions, divided by the clip torso length, stay inside an axis-aligned box: max x − min x and max y − min y both no larger than the displacement value.
+   - *Duration:* the duration must be at least the minimum. A run of N frames lasts N frame intervals, the D-035 item 8 convention; a run exactly equal to the minimum is kept (1e-9 s tolerance).
+   - *Unknown frames:* a frame with no pelvis position ends any plateau.
+   - *Search:* left to right. Each plateau is extended as far as the box allows. The search restarts after a found plateau, and a start that gives no plateau moves on one frame.
+   - *Output:* each plateau as (first frame, last frame, duration), the total plateau time and its share of the clip duration.
+   - **No literature source for this definition.** It differs from Seifert et al. 2013a as reported (vertical displacement only, metres): the box bounds both image axes, in torso lengths. **Tier 2 (Kalman) pelvis positions count toward a plateau** (choice of the assistant, stated here; the speed summary uses observed steps only), and the Kalman fills are smooth by construction (D-030).
+**Tests:** `tests/test_absolute_immobility.py`, 17 tests, `unittest.TestCase`, synthetic and deterministic, with labelled test-only plateau values. They cover:
+- the torso length and its spread, and a moving pelvis at its known speed in torso lengths;
+- a still pelvis near zero, and invariance to scale and translation;
+- the same motion at twice the scale giving the same summary;
+- no bridging across unavailable, Tier 3, tier1 and excluded frames, and filled steps flagged and kept out of the summary;
+- `too_few_frames`;
+- placeholders `None` giving no stops;
+- expected plateaus, the duration boundary, an unknown frame breaking a plateau, and plateau scale invariance;
+- input not modified, determinism, and a missing joint raising.
+**Limits (every one):**
+- 2D misses pelvis motion toward and away from the wall (D-008, D-015).
+- The velocity is unfiltered, so pixel jitter adds a floor to every speed and to the summary statistics. The plateau window and the minimum duration are the only guards against jitter.
+- The torso length changes with body rotation and foreshortening, so one clip median under- or over-scales frames where the torso is turned. This is part of the open plan 2.3 question.
+- Torso-normalised units are not metres. A comparison with the 0.15 m precedent would need a body-size assumption that is not made here.
+- The literature basis is one review's report; the original studies were not opened, and their direction on skill is mixed.
+- Nothing was run on footage; nothing is validated.
+**Source(s):** Orth et al. (2017), review, PMC5635808 (opened by the author; bibliographic record not checked in the repo). Seifert et al. (2013a), Seifert et al. (2014b), Billat et al. (1995), Fryer et al. (2012): as reported by Orth et al. (2017); originals not opened. Beltrán et al. (2023), Sensors 23:8216 (as cited in D-003). Torso normalisation, percentiles, plateau definition and the Tier 2 rule: no literature source — engineering heuristic, validate empirically.
+**Status:** proposed (implemented in code and unit-tested on synthetic data only; not run on footage; not validated).
