@@ -790,3 +790,14 @@ Selection among the boxes that pass stays "nearest to the last accepted centre";
 **Fallback if grey cannot be separated:** undecided.
 **Source(s):** no literature source, engineering decision, validate empirically. Colour-rule idea: D-033 candidate (a).
 **Status:** proposed.
+
+**Addendum (2026-12-16) — label error in the own export, corrected in v5 (status stays proposed):**
+- **Error:** IMG_2561 label line 9 in v4 was labelled `volume`; it is a pink hold on top of a volume and should be `hold`. The author labelled it by mistake.
+- **How found:** the assistant noted it while looking at the volume crops for Evidence 2; the author checked it and confirmed the error.
+- **Fix:** the author corrected it in Roboflow and exported v5 (`ClimbAnalytics.v5-v5.yolov8.zip`, SHA-256 `c5b8341f23c105875e086f52a5e9c5ea411da6a06fd852e9d4a7ec7ce90899af`, extracted to `training/own/export_v5`, not in git). This is a correction found on review, not a tuning step. Against v4: one label line differs (class only, same coordinates); the images are byte-identical (their Roboflow file-name suffixes differ). `check_seg_labels.py` passes: 1,604 `hold`, 88 `descent_hold`, 35 `volume` (v4: 1,603 / 88 / 36).
+- **Split:** the seeded split (20261214) run on v5 gives the same photos per split as `training/manifest_0.5.4a.json`, at the same shuffle. IMG_2561 is a validation photo; train and test counts are unchanged; validation goes from 349 / 24 / 9 to 350 / 24 / 8 (`hold` / `descent_hold` / `volume`). No manifest changed.
+- **Earlier results are kept as they are, not re-scored.** The merge test (Evidence 3) and the validation numbers for B and C were scored against v4. The merged-scheme rows are unaffected, because `volume` and `hold` are one class there. The three-class `volume` row (9 instances) had one wrong instance, and the three-class `hold` row (349) lacked that hold. The best epoch of each run was also picked on the v4 validation labels. No training photo changed.
+- **Colour check on v5** (same method and settings, 5 px unvalidated erosion, **not calibration photos**, no cut-off; `evaluation/0.5.4b/colour_check_v5.md` and the other `_v5` files; the v4 outputs are unchanged): the 35 volume medians range over hue 20 to 120, saturation 5 to 43, value 38 to 152; 271 of 1,604 `hold` and 29 of 88 `descent_hold` medians lie inside that range on all three channels (v4: 509 of 1,603 and 60 of 88; v4 without line 9: 271 and 29). These supersede the v4 figures in Evidence 2 as the description of the corrected labels; the conclusion there is unchanged.
+- **Correction to "Why" above:** "against 36 of the author's" counts all 21 photos. The own **training** split had 20 `volume` instances (`training/manifest_0.5.4a.json`); 36 was the v4 total.
+- **Not done:** `training/combined/` and `training/build_combined_dataset.py` (which records own version "4") still use v4. A rebuild for two-class training would need to use v5.
+
