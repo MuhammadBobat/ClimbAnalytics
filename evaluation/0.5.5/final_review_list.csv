@@ -1,0 +1,121 @@
+colour,number,photo_id,file,assistant_status,assistant_flag,author_remark,final_status,final_flag,reason,whose_mark
+black,1,black__0abb191f-699b-4b51-993d-447134d4a523,0abb191f-699b-4b51-993d-447134d4a523.JPG,excluded,0,,excluded,0,no mask contains the centre pixel,assistant (not mentioned by the author)
+black,2,black__0ccb3fd3-65dd-42bd-8494-3ce0616f5652,0ccb3fd3-65dd-42bd-8494-3ce0616f5652.JPG,usable,0,Perfect.,usable,0,author: kept (Perfect.); flag = assistant's earlier flag (C2),"author (status), assistant (flag)"
+black,3,black__0fa19506-eb8b-4fe0-9a60-27d75ef252fd,0fa19506-eb8b-4fe0-9a60-27d75ef252fd.JPG,usable,0,Captures most of the hold but misses a tiny section.,usable,0,author: kept (Captures most of the hold but misses a tiny section.); flag = assistant's earlier flag (C2),"author (status), assistant (flag)"
+black,4,black__23ae51fe-3a5c-4cf3-a9aa-8beeb4226f97,23ae51fe-3a5c-4cf3-a9aa-8beeb4226f97.JPG,excluded,0,,excluded,0,no mask contains the centre pixel,assistant (not mentioned by the author)
+black,5,black__2ee2a994-b836-4910-a8bb-a5b6fb687603,2ee2a994-b836-4910-a8bb-a5b6fb687603.JPG,excluded,0,,excluded,0,no mask contains the centre pixel,assistant (not mentioned by the author)
+black,6,black__373fd372-a24c-4937-bef3-568225d0d5f8,373fd372-a24c-4937-bef3-568225d0d5f8.JPG,usable,1,Captures the hold but includes some of the wall above it.,usable,1,author: kept (Captures the hold but includes some of the wall above it.); flag = assistant's earlier flag (C2),"author (status), assistant (flag)"
+black,7,black__b803f6ed-df1f-4fc0-8c0f-4105e086a5a4,b803f6ed-df1f-4fc0-8c0f-4105e086a5a4.JPG,excluded,0,,excluded,0,no mask contains the centre pixel,assistant (not mentioned by the author)
+black,8,black__c3b3aa61-d740-494c-8ac0-f9bb4cc14e7d,c3b3aa61-d740-494c-8ac0-f9bb4cc14e7d.JPG,usable,0,Perfect.,usable,0,author: kept (Perfect.); flag = assistant's earlier flag (C2),"author (status), assistant (flag)"
+black,9,black__c482d951-efbc-4ecf-95fd-23bf6532dcd4,c482d951-efbc-4ecf-95fd-23bf6532dcd4.JPG,usable,0,"Near perfect, but misses a tiny section of the hold.",usable,0,"author: kept (Near perfect, but misses a tiny section of the hold.); flag = assistant's earlier flag (C2)","author (status), assistant (flag)"
+black,10,black__cc55c76e-d067-4b71-9fe0-d95bb89cd7eb,cc55c76e-d067-4b71-9fe0-d95bb89cd7eb.JPG,usable,0,Perfect.,usable,0,author: kept (Perfect.); flag = assistant's earlier flag (C2),"author (status), assistant (flag)"
+black,11,black__d2d57ac9-b2c3-42b3-a5e3-b1d38850876d,d2d57ac9-b2c3-42b3-a5e3-b1d38850876d.JPG,usable,1,"Good, but includes some of the surrounding hold.",usable,1,"author: kept (Good, but includes some of the surrounding hold.); flag = assistant's earlier flag (C2)","author (status), assistant (flag)"
+black,12,black__d5bbec1d-251b-4128-84f6-b80c0246ceb1,d5bbec1d-251b-4128-84f6-b80c0246ceb1.JPG,usable,0,"Perfect, but misses a tiny section.",usable,0,"author: kept (Perfect, but misses a tiny section.); flag = assistant's earlier flag (C2)","author (status), assistant (flag)"
+black,13,black__fb30d78e-ea10-4a06-8a1c-358cccb959cc,fb30d78e-ea10-4a06-8a1c-358cccb959cc.JPG,usable,1,Includes a small section of the wall.,usable,1,author: kept (Includes a small section of the wall.); flag = assistant's earlier flag (C2),"author (status), assistant (flag)"
+blue,1,blue__IMG_3482,IMG_3482.HEIC,usable,0,Perfect.,usable,0,author: kept (Perfect.); flag = assistant's earlier flag (C2),"author (status), assistant (flag)"
+blue,2,blue__IMG_3489,IMG_3489.HEIC,usable,0,Perfect.,usable,0,author: kept (Perfect.); flag = assistant's earlier flag (C2),"author (status), assistant (flag)"
+blue,3,blue__IMG_3491,IMG_3491.HEIC,usable,0,Perfect.,usable,0,author: kept (Perfect.); flag = assistant's earlier flag (C2),"author (status), assistant (flag)"
+blue,4,blue__IMG_3492,IMG_3492.HEIC,excluded,0,,excluded,0,no mask contains the centre pixel,assistant (not mentioned by the author)
+blue,5,blue__IMG_3494,IMG_3494.HEIC,usable,0,Perfect.,usable,0,author: kept (Perfect.); flag = assistant's earlier flag (C2),"author (status), assistant (flag)"
+blue,6,blue__IMG_3495,IMG_3495.HEIC,usable,0,Perfect.,usable,0,author: kept (Perfect.); flag = assistant's earlier flag (C2),"author (status), assistant (flag)"
+blue,7,blue__IMG_3497,IMG_3497.HEIC,excluded,0,,excluded,0,no mask contains the centre pixel,assistant (not mentioned by the author)
+blue,8,blue__IMG_3502,IMG_3502.HEIC,excluded,0,,excluded,0,no mask contains the centre pixel,assistant (not mentioned by the author)
+blue,9,blue__IMG_3503,IMG_3503.HEIC,usable,1,Perfect.,usable,1,author: kept (Perfect.); flag = assistant's earlier flag (C2),"author (status), assistant (flag)"
+blue,10,blue__IMG_3505,IMG_3505.HEIC,usable,0,Perfect.,usable,0,author: kept (Perfect.); flag = assistant's earlier flag (C2),"author (status), assistant (flag)"
+blue,11,blue__IMG_3506,IMG_3506.HEIC,usable,0,Perfect.,usable,0,author: kept (Perfect.); flag = assistant's earlier flag (C2),"author (status), assistant (flag)"
+green,1,green__IMG_3529,IMG_3529.HEIC,usable,0,All usable images: Perfect.,usable,0,author: kept (All usable images: Perfect.); flag = assistant's earlier flag (C2),"author (status), assistant (flag)"
+green,2,green__IMG_3530,IMG_3530.HEIC,usable,0,All usable images: Perfect.,usable,0,author: kept (All usable images: Perfect.); flag = assistant's earlier flag (C2),"author (status), assistant (flag)"
+green,3,green__IMG_3531,IMG_3531.HEIC,usable,0,All usable images: Perfect.,usable,0,author: kept (All usable images: Perfect.); flag = assistant's earlier flag (C2),"author (status), assistant (flag)"
+green,4,green__IMG_3533,IMG_3533.HEIC,excluded,0,,excluded,0,no mask contains the centre pixel,assistant (not mentioned by the author)
+green,5,green__IMG_3535,IMG_3535.HEIC,usable,0,All usable images: Perfect.,usable,0,author: kept (All usable images: Perfect.); flag = assistant's earlier flag (C2),"author (status), assistant (flag)"
+green,6,green__IMG_3536,IMG_3536.HEIC,usable,0,All usable images: Perfect.,usable,0,author: kept (All usable images: Perfect.); flag = assistant's earlier flag (C2),"author (status), assistant (flag)"
+green,7,green__IMG_3540,IMG_3540.HEIC,usable,0,All usable images: Perfect.,usable,0,author: kept (All usable images: Perfect.); flag = assistant's earlier flag (C2),"author (status), assistant (flag)"
+green,8,green__IMG_3541,IMG_3541.HEIC,usable,0,All usable images: Perfect.,usable,0,author: kept (All usable images: Perfect.); flag = assistant's earlier flag (C2),"author (status), assistant (flag)"
+green,9,green__IMG_3542,IMG_3542.HEIC,usable,0,All usable images: Perfect.,usable,0,author: kept (All usable images: Perfect.); flag = assistant's earlier flag (C2),"author (status), assistant (flag)"
+green,10,green__IMG_3543,IMG_3543.HEIC,usable,0,All usable images: Perfect.,usable,0,author: kept (All usable images: Perfect.); flag = assistant's earlier flag (C2),"author (status), assistant (flag)"
+green,11,green__IMG_3544,IMG_3544.HEIC,excluded,0,,excluded,0,no mask contains the centre pixel,assistant (not mentioned by the author)
+green,12,green__IMG_3545,IMG_3545.HEIC,usable,0,All usable images: Perfect.,usable,0,author: kept (All usable images: Perfect.); flag = assistant's earlier flag (C2),"author (status), assistant (flag)"
+green,13,green__IMG_3546,IMG_3546.HEIC,usable,0,All usable images: Perfect.,usable,0,author: kept (All usable images: Perfect.); flag = assistant's earlier flag (C2),"author (status), assistant (flag)"
+green,14,green__IMG_3550,IMG_3550.HEIC,usable,0,All usable images: Perfect.,usable,0,author: kept (All usable images: Perfect.); flag = assistant's earlier flag (C2),"author (status), assistant (flag)"
+orange,1,orange__IMG_3599,IMG_3599.HEIC,usable,0,,usable,0,not mentioned by the author: assistant's earlier mark kept,assistant (not mentioned by the author)
+orange,2,orange__IMG_3601,IMG_3601.HEIC,excluded,0,,excluded,0,no mask contains the centre pixel,assistant (not mentioned by the author)
+orange,3,orange__IMG_3602,IMG_3602.HEIC,usable,0,,usable,0,not mentioned by the author: assistant's earlier mark kept,assistant (not mentioned by the author)
+orange,4,orange__IMG_3603,IMG_3603.HEIC,usable,1,"Good, but misses a tiny section of the hold and includes a small section of another hold.",usable,1,"author: kept (Good, but misses a tiny section of the hold and includes a small secti); flag = assistant's earlier flag (C2)","author (status), assistant (flag)"
+orange,5,orange__IMG_3604,IMG_3604.HEIC,usable,0,Perfect.,usable,0,author: kept (Perfect.); flag = assistant's earlier flag (C2),"author (status), assistant (flag)"
+orange,6,orange__IMG_3605,IMG_3605.HEIC,excluded,0,,excluded,0,no mask contains the centre pixel,assistant (not mentioned by the author)
+orange,7,orange__IMG_3606,IMG_3606.HEIC,usable,0,Perfect.,usable,0,author: kept (Perfect.); flag = assistant's earlier flag (C2),"author (status), assistant (flag)"
+orange,8,orange__IMG_3608,IMG_3608.HEIC,excluded,0,,excluded,0,no mask contains the centre pixel,assistant (not mentioned by the author)
+orange,9,orange__IMG_3609,IMG_3609.HEIC,usable,1,Captures the hold but has numerous squiggly lines and includes quite a bit of the wall.,usable,1,author: kept (Captures the hold but has numerous squiggly lines and includes quite a); flag = assistant's earlier flag (C2),"author (status), assistant (flag)"
+orange,10,orange__IMG_3610,IMG_3610.HEIC,usable,0,Perfect.,usable,0,author: kept (Perfect.); flag = assistant's earlier flag (C2),"author (status), assistant (flag)"
+orange,11,orange__IMG_3614,IMG_3614.HEIC,usable,0,Perfect.,usable,0,author: kept (Perfect.); flag = assistant's earlier flag (C2),"author (status), assistant (flag)"
+orange,12,orange__IMG_3615,IMG_3615.HEIC,usable,1,"Good, but misses a tiny section of the hold.",usable,1,"author: kept (Good, but misses a tiny section of the hold.); flag = assistant's earlier flag (C2)","author (status), assistant (flag)"
+pink,1,pink__IMG_3638,IMG_3638.HEIC,usable,1,Good.,usable,1,author: kept (Good.); flag = assistant's earlier flag (C2),"author (status), assistant (flag)"
+pink,2,pink__IMG_3639,IMG_3639.HEIC,usable,1,"Same photo as Image 1, but includes a small section of the neighbouring pink hold. This is acceptable.",usable,1,"author: kept (Same photo as Image 1, but includes a small section of the neighbourin); flag = assistant's earlier flag (C2)","author (status), assistant (flag)"
+pink,3,pink__IMG_3640,IMG_3640.HEIC,usable,0,Perfect.,usable,0,author: kept (Perfect.); flag = assistant's earlier flag (C2),"author (status), assistant (flag)"
+pink,4,pink__IMG_3641,IMG_3641.HEIC,excluded,0,,excluded,0,no mask contains the centre pixel,assistant (not mentioned by the author)
+pink,5,pink__IMG_3643,IMG_3643.HEIC,usable,0,Perfect.,usable,0,author: kept (Perfect.); flag = assistant's earlier flag (C2),"author (status), assistant (flag)"
+pink,6,pink__IMG_3644,IMG_3644.HEIC,usable,0,"Usable, but misses a small section of the hold.",usable,0,"author: kept (Usable, but misses a small section of the hold.); flag = assistant's earlier flag (C2)","author (status), assistant (flag)"
+pink,7,pink__IMG_3645,IMG_3645.HEIC,usable,0,Perfect.,usable,0,author: kept (Perfect.); flag = assistant's earlier flag (C2),"author (status), assistant (flag)"
+pink,8,pink__IMG_3650,IMG_3650.HEIC,usable,0,Perfect.,usable,0,author: kept (Perfect.); flag = assistant's earlier flag (C2),"author (status), assistant (flag)"
+pink,9,pink__IMG_3651,IMG_3651.HEIC,usable,1,"Near perfect, but misses a tiny section of the hold.",usable,1,"author: kept (Near perfect, but misses a tiny section of the hold.); flag = assistant's earlier flag (C2)","author (status), assistant (flag)"
+pink,10,pink__IMG_3652,IMG_3652.HEIC,usable,0,"Near perfect, but misses a tiny section of the hold.",usable,0,"author: kept (Near perfect, but misses a tiny section of the hold.); flag = assistant's earlier flag (C2)","author (status), assistant (flag)"
+pink,11,pink__IMG_3653,IMG_3653.HEIC,excluded,0,,excluded,0,no mask contains the centre pixel,assistant (not mentioned by the author)
+pink,12,pink__IMG_3656,IMG_3656.HEIC,usable,0,Perfect.,usable,0,author: kept (Perfect.); flag = assistant's earlier flag (C2),"author (status), assistant (flag)"
+pink,13,pink__IMG_3657,IMG_3657.HEIC,excluded,0,,excluded,0,no mask contains the centre pixel,assistant (not mentioned by the author)
+pink,14,pink__IMG_3658,IMG_3658.HEIC,usable,1,Misses a small section of the hold and includes part of a surrounding hold.,usable,1,author: kept (Misses a small section of the hold and includes part of a surrounding ); flag = assistant's earlier flag (C2),"author (status), assistant (flag)"
+pink,15,pink__IMG_3660,IMG_3660.HEIC,usable,1,Includes a small section of the wall.,usable,1,author: kept (Includes a small section of the wall.); flag = assistant's earlier flag (C2),"author (status), assistant (flag)"
+pink,16,pink__IMG_3661,IMG_3661.HEIC,usable,1,Includes a small section of the wall.,usable,1,author: kept (Includes a small section of the wall.); flag = assistant's earlier flag (C2),"author (status), assistant (flag)"
+purple,1,purple__IMG_3553,IMG_3553.HEIC,usable,0,Perfect.,usable,0,author: kept (Perfect.); flag = assistant's earlier flag (C2),"author (status), assistant (flag)"
+purple,2,purple__IMG_3556,IMG_3556.HEIC,excluded,0,,excluded,0,no mask contains the centre pixel,assistant (not mentioned by the author)
+purple,3,purple__IMG_3558,IMG_3558.HEIC,usable,0,Perfect.,usable,0,author: kept (Perfect.); flag = assistant's earlier flag (C2),"author (status), assistant (flag)"
+purple,4,purple__IMG_3559,IMG_3559.HEIC,usable,0,Perfect.,usable,0,author: kept (Perfect.); flag = assistant's earlier flag (C2),"author (status), assistant (flag)"
+purple,5,purple__IMG_3561,IMG_3561.HEIC,usable,0,Perfect.,usable,0,author: kept (Perfect.); flag = assistant's earlier flag (C2),"author (status), assistant (flag)"
+purple,6,purple__IMG_3562,IMG_3562.HEIC,excluded,0,,excluded,0,no mask contains the centre pixel,assistant (not mentioned by the author)
+purple,7,purple__IMG_3564,IMG_3564.HEIC,usable,0,Perfect.,usable,0,author: kept (Perfect.); flag = assistant's earlier flag (C2),"author (status), assistant (flag)"
+purple,8,purple__IMG_3565,IMG_3565.HEIC,usable,0,Perfect.,usable,0,author: kept (Perfect.); flag = assistant's earlier flag (C2),"author (status), assistant (flag)"
+purple,9,purple__IMG_3566,IMG_3566.HEIC,excluded,0,,excluded,0,no mask contains the centre pixel,assistant (not mentioned by the author)
+purple,10,purple__IMG_3567,IMG_3567.HEIC,excluded,0,Excluded.,excluded,0,"author: Excluded; assistant: mask not on the target: volume mask covers the wall around the purple hold, not the hold",author and assistant agree
+purple,11,purple__IMG_3568,IMG_3568.HEIC,usable,1,"Usable, but misses some of the hold and includes a small section of the wall.",usable,1,"author: kept (Usable, but misses some of the hold and includes a small section of th); flag = assistant's earlier flag (C2)","author (status), assistant (flag)"
+purple,12,purple__IMG_3570,IMG_3570.HEIC,excluded,0,Excluded.,excluded,0,author: Excluded; assistant: mask not on the target: mask is mostly the dark grey volume below the purple volume,author and assistant agree
+purple,13,purple__IMG_3571,IMG_3571.HEIC,excluded,0,Excluded.,excluded,0,"author: Excluded; assistant: mask not on the target: volume mask covers wall, grey volume and a yellow hold around the purple hold",author and assistant agree
+purple,14,purple__IMG_3572,IMG_3572.HEIC,excluded,0,Excluded.,excluded,0,author: Excluded; assistant: no mask contains the centre pixel,author and assistant agree
+red,1,red__IMG_3574,IMG_3574.HEIC,excluded,0,,excluded,0,no mask contains the centre pixel,assistant (not mentioned by the author)
+red,2,red__IMG_3575,IMG_3575.HEIC,usable,0,Perfect.,usable,0,author: kept (Perfect.); flag = assistant's earlier flag (C2),"author (status), assistant (flag)"
+red,3,red__IMG_3576,IMG_3576.HEIC,usable,0,Perfect.,usable,0,author: kept (Perfect.); flag = assistant's earlier flag (C2),"author (status), assistant (flag)"
+red,4,red__IMG_3577,IMG_3577.HEIC,usable,1,Perfect.,usable,1,author: kept (Perfect.); flag = assistant's earlier flag (C2),"author (status), assistant (flag)"
+red,5,red__IMG_3580,IMG_3580.HEIC,usable,0,Perfect.,usable,0,author: kept (Perfect.); flag = assistant's earlier flag (C2),"author (status), assistant (flag)"
+red,6,red__IMG_3584,IMG_3584.HEIC,usable,1,"Perfect, but captures a tiny section of the wall.",usable,1,"author: kept (Perfect, but captures a tiny section of the wall.); flag = assistant's earlier flag (C2)","author (status), assistant (flag)"
+red,7,red__IMG_3586,IMG_3586.HEIC,excluded,0,"Good, but misses part of the hold and captures some of the surrounding hold.",excluded,0,"CONFLICT, kept excluded (C3): author describes a sample (Good, but misses part of the hold and captures some of the s), assistant: mask not on the target: smallest mask at the centre is a small object mounted on the red volume, not the volume photographed",assistant (conflicts with the author's remark)
+red,8,red__IMG_3587,IMG_3587.HEIC,usable,1,,usable,1,not mentioned by the author: assistant's earlier mark kept,assistant (not mentioned by the author)
+red,9,red__IMG_3588,IMG_3588.HEIC,usable,1,Only captures a small section (approximately half) of the hold.,usable,1,author: partial capture (Only captures a small section (approximately half) of the hold.); usable and flagged (rule 3),author
+red,10,red__IMG_3589,IMG_3589.HEIC,usable,1,Perfect.,usable,1,author: kept (Perfect.); flag = assistant's earlier flag (C2),"author (status), assistant (flag)"
+red,11,red__IMG_3593,IMG_3593.HEIC,usable,1,Perfect.,usable,1,author: kept (Perfect.); flag = assistant's earlier flag (C2),"author (status), assistant (flag)"
+red,12,red__IMG_3594,IMG_3594.HEIC,excluded,0,,excluded,0,no mask contains the centre pixel,assistant (not mentioned by the author)
+red,13,red__IMG_3595,IMG_3595.HEIC,usable,0,Perfect.,usable,0,author: kept (Perfect.); flag = assistant's earlier flag (C2),"author (status), assistant (flag)"
+white,1,white__IMG_3509,IMG_3509.HEIC,usable,1,Near perfect.,usable,1,author: kept (Near perfect.); flag = assistant's earlier flag (C2),"author (status), assistant (flag)"
+white,2,white__IMG_3510,IMG_3510.HEIC,usable,1,"Misses quite a lot of the hold, capturing approximately half.",usable,1,"author: partial capture (Misses quite a lot of the hold, capturing approximately half.); usable and flagged (rule 3)",author
+white,3,white__IMG_3511,IMG_3511.HEIC,excluded,0,,excluded,0,no mask contains the centre pixel,assistant (not mentioned by the author)
+white,4,white__IMG_3512,IMG_3512.HEIC,usable,0,Only captures approximately half of the hold.,usable,1,author: partial capture (Only captures approximately half of the hold.); usable and flagged (rule 3),author
+white,5,white__IMG_3514,IMG_3514.HEIC,usable,1,Almost perfect.,usable,1,author: kept (Almost perfect.); flag = assistant's earlier flag (C2),"author (status), assistant (flag)"
+white,6,white__IMG_3516,IMG_3516.HEIC,excluded,0,,excluded,0,"mask not on the target: volume mask covers most of the wall, not the white hold",assistant (not mentioned by the author)
+white,7,white__IMG_3518,IMG_3518.HEIC,excluded,0,,excluded,0,no mask contains the centre pixel,assistant (not mentioned by the author)
+white,8,white__IMG_3520,IMG_3520.HEIC,usable,0,"Near perfect, but misses a tiny section.",usable,0,"author: kept (Near perfect, but misses a tiny section.); flag = assistant's earlier flag (C2)","author (status), assistant (flag)"
+white,9,white__IMG_3521,IMG_3521.HEIC,usable,0,Misses a tiny section of the hold.,usable,0,author: kept (Misses a tiny section of the hold.); flag = assistant's earlier flag (C2),"author (status), assistant (flag)"
+white,10,white__IMG_3524,IMG_3524.HEIC,excluded,0,,excluded,0,no mask contains the centre pixel,assistant (not mentioned by the author)
+white,11,white__IMG_3525,IMG_3525.HEIC,usable,0,Misses a tiny section of the hold but still captures most of it.,usable,0,author: kept (Misses a tiny section of the hold but still captures most of it.); flag = assistant's earlier flag (C2),"author (status), assistant (flag)"
+white,12,white__IMG_3526,IMG_3526.HEIC,usable,1,Misses a tiny section of the hold but still captures most of it.,usable,1,author: kept (Misses a tiny section of the hold but still captures most of it.); flag = assistant's earlier flag (C2),"author (status), assistant (flag)"
+white,13,white__IMG_3527,IMG_3527.HEIC,usable,0,Near perfect.,usable,0,author: kept (Near perfect.); flag = assistant's earlier flag (C2),"author (status), assistant (flag)"
+white,14,white__IMG_3528,IMG_3528.HEIC,usable,0,Perfect.,usable,0,author: kept (Perfect.); flag = assistant's earlier flag (C2),"author (status), assistant (flag)"
+yellow,1,yellow__IMG_3616,IMG_3616.HEIC,excluded,0,,excluded,0,no mask contains the centre pixel,assistant (not mentioned by the author)
+yellow,2,yellow__IMG_3617,IMG_3617.HEIC,usable,0,Captures most of the hold but misses a tiny section.,usable,0,author: kept (Captures most of the hold but misses a tiny section.); flag = assistant's earlier flag (C2),"author (status), assistant (flag)"
+yellow,3,yellow__IMG_3618,IMG_3618.HEIC,excluded,0,,excluded,0,no mask contains the centre pixel,assistant (not mentioned by the author)
+yellow,4,yellow__IMG_3621,IMG_3621.HEIC,excluded,0,,excluded,0,mask not on the target: volume mask covers wall and grey volume around the yellow hold,assistant (not mentioned by the author)
+yellow,5,yellow__IMG_3625,IMG_3625.HEIC,usable,0,Perfect.,usable,0,author: kept (Perfect.); flag = assistant's earlier flag (C2),"author (status), assistant (flag)"
+yellow,6,yellow__IMG_3627,IMG_3627.HEIC,usable,0,Perfect.,usable,0,author: kept (Perfect.); flag = assistant's earlier flag (C2),"author (status), assistant (flag)"
+yellow,7,yellow__IMG_3629,IMG_3629.HEIC,usable,1,"Captures a small section of the hold. However, the image contains three different yellow holds, so this is understandable.",usable,1,"author: partial capture (Captures a small section of the hold. However, the image contains thre); usable and flagged (rule 3)",author
+yellow,8,yellow__IMG_3630,IMG_3630.HEIC,usable,0,Near perfect.,usable,0,author: kept (Near perfect.); flag = assistant's earlier flag (C2),"author (status), assistant (flag)"
+yellow,9,yellow__IMG_3631,IMG_3631.HEIC,usable,1,Perfect.,usable,1,author: kept (Perfect.); flag = assistant's earlier flag (C2),"author (status), assistant (flag)"
+yellow,10,yellow__IMG_3632,IMG_3632.HEIC,excluded,0,,excluded,0,no mask contains the centre pixel,assistant (not mentioned by the author)
+yellow,11,yellow__IMG_3634,IMG_3634.HEIC,excluded,0,,excluded,0,no mask contains the centre pixel,assistant (not mentioned by the author)
+yellow,12,yellow__IMG_3635,IMG_3635.HEIC,excluded,0,,excluded,0,no mask contains the centre pixel,assistant (not mentioned by the author)
+yellow,13,yellow__IMG_3636,IMG_3636.HEIC,excluded,0,,excluded,0,mask not on the target: volume mask covers the grey volume around the yellow hold,assistant (not mentioned by the author)

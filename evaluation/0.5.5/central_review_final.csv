@@ -1,0 +1,121 @@
+photo_id,folder,target_check,status,exclusion_reason,flag_mixed,flag_reason,notes,provenance,author_remark,whose_mark
+black__0abb191f-699b-4b51-993d-447134d4a523,black,n/a,excluded,no mask contains the centre pixel,0,,,"different camera, originals not available (re-exported JPG)",,assistant (not mentioned by the author)
+black__0ccb3fd3-65dd-42bd-8494-3ce0616f5652,black,on_target,usable,,0,,glossy; glare,"different camera, originals not available (re-exported JPG)",Perfect.,"author (status), assistant (flag)"
+black__0fa19506-eb8b-4fe0-9a60-27d75ef252fd,black,on_target,usable,,0,,,"different camera, originals not available (re-exported JPG)",Captures most of the hold but misses a tiny section.,"author (status), assistant (flag)"
+black__23ae51fe-3a5c-4cf3-a9aa-8beeb4226f97,black,n/a,excluded,no mask contains the centre pixel,0,,,"different camera, originals not available (re-exported JPG)",,assistant (not mentioned by the author)
+black__2ee2a994-b836-4910-a8bb-a5b6fb687603,black,n/a,excluded,no mask contains the centre pixel,0,,,"different camera, originals not available (re-exported JPG)",,assistant (not mentioned by the author)
+black__373fd372-a24c-4937-bef3-568225d0d5f8,black,on_target,usable,,1,large rectangular spur over the wall at upper left,chalk,"different camera, originals not available (re-exported JPG)",Captures the hold but includes some of the wall above it.,"author (status), assistant (flag)"
+black__b803f6ed-df1f-4fc0-8c0f-4105e086a5a4,black,n/a,excluded,no mask contains the centre pixel,0,,,"different camera, originals not available (re-exported JPG)",,assistant (not mentioned by the author)
+black__c3b3aa61-d740-494c-8ac0-f9bb4cc14e7d,black,on_target,usable,,0,,glossy; glare,"different camera, originals not available (re-exported JPG)",Perfect.,"author (status), assistant (flag)"
+black__c482d951-efbc-4ecf-95fd-23bf6532dcd4,black,on_target,usable,,0,,,"different camera, originals not available (re-exported JPG)","Near perfect, but misses a tiny section of the hold.","author (status), assistant (flag)"
+black__cc55c76e-d067-4b71-9fe0-d95bb89cd7eb,black,on_target,usable,,0,,,"different camera, originals not available (re-exported JPG)",Perfect.,"author (status), assistant (flag)"
+black__d2d57ac9-b2c3-42b3-a5e3-b1d38850876d,black,on_target,usable,,1,strip along the left edge and spurs over the wall,"heavy chalk, hold looks grey","different camera, originals not available (re-exported JPG)","Good, but includes some of the surrounding hold.","author (status), assistant (flag)"
+black__d5bbec1d-251b-4128-84f6-b80c0246ceb1,black,on_target,usable,,0,,,"different camera, originals not available (re-exported JPG)","Perfect, but misses a tiny section.","author (status), assistant (flag)"
+black__fb30d78e-ea10-4a06-8a1c-358cccb959cc,black,on_target,usable,,1,spur over the wall and blue strip at left,,"different camera, originals not available (re-exported JPG)",Includes a small section of the wall.,"author (status), assistant (flag)"
+blue__IMG_3482,blue,on_target,usable,,0,,chalk on the upper part,camera original,Perfect.,"author (status), assistant (flag)"
+blue__IMG_3489,blue,on_target,usable,,0,,,camera original,Perfect.,"author (status), assistant (flag)"
+blue__IMG_3491,blue,on_target,usable,,0,,,camera original,Perfect.,"author (status), assistant (flag)"
+blue__IMG_3492,blue,n/a,excluded,no mask contains the centre pixel,0,,,camera original,,assistant (not mentioned by the author)
+blue__IMG_3494,blue,on_target,usable,,0,,,camera original,Perfect.,"author (status), assistant (flag)"
+blue__IMG_3495,blue,on_target,usable,,0,,hold on a blue strip; strip not in sample by eye,camera original,Perfect.,"author (status), assistant (flag)"
+blue__IMG_3497,blue,n/a,excluded,no mask contains the centre pixel,0,,,camera original,,assistant (not mentioned by the author)
+blue__IMG_3502,blue,n/a,excluded,no mask contains the centre pixel,0,,,camera original,,assistant (not mentioned by the author)
+blue__IMG_3503,blue,on_target,usable,,1,hole through the hold shows wall/shadow inside the sample,,camera original,Perfect.,"author (status), assistant (flag)"
+blue__IMG_3505,blue,on_target,usable,,0,,heavy chalk,camera original,Perfect.,"author (status), assistant (flag)"
+blue__IMG_3506,blue,on_target,usable,,0,,,camera original,Perfect.,"author (status), assistant (flag)"
+green__IMG_3529,green,on_target,usable,,0,,,camera original,,"author (status), assistant (flag)"
+green__IMG_3530,green,on_target,usable,,0,,,camera original,,"author (status), assistant (flag)"
+green__IMG_3531,green,on_target,usable,,0,,,camera original,,"author (status), assistant (flag)"
+green__IMG_3533,green,n/a,excluded,no mask contains the centre pixel,0,,,camera original,,assistant (not mentioned by the author)
+green__IMG_3535,green,on_target,usable,,0,,,camera original,,"author (status), assistant (flag)"
+green__IMG_3536,green,on_target,usable,,0,,,camera original,,"author (status), assistant (flag)"
+green__IMG_3540,green,on_target,usable,,0,,,camera original,,"author (status), assistant (flag)"
+green__IMG_3541,green,on_target,usable,,0,,,camera original,,"author (status), assistant (flag)"
+green__IMG_3542,green,on_target,usable,,0,,,camera original,,"author (status), assistant (flag)"
+green__IMG_3543,green,on_target,usable,,0,,,camera original,,"author (status), assistant (flag)"
+green__IMG_3544,green,n/a,excluded,no mask contains the centre pixel,0,,,camera original,,assistant (not mentioned by the author)
+green__IMG_3545,green,on_target,usable,,0,,,camera original,,"author (status), assistant (flag)"
+green__IMG_3546,green,on_target,usable,,0,,,camera original,,"author (status), assistant (flag)"
+green__IMG_3550,green,on_target,usable,,0,,,camera original,,"author (status), assistant (flag)"
+orange__IMG_3599,orange,on_target,usable,,0,,"three orange holds; the centre falls on the lower one, which is sampled",camera original,,assistant (not mentioned by the author)
+orange__IMG_3601,orange,n/a,excluded,no mask contains the centre pixel,0,,,camera original,,assistant (not mentioned by the author)
+orange__IMG_3602,orange,on_target,usable,,0,,,camera original,,assistant (not mentioned by the author)
+orange__IMG_3603,orange,on_target,usable,,1,mask spurs into the neighbouring orange hold and wall (lower left),chalk,camera original,"Good, but misses a tiny section of the hold and includes a small section of another hold.","author (status), assistant (flag)"
+orange__IMG_3604,orange,on_target,usable,,0,,,camera original,Perfect.,"author (status), assistant (flag)"
+orange__IMG_3605,orange,n/a,excluded,no mask contains the centre pixel,0,,,camera original,,assistant (not mentioned by the author)
+orange__IMG_3606,orange,on_target,usable,,0,,,camera original,Perfect.,"author (status), assistant (flag)"
+orange__IMG_3608,orange,n/a,excluded,no mask contains the centre pixel,0,,,camera original,,assistant (not mentioned by the author)
+orange__IMG_3609,orange,on_target,usable,,1,mask spurs into the blue/black strip below,chalk,camera original,Captures the hold but has numerous squiggly lines and includes quite a bit of the wall.,"author (status), assistant (flag)"
+orange__IMG_3610,orange,on_target,usable,,0,,chalk,camera original,Perfect.,"author (status), assistant (flag)"
+orange__IMG_3614,orange,on_target,usable,,0,,,camera original,Perfect.,"author (status), assistant (flag)"
+orange__IMG_3615,orange,on_target,usable,,1,mask spurs to the right towards the red hold,,camera original,"Good, but misses a tiny section of the hold.","author (status), assistant (flag)"
+pink__IMG_3638,pink,on_target,usable,,1,pink hold mounted on the pink volume is inside the sample,,camera original,Good.,"author (status), assistant (flag)"
+pink__IMG_3639,pink,on_target,usable,,1,mounted pink holds inside the sample; spur to lower right,,camera original,"Same photo as Image 1, but includes a small section of the neighbouring pink hold. This is acceptable.","author (status), assistant (flag)"
+pink__IMG_3640,pink,on_target,usable,,0,,,camera original,Perfect.,"author (status), assistant (flag)"
+pink__IMG_3641,pink,n/a,excluded,no mask contains the centre pixel,0,,,camera original,,assistant (not mentioned by the author)
+pink__IMG_3643,pink,on_target,usable,,0,,dark grime at top,camera original,Perfect.,"author (status), assistant (flag)"
+pink__IMG_3644,pink,on_target,usable,,0,,chalk and grime,camera original,"Usable, but misses a small section of the hold.","author (status), assistant (flag)"
+pink__IMG_3645,pink,on_target,usable,,0,,,camera original,Perfect.,"author (status), assistant (flag)"
+pink__IMG_3650,pink,on_target,usable,,0,,,camera original,Perfect.,"author (status), assistant (flag)"
+pink__IMG_3651,pink,on_target,usable,,1,sample wraps part of the white hold at right,,camera original,"Near perfect, but misses a tiny section of the hold.","author (status), assistant (flag)"
+pink__IMG_3652,pink,on_target,usable,,0,,,camera original,"Near perfect, but misses a tiny section of the hold.","author (status), assistant (flag)"
+pink__IMG_3653,pink,n/a,excluded,no mask contains the centre pixel,0,,,camera original,,assistant (not mentioned by the author)
+pink__IMG_3656,pink,on_target,usable,,0,,,camera original,Perfect.,"author (status), assistant (flag)"
+pink__IMG_3657,pink,n/a,excluded,no mask contains the centre pixel,0,,,camera original,,assistant (not mentioned by the author)
+pink__IMG_3658,pink,on_target,usable,,1,sample includes fragments of the second pink hold and wall,chalk,camera original,Misses a small section of the hold and includes part of a surrounding hold.,"author (status), assistant (flag)"
+pink__IMG_3660,pink,on_target,usable,,1,"spurs into wall, grey volume and the pink hold at top right",heavy chalk,camera original,Includes a small section of the wall.,"author (status), assistant (flag)"
+pink__IMG_3661,pink,on_target,usable,,1,spurs into wall at left edge,heavy chalk,camera original,Includes a small section of the wall.,"author (status), assistant (flag)"
+purple__IMG_3553,purple,on_target,usable,,0,,,camera original,Perfect.,"author (status), assistant (flag)"
+purple__IMG_3556,purple,n/a,excluded,no mask contains the centre pixel,0,,,camera original,,assistant (not mentioned by the author)
+purple__IMG_3558,purple,on_target,usable,,0,,,camera original,Perfect.,"author (status), assistant (flag)"
+purple__IMG_3559,purple,on_target,usable,,0,,,camera original,Perfect.,"author (status), assistant (flag)"
+purple__IMG_3561,purple,on_target,usable,,0,,,camera original,Perfect.,"author (status), assistant (flag)"
+purple__IMG_3562,purple,n/a,excluded,no mask contains the centre pixel,0,,,camera original,,assistant (not mentioned by the author)
+purple__IMG_3564,purple,on_target,usable,,0,,,camera original,Perfect.,"author (status), assistant (flag)"
+purple__IMG_3565,purple,on_target,usable,,0,,one face in shadow,camera original,Perfect.,"author (status), assistant (flag)"
+purple__IMG_3566,purple,n/a,excluded,no mask contains the centre pixel,0,,,camera original,,assistant (not mentioned by the author)
+purple__IMG_3567,purple,not_on_target,excluded,"author: Excluded; assistant: mask not on the target: volume mask covers the wall around the purple hold, not the hold",0,,,camera original,Excluded.,author and assistant agree
+purple__IMG_3568,purple,on_target,usable,,1,spurs into the dark grey volume and wall at right,heavy chalk,camera original,"Usable, but misses some of the hold and includes a small section of the wall.","author (status), assistant (flag)"
+purple__IMG_3570,purple,not_on_target,excluded,author: Excluded; assistant: mask not on the target: mask is mostly the dark grey volume below the purple volume,0,,,camera original,Excluded.,author and assistant agree
+purple__IMG_3571,purple,not_on_target,excluded,"author: Excluded; assistant: mask not on the target: volume mask covers wall, grey volume and a yellow hold around the purple hold",0,,,camera original,Excluded.,author and assistant agree
+purple__IMG_3572,purple,n/a,excluded,author: Excluded; assistant: no mask contains the centre pixel,0,,,camera original,Excluded.,author and assistant agree
+red__IMG_3574,red,n/a,excluded,no mask contains the centre pixel,0,,,camera original,,assistant (not mentioned by the author)
+red__IMG_3575,red,on_target,usable,,0,,"pale, heavy chalk",camera original,Perfect.,"author (status), assistant (flag)"
+red__IMG_3576,red,on_target,usable,,0,,,camera original,Perfect.,"author (status), assistant (flag)"
+red__IMG_3577,red,on_target,usable,,1,a pale mounted patch (other detection) inside the sample,,camera original,Perfect.,"author (status), assistant (flag)"
+red__IMG_3580,red,on_target,usable,,0,,chalk,camera original,Perfect.,"author (status), assistant (flag)"
+red__IMG_3584,red,on_target,usable,,1,spur to the blue hold at left,,camera original,"Perfect, but captures a tiny section of the wall.","author (status), assistant (flag)"
+red__IMG_3586,red,not_on_target,excluded,"CONFLICT, kept excluded (C3): author describes a sample (Good, but misses part of the hold and captures some of the s), assistant: mask not on the target: smallest mask at the centre is a small object mounted on the red volume, not the volume photographed",0,,,camera original,"Good, but misses part of the hold and captures some of the surrounding hold.",assistant (conflicts with the author's remark)
+red__IMG_3587,red,on_target,usable,,1,two mounted red holds inside the sample; spurs at bottom,,camera original,,assistant (not mentioned by the author)
+red__IMG_3588,red,on_target,usable,,1,spurs into wall at lower left,,camera original,Only captures a small section (approximately half) of the hold.,author
+red__IMG_3589,red,on_target,usable,,1,hole through the hold shows white wall inside the sample,,camera original,Perfect.,"author (status), assistant (flag)"
+red__IMG_3593,red,on_target,usable,,1,spurs into wall and the red object at top right,chalk,camera original,Perfect.,"author (status), assistant (flag)"
+red__IMG_3594,red,n/a,excluded,no mask contains the centre pixel,0,,,camera original,,assistant (not mentioned by the author)
+red__IMG_3595,red,on_target,usable,,0,,,camera original,Perfect.,"author (status), assistant (flag)"
+white__IMG_3509,white,on_target,usable,,1,small lobe onto the wall at left,,camera original,Near perfect.,"author (status), assistant (flag)"
+white__IMG_3510,white,on_target,usable,,1,"mask covers only the upper part of the hold, with spurs into the lower part and wall",,camera original,"Misses quite a lot of the hold, capturing approximately half.",author
+white__IMG_3511,white,n/a,excluded,no mask contains the centre pixel,0,,,camera original,,assistant (not mentioned by the author)
+white__IMG_3512,white,on_target,usable,,1,author: partial capture (Only captures approximately half of the hold.); usable and flagged (rule 3),mask covers part of the hold only,camera original,Only captures approximately half of the hold.,author
+white__IMG_3514,white,on_target,usable,,1,spur down to the tag below the hold,,camera original,Almost perfect.,"author (status), assistant (flag)"
+white__IMG_3516,white,not_on_target,excluded,"mask not on the target: volume mask covers most of the wall, not the white hold",0,,,camera original,,assistant (not mentioned by the author)
+white__IMG_3518,white,n/a,excluded,no mask contains the centre pixel,0,,,camera original,,assistant (not mentioned by the author)
+white__IMG_3520,white,on_target,usable,,0,,,camera original,"Near perfect, but misses a tiny section.","author (status), assistant (flag)"
+white__IMG_3521,white,on_target,usable,,0,,mask covers the lower part of the hold only,camera original,Misses a tiny section of the hold.,"author (status), assistant (flag)"
+white__IMG_3524,white,n/a,excluded,no mask contains the centre pixel,0,,,camera original,,assistant (not mentioned by the author)
+white__IMG_3525,white,on_target,usable,,0,,,camera original,Misses a tiny section of the hold but still captures most of it.,"author (status), assistant (flag)"
+white__IMG_3526,white,on_target,usable,,1,sample touches the pink volume edge at lower left,pink colour cast on the white hold from the pink volume,camera original,Misses a tiny section of the hold but still captures most of it.,"author (status), assistant (flag)"
+white__IMG_3527,white,on_target,usable,,0,,,camera original,Near perfect.,"author (status), assistant (flag)"
+white__IMG_3528,white,on_target,usable,,0,,,camera original,Perfect.,"author (status), assistant (flag)"
+yellow__IMG_3616,yellow,n/a,excluded,no mask contains the centre pixel,0,,,camera original,,assistant (not mentioned by the author)
+yellow__IMG_3617,yellow,on_target,usable,,0,,chalk,camera original,Captures most of the hold but misses a tiny section.,"author (status), assistant (flag)"
+yellow__IMG_3618,yellow,n/a,excluded,no mask contains the centre pixel,0,,,camera original,,assistant (not mentioned by the author)
+yellow__IMG_3621,yellow,not_on_target,excluded,mask not on the target: volume mask covers wall and grey volume around the yellow hold,0,,,camera original,,assistant (not mentioned by the author)
+yellow__IMG_3625,yellow,on_target,usable,,0,,heavy chalk,camera original,Perfect.,"author (status), assistant (flag)"
+yellow__IMG_3627,yellow,on_target,usable,,0,,,camera original,Perfect.,"author (status), assistant (flag)"
+yellow__IMG_3629,yellow,on_target,usable,,1,"sample spans the yellow hold, the yellow volume and background between them",,camera original,"Captures a small section of the hold. However, the image contains three different yellow holds, so this is understandable.",author
+yellow__IMG_3630,yellow,on_target,usable,,0,,,camera original,Near perfect.,"author (status), assistant (flag)"
+yellow__IMG_3631,yellow,on_target,usable,,1,sample includes the neighbouring yellow hold at lower right,,camera original,Perfect.,"author (status), assistant (flag)"
+yellow__IMG_3632,yellow,n/a,excluded,no mask contains the centre pixel,0,,,camera original,,assistant (not mentioned by the author)
+yellow__IMG_3634,yellow,n/a,excluded,no mask contains the centre pixel,0,,,camera original,,assistant (not mentioned by the author)
+yellow__IMG_3635,yellow,n/a,excluded,no mask contains the centre pixel,0,,,camera original,,assistant (not mentioned by the author)
+yellow__IMG_3636,yellow,not_on_target,excluded,mask not on the target: volume mask covers the grey volume around the yellow hold,0,,,camera original,,assistant (not mentioned by the author)

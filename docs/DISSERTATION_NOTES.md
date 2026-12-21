@@ -354,6 +354,134 @@ D-025 (the full 14-joint segment-model CoM is not adopted as it stands; the trun
 
 27. 2026-12-21, NumPy 2.2.6 on Python 3.14 silently overwrites a large array operand (author asked for a fix with conditions; `DECISIONS.md` D-038, proposed). (a) **Found** while running `compare_corrections.py` (item 26): impossible IoUs. **Minimal failing example** `tests/test_numpy_temporary_elision.py` (plain NumPy, no data): 3 of 3 checks fail on Python 3.14.7 + NumPy 2.2.6, pass on Python 3.13 + NumPy 2.2.2 and on 3.14.7 + NumPy 2.3.2; no in-place operator, view or `out=`, so not our code. Sources: numpy/numpy#28681 and #28748, python/cpython#133164 (titles, states, dates and PR text read through the GitHub API; discussions not read in full); the fix commit is in NumPy v2.3.0 and later, not in v2.2.6; NumPy release notes not read. (b) **New environment**, separate, old one untouched: Python 3.14.7, one package changed, NumPy 2.3.2 (the first release with the fix and a macOS arm64 wheel for 3.14); `evaluation/env_numpy_fix/requirements.lock.txt`; 381 tests OK there (the old environment fails only the 3 new elision tests). Disk checked first (37 GB free; 32 GB after). (c) **Audit** of every saved result that records NumPy 2.2.6 / Python 3.14.7: not four but ten result folders (0.5.4a, 0.5.5, 2.2b, 2.2c, 3.1, 3.2, 3.3, 5.1a, lock_rule, `validation/box_cache`; 2.2 records no environment: not recorded in the repo). Static scan: 1,137 candidate sites, a superset (`scan_summary.md`). **Re-run** of the current scripts on the same inputs in both environments, in separate git worktrees (`rerun.py`, `compare_runs.py`, `rerun_comparison.md`): 0.5.5 colour statistics (committed masks), central masks, volume proposals, split, corrections, export check; 3.1; 2.2; 2.2b; 2.2c; 3.2; 3.3 hide-and-fill (38,604 trials, about 28 min each) and matched context; 5.1a; and the three saved detector checkpoints re-scored on the 5 own test photos on CPU (no retraining; the committed `test_*.csv` untouched). (d) **Comparison with the committed results** (nothing changed: no status, decision or choice of arm B): of 339 result files, 338 are identical between the two environments; the one difference is a last-bit rounding difference in one gitignored array of 5.1a (`sweep|pad8`, largest 1.8e-15), traced to `np.sum` in NumPy 2.3.2 and **not** to the elision fault (Python 3.13 control agrees with the old environment); the committed 5.1a CSVs and tables are reproduced identically. 311 of 332 result files equal the committed copy; the other 21 (earlier-run folders `validation/output`, `evaluation/*/output_full`) differ identically in both environments, cause not investigated. Re-scored detector metrics: old and new byte-identical; against the CSF scores all 72 box cells are equal and 16 mask cells differ (largest 0.049, mask mAP50-95), cause not identified (platform, or the CSF environment). **Per the author's rule, the 5.1a difference is reported and that item stopped; no result was changed.** (e) **Not re-run:** ViTPose keypoint files and box cache, `lock_rule` sheets, CSF training, earlier ViTPose validation. (f) **Also (author's answers, item 26):** class mapping `Hold` to `hold` and `Volumes` to `volume` confirmed; IMG_3705 is the skipped blurry photo; the "accepted" rule is kept unchanged (changing it after seeing the results would be post hoc); the finding is the overlap of the author's volume outlines with arm B's proposals: median IoU 0.84 for the 20 matched volumes (range 0.61 to 0.96) and 0.94 for the 79 matched holds (range 0.54 to 0.99), from `corrections_pairs.csv`; the calibration set has only 23 volumes in 22 photos, so any volume colour range rests on a small sample.
 
+28. 2026-12-21, step 0.5.5, the author's sheet review applied (`PROTOCOL.md` addendum C; list written and committed before any statistic was re-run). (a) **Author's rules:** the review text (`author_sheet_review.md`, verbatim) is the exclusion list; a photo marked wrong is excluded, one marked perfect is kept, a photo not mentioned keeps the assistant's earlier mark; "usable, but only about half the hold" is usable and flagged (kept in "all usable", dropped from "flagged removed"). (b) **Assistant's interpretations where the rules are silent** (not literature-based; author can overrule; C1 to C4 in the protocol): a remark of "approximately half" or "a small section" of the hold is a partial capture (white 2, white 4, red 9, yellow 7); the author's remarks about outline quality do not clear an earlier flag, because the flag concerns what is inside the sample; a photo the author describes as usable but the assistant had excluded for lack of a sample stays excluded. (c) **Result of applying them:** 120 rule-setting colour photos, 84 usable and 27 flagged (earlier: 84 and 26). **No photo is newly excluded;** the author's "Excluded" marks (purple 10, 12, 13, 14; the remaining yellow photos) are the photos the assistant had excluded. **One photo is newly flagged:** white 4 (IMG_3512). **One conflict:** the author describes red 7 as usable ("Good, but misses part of the hold and captures some of the surrounding hold"), but red 7 (IMG_3586) is a photo the assistant had excluded because the mask is on a small bolt area, not the hold; it stays excluded; red 8 (IMG_3587), which the author does not mention and which fits that description, keeps the assistant's mark (usable, flagged). A number mix-up in the review is possible; the author is asked. **Eleven usable photos** the author calls perfect or good keep the assistant's earlier flag (blue 9, orange 12, pink 1 and 9, red 4, 10 and 11, white 1, 5 and 12, yellow 9; the reasons are holes through the hold showing wall, neighbouring or mounted holds inside the sample, spurs); if the author wants them unflagged, only the "flagged removed" version changes. (d) **Per colour, usable and unflagged:** black 9 usable, 6 unflagged; blue 8 usable, 7 unflagged; green 12 usable, 12 unflagged; orange 9 usable, 6 unflagged; pink 13 usable, 7 unflagged; purple 7 usable, 6 unflagged; red 10 usable, 4 unflagged; white 10 usable, 5 unflagged; yellow 6 usable, 4 unflagged. (e) No cut-off, colour rule or classifier chosen. The statistics are re-run once on this list in the NumPy 2.3.2 environment (`DECISIONS.md` D-038, proposed); results in item 29.
+
+Final list (generated by `evaluation/0.5.5/apply_author_review.py` from `author_sheet_review.md` and `central_review.csv`; also `final_review_list.csv`). Colour and tile number are those on `sheets/central_<colour>.jpg` (`sheet_numbers.csv`). Status: U = usable, X = excluded; flag 1 = mixed. Whose mark: A = author, S = assistant, A+S = both agree.
+
+| colour | no. | photo | status | flag | whose mark | reason |
+|---|---|---|---|---|---|---|
+| black | 1 | 0abb191f-699b-4b51 | X |  | S | no mask contains the centre pixel |
+| black | 2 | 0ccb3fd3-65dd-42bd | U | 0 | A (status), S (flag) | author: kept (Perfect.); flag = assistant's earlier flag (C2) |
+| black | 3 | 0fa19506-eb8b-4fe0 | U | 0 | A (status), S (flag) | author: kept (Captures most of the hold but misses a tiny section.); flag = assistant's earlier flag (C2) |
+| black | 4 | 23ae51fe-3a5c-4cf3 | X |  | S | no mask contains the centre pixel |
+| black | 5 | 2ee2a994-b836-4910 | X |  | S | no mask contains the centre pixel |
+| black | 6 | 373fd372-a24c-4937 | U | 1 | A (status), S (flag) | author: kept (Captures the hold but includes some of the wall above it.); flag = assistant's earlier flag (C2) |
+| black | 7 | b803f6ed-df1f-4fc0 | X |  | S | no mask contains the centre pixel |
+| black | 8 | c3b3aa61-d740-494c | U | 0 | A (status), S (flag) | author: kept (Perfect.); flag = assistant's earlier flag (C2) |
+| black | 9 | c482d951-efbc-4ecf | U | 0 | A (status), S (flag) | author: kept (Near perfect, but misses a tiny section of the hold.); flag = assistant's earlier flag (C2) |
+| black | 10 | cc55c76e-d067-4b71 | U | 0 | A (status), S (flag) | author: kept (Perfect.); flag = assistant's earlier flag (C2) |
+| black | 11 | d2d57ac9-b2c3-42b3 | U | 1 | A (status), S (flag) | author: kept (Good, but includes some of the surrounding hold.); flag = assistant's earlier flag (C2) |
+| black | 12 | d5bbec1d-251b-4128 | U | 0 | A (status), S (flag) | author: kept (Perfect, but misses a tiny section.); flag = assistant's earlier flag (C2) |
+| black | 13 | fb30d78e-ea10-4a06 | U | 1 | A (status), S (flag) | author: kept (Includes a small section of the wall.); flag = assistant's earlier flag (C2) |
+| blue | 1 | IMG_3482.HEIC | U | 0 | A (status), S (flag) | author: kept (Perfect.); flag = assistant's earlier flag (C2) |
+| blue | 2 | IMG_3489.HEIC | U | 0 | A (status), S (flag) | author: kept (Perfect.); flag = assistant's earlier flag (C2) |
+| blue | 3 | IMG_3491.HEIC | U | 0 | A (status), S (flag) | author: kept (Perfect.); flag = assistant's earlier flag (C2) |
+| blue | 4 | IMG_3492.HEIC | X |  | S | no mask contains the centre pixel |
+| blue | 5 | IMG_3494.HEIC | U | 0 | A (status), S (flag) | author: kept (Perfect.); flag = assistant's earlier flag (C2) |
+| blue | 6 | IMG_3495.HEIC | U | 0 | A (status), S (flag) | author: kept (Perfect.); flag = assistant's earlier flag (C2) |
+| blue | 7 | IMG_3497.HEIC | X |  | S | no mask contains the centre pixel |
+| blue | 8 | IMG_3502.HEIC | X |  | S | no mask contains the centre pixel |
+| blue | 9 | IMG_3503.HEIC | U | 1 | A (status), S (flag) | author: kept (Perfect.); flag = assistant's earlier flag (C2) |
+| blue | 10 | IMG_3505.HEIC | U | 0 | A (status), S (flag) | author: kept (Perfect.); flag = assistant's earlier flag (C2) |
+| blue | 11 | IMG_3506.HEIC | U | 0 | A (status), S (flag) | author: kept (Perfect.); flag = assistant's earlier flag (C2) |
+| green | 1 | IMG_3529.HEIC | U | 0 | A (status), S (flag) | author: kept (All usable images: Perfect.); flag = assistant's earlier flag (C2) |
+| green | 2 | IMG_3530.HEIC | U | 0 | A (status), S (flag) | author: kept (All usable images: Perfect.); flag = assistant's earlier flag (C2) |
+| green | 3 | IMG_3531.HEIC | U | 0 | A (status), S (flag) | author: kept (All usable images: Perfect.); flag = assistant's earlier flag (C2) |
+| green | 4 | IMG_3533.HEIC | X |  | S | no mask contains the centre pixel |
+| green | 5 | IMG_3535.HEIC | U | 0 | A (status), S (flag) | author: kept (All usable images: Perfect.); flag = assistant's earlier flag (C2) |
+| green | 6 | IMG_3536.HEIC | U | 0 | A (status), S (flag) | author: kept (All usable images: Perfect.); flag = assistant's earlier flag (C2) |
+| green | 7 | IMG_3540.HEIC | U | 0 | A (status), S (flag) | author: kept (All usable images: Perfect.); flag = assistant's earlier flag (C2) |
+| green | 8 | IMG_3541.HEIC | U | 0 | A (status), S (flag) | author: kept (All usable images: Perfect.); flag = assistant's earlier flag (C2) |
+| green | 9 | IMG_3542.HEIC | U | 0 | A (status), S (flag) | author: kept (All usable images: Perfect.); flag = assistant's earlier flag (C2) |
+| green | 10 | IMG_3543.HEIC | U | 0 | A (status), S (flag) | author: kept (All usable images: Perfect.); flag = assistant's earlier flag (C2) |
+| green | 11 | IMG_3544.HEIC | X |  | S | no mask contains the centre pixel |
+| green | 12 | IMG_3545.HEIC | U | 0 | A (status), S (flag) | author: kept (All usable images: Perfect.); flag = assistant's earlier flag (C2) |
+| green | 13 | IMG_3546.HEIC | U | 0 | A (status), S (flag) | author: kept (All usable images: Perfect.); flag = assistant's earlier flag (C2) |
+| green | 14 | IMG_3550.HEIC | U | 0 | A (status), S (flag) | author: kept (All usable images: Perfect.); flag = assistant's earlier flag (C2) |
+| orange | 1 | IMG_3599.HEIC | U | 0 | S | not mentioned by the author: assistant's earlier mark kept |
+| orange | 2 | IMG_3601.HEIC | X |  | S | no mask contains the centre pixel |
+| orange | 3 | IMG_3602.HEIC | U | 0 | S | not mentioned by the author: assistant's earlier mark kept |
+| orange | 4 | IMG_3603.HEIC | U | 1 | A (status), S (flag) | author: kept (Good, but misses a tiny section of the hold and includes a small secti); flag = assistant's earl |
+| orange | 5 | IMG_3604.HEIC | U | 0 | A (status), S (flag) | author: kept (Perfect.); flag = assistant's earlier flag (C2) |
+| orange | 6 | IMG_3605.HEIC | X |  | S | no mask contains the centre pixel |
+| orange | 7 | IMG_3606.HEIC | U | 0 | A (status), S (flag) | author: kept (Perfect.); flag = assistant's earlier flag (C2) |
+| orange | 8 | IMG_3608.HEIC | X |  | S | no mask contains the centre pixel |
+| orange | 9 | IMG_3609.HEIC | U | 1 | A (status), S (flag) | author: kept (Captures the hold but has numerous squiggly lines and includes quite a); flag = assistant's earl |
+| orange | 10 | IMG_3610.HEIC | U | 0 | A (status), S (flag) | author: kept (Perfect.); flag = assistant's earlier flag (C2) |
+| orange | 11 | IMG_3614.HEIC | U | 0 | A (status), S (flag) | author: kept (Perfect.); flag = assistant's earlier flag (C2) |
+| orange | 12 | IMG_3615.HEIC | U | 1 | A (status), S (flag) | author: kept (Good, but misses a tiny section of the hold.); flag = assistant's earlier flag (C2) |
+| pink | 1 | IMG_3638.HEIC | U | 1 | A (status), S (flag) | author: kept (Good.); flag = assistant's earlier flag (C2) |
+| pink | 2 | IMG_3639.HEIC | U | 1 | A (status), S (flag) | author: kept (Same photo as Image 1, but includes a small section of the neighbourin); flag = assistant's earl |
+| pink | 3 | IMG_3640.HEIC | U | 0 | A (status), S (flag) | author: kept (Perfect.); flag = assistant's earlier flag (C2) |
+| pink | 4 | IMG_3641.HEIC | X |  | S | no mask contains the centre pixel |
+| pink | 5 | IMG_3643.HEIC | U | 0 | A (status), S (flag) | author: kept (Perfect.); flag = assistant's earlier flag (C2) |
+| pink | 6 | IMG_3644.HEIC | U | 0 | A (status), S (flag) | author: kept (Usable, but misses a small section of the hold.); flag = assistant's earlier flag (C2) |
+| pink | 7 | IMG_3645.HEIC | U | 0 | A (status), S (flag) | author: kept (Perfect.); flag = assistant's earlier flag (C2) |
+| pink | 8 | IMG_3650.HEIC | U | 0 | A (status), S (flag) | author: kept (Perfect.); flag = assistant's earlier flag (C2) |
+| pink | 9 | IMG_3651.HEIC | U | 1 | A (status), S (flag) | author: kept (Near perfect, but misses a tiny section of the hold.); flag = assistant's earlier flag (C2) |
+| pink | 10 | IMG_3652.HEIC | U | 0 | A (status), S (flag) | author: kept (Near perfect, but misses a tiny section of the hold.); flag = assistant's earlier flag (C2) |
+| pink | 11 | IMG_3653.HEIC | X |  | S | no mask contains the centre pixel |
+| pink | 12 | IMG_3656.HEIC | U | 0 | A (status), S (flag) | author: kept (Perfect.); flag = assistant's earlier flag (C2) |
+| pink | 13 | IMG_3657.HEIC | X |  | S | no mask contains the centre pixel |
+| pink | 14 | IMG_3658.HEIC | U | 1 | A (status), S (flag) | author: kept (Misses a small section of the hold and includes part of a surrounding ); flag = assistant's earl |
+| pink | 15 | IMG_3660.HEIC | U | 1 | A (status), S (flag) | author: kept (Includes a small section of the wall.); flag = assistant's earlier flag (C2) |
+| pink | 16 | IMG_3661.HEIC | U | 1 | A (status), S (flag) | author: kept (Includes a small section of the wall.); flag = assistant's earlier flag (C2) |
+| purple | 1 | IMG_3553.HEIC | U | 0 | A (status), S (flag) | author: kept (Perfect.); flag = assistant's earlier flag (C2) |
+| purple | 2 | IMG_3556.HEIC | X |  | S | no mask contains the centre pixel |
+| purple | 3 | IMG_3558.HEIC | U | 0 | A (status), S (flag) | author: kept (Perfect.); flag = assistant's earlier flag (C2) |
+| purple | 4 | IMG_3559.HEIC | U | 0 | A (status), S (flag) | author: kept (Perfect.); flag = assistant's earlier flag (C2) |
+| purple | 5 | IMG_3561.HEIC | U | 0 | A (status), S (flag) | author: kept (Perfect.); flag = assistant's earlier flag (C2) |
+| purple | 6 | IMG_3562.HEIC | X |  | S | no mask contains the centre pixel |
+| purple | 7 | IMG_3564.HEIC | U | 0 | A (status), S (flag) | author: kept (Perfect.); flag = assistant's earlier flag (C2) |
+| purple | 8 | IMG_3565.HEIC | U | 0 | A (status), S (flag) | author: kept (Perfect.); flag = assistant's earlier flag (C2) |
+| purple | 9 | IMG_3566.HEIC | X |  | S | no mask contains the centre pixel |
+| purple | 10 | IMG_3567.HEIC | X |  | A+S | author: Excluded; assistant: mask not on the target: volume mask covers the wall around the purple hold, not t |
+| purple | 11 | IMG_3568.HEIC | U | 1 | A (status), S (flag) | author: kept (Usable, but misses some of the hold and includes a small section of th); flag = assistant's earl |
+| purple | 12 | IMG_3570.HEIC | X |  | A+S | author: Excluded; assistant: mask not on the target: mask is mostly the dark grey volume below the purple volu |
+| purple | 13 | IMG_3571.HEIC | X |  | A+S | author: Excluded; assistant: mask not on the target: volume mask covers wall, grey volume and a yellow hold ar |
+| purple | 14 | IMG_3572.HEIC | X |  | A+S | author: Excluded; assistant: no mask contains the centre pixel |
+| red | 1 | IMG_3574.HEIC | X |  | S | no mask contains the centre pixel |
+| red | 2 | IMG_3575.HEIC | U | 0 | A (status), S (flag) | author: kept (Perfect.); flag = assistant's earlier flag (C2) |
+| red | 3 | IMG_3576.HEIC | U | 0 | A (status), S (flag) | author: kept (Perfect.); flag = assistant's earlier flag (C2) |
+| red | 4 | IMG_3577.HEIC | U | 1 | A (status), S (flag) | author: kept (Perfect.); flag = assistant's earlier flag (C2) |
+| red | 5 | IMG_3580.HEIC | U | 0 | A (status), S (flag) | author: kept (Perfect.); flag = assistant's earlier flag (C2) |
+| red | 6 | IMG_3584.HEIC | U | 1 | A (status), S (flag) | author: kept (Perfect, but captures a tiny section of the wall.); flag = assistant's earlier flag (C2) |
+| red | 7 | IMG_3586.HEIC | X |  | S (conflict) | CONFLICT, kept excluded (C3): author describes a sample (Good, but misses part of the hold and captures some o |
+| red | 8 | IMG_3587.HEIC | U | 1 | S | not mentioned by the author: assistant's earlier mark kept |
+| red | 9 | IMG_3588.HEIC | U | 1 | A | author: partial capture (Only captures a small section (approximately half) of the hold.); usable and flagged  |
+| red | 10 | IMG_3589.HEIC | U | 1 | A (status), S (flag) | author: kept (Perfect.); flag = assistant's earlier flag (C2) |
+| red | 11 | IMG_3593.HEIC | U | 1 | A (status), S (flag) | author: kept (Perfect.); flag = assistant's earlier flag (C2) |
+| red | 12 | IMG_3594.HEIC | X |  | S | no mask contains the centre pixel |
+| red | 13 | IMG_3595.HEIC | U | 0 | A (status), S (flag) | author: kept (Perfect.); flag = assistant's earlier flag (C2) |
+| white | 1 | IMG_3509.HEIC | U | 1 | A (status), S (flag) | author: kept (Near perfect.); flag = assistant's earlier flag (C2) |
+| white | 2 | IMG_3510.HEIC | U | 1 | A | author: partial capture (Misses quite a lot of the hold, capturing approximately half.); usable and flagged (r |
+| white | 3 | IMG_3511.HEIC | X |  | S | no mask contains the centre pixel |
+| white | 4 | IMG_3512.HEIC | U | 1 | A | author: partial capture (Only captures approximately half of the hold.); usable and flagged (rule 3) |
+| white | 5 | IMG_3514.HEIC | U | 1 | A (status), S (flag) | author: kept (Almost perfect.); flag = assistant's earlier flag (C2) |
+| white | 6 | IMG_3516.HEIC | X |  | S | mask not on the target: volume mask covers most of the wall, not the white hold |
+| white | 7 | IMG_3518.HEIC | X |  | S | no mask contains the centre pixel |
+| white | 8 | IMG_3520.HEIC | U | 0 | A (status), S (flag) | author: kept (Near perfect, but misses a tiny section.); flag = assistant's earlier flag (C2) |
+| white | 9 | IMG_3521.HEIC | U | 0 | A (status), S (flag) | author: kept (Misses a tiny section of the hold.); flag = assistant's earlier flag (C2) |
+| white | 10 | IMG_3524.HEIC | X |  | S | no mask contains the centre pixel |
+| white | 11 | IMG_3525.HEIC | U | 0 | A (status), S (flag) | author: kept (Misses a tiny section of the hold but still captures most of it.); flag = assistant's earlier fl |
+| white | 12 | IMG_3526.HEIC | U | 1 | A (status), S (flag) | author: kept (Misses a tiny section of the hold but still captures most of it.); flag = assistant's earlier fl |
+| white | 13 | IMG_3527.HEIC | U | 0 | A (status), S (flag) | author: kept (Near perfect.); flag = assistant's earlier flag (C2) |
+| white | 14 | IMG_3528.HEIC | U | 0 | A (status), S (flag) | author: kept (Perfect.); flag = assistant's earlier flag (C2) |
+| yellow | 1 | IMG_3616.HEIC | X |  | S | no mask contains the centre pixel |
+| yellow | 2 | IMG_3617.HEIC | U | 0 | A (status), S (flag) | author: kept (Captures most of the hold but misses a tiny section.); flag = assistant's earlier flag (C2) |
+| yellow | 3 | IMG_3618.HEIC | X |  | S | no mask contains the centre pixel |
+| yellow | 4 | IMG_3621.HEIC | X |  | S | mask not on the target: volume mask covers wall and grey volume around the yellow hold |
+| yellow | 5 | IMG_3625.HEIC | U | 0 | A (status), S (flag) | author: kept (Perfect.); flag = assistant's earlier flag (C2) |
+| yellow | 6 | IMG_3627.HEIC | U | 0 | A (status), S (flag) | author: kept (Perfect.); flag = assistant's earlier flag (C2) |
+| yellow | 7 | IMG_3629.HEIC | U | 1 | A | author: partial capture (Captures a small section of the hold. However, the image contains thre); usable and f |
+| yellow | 8 | IMG_3630.HEIC | U | 0 | A (status), S (flag) | author: kept (Near perfect.); flag = assistant's earlier flag (C2) |
+| yellow | 9 | IMG_3631.HEIC | U | 1 | A (status), S (flag) | author: kept (Perfect.); flag = assistant's earlier flag (C2) |
+| yellow | 10 | IMG_3632.HEIC | X |  | S | no mask contains the centre pixel |
+| yellow | 11 | IMG_3634.HEIC | X |  | S | no mask contains the centre pixel |
+| yellow | 12 | IMG_3635.HEIC | X |  | S | no mask contains the centre pixel |
+| yellow | 13 | IMG_3636.HEIC | X |  | S | mask not on the target: volume mask covers the grey volume around the yellow hold |
+
+
 **What stages 1 and 2 of 0.5.5 cannot show (2026-12-21, updated after item 25):** the statistics are descriptive ranges over few photos per colour (4 to 13), not a rule or an accuracy; they come from detector-chosen regions outside arm B's training scale, with flags and target checks by one person's eye; nothing yet about volumes against white or black; black is of unknown provenance; SDR photos converted to sRGB may not represent frames from the HLG video; the grouping cut-offs were not tuned for close-ups and three cross-set pairs are unresolved; one photo session, one gym, one phone, daylight and lighting of one day; the black photos differ in resolution, compression and colour profile from the rest; SDR photos may not represent HLG video frames; the volume masks rest on labels not yet drawn and on an unvalidated 5 px erosion; the smallest-polygon rule is a draft (D-022 addendum). The volume calibration set is 23 volumes in 22 photos, with outlines from one person starting from detector proposals; results computed on the NumPy 2.2.6 environment were re-checked only where listed in item 27.
 
 **References:** register rows R1, R12, R13, R25, R31, R32.
