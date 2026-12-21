@@ -1,39 +1,43 @@
-# Labelling guide: the 23 volume calibration photos (step 0.5.5, stage 2)
+# Labelling guide: correcting arm B's proposals on the 23 volume calibration photos (step 0.5.5, stage 2)
 
-**For:** the author, labelling in Roboflow. **Photos:** `training/calibration_photos/volume_label_pack/` (23 JPEGs,
-upright, full size, named `volumes__IMG_xxxx.jpg`; index with checksums and set labels: `volume_pack_index.csv`).
+**For:** the author, in Roboflow. **Upload:** the folder `training/calibration_photos/volume_import/` (gitignored):
+`data.yaml` (classes `volume`, `hold`), `train/images/volumes__IMG_xxxx.jpg` (23 photos, upright, full size, sRGB),
+`train/labels/volumes__IMG_xxxx.txt` (arm B's proposals, YOLO segmentation). Index with checksums and set labels:
+`volume_pack_index.csv`. Overview of the proposals: `sheets/volume_proposals.jpg` (gitignored).
+
+**You correct proposals, you do not label from scratch.** This has a bias that is recorded in the notes: a volume or
+hold that arm B missed stays missing unless you add it. Please look for missed objects on every photo, not only at the
+drawn ones. From the overview, arm B proposes **no volume** on IMG_3689 and IMG_3699, and several volume outlines are
+self-crossing with streaks across the wall (for example IMG_3696, 3697, 3701, 3705): **redraw** those rather than
+nudging points. Hold proposals mostly sit on holds.
 
 ## Project
 
-- Create a **new** Roboflow project (type: Instance Segmentation). **Not** the main hold dataset: these photos are a
-  calibration set and must never be used for training, validation or the final test of the detector.
-- Two classes, spelled exactly: **`volume`** and **`hold`**. No `descent_hold` in this project.
-- Upload the 23 files as they are. No preprocessing (no resize, no auto-orient change, no crop) and no augmentation.
-  Put all images in one split; the split that matters is in `split.csv`, not Roboflow's.
-- Export: **YOLOv8** format (segmentation polygons, not boxes). Keep the file names (Roboflow adds a `_jpg.rf.<hash>`
-  suffix; the check script maps it back).
+- A **new** Roboflow project (Instance Segmentation), not the main hold dataset. These photos are a calibration set:
+  never used for training, validation or the final test.
+- Two classes, exactly **`volume`** and **`hold`** (arm B's `descent_hold` proposals were imported as `hold`).
+- Upload the folder as it is (images with their label files). No preprocessing (no resize, no auto-orient change, no
+  crop), no augmentation, one split.
+- Export: **YOLOv8** segmentation. Keep the file names (Roboflow's `_jpg.rf.<hash>` suffix is handled).
 
 ## Rules
 
-1. **Polygon around the volume surface.** Trace the whole visible outline of every volume on the climbed wall
-   in the photo, including the parts under mounted holds (do not cut holes around holds). A volume cut off by the
-   frame edge is still labelled; the polygon runs along the edge (D-022 addendum, 2026-10-28).
-2. **Each hold mounted on a volume gets its own `hold` polygon**, drawn on top of the volume polygon, one per hold.
-   Holds that are not on a volume do not need labelling here.
-3. **Overlap: the smallest polygon (by area) wins** (the D-022 draft rule). You do not have to do anything for this:
-   the check script removes every mounted-hold polygon from the volume polygon it sits on.
-4. **Polygons only.** A box-shaped label is a data error (`training/check_seg_labels.py` will report it).
-5. **Ambiguous cases: skip and note, do not guess.** In particular:
-   - a large object in a **route colour** (for example a coloured volume): under D-022 it is a `hold`, not a
-     `volume`. If you are not sure whether it is a coloured volume, a macro or a hold, write the photo id down;
-   - a dark object that may be a black hold or part of the volume (for example the black dome in IMG_3663/3664);
-   - a stretch of wall that might be a flat volume.
-   Send me the list of noted cases with the export.
-6. Label every photo the same way, including blurred or chalky ones. Label both the rule-setting and the
-   rule-checking photos; which is which is not shown in the file names, and does not change how you label.
+1. **Polygon around the volume surface.** The whole visible outline of every volume on the climbed wall, including
+   the parts under mounted holds (no holes cut around holds). A volume cut off by the frame edge is labelled along the
+   edge (D-022 addendum, 2026-10-28).
+2. **Each hold mounted on a volume has its own `hold` polygon**, on top of the volume polygon. Holds that are not on a
+   volume may stay as proposed or be deleted; they are not used.
+3. **Overlap: the smallest polygon (by area) wins** (D-022 draft rule); the check script applies it, you do nothing.
+4. **Polygons only**; a box-shaped label is an error.
+5. **Ambiguous cases: skip and note, do not guess** — a large object in a route colour (under D-022 a coloured
+   volume is a `hold`), a dark object that may be a black hold or part of the volume (for example the black dome in
+   IMG_3663/3664), a stretch of wall that might be a flat volume. Send the list with the export.
+6. Label every photo the same way; which photos are rule-setting or rule-checking is not shown and does not matter
+   for labelling.
 
 ## Afterwards
 
-Send the export zip (its file name and, if you can, its SHA-256). I run `evaluation/0.5.5/volume_mask_check.py` on it:
-volume mask minus mounted holds, eroded by 5 px (the unvalidated placeholder used in `colour_check.py`), and the
-pixel counts after erosion, smallest first. No colour rule is applied at that point.
+Send the export zip (file name and, if you can, its SHA-256). Then:
+- `compare_corrections.py <export>`: per photo and class, proposals accepted, edited, deleted and polygons added.
+- `volume_mask_check.py <export>`: volume surface minus mounted holds, eroded by 5 px (unvalidated, as at runtime),
+  pixel counts smallest first. No colour rule.
