@@ -134,3 +134,45 @@ class how many proposals were accepted, edited, deleted, and how many polygons w
 choices, no literature source): greedy by mask IoU; a pair with IoU >= 0.5 is the same object; it is "accepted" if the
 class is unchanged and IoU >= 0.99 (allows for coordinate rounding), otherwise "edited"; every pair's IoU is written.
 These photos are a calibration set only: never used for training, validation or the final test.
+
+### Addendum B (2026-12-21, corrected volume export; written before compare_corrections.py was run on it)
+
+**B1. Export class names.** The author's export (`Volumes.v1-first-version-labelled-holds-and-volumes.yolov8.zip`,
+SHA-256 a9d31ad82153965e2601ad252e2e92244a54803e97eb3035fb410c176b4f85cc) has `names: ['Hold', 'Volumes']`, not
+`[volume, hold]`: different spelling and the reverse index order. Mapped by name, `Hold -> hold` and
+`Volumes -> volume` (`volume_mask_check.EXPORT_NAME_MAP`; any other name is refused). Checked before use, not
+assumed: (a) on the overlay sheet `sheets/volume_corrected.jpg`, class 1 outlines the volume in every photo and class
+0 outlines holds; (b) with this mapping, compare_corrections.py (after the B5 fix) pairs 20 of the 23 `Volumes`
+polygons with a volume proposal and none with a hold proposal; the only two class changes are volume proposals
+re-labelled `Hold`, and both are the large black holds at the left of IMG_3663 and IMG_3664 on the sheet; (c) every
+`Volumes` polygon is volume-sized (sqrt-area 1057-2201 px at 3024x4032). Assistant's mapping, supported by these
+checks; the author can overrule. (A first version of check (b) used the faulty IoU of B5 and is withdrawn.)
+
+**B2. Export images.** The export file names (`IMG_3663_HEIC.rf.<hash>`) show the author uploaded the original HEIC
+files, not the sRGB JPEGs in `volume_import/`. The export images are 3024x4032, upright, and pixel-aligned with the
+sRGB copies (mean absolute difference 0.9-2.8 levels at 378x504), but carry no ICC profile and differ slightly in
+colour (blue channel 1.2-5.4 levels higher on average). So only the polygons are taken from the export; any colour
+measured on these photos uses our sRGB copies (`training/calibration_photos/srgb/`), as in addendum A2. Neither
+script reads colour from the export images. `photo_id_of` accepts the `_HEIC.rf.` form.
+
+**B3. Skipped photo.** The author skipped one of the 23 photos as too blurry; the export holds 22. The missing one is
+IMG_3705 (one of the four whose volume proposals were self-crossing). It is listed as "not in export" and counted
+nowhere else.
+
+**B4. Black (author, 2026-12-21).** The black photos were taken on a friend's camera, not the author's iPhone; only
+the re-exported JPGs exist. Recorded as "different camera, originals not available". Black stays separate: out of
+any rule and any pooled comparison. The author plans to retake black on the iPhone.
+
+**B5. NumPy fault found while running compare_corrections.py (2026-12-21).** The first run gave impossible results
+(every final volume paired with a small hold proposal at IoU 1.0). Cause, reproduced: NumPy 2.2.6 on Python 3.14.7
+(the environment in MANIFEST.md) can write the result of a Python operator (`a + b`, `a & b`, `a | b`) into a large
+(>= 256 KiB) local operand inside a function ("temporary elision"); in a scratch test `z = x + y` inside a function
+changed `x`. `compare_corrections.iou` used `ma | mb` and `ma & mb` on full-size masks, so its IoUs were wrong and
+depended on call order. Fix: explicit `np.logical_or` / `np.logical_and` (ufunc calls never elide), with a test on
+large masks that fails on the old code. The first run's outputs were discarded (not committed). The matching rule (A6)
+is unchanged. Other code run in this environment may be affected; see DISSERTATION_NOTES.md gaps.
+
+**B6. Reading the correction counts.** Every export polygon has been resampled (median 26 vertices against 52 for the
+proposals; Roboflow or the editor), so no polygon reaches the A6 "accepted" bar of IoU >= 0.99, even one the author
+did not touch. "Edited" therefore mixes "kept but resampled" and "redrawn"; the per-pair IoUs in
+`corrections_pairs.csv` are the evidence. The A6 rule is not changed here.

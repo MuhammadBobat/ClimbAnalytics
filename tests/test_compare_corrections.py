@@ -29,6 +29,21 @@ class TestIoU(unittest.TestCase):
         self.assertAlmostEqual(cc.iou(rect(10, 10, 49, 49), rect(30, 10, 69, 49)), 800 / 2400)
 
 
+    def test_large_masks_symmetric_and_repeatable(self):
+        """Masks over 256 KiB, where NumPy 2.2.6 on Python 3.14 operator elision gave iou(a, b) = 1.0 for a small
+        polygon inside a large one (PROTOCOL.md addendum B5)."""
+        small = np.array([[1216.7, 842.6], [1275.7, 842.6], [1275.7, 889.9], [1216.7, 889.9]])
+        big = np.array([[543.9, 462.7], [2276.7, 462.7], [2276.7, 2154.1], [543.9, 2154.1]])
+        got = [cc.iou(small, big), cc.iou(big, small), cc.iou(small, big), cc.iou(big, small)]
+        x0, y0 = 543, 462
+        ma = cc._polygon_mask((1695, 1736), [(x - x0, y - y0) for x, y in small])
+        mb = cc._polygon_mask((1695, 1736), [(x - x0, y - y0) for x, y in big])
+        want = np.count_nonzero(np.logical_and(ma, mb)) / np.count_nonzero(np.logical_or(ma, mb))
+        self.assertLess(want, 0.01)
+        for g in got:
+            self.assertAlmostEqual(g, want, places=9)
+
+
 class TestComparePhoto(unittest.TestCase):
     def test_outcomes(self):
         props = [("volume", rect(10, 10, 109, 109)),   # accepted unchanged

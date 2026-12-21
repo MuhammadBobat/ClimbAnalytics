@@ -80,6 +80,13 @@ class TestPhotoId(unittest.TestCase):
     def test_roboflow_suffix_removed(self):
         self.assertEqual(vm.photo_id_of("volumes__IMG_3663_jpg.rf.0a1b2c3d4e"), "volumes__IMG_3663")
         self.assertEqual(vm.photo_id_of("volumes__IMG_3663"), "volumes__IMG_3663")
+        self.assertEqual(vm.photo_id_of("IMG_3663_HEIC.rf.b77b53eaf0dea02aee07f08a44d9a5ce"), "volumes__IMG_3663")
+
+    def test_protocol_names(self):
+        self.assertEqual(vm.protocol_names(["Hold", "Volumes"]), ["hold", "volume"])
+        self.assertEqual(vm.protocol_names(["volume", "hold"]), ["volume", "hold"])
+        self.assertIsNone(vm.protocol_names(["Hold", "Volume"]))
+        self.assertIsNone(vm.protocol_names(["hold", "Hold"]))
 
 
 def write_export(root: Path, names, labels: dict[str, list[str]], size=(S, S)):

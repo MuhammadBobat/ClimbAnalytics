@@ -32,7 +32,7 @@ sys.path.insert(0, str(REPO / "training"))
 sys.path.insert(0, str(HERE))
 from check_seg_labels import check_label_file, load_class_names  # noqa: E402
 from hold_detection import _polygon_mask  # noqa: E402
-from volume_mask_check import photo_id_of, read_export  # noqa: E402
+from volume_mask_check import photo_id_of, protocol_names, read_export  # noqa: E402
 
 SAME_OBJECT_IOU = 0.5
 ACCEPTED_IOU = 0.99
@@ -59,8 +59,11 @@ def iou(a: np.ndarray, b: np.ndarray) -> float:
     shape = (y1 - y0 + 2, x1 - x0 + 2)
     ma = _polygon_mask(shape, [(x - x0, y - y0) for x, y in a])
     mb = _polygon_mask(shape, [(x - x0, y - y0) for x, y in b])
-    u = int((ma | mb).sum())
-    return float((ma & mb).sum() / u) if u else 0.0
+    # Explicit ufuncs, not `ma | mb` / `ma & mb`: under NumPy 2.2.6 on Python 3.14 the operators' temporary elision
+    # can write the result into a local operand (>= 256 KiB) inside a function, giving wrong, order-dependent IoUs
+    # (found 2026-12-21; PROTOCOL.md addendum B5). Explicit ufunc calls never elide.
+    u = int(np.count_nonzero(np.logical_or(ma, mb)))
+    return float(np.count_nonzero(np.logical_and(ma, mb)) / u) if u else 0.0
 
 
 def compare_photo(props: list[tuple[str, np.ndarray]], corr: list[tuple[str, np.ndarray]]):
@@ -105,10 +108,17 @@ def main(argv=None) -> int:
     ap.add_argument("--index", type=Path, default=HERE / "volume_pack_index.csv")
     ap.add_argument("--out", type=Path, default=HERE)
     a = ap.parse_args(argv)
-    names = load_class_names(a.export_dir / "data.yaml")
-    if set(names) != set(PROPOSAL_NAMES):
-        print(f"class names are {names}; expected exactly {PROPOSAL_NAMES}", file=sys.stderr)
+    export_names = load_class_names(a.export_dir / "data.yaml")
+    names = protocol_names(export_names)
+    if names is None:
+        print(f"class names are {export_names}; expected {PROPOSAL_NAMES} or a mapping in "
+              "volume_mask_check.EXPORT_NAME_MAP", file=sys.stderr)
         return 2
+    print(f"export class names {export_names} -> {names} (PROTOCOL.md addendum B1)")
+    print(f"matching rule (PROTOCOL.md addendum A6): greedy one-to-one by mask IoU, highest first; same object if "
+          f"IoU >= {SAME_OBJECT_IOU}; accepted = same class and IoU >= {ACCEPTED_IOU}; edited = other matched pairs "
+          "(incl. any class change, counted under the corrected class); deleted = unmatched proposal; "
+          "added = unmatched corrected polygon")
     index = {r["photo_id"]: r for r in csv.DictReader(open(a.index))}
     problems = []
     exported = {}

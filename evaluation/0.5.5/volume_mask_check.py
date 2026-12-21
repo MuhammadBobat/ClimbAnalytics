@@ -40,12 +40,23 @@ from hold_detection import DEFAULT_MASK_ERODE_PX, _polygon_mask  # noqa: E402
 
 CLASSES = {"volume", "hold"}
 N_SMALLEST = 10  # listing length in the summary, not a cut-off
-RF_SUFFIX = re.compile(r"_(jpg|jpeg|png)\.rf\.[0-9a-f]+$", re.IGNORECASE)
+RF_SUFFIX = re.compile(r"_(jpg|jpeg|png|heic)\.rf\.[0-9a-f]+$", re.IGNORECASE)
+# Export names as the author's Roboflow project gives them -> protocol names (PROTOCOL.md addendum B1: checked
+# against the overlay sheet and the unchanged proposals before use). Any other name is refused.
+EXPORT_NAME_MAP = {"volume": "volume", "hold": "hold", "Volumes": "volume", "Hold": "hold"}
+
+
+def protocol_names(names: list[str]) -> list[str] | None:
+    """Export class names -> protocol names, or None if any name is unknown or the result is not {volume, hold}."""
+    out = [EXPORT_NAME_MAP.get(n) for n in names]
+    return out if None not in out and sorted(out) == ["hold", "volume"] else None
 
 
 def photo_id_of(stem: str) -> str:
-    """Roboflow export stem -> stable photo id (`volumes__IMG_3663_jpg.rf.abc123` -> `volumes__IMG_3663`)."""
-    return RF_SUFFIX.sub("", stem)
+    """Roboflow export stem -> stable photo id (`volumes__IMG_3663_jpg.rf.abc123` -> `volumes__IMG_3663`; an
+    upload of the original HEIC, `IMG_3663_HEIC.rf.abc123`, -> `volumes__IMG_3663`)."""
+    pid = RF_SUFFIX.sub("", stem)
+    return pid if pid.startswith("volumes__") else f"volumes__{pid}"
 
 
 def erode(mask: np.ndarray, erode_px: int = DEFAULT_MASK_ERODE_PX) -> np.ndarray:
@@ -104,7 +115,8 @@ def main(argv=None) -> int:
     ap.add_argument("--out", type=Path, default=Path(__file__).parent)
     a = ap.parse_args(argv)
 
-    names = load_class_names(a.export_dir / "data.yaml")
+    export_names = load_class_names(a.export_dir / "data.yaml")
+    names = protocol_names(export_names) or export_names
     if set(names) != CLASSES:
         print(f"class names are {names}; expected exactly {sorted(CLASSES)} (LABELLING_GUIDE.md)", file=sys.stderr)
         return 2

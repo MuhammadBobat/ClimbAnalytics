@@ -6,7 +6,9 @@
   `~/Downloads/boulder-colours/` on the author's Mac, never modified; copies checked byte for byte (SHA-256).
 - Split: `split_photos.py`, seed 20261221, first run at `a2b1a13`; re-run with the author's three joins at `8feb3c4`
   (`split_review.md`). Protocol: `PROTOCOL.md` (committed before the split, addendum A before any statistic).
-- Black: **provenance unknown** (re-exported JPGs, no EXIF); reported apart, never pooled (addendum A3).
+- Black: **different camera, originals not available** (author, 2026-12-21: taken on a friend's camera, not the
+  author's iPhone; only the re-exported JPGs exist, no EXIF). Kept separate: out of any rule and any pooled
+  comparison (addenda A3, B4). The author plans to retake black on the iPhone.
 
 ## Colour conversion (addendum A2)
 - Decode: Apple ImageIO (`decode_photos.swift`, compiled with Apple Swift 6.2.3), orientation applied, full size, PNG
