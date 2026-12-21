@@ -190,3 +190,5 @@ did not touch. "Edited" therefore mixes "kept but resampled" and "redrawn"; the 
 - **C4.** "All usable images: Perfect." (green) keeps every usable green photo; "All remaining images: Excluded." (yellow) matches the assistant's marks (every unmentioned yellow photo was already excluded; the script stops if one were not).
 
 **C5. Outputs.** `apply_author_review.py` writes `final_review_list.csv` (colour, tile number, photo, status, flag, reason, whose mark) and `central_review_final.csv` (the table `colour_stats.py` reads with `--review`). The list is also in `docs/DISSERTATION_NOTES.md` item 28. The statistics are re-run once on it, in the NumPy 2.3.2 environment (B7); nothing is chosen from them: no cut-off, no colour rule, no classifier. Anything decided after seeing the results is marked not pre-registered.
+
+**C6 (2026-12-21, author's confirmation).** C1 to C4 confirmed by the author. Partial capture means about half the hold or more is missed from the sample (yellow 7 partial; purple 11 not). Red 7 stays excluded (the mask is on the screw, not the hold); using the screw's colour is not adopted. Red 8 stays usable, flagged as before.
