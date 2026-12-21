@@ -36,3 +36,5 @@
 ## Environment
 macOS 26.6.2; Python 3.14.7; OpenCV 5.0.0; NumPy 2.2.6; SciPy 1.17.1; Pillow 12.0.0 (LittleCMS 2.17); Matplotlib
 3.10.7; ultralytics 8.4.108; torch 2.11.0; Apple Swift 6.2.3.
+
+**Environment note (2026-12-21):** the results above were produced with NumPy 2.2.6, which has a fault on Python 3.14 (`DECISIONS.md` D-038, proposed). Re-running the 0.5.5 scripts with NumPy 2.3.2 (everything else the same) gave byte-identical outputs; see `PROTOCOL.md` B7 and `evaluation/env_numpy_fix/rerun_comparison.md`.

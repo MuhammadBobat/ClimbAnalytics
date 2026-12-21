@@ -1,0 +1,51 @@
+##### fft_probe.py (run from the repo root)
+3.14.7 numpy 2.2.6 124856987ce7 ea05da7f3ab6 0b66d28c92b7 ad1d1dd37f7a 3c77ad3fcf62 25bf213375f4 d0711a3b2bfe 311c80e86f2a 34842a968ac9 c3101c76cb54 a7a097c0e4ad bf0e77974e51 7182cc06f30f 4232438c06f0 f1eb606ca24c f0f407f74299 02d78bbfa125 a4c235b4f19d e59590097037 006b8e128b2d
+3.14.7 numpy 2.3.2 124856987ce7 ea05da7f3ab6 0b66d28c92b7 ad1d1dd37f7a 3c77ad3fcf62 25bf213375f4 d0711a3b2bfe 311c80e86f2a 34842a968ac9 c3101c76cb54 a7a097c0e4ad bf0e77974e51 7182cc06f30f 4232438c06f0 f1eb606ca24c f0f407f74299 02d78bbfa125 a4c235b4f19d e59590097037 006b8e128b2d
+3.13.18 numpy 2.2.2 124856987ce7 ea05da7f3ab6 0b66d28c92b7 ad1d1dd37f7a 3c77ad3fcf62 25bf213375f4 d0711a3b2bfe 311c80e86f2a 34842a968ac9 c3101c76cb54 a7a097c0e4ad bf0e77974e51 7182cc06f30f 4232438c06f0 f1eb606ca24c f0f407f74299 02d78bbfa125 a4c235b4f19d e59590097037 006b8e128b2d
+##### sum_probe.py (run from the repo root)
+3.14.7 numpy 2.2.6
+   sum 50 2c4c82c2ec41a53f
+   sum 129 5a682ba92a27bb3f
+   sum 1000 ba68f8c02e46ea3f
+   sum 5000 264807151a041040
+   sum 20000 e6f690d05aff2f40
+   sum 33000 dedc9d66d25d3a40
+   sparc N=90 pad=0 0af3c4f4f995fdbf
+   sparc N=90 pad=4 fa8661d7ec3f04c0
+   sparc N=90 pad=8 be8b98013b4a04c0
+   sparc N=180 pad=0 ac66bbd53a8603c0
+   sparc N=180 pad=4 96483d21aa4e0bc0
+   sparc N=180 pad=8 617ae9d8e3790bc0
+3.14.7 numpy 2.3.2
+   sum 50 2c4c82c2ec41a53f
+   sum 129 5a682ba92a27bb3f
+   sum 1000 ba68f8c02e46ea3f
+   sum 5000 264807151a041040
+   sum 20000 e6f690d05aff2f40
+   sum 33000 dedc9d66d25d3a40
+   sparc N=90 pad=0 0af3c4f4f995fdbf
+   sparc N=90 pad=4 fa8661d7ec3f04c0
+   sparc N=90 pad=8 be8b98013b4a04c0
+   sparc N=180 pad=0 ac66bbd53a8603c0
+   sparc N=180 pad=4 96483d21aa4e0bc0
+   sparc N=180 pad=8 627ae9d8e3790bc0
+3.13.18 numpy 2.2.2
+   sum 50 2c4c82c2ec41a53f
+   sum 129 5a682ba92a27bb3f
+   sum 1000 ba68f8c02e46ea3f
+   sum 5000 264807151a041040
+   sum 20000 e6f690d05aff2f40
+   sum 33000 dedc9d66d25d3a40
+   sparc N=90 pad=0 0af3c4f4f995fdbf
+   sparc N=90 pad=4 fa8661d7ec3f04c0
+   sparc N=90 pad=8 be8b98013b4a04c0
+   sparc N=180 pad=0 ac66bbd53a8603c0
+   sparc N=180 pad=4 96483d21aa4e0bc0
+   sparc N=180 pad=8 617ae9d8e3790bc0
+##### chain_probe.py (run from the repo root)
+3.14.7 2.2.6 | n sel = 10923 | spec bytes = 262152
+rfft=0ff6ffa3f1 abs=e49314aa5e div_operator=c22acb2f41 np.divide=c22acb2f41 omega=0174f0ddec x=35286e8ea6 y=6d9f8a37e8 diff_x=650c86e181 diff_y=e6e071ddf6 hypot=0e7bc2b005 sum=20ebbf7078 sum_math.fsum=20ebbf7078
+3.14.7 2.3.2 | n sel = 10923 | spec bytes = 262152
+rfft=0ff6ffa3f1 abs=e49314aa5e div_operator=c22acb2f41 np.divide=c22acb2f41 omega=0174f0ddec x=35286e8ea6 y=6d9f8a37e8 diff_x=650c86e181 diff_y=e6e071ddf6 hypot=0e7bc2b005 sum=16442aaa22 sum_math.fsum=20ebbf7078
+3.13.18 2.2.2 | n sel = 10923 | spec bytes = 262152
+rfft=0ff6ffa3f1 abs=e49314aa5e div_operator=c22acb2f41 np.divide=c22acb2f41 omega=0174f0ddec x=35286e8ea6 y=6d9f8a37e8 diff_x=650c86e181 diff_y=e6e071ddf6 hypot=0e7bc2b005 sum=20ebbf7078 sum_math.fsum=20ebbf7078

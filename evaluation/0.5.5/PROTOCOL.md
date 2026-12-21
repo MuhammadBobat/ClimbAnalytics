@@ -146,7 +146,7 @@ assumed: (a) on the overlay sheet `sheets/volume_corrected.jpg`, class 1 outline
 polygons with a volume proposal and none with a hold proposal; the only two class changes are volume proposals
 re-labelled `Hold`, and both are the large black holds at the left of IMG_3663 and IMG_3664 on the sheet; (c) every
 `Volumes` polygon is volume-sized (sqrt-area 1057-2201 px at 3024x4032). Assistant's mapping, supported by these
-checks; the author can overrule. (A first version of check (b) used the faulty IoU of B5 and is withdrawn.)
+checks; **confirmed by the author 2026-12-21** (the classes were created in Roboflow as `Hold` and `Volumes`). (A first version of check (b) used the faulty IoU of B5 and is withdrawn.)
 
 **B2. Export images.** The export file names (`IMG_3663_HEIC.rf.<hash>`) show the author uploaded the original HEIC
 files, not the sRGB JPEGs in `volume_import/`. The export images are 3024x4032, upright, and pixel-aligned with the
@@ -156,7 +156,7 @@ measured on these photos uses our sRGB copies (`training/calibration_photos/srgb
 script reads colour from the export images. `photo_id_of` accepts the `_HEIC.rf.` form.
 
 **B3. Skipped photo.** The author skipped one of the 23 photos as too blurry; the export holds 22. The missing one is
-IMG_3705 (one of the four whose volume proposals were self-crossing). It is listed as "not in export" and counted
+IMG_3705 (one of the four whose volume proposals were self-crossing); **confirmed by the author 2026-12-21**. It is listed as "not in export" and counted
 nowhere else.
 
 **B4. Black (author, 2026-12-21).** The black photos were taken on a friend's camera, not the author's iPhone; only
@@ -175,4 +175,6 @@ is unchanged. Other code run in this environment may be affected; see DISSERTATI
 **B6. Reading the correction counts.** Every export polygon has been resampled (median 26 vertices against 52 for the
 proposals; Roboflow or the editor), so no polygon reaches the A6 "accepted" bar of IoU >= 0.99, even one the author
 did not touch. "Edited" therefore mixes "kept but resampled" and "redrawn"; the per-pair IoUs in
-`corrections_pairs.csv` are the evidence. The A6 rule is not changed here.
+`corrections_pairs.csv` are the evidence. The A6 rule is not changed here. **Author's decision 2026-12-21:** the A6 rule stays unchanged, because changing it after seeing the results would be post hoc; the finding to report is the overlap of the author's outlines with arm B's proposals (median IoU 0.84 for the 20 matched volumes, range 0.61 to 0.96; 0.94 for the 79 matched holds, range 0.54 to 0.99; `corrections_pairs.csv`). The calibration set has only 23 volumes in 22 photos, so any volume colour range rests on a small sample.
+
+**B7. Environment (2026-12-21).** Results here were computed with NumPy 2.2.6 on Python 3.14.7. The 0.5.5 scripts were re-run in a new environment (NumPy 2.3.2) and gave byte-identical files (colour statistics with the committed masks, central masks and overlays, volume proposals, corrections, export check, split); `DECISIONS.md` D-038 (proposed), `evaluation/env_numpy_fix/rerun_comparison.md`. Further 0.5.5 runs, including the re-run of the statistics with the author's exclusion list, are to use the new environment.

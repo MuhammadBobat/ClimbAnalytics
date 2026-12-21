@@ -1,0 +1,359 @@
+item,file,kind,ref_vs_old,ref_vs_new,old_vs_new
+0.5.5 colour statistics (committed masks),evaluation/0.5.5/colour_stats.md,,same,same,same
+0.5.5 colour statistics (committed masks),evaluation/0.5.5/colour_per_photo.csv,,same,same,same
+0.5.5 colour statistics (committed masks),evaluation/0.5.5/plots/scatter_all_usable.png,,same,same,same
+0.5.5 colour statistics (committed masks),evaluation/0.5.5/plots/scatter_flagged_removed.png,,same,same,same
+0.5.5 colour statistics (committed masks),evaluation/0.5.5/plots/strips_all_usable.png,,same,same,same
+0.5.5 colour statistics (committed masks),evaluation/0.5.5/plots/strips_flagged_removed.png,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/central_masks.csv,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/central_masks.json,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/black__0abb191f-699b-4b51-993d-447134d4a523.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/black__0ccb3fd3-65dd-42bd-8494-3ce0616f5652.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/black__0fa19506-eb8b-4fe0-9a60-27d75ef252fd.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/black__23ae51fe-3a5c-4cf3-a9aa-8beeb4226f97.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/black__2ee2a994-b836-4910-a8bb-a5b6fb687603.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/black__373fd372-a24c-4937-bef3-568225d0d5f8.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/black__b803f6ed-df1f-4fc0-8c0f-4105e086a5a4.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/black__c3b3aa61-d740-494c-8ac0-f9bb4cc14e7d.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/black__c482d951-efbc-4ecf-95fd-23bf6532dcd4.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/black__cc55c76e-d067-4b71-9fe0-d95bb89cd7eb.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/black__d2d57ac9-b2c3-42b3-a5e3-b1d38850876d.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/black__d5bbec1d-251b-4128-84f6-b80c0246ceb1.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/black__fb30d78e-ea10-4a06-8a1c-358cccb959cc.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/blue__IMG_3482.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/blue__IMG_3489.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/blue__IMG_3491.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/blue__IMG_3492.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/blue__IMG_3494.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/blue__IMG_3495.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/blue__IMG_3497.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/blue__IMG_3502.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/blue__IMG_3503.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/blue__IMG_3505.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/blue__IMG_3506.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/green__IMG_3529.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/green__IMG_3530.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/green__IMG_3531.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/green__IMG_3533.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/green__IMG_3535.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/green__IMG_3536.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/green__IMG_3540.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/green__IMG_3541.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/green__IMG_3542.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/green__IMG_3543.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/green__IMG_3544.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/green__IMG_3545.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/green__IMG_3546.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/green__IMG_3550.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/orange__IMG_3599.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/orange__IMG_3601.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/orange__IMG_3602.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/orange__IMG_3603.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/orange__IMG_3604.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/orange__IMG_3605.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/orange__IMG_3606.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/orange__IMG_3608.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/orange__IMG_3609.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/orange__IMG_3610.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/orange__IMG_3614.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/orange__IMG_3615.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/pink__IMG_3638.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/pink__IMG_3639.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/pink__IMG_3640.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/pink__IMG_3641.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/pink__IMG_3643.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/pink__IMG_3644.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/pink__IMG_3645.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/pink__IMG_3650.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/pink__IMG_3651.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/pink__IMG_3652.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/pink__IMG_3653.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/pink__IMG_3656.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/pink__IMG_3657.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/pink__IMG_3658.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/pink__IMG_3660.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/pink__IMG_3661.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/purple__IMG_3553.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/purple__IMG_3556.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/purple__IMG_3558.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/purple__IMG_3559.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/purple__IMG_3561.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/purple__IMG_3562.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/purple__IMG_3564.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/purple__IMG_3565.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/purple__IMG_3566.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/purple__IMG_3567.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/purple__IMG_3568.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/purple__IMG_3570.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/purple__IMG_3571.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/purple__IMG_3572.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/red__IMG_3574.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/red__IMG_3575.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/red__IMG_3576.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/red__IMG_3577.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/red__IMG_3580.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/red__IMG_3584.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/red__IMG_3586.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/red__IMG_3587.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/red__IMG_3588.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/red__IMG_3589.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/red__IMG_3593.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/red__IMG_3594.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/red__IMG_3595.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/white__IMG_3509.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/white__IMG_3510.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/white__IMG_3511.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/white__IMG_3512.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/white__IMG_3514.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/white__IMG_3516.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/white__IMG_3518.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/white__IMG_3520.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/white__IMG_3521.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/white__IMG_3524.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/white__IMG_3525.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/white__IMG_3526.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/white__IMG_3527.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/white__IMG_3528.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/yellow__IMG_3616.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/yellow__IMG_3617.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/yellow__IMG_3618.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/yellow__IMG_3621.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/yellow__IMG_3625.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/yellow__IMG_3627.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/yellow__IMG_3629.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/yellow__IMG_3630.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/yellow__IMG_3631.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/yellow__IMG_3632.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/yellow__IMG_3634.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/yellow__IMG_3635.jpg,,same,same,same
+0.5.5 central masks (arm B on 120 photos),evaluation/0.5.5/sheets/overlays/yellow__IMG_3636.jpg,,same,same,same
+0.5.5 volume proposals (arm B on 23 photos),evaluation/0.5.5/volume_proposals/labels/volumes__IMG_3663.txt,,same,same,same
+0.5.5 volume proposals (arm B on 23 photos),evaluation/0.5.5/volume_proposals/labels/volumes__IMG_3664.txt,,same,same,same
+0.5.5 volume proposals (arm B on 23 photos),evaluation/0.5.5/volume_proposals/labels/volumes__IMG_3687.txt,,same,same,same
+0.5.5 volume proposals (arm B on 23 photos),evaluation/0.5.5/volume_proposals/labels/volumes__IMG_3688.txt,,same,same,same
+0.5.5 volume proposals (arm B on 23 photos),evaluation/0.5.5/volume_proposals/labels/volumes__IMG_3689.txt,,same,same,same
+0.5.5 volume proposals (arm B on 23 photos),evaluation/0.5.5/volume_proposals/labels/volumes__IMG_3690.txt,,same,same,same
+0.5.5 volume proposals (arm B on 23 photos),evaluation/0.5.5/volume_proposals/labels/volumes__IMG_3691.txt,,same,same,same
+0.5.5 volume proposals (arm B on 23 photos),evaluation/0.5.5/volume_proposals/labels/volumes__IMG_3692.txt,,same,same,same
+0.5.5 volume proposals (arm B on 23 photos),evaluation/0.5.5/volume_proposals/labels/volumes__IMG_3693.txt,,same,same,same
+0.5.5 volume proposals (arm B on 23 photos),evaluation/0.5.5/volume_proposals/labels/volumes__IMG_3694.txt,,same,same,same
+0.5.5 volume proposals (arm B on 23 photos),evaluation/0.5.5/volume_proposals/labels/volumes__IMG_3695.txt,,same,same,same
+0.5.5 volume proposals (arm B on 23 photos),evaluation/0.5.5/volume_proposals/labels/volumes__IMG_3696.txt,,same,same,same
+0.5.5 volume proposals (arm B on 23 photos),evaluation/0.5.5/volume_proposals/labels/volumes__IMG_3697.txt,,same,same,same
+0.5.5 volume proposals (arm B on 23 photos),evaluation/0.5.5/volume_proposals/labels/volumes__IMG_3698.txt,,same,same,same
+0.5.5 volume proposals (arm B on 23 photos),evaluation/0.5.5/volume_proposals/labels/volumes__IMG_3699.txt,,same,same,same
+0.5.5 volume proposals (arm B on 23 photos),evaluation/0.5.5/volume_proposals/labels/volumes__IMG_3700.txt,,same,same,same
+0.5.5 volume proposals (arm B on 23 photos),evaluation/0.5.5/volume_proposals/labels/volumes__IMG_3701.txt,,same,same,same
+0.5.5 volume proposals (arm B on 23 photos),evaluation/0.5.5/volume_proposals/labels/volumes__IMG_3702.txt,,same,same,same
+0.5.5 volume proposals (arm B on 23 photos),evaluation/0.5.5/volume_proposals/labels/volumes__IMG_3703.txt,,same,same,same
+0.5.5 volume proposals (arm B on 23 photos),evaluation/0.5.5/volume_proposals/labels/volumes__IMG_3704.txt,,same,same,same
+0.5.5 volume proposals (arm B on 23 photos),evaluation/0.5.5/volume_proposals/labels/volumes__IMG_3705.txt,,same,same,same
+0.5.5 volume proposals (arm B on 23 photos),evaluation/0.5.5/volume_proposals/labels/volumes__IMG_3706.txt,,same,same,same
+0.5.5 volume proposals (arm B on 23 photos),evaluation/0.5.5/volume_proposals/labels/volumes__IMG_3707.txt,,same,same,same
+0.5.5 volume proposals (arm B on 23 photos),evaluation/0.5.5/volume_proposals/proposals.csv,,same,same,same
+0.5.5 volume proposals (arm B on 23 photos),evaluation/0.5.5/volume_pack_index.csv,,same,same,same
+0.5.5 volume proposals (arm B on 23 photos),training/calibration_photos/volume_import/data.yaml,,same,same,same
+0.5.5 volume proposals (arm B on 23 photos),training/calibration_photos/volume_import/train/images/volumes__IMG_3663.jpg,,same,same,same
+0.5.5 volume proposals (arm B on 23 photos),training/calibration_photos/volume_import/train/images/volumes__IMG_3664.jpg,,same,same,same
+0.5.5 volume proposals (arm B on 23 photos),training/calibration_photos/volume_import/train/images/volumes__IMG_3687.jpg,,same,same,same
+0.5.5 volume proposals (arm B on 23 photos),training/calibration_photos/volume_import/train/images/volumes__IMG_3688.jpg,,same,same,same
+0.5.5 volume proposals (arm B on 23 photos),training/calibration_photos/volume_import/train/images/volumes__IMG_3689.jpg,,same,same,same
+0.5.5 volume proposals (arm B on 23 photos),training/calibration_photos/volume_import/train/images/volumes__IMG_3690.jpg,,same,same,same
+0.5.5 volume proposals (arm B on 23 photos),training/calibration_photos/volume_import/train/images/volumes__IMG_3691.jpg,,same,same,same
+0.5.5 volume proposals (arm B on 23 photos),training/calibration_photos/volume_import/train/images/volumes__IMG_3692.jpg,,same,same,same
+0.5.5 volume proposals (arm B on 23 photos),training/calibration_photos/volume_import/train/images/volumes__IMG_3693.jpg,,same,same,same
+0.5.5 volume proposals (arm B on 23 photos),training/calibration_photos/volume_import/train/images/volumes__IMG_3694.jpg,,same,same,same
+0.5.5 volume proposals (arm B on 23 photos),training/calibration_photos/volume_import/train/images/volumes__IMG_3695.jpg,,same,same,same
+0.5.5 volume proposals (arm B on 23 photos),training/calibration_photos/volume_import/train/images/volumes__IMG_3696.jpg,,same,same,same
+0.5.5 volume proposals (arm B on 23 photos),training/calibration_photos/volume_import/train/images/volumes__IMG_3697.jpg,,same,same,same
+0.5.5 volume proposals (arm B on 23 photos),training/calibration_photos/volume_import/train/images/volumes__IMG_3698.jpg,,same,same,same
+0.5.5 volume proposals (arm B on 23 photos),training/calibration_photos/volume_import/train/images/volumes__IMG_3699.jpg,,same,same,same
+0.5.5 volume proposals (arm B on 23 photos),training/calibration_photos/volume_import/train/images/volumes__IMG_3700.jpg,,same,same,same
+0.5.5 volume proposals (arm B on 23 photos),training/calibration_photos/volume_import/train/images/volumes__IMG_3701.jpg,,same,same,same
+0.5.5 volume proposals (arm B on 23 photos),training/calibration_photos/volume_import/train/images/volumes__IMG_3702.jpg,,same,same,same
+0.5.5 volume proposals (arm B on 23 photos),training/calibration_photos/volume_import/train/images/volumes__IMG_3703.jpg,,same,same,same
+0.5.5 volume proposals (arm B on 23 photos),training/calibration_photos/volume_import/train/images/volumes__IMG_3704.jpg,,same,same,same
+0.5.5 volume proposals (arm B on 23 photos),training/calibration_photos/volume_import/train/images/volumes__IMG_3705.jpg,,same,same,same
+0.5.5 volume proposals (arm B on 23 photos),training/calibration_photos/volume_import/train/images/volumes__IMG_3706.jpg,,same,same,same
+0.5.5 volume proposals (arm B on 23 photos),training/calibration_photos/volume_import/train/images/volumes__IMG_3707.jpg,,same,same,same
+0.5.5 volume proposals (arm B on 23 photos),training/calibration_photos/volume_import/train/labels/volumes__IMG_3663.txt,,same,same,same
+0.5.5 volume proposals (arm B on 23 photos),training/calibration_photos/volume_import/train/labels/volumes__IMG_3664.txt,,same,same,same
+0.5.5 volume proposals (arm B on 23 photos),training/calibration_photos/volume_import/train/labels/volumes__IMG_3687.txt,,same,same,same
+0.5.5 volume proposals (arm B on 23 photos),training/calibration_photos/volume_import/train/labels/volumes__IMG_3688.txt,,same,same,same
+0.5.5 volume proposals (arm B on 23 photos),training/calibration_photos/volume_import/train/labels/volumes__IMG_3689.txt,,same,same,same
+0.5.5 volume proposals (arm B on 23 photos),training/calibration_photos/volume_import/train/labels/volumes__IMG_3690.txt,,same,same,same
+0.5.5 volume proposals (arm B on 23 photos),training/calibration_photos/volume_import/train/labels/volumes__IMG_3691.txt,,same,same,same
+0.5.5 volume proposals (arm B on 23 photos),training/calibration_photos/volume_import/train/labels/volumes__IMG_3692.txt,,same,same,same
+0.5.5 volume proposals (arm B on 23 photos),training/calibration_photos/volume_import/train/labels/volumes__IMG_3693.txt,,same,same,same
+0.5.5 volume proposals (arm B on 23 photos),training/calibration_photos/volume_import/train/labels/volumes__IMG_3694.txt,,same,same,same
+0.5.5 volume proposals (arm B on 23 photos),training/calibration_photos/volume_import/train/labels/volumes__IMG_3695.txt,,same,same,same
+0.5.5 volume proposals (arm B on 23 photos),training/calibration_photos/volume_import/train/labels/volumes__IMG_3696.txt,,same,same,same
+0.5.5 volume proposals (arm B on 23 photos),training/calibration_photos/volume_import/train/labels/volumes__IMG_3697.txt,,same,same,same
+0.5.5 volume proposals (arm B on 23 photos),training/calibration_photos/volume_import/train/labels/volumes__IMG_3698.txt,,same,same,same
+0.5.5 volume proposals (arm B on 23 photos),training/calibration_photos/volume_import/train/labels/volumes__IMG_3699.txt,,same,same,same
+0.5.5 volume proposals (arm B on 23 photos),training/calibration_photos/volume_import/train/labels/volumes__IMG_3700.txt,,same,same,same
+0.5.5 volume proposals (arm B on 23 photos),training/calibration_photos/volume_import/train/labels/volumes__IMG_3701.txt,,same,same,same
+0.5.5 volume proposals (arm B on 23 photos),training/calibration_photos/volume_import/train/labels/volumes__IMG_3702.txt,,same,same,same
+0.5.5 volume proposals (arm B on 23 photos),training/calibration_photos/volume_import/train/labels/volumes__IMG_3703.txt,,same,same,same
+0.5.5 volume proposals (arm B on 23 photos),training/calibration_photos/volume_import/train/labels/volumes__IMG_3704.txt,,same,same,same
+0.5.5 volume proposals (arm B on 23 photos),training/calibration_photos/volume_import/train/labels/volumes__IMG_3705.txt,,same,same,same
+0.5.5 volume proposals (arm B on 23 photos),training/calibration_photos/volume_import/train/labels/volumes__IMG_3706.txt,,same,same,same
+0.5.5 volume proposals (arm B on 23 photos),training/calibration_photos/volume_import/train/labels/volumes__IMG_3707.txt,,same,same,same
+0.5.5 compare_corrections,evaluation/0.5.5/corrections.md,,same,same,same
+0.5.5 compare_corrections,evaluation/0.5.5/corrections_per_photo.csv,,same,same,same
+0.5.5 compare_corrections,evaluation/0.5.5/corrections_pairs.csv,,same,same,same
+0.5.5 check_volume_export,evaluation/0.5.5/volume_export_check.csv,,same,same,same
+0.5.5 check_volume_export,evaluation/0.5.5/volume_export_check.md,,same,same,same
+0.5.5 check_volume_export,evaluation/0.5.5/sheets/volume_corrected.jpg,,same,same,same
+0.5.5 volume_mask_check (no committed copy),evaluation/0.5.5/volume_masks.csv,,missing: ref,missing: ref,same
+0.5.5 volume_mask_check (no committed copy),evaluation/0.5.5/volume_masks.md,,missing: ref,missing: ref,same
+0.5.5 split_photos (pHash + SIFT grouping),evaluation/0.5.5/inventory.csv,,same,same,same
+0.5.5 split_photos (pHash + SIFT grouping),evaluation/0.5.5/pairs.csv,,same,same,same
+0.5.5 split_photos (pHash + SIFT grouping),evaluation/0.5.5/split.csv,,same,same,same
+0.5.5 split_photos (pHash + SIFT grouping),evaluation/0.5.5/split_summary.csv,,same,same,same
+"3.1 occlusion gaps (lock1, full, first run)",evaluation/3.1/output_full_lock1/events.csv,,same,same,same
+"3.1 occlusion gaps (lock1, full, first run)",evaluation/3.1/output_full_lock1/frame_losses.csv,,same,same,same
+"3.1 occlusion gaps (lock1, full, first run)",evaluation/3.1/output_full_lock1/manifest.txt,manifest/provenance,differs: 9 lines; first line 2: 'date: 2026-11-03' vs 'date: 2026-12-21',differs: 12 lines; first line 2: 'date: 2026-11-03' vs 'date: 2026-12-21',differs: 3 lines; first line 34: 'transformers: 5.14.1' vs 'transformers: not installed'
+"3.1 occlusion gaps (lock1, full, first run)",evaluation/3.1/output_full_lock1/report.md,,same,same,same
+"3.1 occlusion gaps (lock1, full, first run)",evaluation/3.1/output_full_lock1/summary.csv,,same,same,same
+"3.1 occlusion gaps (lock1, full, first run)",evaluation/3.1/output_full/events.csv,,differs: 559 vs 561 rows,differs: 559 vs 561 rows,same
+"3.1 occlusion gaps (lock1, full, first run)",evaluation/3.1/output_full/frame_losses.csv,,differs: 19 vs 18 rows,differs: 19 vs 18 rows,same
+"3.1 occlusion gaps (lock1, full, first run)",evaluation/3.1/output_full/manifest.txt,manifest/provenance,differs: 27 lines; first line 2: 'date: 2026-10-28' vs 'date: 2026-12-21',differs: 27 lines; first line 2: 'date: 2026-10-28' vs 'date: 2026-12-21',differs: 3 lines; first line 34: 'transformers: 5.14.1' vs 'transformers: not installed'
+"3.1 occlusion gaps (lock1, full, first run)",evaluation/3.1/output_full/report.md,,"differs: 119 lines; first line 28: '    plus 18 frame(s) excluded by list (not detector drops), ' vs '- IMG_2420.MOV: 5 event(s) total, 7 frame(s) excluded from j'","differs: 119 lines; first line 28: '    plus 18 frame(s) excluded by list (not detector drops), ' vs '- IMG_2420.MOV: 5 event(s) total, 7 frame(s) excluded from j'",same
+"3.1 occlusion gaps (lock1, full, first run)",evaluation/3.1/output_full/summary.csv,,"differs: 154 of 1725 cells, max |diff| 306; first row 59 col 11: '18' vs '0'","differs: 154 of 1725 cells, max |diff| 306; first row 59 col 11: '18' vs '0'",same
+"3.1 occlusion gaps (lock1, full, first run)",evaluation/3.1/output/events.csv,,same,same,same
+"3.1 occlusion gaps (lock1, full, first run)",evaluation/3.1/output/frame_losses.csv,,same,same,same
+"3.1 occlusion gaps (lock1, full, first run)",evaluation/3.1/output/manifest.txt,manifest/provenance,differs: 27 lines; first line 2: 'date: 2026-10-28' vs 'date: 2026-12-21',differs: 27 lines; first line 2: 'date: 2026-10-28' vs 'date: 2026-12-21',differs: 3 lines; first line 34: 'transformers: 5.14.1' vs 'transformers: not installed'
+"3.1 occlusion gaps (lock1, full, first run)",evaluation/3.1/output/report.md,,same,same,same
+"3.1 occlusion gaps (lock1, full, first run)",evaluation/3.1/output/summary.csv,,same,same,same
+"3.1 occlusion gaps (lock1, full, first run)",validation/output_full_lock1/occlusion_gap_report.md,,same,same,same
+"3.1 occlusion gaps (lock1, full, first run)",validation/output_full/occlusion_gap_report.md,,"differs: 119 lines; first line 28: '    plus 18 frame(s) excluded by list (not detector drops), ' vs '- IMG_2420.MOV: 5 event(s) total, 7 frame(s) excluded from j'","differs: 119 lines; first line 28: '    plus 18 frame(s) excluded by list (not detector drops), ' vs '- IMG_2420.MOV: 5 event(s) total, 7 frame(s) excluded from j'",same
+"3.1 occlusion gaps (lock1, full, first run)",validation/output/occlusion_gap_report.md,,"differs: 42 lines; first line 20: '    <5 frames: 1 event(s) (0.067-0.067s), 0 touching a clip ' vs '    <5 frames: 1 event(s) (0.067-0.067s), 0 touching a clip '","differs: 42 lines; first line 20: '    <5 frames: 1 event(s) (0.067-0.067s), 0 touching a clip ' vs '    <5 frames: 1 event(s) (0.067-0.067s), 0 touching a clip '",same
+2.2 CoM metrics report,evaluation/2.2/output_full/IMG_2412/com_speed.png,,same,same,same
+2.2 CoM metrics report,evaluation/2.2/output_full/IMG_2412/com_xy.png,,same,same,same
+2.2 CoM metrics report,evaluation/2.2/output_full/IMG_2412/cov_overlay.mp4,,missing: re-run,missing: re-run,missing: ref
+2.2 CoM metrics report,evaluation/2.2/output_full/IMG_2412/gap_timeline.png,,same,same,same
+2.2 CoM metrics report,evaluation/2.2/output_full/IMG_2412/joint_metrics.csv,,same,same,same
+2.2 CoM metrics report,evaluation/2.2/output_full/IMG_2416/com_speed.png,,same,same,same
+2.2 CoM metrics report,evaluation/2.2/output_full/IMG_2416/com_xy.png,,same,same,same
+2.2 CoM metrics report,evaluation/2.2/output_full/IMG_2416/cov_overlay.mp4,,missing: re-run,missing: re-run,missing: ref
+2.2 CoM metrics report,evaluation/2.2/output_full/IMG_2416/gap_timeline.png,,same,same,same
+2.2 CoM metrics report,evaluation/2.2/output_full/IMG_2416/joint_metrics.csv,,same,same,same
+2.2 CoM metrics report,evaluation/2.2/output_full/IMG_2417/com_speed.png,,same,same,same
+2.2 CoM metrics report,evaluation/2.2/output_full/IMG_2417/com_xy.png,,same,same,same
+2.2 CoM metrics report,evaluation/2.2/output_full/IMG_2417/cov_overlay.mp4,,missing: re-run,missing: re-run,missing: ref
+2.2 CoM metrics report,evaluation/2.2/output_full/IMG_2417/gap_timeline.png,,same,same,same
+2.2 CoM metrics report,evaluation/2.2/output_full/IMG_2417/joint_metrics.csv,,same,same,same
+2.2 CoM metrics report,evaluation/2.2/output_full/IMG_2419/com_speed.png,,"differs: 34505 pixels, max |diff| 255","differs: 34505 pixels, max |diff| 255",same
+2.2 CoM metrics report,evaluation/2.2/output_full/IMG_2419/com_xy.png,,"differs: 20271 pixels, max |diff| 255","differs: 20271 pixels, max |diff| 255",same
+2.2 CoM metrics report,evaluation/2.2/output_full/IMG_2419/cov_overlay.mp4,,missing: re-run,missing: re-run,missing: ref
+2.2 CoM metrics report,evaluation/2.2/output_full/IMG_2419/gap_timeline.png,,"differs: 7106 pixels, max |diff| 175","differs: 7106 pixels, max |diff| 175",same
+2.2 CoM metrics report,evaluation/2.2/output_full/IMG_2419/joint_metrics.csv,,"differs: 125 of 209 cells, max |diff| 2.87e+04; first row 2 col 5: '18' vs '0'","differs: 125 of 209 cells, max |diff| 2.87e+04; first row 2 col 5: '18' vs '0'",same
+2.2 CoM metrics report,evaluation/2.2/output_full/IMG_2420/com_speed.png,,same,same,same
+2.2 CoM metrics report,evaluation/2.2/output_full/IMG_2420/com_xy.png,,same,same,same
+2.2 CoM metrics report,evaluation/2.2/output_full/IMG_2420/cov_overlay.mp4,,missing: re-run,missing: re-run,missing: ref
+2.2 CoM metrics report,evaluation/2.2/output_full/IMG_2420/gap_timeline.png,,same,same,same
+2.2 CoM metrics report,evaluation/2.2/output_full/IMG_2420/joint_metrics.csv,,same,same,same
+2.2 CoM metrics report,evaluation/2.2/output_full/summary.csv,,"differs: 6 of 72 cells, max |diff| 2.22e+04; first row 5 col 4: '825' vs '843'","differs: 6 of 72 cells, max |diff| 2.22e+04; first row 5 col 4: '825' vs '843'",same
+2.2b CoM model comparison,evaluation/2.2b/output_full_lock1/IMG_2412/com_compare.png,,missing: ref,missing: ref,same
+2.2b CoM model comparison,evaluation/2.2b/output_full_lock1/IMG_2412/frames.csv,,same,same,same
+2.2b CoM model comparison,evaluation/2.2b/output_full_lock1/IMG_2416/com_compare.png,,missing: ref,missing: ref,same
+2.2b CoM model comparison,evaluation/2.2b/output_full_lock1/IMG_2416/frames.csv,,same,same,same
+2.2b CoM model comparison,evaluation/2.2b/output_full_lock1/IMG_2417/com_compare.png,,missing: ref,missing: ref,same
+2.2b CoM model comparison,evaluation/2.2b/output_full_lock1/IMG_2417/frames.csv,,same,same,same
+2.2b CoM model comparison,evaluation/2.2b/output_full_lock1/IMG_2419/com_compare.png,,missing: ref,missing: ref,same
+2.2b CoM model comparison,evaluation/2.2b/output_full_lock1/IMG_2419/frames.csv,,same,same,same
+2.2b CoM model comparison,evaluation/2.2b/output_full_lock1/IMG_2420/com_compare.png,,missing: ref,missing: ref,same
+2.2b CoM model comparison,evaluation/2.2b/output_full_lock1/IMG_2420/frames.csv,,same,same,same
+2.2b CoM model comparison,evaluation/2.2b/output_full_lock1/manifest.txt,manifest/provenance,differs: 7 lines; first line 2: 'date: 2026-11-03' vs 'date: 2026-12-21',differs: 10 lines; first line 2: 'date: 2026-11-03' vs 'date: 2026-12-21',differs: 3 lines; first line 39: 'transformers: 5.14.1' vs 'transformers: not installed'
+2.2b CoM model comparison,evaluation/2.2b/output_full_lock1/summary.csv,,same,same,same
+2.2b CoM model comparison,evaluation/2.2b/output_full_lock1/top_speed_differences.csv,,same,same,same
+2.2b CoM model comparison,evaluation/2.2b/output_full/IMG_2412/com_compare.png,,same,same,same
+2.2b CoM model comparison,evaluation/2.2b/output_full/IMG_2412/frames.csv,,same,same,same
+2.2b CoM model comparison,evaluation/2.2b/output_full/IMG_2416/com_compare.png,,same,same,same
+2.2b CoM model comparison,evaluation/2.2b/output_full/IMG_2416/frames.csv,,same,same,same
+2.2b CoM model comparison,evaluation/2.2b/output_full/IMG_2417/com_compare.png,,same,same,same
+2.2b CoM model comparison,evaluation/2.2b/output_full/IMG_2417/frames.csv,,same,same,same
+2.2b CoM model comparison,evaluation/2.2b/output_full/IMG_2419/com_compare.png,,"differs: 19365 pixels, max |diff| 255","differs: 19365 pixels, max |diff| 255",same
+2.2b CoM model comparison,evaluation/2.2b/output_full/IMG_2419/frames.csv,,"differs: 234 of 14467 cells, max |diff| 0; first row 599 col 3: '' vs '1025.4650'","differs: 234 of 14467 cells, max |diff| 0; first row 599 col 3: '' vs '1025.4650'",same
+2.2b CoM model comparison,evaluation/2.2b/output_full/IMG_2420/com_compare.png,,same,same,same
+2.2b CoM model comparison,evaluation/2.2b/output_full/IMG_2420/frames.csv,,same,same,same
+2.2b CoM model comparison,evaluation/2.2b/output_full/IMG_2420_frames_68-84.csv,,same,same,same
+2.2b CoM model comparison,evaluation/2.2b/output_full/IMG_2420_frames_68-84.manifest.txt,,same,same,same
+2.2b CoM model comparison,evaluation/2.2b/output_full/manifest.txt,manifest/provenance,differs: 24 lines; first line 2: 'date: 2026-10-28' vs 'date: 2026-12-21',differs: 24 lines; first line 2: 'date: 2026-10-28' vs 'date: 2026-12-21',differs: 3 lines; first line 39: 'transformers: 5.14.1' vs 'transformers: not installed'
+2.2b CoM model comparison,evaluation/2.2b/output_full/overlay_clips_manifest.txt,,same,same,same
+2.2b CoM model comparison,evaluation/2.2b/output_full/summary.csv,,"differs: 117 of 551 cells, max |diff| 18; first row 5 col 5: '18' vs '0'","differs: 117 of 551 cells, max |diff| 18; first row 5 col 5: '18' vs '0'",same
+2.2b CoM model comparison,evaluation/2.2b/output_full/top_speed_differences.csv,,same,same,same
+2.2c CoM candidates,evaluation/2.2c/output_full_lock1/IMG_2412/frames.csv,,same,same,same
+2.2c CoM candidates,evaluation/2.2c/output_full_lock1/IMG_2416/frames.csv,,same,same,same
+2.2c CoM candidates,evaluation/2.2c/output_full_lock1/IMG_2417/frames.csv,,same,same,same
+2.2c CoM candidates,evaluation/2.2c/output_full_lock1/IMG_2419/frames.csv,,same,same,same
+2.2c CoM candidates,evaluation/2.2c/output_full_lock1/IMG_2420/frames.csv,,same,same,same
+2.2c CoM candidates,evaluation/2.2c/output_full_lock1/loco_trunk_weight.csv,,same,same,same
+2.2c CoM candidates,evaluation/2.2c/output_full_lock1/manifest.txt,manifest/provenance,differs: 8 lines; first line 2: 'date: 2026-11-03' vs 'date: 2026-12-21',differs: 11 lines; first line 2: 'date: 2026-11-03' vs 'date: 2026-12-21',differs: 3 lines; first line 66: 'transformers: 5.14.1' vs 'transformers: not installed'
+2.2c CoM candidates,evaluation/2.2c/output_full_lock1/summary.csv,,same,same,same
+2.2c CoM candidates,evaluation/2.2c/output_full_lock1/triage.csv,,same,same,same
+2.2c CoM candidates,evaluation/2.2c/output_full/IMG_2412/frames.csv,,"differs: 10758 of 39545 cells, max |diff| 0.225; first row 2 col 8: '886.8138' vs '886.8094'","differs: 10758 of 39545 cells, max |diff| 0.225; first row 2 col 8: '886.8138' vs '886.8094'",same
+2.2c CoM candidates,evaluation/2.2c/output_full/IMG_2416/frames.csv,,"differs: 13243 of 50490 cells, max |diff| 0.16; first row 2 col 8: '918.7130' vs '918.7107'","differs: 13243 of 50490 cells, max |diff| 0.16; first row 2 col 8: '918.7130' vs '918.7107'",same
+2.2c CoM candidates,evaluation/2.2c/output_full/IMG_2417/frames.csv,,"differs: 14643 of 53955 cells, max |diff| 0.194; first row 2 col 9: '1380.1132' vs '1380.1379'","differs: 14643 of 53955 cells, max |diff| 0.194; first row 2 col 9: '1380.1132' vs '1380.1379'",same
+2.2c CoM candidates,evaluation/2.2c/output_full/IMG_2419/frames.csv,,"differs: 900 of 46805 cells, max |diff| 0; first row 599 col 3: '' vs '69.1513'","differs: 900 of 46805 cells, max |diff| 0; first row 599 col 3: '' vs '69.1513'",same
+2.2c CoM candidates,evaluation/2.2c/output_full/IMG_2420/frames.csv,,"differs: 36311 of 133210 cells, max |diff| 0.37; first row 2 col 8: '328.4548' vs '328.4509'","differs: 36311 of 133210 cells, max |diff| 0.37; first row 2 col 8: '328.4548' vs '328.4509'",same
+2.2c CoM candidates,evaluation/2.2c/output_full/loco_trunk_weight.csv,,"differs: 23 of 48 cells, max |diff| 15; first row 2 col 2: '0.749346' vs '0.749461'","differs: 23 of 48 cells, max |diff| 15; first row 2 col 2: '0.749346' vs '0.749461'",same
+2.2c CoM candidates,evaluation/2.2c/output_full/manifest.txt,manifest/provenance,differs: 31 lines; first line 2: 'date: 2026-11-01' vs 'date: 2026-12-21',differs: 31 lines; first line 2: 'date: 2026-11-01' vs 'date: 2026-12-21',differs: 3 lines; first line 69: 'transformers: 5.14.1' vs 'transformers: not installed'
+2.2c CoM candidates,evaluation/2.2c/output_full/overlay_clips_manifest.txt,,same,same,same
+2.2c CoM candidates,evaluation/2.2c/output_full/summary.csv,,"differs: 1120 of 3476 cells, max |diff| 2.22e+04; first row 5 col 4: '18' vs '0'","differs: 1120 of 3476 cells, max |diff| 2.22e+04; first row 5 col 4: '18' vs '0'",same
+2.2c CoM candidates,evaluation/2.2c/output_full/triage.csv,,same,same,same
+2.2c CoM candidates,evaluation/2.2c/output_full_lock1_d030/IMG_2412/frames.csv,,same,same,same
+2.2c CoM candidates,evaluation/2.2c/output_full_lock1_d030/IMG_2416/frames.csv,,same,same,same
+2.2c CoM candidates,evaluation/2.2c/output_full_lock1_d030/IMG_2417/frames.csv,,same,same,same
+2.2c CoM candidates,evaluation/2.2c/output_full_lock1_d030/IMG_2419/frames.csv,,same,same,same
+2.2c CoM candidates,evaluation/2.2c/output_full_lock1_d030/IMG_2420/frames.csv,,same,same,same
+2.2c CoM candidates,evaluation/2.2c/output_full_lock1_d030/comparison_with_first_run.csv,,same,same,same
+2.2c CoM candidates,evaluation/2.2c/output_full_lock1_d030/comparison_with_first_run.md,,same,same,same
+2.2c CoM candidates,evaluation/2.2c/output_full_lock1_d030/loco_trunk_weight.csv,,same,same,same
+2.2c CoM candidates,evaluation/2.2c/output_full_lock1_d030/manifest.txt,manifest/provenance,differs: 7 lines; first line 2: 'date: 2026-11-26' vs 'date: 2026-12-21',differs: 10 lines; first line 2: 'date: 2026-11-26' vs 'date: 2026-12-21',differs: 3 lines; first line 67: 'transformers: 5.14.1' vs 'transformers: not installed'
+2.2c CoM candidates,evaluation/2.2c/output_full_lock1_d030/summary.csv,,same,same,same
+2.2c CoM candidates,evaluation/2.2c/output_full_lock1_d030/triage.csv,,same,same,same
+3.2 gap filling (D-030 run),evaluation/3.2/output_full_lock1_d030/IMG_2412_filled.csv,,same,same,same
+3.2 gap filling (D-030 run),evaluation/3.2/output_full_lock1_d030/IMG_2416_filled.csv,,same,same,same
+3.2 gap filling (D-030 run),evaluation/3.2/output_full_lock1_d030/IMG_2417_filled.csv,,same,same,same
+3.2 gap filling (D-030 run),evaluation/3.2/output_full_lock1_d030/IMG_2419_filled.csv,,same,same,same
+3.2 gap filling (D-030 run),evaluation/3.2/output_full_lock1_d030/IMG_2420_filled.csv,,same,same,same
+3.2 gap filling (D-030 run),evaluation/3.2/output_full_lock1_d030/comparison_3_1.md,,same,same,same
+3.2 gap filling (D-030 run),evaluation/3.2/output_full_lock1_d030/comparison_previous.md,,missing: re-run,missing: re-run,missing: ref
+3.2 gap filling (D-030 run),evaluation/3.2/output_full_lock1_d030/gap_events.csv,,same,same,same
+3.2 gap filling (D-030 run),evaluation/3.2/output_full_lock1_d030/manifest.txt,manifest/provenance,differs: 3 lines; first line 2: 'date: 2026-11-25' vs 'date: 2026-12-21',differs: 6 lines; first line 2: 'date: 2026-11-25' vs 'date: 2026-12-21',differs: 3 lines; first line 29: 'transformers: 5.14.1' vs 'transformers: not installed'
+3.2 gap filling (D-030 run),evaluation/3.2/output_full_lock1_d030/summary.csv,,same,same,same
+5.1a speed-profile sweep,evaluation/5.1a/noise_estimates.csv,,same,same,same
+5.1a speed-profile sweep,evaluation/5.1a/output/com_agreement_and_clip_spread.csv,,same,same,same
+5.1a speed-profile sweep,evaluation/5.1a/output/filter_effect.csv,,same,same,same
+5.1a speed-profile sweep,evaluation/5.1a/output/manifest.txt,manifest/provenance,same,same,same
+5.1a speed-profile sweep,evaluation/5.1a/output/metric_vs_peak_speed.csv,,same,same,same
+5.1a speed-profile sweep,evaluation/5.1a/output/noise_effect.csv,,same,same,same
+5.1a speed-profile sweep,evaluation/5.1a/output/noise_free_per_clip.csv,,same,same,same
+5.1a speed-profile sweep,evaluation/5.1a/output/ranking_stability.csv,,same,same,same
+5.1a speed-profile sweep,evaluation/5.1a/output/raw_results.npz,,same,differs: arrays ['sweep|pad8'],differs: arrays ['sweep|pad8']
+5.1a speed-profile sweep,evaluation/5.1a/output/run_info.json,manifest/provenance,"differs: 1 of 17 values, max |diff| 29; first /seconds","differs: 1 of 17 values, max |diff| 30; first /seconds","differs: 1 of 17 values, max |diff| 1; first /seconds"
+5.1a speed-profile sweep,evaluation/5.1a/output/slow_vs_fast.csv,,same,same,same
+5.1a speed-profile sweep,evaluation/5.1a/output/sparc_cutoff_at_cap.csv,,same,same,same
+5.1a speed-profile sweep,evaluation/5.1a/output/sparc_parameter_sweep.csv,,same,same,same
+5.1a speed-profile sweep,evaluation/5.1a/output/tables.md,,same,same,same
+3.3 hide-and-fill,evaluation/3.3/output_full_lock1/crossover.csv,,same,same,same
+3.3 hide-and-fill,evaluation/3.3/output_full_lock1/cutpoints.csv,,same,same,same
+3.3 hide-and-fill,evaluation/3.3/output_full_lock1/error_vs_length_limb.png,,same,same,same
+3.3 hide-and-fill,evaluation/3.3/output_full_lock1/error_vs_length_trunk.png,,same,same,same
+3.3 hide-and-fill,evaluation/3.3/output_full_lock1/manifest.txt,manifest/provenance,differs: 4 lines; first line 2: 'date: 2026-11-25' vs 'date: 2026-12-21',differs: 8 lines; first line 2: 'date: 2026-11-25' vs 'date: 2026-12-21',"differs: 5 lines; first line 16: 'cut points: cutpoints.csv, written at 2026-12-21T15:34:07 (r' vs 'cut points: cutpoints.csv, written at 2026-12-21T15:34:15 (r'"
+3.3 hide-and-fill,evaluation/3.3/output_full_lock1/paired_vs_hold.csv,,same,same,same
+3.3 hide-and-fill,evaluation/3.3/output_full_lock1/per_clip.csv,,same,same,same
+3.3 hide-and-fill,evaluation/3.3/output_full_lock1/report.md,,same,same,same
+3.3 hide-and-fill,evaluation/3.3/output_full_lock1/summary_by_length.csv,,same,same,same
+3.3 hide-and-fill,evaluation/3.3/output_full_lock1/trials.csv,,same,same,same
+3.3 matched context,evaluation/3.3/output_matched_context_lock1/context_effect.csv,,same,same,same
+3.3 matched context,evaluation/3.3/output_matched_context_lock1/cutpoints.csv,,same,same,same
+3.3 matched context,evaluation/3.3/output_matched_context_lock1/manifest.txt,manifest/provenance,differs: 4 lines; first line 2: 'date: 2026-11-25' vs 'date: 2026-12-21',differs: 8 lines; first line 2: 'date: 2026-11-25' vs 'date: 2026-12-21',"differs: 5 lines; first line 15: 'cut points: cutpoints.csv, written at 2026-12-21T16:02:37 (r' vs 'cut points: cutpoints.csv, written at 2026-12-21T16:02:39 (r'"
+3.3 matched context,evaluation/3.3/output_matched_context_lock1/matched_per_clip.csv,,same,same,same
+3.3 matched context,evaluation/3.3/output_matched_context_lock1/matched_summary.csv,,same,same,same
+3.3 matched context,evaluation/3.3/output_matched_context_lock1/paired_diff_vs_length.png,,same,same,same
+3.3 matched context,evaluation/3.3/output_matched_context_lock1/report.md,,same,same,same
+3.3 matched context,evaluation/3.3/output_matched_context_lock1/reproduction_check.txt,,same,same,same
+3.3 matched context,evaluation/3.3/output_matched_context_lock1/trials.csv,,same,same,same

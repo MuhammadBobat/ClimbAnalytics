@@ -1,0 +1,1138 @@
+file,line,function,op,operand,side,reused_later_lines,inside_loop,code
+absolute_immobility.py,188,pelvis_speed,/,d,left,0,1,"dist[t], dts[t], speed[t] = d, dt, d / dt"
+absolute_immobility.py,188,pelvis_speed,/,dt,right,0,1,"dist[t], dts[t], speed[t] = d, dt, d / dt"
+absolute_immobility.py,187,pelvis_speed,-,t,left,3,1,"d = math.hypot(pos[t][0] - pos[t - 1][0], pos[t][1] - pos[t - 1][1]) / torso.median_px"
+absolute_immobility.py,187,pelvis_speed,-,t,left,3,1,"d = math.hypot(pos[t][0] - pos[t - 1][0], pos[t][1] - pos[t - 1][1]) / torso.median_px"
+absolute_immobility.py,180,pelvis_speed,-,t,left,9,1,dt = ts[t] - ts[t - 1]
+absolute_immobility.py,168,pelvis_speed,-,t,left,16,1,"a, b = status[t - 1], status[t]"
+absolute_immobility.py,163,pelvis_speed,*,n,right,1,0,dts: list[float | None] = [None] * n
+absolute_immobility.py,162,pelvis_speed,*,n,right,2,0,dist: list[float | None] = [None] * n
+absolute_immobility.py,162,pelvis_speed,|,float,left,1,0,dist: list[float | None] = [None] * n
+absolute_immobility.py,161,pelvis_speed,*,n,right,3,0,reason: list[str | None] = [None] * n
+absolute_immobility.py,160,pelvis_speed,*,n,right,4,0,prov: list[str | None] = [None] * n
+absolute_immobility.py,160,pelvis_speed,|,str,left,1,0,prov: list[str | None] = [None] * n
+absolute_immobility.py,159,pelvis_speed,*,n,right,5,0,speed: list[float | None] = [None] * n
+absolute_immobility.py,159,pelvis_speed,|,float,left,2,0,speed: list[float | None] = [None] * n
+absolute_immobility.py,228,_duration,+,last,left,1,0,return ts[last + 1] - ts[first]
+absolute_immobility.py,227,_duration,+,last,left,2,0,if last + 1 < len(ts):
+absolute_immobility.py,283,plateau_stops,+,b,left,0,1,a = b + 1
+absolute_immobility.py,281,plateau_stops,-,min_duration_s,left,0,1,if dur >= min_duration_s - DURATION_TOLERANCE_S:
+absolute_immobility.py,281,plateau_stops,-,DURATION_TOLERANCE_S,right,0,1,if dur >= min_duration_s - DURATION_TOLERANCE_S:
+absolute_immobility.py,276,plateau_stops,-,ny1,left,1,1,if nx1 - nx0 > displacement_torso or ny1 - ny0 > displacement_torso:
+absolute_immobility.py,276,plateau_stops,-,ny0,right,1,1,if nx1 - nx0 > displacement_torso or ny1 - ny0 > displacement_torso:
+absolute_immobility.py,276,plateau_stops,-,nx1,left,1,1,if nx1 - nx0 > displacement_torso or ny1 - ny0 > displacement_torso:
+absolute_immobility.py,276,plateau_stops,-,nx0,right,1,1,if nx1 - nx0 > displacement_torso or ny1 - ny0 > displacement_torso:
+absolute_immobility.py,274,plateau_stops,+,b,left,3,1,"x, y = pos[b + 1]"
+absolute_immobility.py,273,plateau_stops,+,b,left,4,1,while b + 1 < n and pos[b + 1] is not None:
+absolute_immobility.py,273,plateau_stops,+,b,left,4,1,while b + 1 < n and pos[b + 1] is not None:
+evaluation/0.5.4/blind_compare_b_c.py,94,plan,+,seg,left,0,1,"""total_frames"": total, ""segment"": seg + 1})"
+evaluation/0.5.4/blind_compare_b_c.py,90,plan,//,N_PER_CLIP,right,0,1,hi = (seg + 1) * total // N_PER_CLIP  # exclusive
+evaluation/0.5.4/blind_compare_b_c.py,90,plan,*,total,right,1,1,hi = (seg + 1) * total // N_PER_CLIP  # exclusive
+evaluation/0.5.4/blind_compare_b_c.py,90,plan,+,seg,left,1,1,hi = (seg + 1) * total // N_PER_CLIP  # exclusive
+evaluation/0.5.4/blind_compare_b_c.py,89,plan,//,N_PER_CLIP,right,1,1,lo = seg * total // N_PER_CLIP
+evaluation/0.5.4/blind_compare_b_c.py,89,plan,*,seg,left,2,1,lo = seg * total // N_PER_CLIP
+evaluation/0.5.4/blind_compare_b_c.py,89,plan,*,total,right,2,1,lo = seg * total // N_PER_CLIP
+evaluation/0.5.4/blind_compare_b_c.py,83,plan,/,FOOTAGE_DIR,left,0,1,"cap = cv2.VideoCapture(str(FOOTAGE_DIR / f""{clip}.MOV""))"
+evaluation/0.5.4/blind_compare_b_c.py,161,_sheet,+,x0,left,0,1,"sheet[head + bar:head + bar + h, x0:x0 + w] = panels[label]"
+evaluation/0.5.4/blind_compare_b_c.py,161,_sheet,+,w,right,0,1,"sheet[head + bar:head + bar + h, x0:x0 + w] = panels[label]"
+evaluation/0.5.4/blind_compare_b_c.py,161,_sheet,+,h,right,0,1,"sheet[head + bar:head + bar + h, x0:x0 + w] = panels[label]"
+evaluation/0.5.4/blind_compare_b_c.py,161,_sheet,+,head,left,0,1,"sheet[head + bar:head + bar + h, x0:x0 + w] = panels[label]"
+evaluation/0.5.4/blind_compare_b_c.py,161,_sheet,+,bar,right,0,1,"sheet[head + bar:head + bar + h, x0:x0 + w] = panels[label]"
+evaluation/0.5.4/blind_compare_b_c.py,161,_sheet,+,head,left,0,1,"sheet[head + bar:head + bar + h, x0:x0 + w] = panels[label]"
+evaluation/0.5.4/blind_compare_b_c.py,161,_sheet,+,bar,right,0,1,"sheet[head + bar:head + bar + h, x0:x0 + w] = panels[label]"
+evaluation/0.5.4/blind_compare_b_c.py,160,_sheet,+,head,left,2,1,"cv2.putText(sheet, label, (x0 + 16, head + 52), cv2.FONT_HERSHEY_SIMPLEX, 1.6, (0, 0, 0), 3, cv2.LINE_AA)"
+evaluation/0.5.4/blind_compare_b_c.py,160,_sheet,+,x0,left,2,1,"cv2.putText(sheet, label, (x0 + 16, head + 52), cv2.FONT_HERSHEY_SIMPLEX, 1.6, (0, 0, 0), 3, cv2.LINE_AA)"
+evaluation/0.5.4/blind_compare_b_c.py,159,_sheet,*,i,left,0,1,x0 = i * (w + gap)
+evaluation/0.5.4/blind_compare_b_c.py,159,_sheet,+,w,left,1,1,x0 = i * (w + gap)
+evaluation/0.5.4/blind_compare_b_c.py,159,_sheet,+,gap,right,0,1,x0 = i * (w + gap)
+evaluation/0.5.4/blind_compare_b_c.py,156,_sheet,+,x,left,0,1,"cv2.putText(sheet, name, (x + 56, 52), cv2.FONT_HERSHEY_SIMPLEX, 1.0, (0, 0, 0), 2, cv2.LINE_AA)"
+evaluation/0.5.4/blind_compare_b_c.py,155,_sheet,+,x,left,1,1,"cv2.rectangle(sheet, (x + 3, 25), (x + 41, 55), rgb[::-1], -1)"
+evaluation/0.5.4/blind_compare_b_c.py,155,_sheet,+,x,left,1,1,"cv2.rectangle(sheet, (x + 3, 25), (x + 41, 55), rgb[::-1], -1)"
+evaluation/0.5.4/blind_compare_b_c.py,154,_sheet,+,x,left,3,1,"cv2.rectangle(sheet, (x, 22), (x + 44, 58), (0, 0, 0), -1)"
+evaluation/0.5.4/blind_compare_b_c.py,150,_sheet,+,gap,right,1,0,"sheet = np.full((head + bar + h, 2 * w + gap, 3), 255, np.uint8)"
+evaluation/0.5.4/blind_compare_b_c.py,150,_sheet,*,w,right,2,0,"sheet = np.full((head + bar + h, 2 * w + gap, 3), 255, np.uint8)"
+evaluation/0.5.4/blind_compare_b_c.py,150,_sheet,+,h,right,1,0,"sheet = np.full((head + bar + h, 2 * w + gap, 3), 255, np.uint8)"
+evaluation/0.5.4/blind_compare_b_c.py,150,_sheet,+,head,left,3,0,"sheet = np.full((head + bar + h, 2 * w + gap, 3), 255, np.uint8)"
+evaluation/0.5.4/blind_compare_b_c.py,150,_sheet,+,bar,right,2,0,"sheet = np.full((head + bar + h, 2 * w + gap, 3), 255, np.uint8)"
+evaluation/0.5.4/blind_compare_b_c.py,227,render,/,SHEETS_DIR,left,1,1,"cv2.imwrite(str(SHEETS_DIR / f""{fid}.png""), _sheet(fid, panels))"
+evaluation/0.5.4/blind_compare_b_c.py,223,render,*,s,right,0,1,"polys.append((names[int(c)], np.asarray(xy) * s))"
+evaluation/0.5.4/blind_compare_b_c.py,210,render,*,H,left,0,1,"small = cv2.resize(img, (round(W * s), round(H * s)), interpolation=cv2.INTER_AREA) if s < 1 else img"
+evaluation/0.5.4/blind_compare_b_c.py,210,render,*,s,right,1,1,"small = cv2.resize(img, (round(W * s), round(H * s)), interpolation=cv2.INTER_AREA) if s < 1 else img"
+evaluation/0.5.4/blind_compare_b_c.py,210,render,*,W,left,0,1,"small = cv2.resize(img, (round(W * s), round(H * s)), interpolation=cv2.INTER_AREA) if s < 1 else img"
+evaluation/0.5.4/blind_compare_b_c.py,210,render,*,s,right,1,1,"small = cv2.resize(img, (round(W * s), round(H * s)), interpolation=cv2.INTER_AREA) if s < 1 else img"
+evaluation/0.5.4/blind_compare_b_c.py,209,render,/,PANEL_MAX_SIDE,left,1,1,"s = min(1.0, PANEL_MAX_SIDE / max(H, W))"
+evaluation/0.5.4/blind_compare_b_c.py,187,render,/,FOOTAGE_DIR,left,0,1,"cap = cv2.VideoCapture(str(FOOTAGE_DIR / f""{clip}.MOV""))"
+evaluation/0.5.4/external_volume_sheet.py,89,main,+,N,left,1,1,"for n in range(1, N + 1):"
+evaluation/0.5.4/external_volume_sheet.py,82,main,/,OUT,left,1,0,"with open(OUT / ""external_volume_sample.csv"", ""w"", newline="""") as f:"
+evaluation/0.5.4/external_volume_sheet.py,81,main,/,OUT,left,2,0,"cv2.imwrite(str(OUT / ""external_volume_sheet.png""), sheet)"
+evaluation/0.5.4/external_volume_sheet.py,79,main,*,TILE,right,0,1,"sheet[r * TILE:(r + 1) * TILE, c * TILE:(c + 1) * TILE] = t"
+evaluation/0.5.4/external_volume_sheet.py,79,main,+,c,left,0,1,"sheet[r * TILE:(r + 1) * TILE, c * TILE:(c + 1) * TILE] = t"
+evaluation/0.5.4/external_volume_sheet.py,79,main,*,c,left,0,1,"sheet[r * TILE:(r + 1) * TILE, c * TILE:(c + 1) * TILE] = t"
+evaluation/0.5.4/external_volume_sheet.py,79,main,*,TILE,right,0,1,"sheet[r * TILE:(r + 1) * TILE, c * TILE:(c + 1) * TILE] = t"
+evaluation/0.5.4/external_volume_sheet.py,79,main,*,TILE,right,0,1,"sheet[r * TILE:(r + 1) * TILE, c * TILE:(c + 1) * TILE] = t"
+evaluation/0.5.4/external_volume_sheet.py,79,main,+,r,left,0,1,"sheet[r * TILE:(r + 1) * TILE, c * TILE:(c + 1) * TILE] = t"
+evaluation/0.5.4/external_volume_sheet.py,79,main,*,r,left,0,1,"sheet[r * TILE:(r + 1) * TILE, c * TILE:(c + 1) * TILE] = t"
+evaluation/0.5.4/external_volume_sheet.py,79,main,*,TILE,right,0,1,"sheet[r * TILE:(r + 1) * TILE, c * TILE:(c + 1) * TILE] = t"
+evaluation/0.5.4/external_volume_sheet.py,76,main,*,COLS,left,1,0,"sheet = np.full((nrows * TILE, COLS * TILE, 3), 255, np.uint8)"
+evaluation/0.5.4/external_volume_sheet.py,76,main,*,TILE,right,4,0,"sheet = np.full((nrows * TILE, COLS * TILE, 3), 255, np.uint8)"
+evaluation/0.5.4/external_volume_sheet.py,76,main,*,TILE,right,4,0,"sheet = np.full((nrows * TILE, COLS * TILE, 3), 255, np.uint8)"
+evaluation/0.5.4/external_volume_sheet.py,75,main,//,COLS,right,2,0,nrows = -(-N // COLS)
+evaluation/0.5.4/external_volume_sheet.py,73,main,+,line_i,left,0,1,"rows.append({""number"": n, ""image"": img_path.name, ""label_line"": line_i + 1})"
+evaluation/0.5.4/external_volume_sheet.py,71,main,-,TILE,left,6,1,"cv2.rectangle(tile, (0, 0), (TILE - 1, TILE - 1), (200, 200, 200), 1)"
+evaluation/0.5.4/external_volume_sheet.py,71,main,-,TILE,left,6,1,"cv2.rectangle(tile, (0, 0), (TILE - 1, TILE - 1), (200, 200, 200), 1)"
+evaluation/0.5.4/external_volume_sheet.py,68,main,+,ox,left,0,1,"tile[oy:oy + crop.shape[0], ox:ox + crop.shape[1]] = crop"
+evaluation/0.5.4/external_volume_sheet.py,68,main,+,oy,left,0,1,"tile[oy:oy + crop.shape[0], ox:ox + crop.shape[1]] = crop"
+evaluation/0.5.4/external_volume_sheet.py,67,main,-,TILE,left,8,1,"oy, ox = (TILE - crop.shape[0]) // 2, (TILE - crop.shape[1]) // 2"
+evaluation/0.5.4/external_volume_sheet.py,67,main,-,TILE,left,8,1,"oy, ox = (TILE - crop.shape[0]) // 2, (TILE - crop.shape[1]) // 2"
+evaluation/0.5.4/external_volume_sheet.py,63,main,*,poly,left,2,1,poly = np.round(poly * s).astype(np.int32)
+evaluation/0.5.4/external_volume_sheet.py,63,main,*,s,right,0,1,poly = np.round(poly * s).astype(np.int32)
+evaluation/0.5.4/external_volume_sheet.py,61,main,*,s,right,1,1,"crop = cv2.resize(crop, (max(1, round(crop.shape[1] * s)), max(1, round(crop.shape[0] * s))),"
+evaluation/0.5.4/external_volume_sheet.py,61,main,*,s,right,1,1,"crop = cv2.resize(crop, (max(1, round(crop.shape[1] * s)), max(1, round(crop.shape[0] * s))),"
+evaluation/0.5.4/external_volume_sheet.py,60,main,/,TILE,left,12,1,s = TILE / max(crop.shape[:2])
+evaluation/0.5.4/external_volume_sheet.py,59,main,-,pts,left,0,1,"poly = np.round(pts - [cx0, cy0]).astype(np.int32).reshape(-1, 1, 2)"
+evaluation/0.5.4/external_volume_sheet.py,57,main,+,y1,left,0,1,"cx1, cy1 = int(min(W, x1 + pad)), int(min(H, y1 + pad))"
+evaluation/0.5.4/external_volume_sheet.py,57,main,+,pad,right,0,1,"cx1, cy1 = int(min(W, x1 + pad)), int(min(H, y1 + pad))"
+evaluation/0.5.4/external_volume_sheet.py,57,main,+,x1,left,0,1,"cx1, cy1 = int(min(W, x1 + pad)), int(min(H, y1 + pad))"
+evaluation/0.5.4/external_volume_sheet.py,57,main,+,pad,right,0,1,"cx1, cy1 = int(min(W, x1 + pad)), int(min(H, y1 + pad))"
+evaluation/0.5.4/external_volume_sheet.py,56,main,-,y0,left,0,1,"cx0, cy0 = int(max(0, x0 - pad)), int(max(0, y0 - pad))"
+evaluation/0.5.4/external_volume_sheet.py,56,main,-,pad,right,2,1,"cx0, cy0 = int(max(0, x0 - pad)), int(max(0, y0 - pad))"
+evaluation/0.5.4/external_volume_sheet.py,56,main,-,x0,left,0,1,"cx0, cy0 = int(max(0, x0 - pad)), int(max(0, y0 - pad))"
+evaluation/0.5.4/external_volume_sheet.py,56,main,-,pad,right,2,1,"cx0, cy0 = int(max(0, x0 - pad)), int(max(0, y0 - pad))"
+evaluation/0.5.4/external_volume_sheet.py,55,main,*,PAD_FRAC,left,0,1,"pad = max(PAD_MIN, PAD_FRAC * max(x1 - x0, y1 - y0))"
+evaluation/0.5.4/external_volume_sheet.py,55,main,-,y1,left,1,1,"pad = max(PAD_MIN, PAD_FRAC * max(x1 - x0, y1 - y0))"
+evaluation/0.5.4/external_volume_sheet.py,55,main,-,y0,right,1,1,"pad = max(PAD_MIN, PAD_FRAC * max(x1 - x0, y1 - y0))"
+evaluation/0.5.4/external_volume_sheet.py,55,main,-,x1,left,1,1,"pad = max(PAD_MIN, PAD_FRAC * max(x1 - x0, y1 - y0))"
+evaluation/0.5.4/external_volume_sheet.py,55,main,-,x0,right,1,1,"pad = max(PAD_MIN, PAD_FRAC * max(x1 - x0, y1 - y0))"
+evaluation/0.5.4/external_volume_sheet.py,49,main,+,stem,left,0,1,"img_path = next((SPLIT / ""images"").glob(stem + "".*""))"
+evaluation/0.5.4/external_volume_sheet.py,49,main,/,SPLIT,left,0,1,"img_path = next((SPLIT / ""images"").glob(stem + "".*""))"
+evaluation/0.5.4/external_volume_sheet.py,38,main,/,SPLIT,left,1,1,"for lab in sorted((SPLIT / ""labels"").glob(""*.txt"")):"
+evaluation/0.5.4b/box_overlap.py,36,main,+,i,left,1,1,for b in polys[i + 1:]:
+evaluation/0.5.4b/box_overlap.py,28,main,/,EXPORT,left,0,1,"for lab in sorted((EXPORT / ""train"" / ""labels"").glob(""*.txt"")):"
+evaluation/0.5.4b/box_overlap.py,26,main,/,EXPORT,left,1,0,"vol = load_class_names(EXPORT / ""data.yaml"").index(""Volumes"")"
+evaluation/0.5.4b/colour_check.py,107,main,+,version,right,2,0,"out = [f""# Step 2: colour inside own ground-truth polygons (generated by colour_check.py{' ' + version if sfx "
+evaluation/0.5.4b/colour_check.py,104,main,/,OUT,left,1,1,"fig.savefig(OUT / f""colour_{label}{sfx}.png"", dpi=130)"
+evaluation/0.5.4b/colour_check.py,88,main,/,OUT,left,2,0,"with open(OUT / f""colour_per_polygon{sfx}.csv"", ""w"", newline="""") as f:"
+evaluation/0.5.4b/colour_check.py,55,main,/,EXPORT,left,0,1,"label = EXPORT / ""train"" / ""labels"" / f""{img_path.stem}.txt"""
+evaluation/0.5.4b/colour_check.py,50,main,/,EXPORT,left,1,0,"images = sorted((EXPORT / ""train"" / ""images"").iterdir())"
+evaluation/0.5.4b/colour_check.py,48,main,/,EXPORT,left,2,0,"names = load_class_names(EXPORT / ""data.yaml"")"
+evaluation/0.5.4b/merge_test.py,83,main,/,OUT,left,1,0,"(OUT / ""merge_test_info.json"").write_text(json.dumps(info, indent=1) + ""\n"")"
+evaluation/0.5.4b/merge_test.py,79,main,/,OUT,left,2,0,"with open(OUT / ""merge_test.csv"", ""w"", newline="""") as f:"
+evaluation/0.5.4b/merge_test.py,64,main,/,run,right,0,1,"path = REPO / ""training"" / ""checkpoints"" / run / ""weights"" / ""best.pt"""
+evaluation/0.5.4b/merge_test.py,64,main,/,REPO,left,0,1,"path = REPO / ""training"" / ""checkpoints"" / run / ""weights"" / ""best.pt"""
+evaluation/0.5.4b/merge_test.py,55,main,/,REPO,left,1,0,"manifest = json.loads((REPO / ""training"" / ""manifest_0.5.4a.json"").read_text())"
+evaluation/0.5.4b/merge_test.py,51,main,/,combined,left,1,0,"names = yaml.safe_load((combined / ""data_a.yaml"").read_text())[""names""]"
+evaluation/0.5.4b/merge_test.py,50,main,/,REPO,left,2,0,"combined = REPO / ""training"" / ""combined"""
+evaluation/0.5.5/central_masks.py,67,overlay,*,s,right,0,1,"pts = (np.array(poly) * s).astype(np.int32).reshape(-1, 1, 2)"
+evaluation/0.5.5/central_masks.py,90,contact_sheet,+,tw,right,0,1,"sheet[r * th:r * th + t.shape[0], c * tw:c * tw + tw] = t"
+evaluation/0.5.5/central_masks.py,90,contact_sheet,*,c,left,0,1,"sheet[r * th:r * th + t.shape[0], c * tw:c * tw + tw] = t"
+evaluation/0.5.5/central_masks.py,90,contact_sheet,*,tw,right,0,1,"sheet[r * th:r * th + t.shape[0], c * tw:c * tw + tw] = t"
+evaluation/0.5.5/central_masks.py,90,contact_sheet,*,c,left,0,1,"sheet[r * th:r * th + t.shape[0], c * tw:c * tw + tw] = t"
+evaluation/0.5.5/central_masks.py,90,contact_sheet,*,tw,right,0,1,"sheet[r * th:r * th + t.shape[0], c * tw:c * tw + tw] = t"
+evaluation/0.5.5/central_masks.py,90,contact_sheet,*,r,left,0,1,"sheet[r * th:r * th + t.shape[0], c * tw:c * tw + tw] = t"
+evaluation/0.5.5/central_masks.py,90,contact_sheet,*,th,right,0,1,"sheet[r * th:r * th + t.shape[0], c * tw:c * tw + tw] = t"
+evaluation/0.5.5/central_masks.py,90,contact_sheet,*,r,left,0,1,"sheet[r * th:r * th + t.shape[0], c * tw:c * tw + tw] = t"
+evaluation/0.5.5/central_masks.py,90,contact_sheet,*,th,right,0,1,"sheet[r * th:r * th + t.shape[0], c * tw:c * tw + tw] = t"
+evaluation/0.5.5/central_masks.py,88,contact_sheet,*,tw,right,3,1,"t = cv2.resize(t, (tw, int(t.shape[0] * tw / t.shape[1])), interpolation=cv2.INTER_AREA)"
+evaluation/0.5.5/central_masks.py,86,contact_sheet,*,cols,left,1,0,"sheet = np.full((rows * th, cols * tw, 3), 255, np.uint8)"
+evaluation/0.5.5/central_masks.py,86,contact_sheet,*,tw,right,5,0,"sheet = np.full((rows * th, cols * tw, 3), 255, np.uint8)"
+evaluation/0.5.5/central_masks.py,86,contact_sheet,*,th,right,2,0,"sheet = np.full((rows * th, cols * tw, 3), 255, np.uint8)"
+evaluation/0.5.5/central_masks.py,85,contact_sheet,/,cols,right,2,0,rows = math.ceil(len(tiles) / cols)
+evaluation/0.5.5/central_masks.py,84,contact_sheet,*,tw,right,6,0,th = max(int(t.shape[0] * tw / t.shape[1]) for t in tiles)
+evaluation/0.5.5/central_masks.py,150,main,/,SHEETS,left,0,1,"contact_sheet(ps, SHEETS / f""central_{folder}.jpg"")"
+evaluation/0.5.5/central_masks.py,149,main,/,SHEETS,left,1,1,"ps = [SHEETS / ""overlays"" / f""{r['photo_id']}.jpg"" for r in rows if r[""folder""] == folder]"
+evaluation/0.5.5/central_masks.py,141,main,/,HERE,left,1,0,"with open(HERE / ""central_masks.csv"", ""w"", newline="""") as f:"
+evaluation/0.5.5/central_masks.py,137,main,/,SHEETS,left,2,1,"cv2.imwrite(str(SHEETS / ""overlays"" / f""{pid}.jpg""), overlay(img, dets, sel, sample, names, label),"
+evaluation/0.5.5/central_masks.py,132,main,&,other,left,0,1,"share_sample_in_other_masks=round(float((other & sample).sum() / sample.sum()), 4))"
+evaluation/0.5.5/central_masks.py,132,main,&,sample,right,1,1,"share_sample_in_other_masks=round(float((other & sample).sum() / sample.sum()), 4))"
+evaluation/0.5.5/central_masks.py,126,main,/,sq,left,0,1,"sqrt_area_at_1024=round(sq, 1), sqrt_area_ratio_to_training=round(sq / TRAIN_SQRT_AREA_AT_1024, 1))"
+evaluation/0.5.5/central_masks.py,126,main,/,TRAIN_SQRT_AREA_AT_1024,right,0,1,"sqrt_area_at_1024=round(sq, 1), sqrt_area_ratio_to_training=round(sq / TRAIN_SQRT_AREA_AT_1024, 1))"
+evaluation/0.5.5/central_masks.py,106,main,/,SRGB,left,0,1,"img = cv2.imread(str(SRGB / f""{pid}.png""))"
+evaluation/0.5.5/central_masks.py,101,main,/,SHEETS,left,3,0,"(SHEETS / ""overlays"").mkdir(parents=True, exist_ok=True)"
+evaluation/0.5.5/central_masks.py,95,main,/,HERE,left,2,0,"split = [r for r in csv.DictReader(open(HERE / ""split.csv""))"
+evaluation/0.5.5/check_volume_export.py,52,segments_cross,-,n,left,0,1,if i == 0 and j == n - 1:
+evaluation/0.5.5/check_volume_export.py,51,segments_cross,+,i,left,2,1,"for j in range(i + 2, n):"
+evaluation/0.5.5/check_volume_export.py,45,segments_cross,%,n,right,3,0,"e = [(p[i], p[(i + 1) % n]) for i in range(n)]"
+evaluation/0.5.5/check_volume_export.py,45,segments_cross,+,i,left,3,0,"e = [(p[i], p[(i + 1) % n]) for i in range(n)]"
+evaluation/0.5.5/check_volume_export.py,122,main,+,x,left,0,1,"cv2.putText(key, label, (x + 38, 27), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 0, 0), 1, cv2.LINE_AA)"
+evaluation/0.5.5/check_volume_export.py,120,main,%,i,left,1,1,"cv2.rectangle(key, (x, 10), (x + 30, 30), COLOURS[i % len(COLOURS)], -1)"
+evaluation/0.5.5/check_volume_export.py,120,main,+,x,left,1,1,"cv2.rectangle(key, (x, 10), (x + 30, 30), COLOURS[i % len(COLOURS)], -1)"
+evaluation/0.5.5/check_volume_export.py,116,main,+,i,left,2,0,"sheet = np.vstack([np.hstack(tiles[i:i + cols]) for i in range(0, len(tiles), cols)])"
+evaluation/0.5.5/check_volume_export.py,114,main,%,cols,right,2,1,while len(tiles) % cols:
+evaluation/0.5.5/check_volume_export.py,97,main,%,ci,left,0,1,"cv2.polylines(img, [np.round(px).astype(np.int32)], True, COLOURS[ci % len(COLOURS)], 9)"
+evaluation/0.5.5/check_volume_export.py,94,main,*,xy,left,0,1,"px = xy * [W, H]"
+evaluation/0.5.5/check_volume_export.py,64,main,/,HERE,left,2,0,"ap.add_argument(""--index"", type=Path, default=HERE / ""volume_pack_index.csv"")"
+evaluation/0.5.5/colour_stats.py,73,arc,+,i,left,1,0,start = v[(i + 1) % len(v)]
+evaluation/0.5.5/colour_stats.py,71,arc,%,period,right,1,0,gaps = [(v[(i + 1) % len(v)] - v[i]) % period for i in range(len(v))]
+evaluation/0.5.5/colour_stats.py,71,arc,+,i,left,2,0,gaps = [(v[(i + 1) % len(v)] - v[i]) % period for i in range(len(v))]
+evaluation/0.5.5/colour_stats.py,68,arc,%,period,right,2,0,v = sorted(x % period for x in values)
+evaluation/0.5.5/colour_stats.py,141,summary_table,+,st,left,0,1,"f""{(st + ln) % 180:.0f} (width {ln:.0f}) | "" + "" | "".join(cells) + "" |"")"
+evaluation/0.5.5/colour_stats.py,141,summary_table,+,ln,right,0,1,"f""{(st + ln) % 180:.0f} (width {ln:.0f}) | "" + "" | "".join(cells) + "" |"")"
+evaluation/0.5.5/colour_stats.py,198,strips,+,i,left,0,1,"ax.scatter(i + j, r[k], marker=m, s=48, facecolors=fill if not r[""flag_mixed""] else ""none"","
+evaluation/0.5.5/colour_stats.py,198,strips,+,j,right,0,1,"ax.scatter(i + j, r[k], marker=m, s=48, facecolors=fill if not r[""flag_mixed""] else ""none"","
+evaluation/0.5.5/colour_stats.py,266,main,/,HERE,left,1,0,"strips(clean, HERE / ""plots/strips_flagged_removed.png"", ""B. Flagged removed"")"
+evaluation/0.5.5/colour_stats.py,265,main,/,HERE,left,2,0,"strips(main_rows, HERE / ""plots/strips_all_usable.png"", ""A. All usable"")"
+evaluation/0.5.5/colour_stats.py,264,main,/,HERE,left,3,0,"scatter(clean, HERE / ""plots/scatter_flagged_removed.png"", ""B. Flagged removed"", False)"
+evaluation/0.5.5/colour_stats.py,263,main,/,HERE,left,4,0,"scatter(main_rows, HERE / ""plots/scatter_all_usable.png"", ""A. All usable"", True)"
+evaluation/0.5.5/colour_stats.py,262,main,/,HERE,left,5,0,"(HERE / ""plots"").mkdir(exist_ok=True)"
+evaluation/0.5.5/colour_stats.py,254,main,+,COLOURS,left,0,1,"for c in COLOURS + [""black""]:"
+evaluation/0.5.5/colour_stats.py,225,main,/,HERE,left,6,0,"with open(HERE / ""colour_per_photo.csv"", ""w"", newline="""") as f:"
+evaluation/0.5.5/colour_stats.py,214,main,/,HERE,left,7,0,"split = {r[""photo_id""]: r for r in csv.DictReader(open(HERE / ""split.csv""))}"
+evaluation/0.5.5/colour_stats.py,213,main,/,HERE,left,8,0,"review = {r[""photo_id""]: r for r in csv.DictReader(open(HERE / ""central_review.csv""))}"
+evaluation/0.5.5/colour_stats.py,212,main,/,HERE,left,9,0,"cm = json.loads((HERE / ""central_masks.json"").read_text())"
+evaluation/0.5.5/compare_corrections.py,60,iou,-,y,left,1,0,"ma = _polygon_mask(shape, [(x - x0, y - y0) for x, y in a])"
+evaluation/0.5.5/compare_corrections.py,60,iou,-,y0,right,1,0,"ma = _polygon_mask(shape, [(x - x0, y - y0) for x, y in a])"
+evaluation/0.5.5/compare_corrections.py,60,iou,-,x,left,1,0,"ma = _polygon_mask(shape, [(x - x0, y - y0) for x, y in a])"
+evaluation/0.5.5/compare_corrections.py,60,iou,-,x0,right,1,0,"ma = _polygon_mask(shape, [(x - x0, y - y0) for x, y in a])"
+evaluation/0.5.5/compare_corrections.py,59,iou,-,x0,right,2,0,"shape = (y1 - y0 + 2, x1 - x0 + 2)"
+evaluation/0.5.5/compare_corrections.py,59,iou,-,y0,right,2,0,"shape = (y1 - y0 + 2, x1 - x0 + 2)"
+evaluation/0.5.5/compare_corrections.py,99,compare_photo,+,j,left,0,1,"pairs.append(dict(proposal="""", corrected=j + 1, proposal_cls="""", corrected_cls=cls, iou="""", outcome=""added"","
+evaluation/0.5.5/compare_corrections.py,94,compare_photo,+,i,left,0,1,"pairs.append(dict(proposal=i + 1, corrected="""", proposal_cls=cls, corrected_cls="""", iou="""", outcome=""deleted"","
+evaluation/0.5.5/compare_corrections.py,81,compare_photo,+,j,left,2,1,"pairs.append(dict(proposal=i + 1, corrected=j + 1, proposal_cls=props[i][0], corrected_cls=corr[j][0],"
+evaluation/0.5.5/compare_corrections.py,81,compare_photo,+,i,left,2,1,"pairs.append(dict(proposal=i + 1, corrected=j + 1, proposal_cls=props[i][0], corrected_cls=corr[j][0],"
+evaluation/0.5.5/compare_corrections.py,108,main,/,HERE,left,1,0,"ap.add_argument(""--index"", type=Path, default=HERE / ""volume_pack_index.csv"")"
+evaluation/0.5.5/compare_corrections.py,107,main,/,HERE,left,2,0,"ap.add_argument(""--proposals"", type=Path, default=HERE / ""volume_proposals/labels"")"
+evaluation/0.5.5/convert_srgb.py,68,main,/,out,left,0,1,"res.save(out / f""{pid}.png"")"
+evaluation/0.5.5/labelled_sheets.py,29,tile,*,TILE_W,right,1,0,"img = cv2.resize(img, (TILE_W, round(img.shape[0] * TILE_W / img.shape[1])), interpolation=cv2.INTER_AREA)"
+evaluation/0.5.5/labelled_sheets.py,56,main,/,SHEETS,left,0,1,"out = SHEETS / f""central_{colour}.jpg"""
+evaluation/0.5.5/labelled_sheets.py,55,main,+,TILE_W,right,0,1,"sheet[r * (th + gap):r * (th + gap) + t.shape[0], c * (TILE_W + gap):c * (TILE_W + gap) + TILE_W] = t"
+evaluation/0.5.5/labelled_sheets.py,55,main,*,c,left,0,1,"sheet[r * (th + gap):r * (th + gap) + t.shape[0], c * (TILE_W + gap):c * (TILE_W + gap) + TILE_W] = t"
+evaluation/0.5.5/labelled_sheets.py,55,main,+,TILE_W,left,0,1,"sheet[r * (th + gap):r * (th + gap) + t.shape[0], c * (TILE_W + gap):c * (TILE_W + gap) + TILE_W] = t"
+evaluation/0.5.5/labelled_sheets.py,55,main,+,gap,right,0,1,"sheet[r * (th + gap):r * (th + gap) + t.shape[0], c * (TILE_W + gap):c * (TILE_W + gap) + TILE_W] = t"
+evaluation/0.5.5/labelled_sheets.py,55,main,*,c,left,0,1,"sheet[r * (th + gap):r * (th + gap) + t.shape[0], c * (TILE_W + gap):c * (TILE_W + gap) + TILE_W] = t"
+evaluation/0.5.5/labelled_sheets.py,55,main,+,TILE_W,left,0,1,"sheet[r * (th + gap):r * (th + gap) + t.shape[0], c * (TILE_W + gap):c * (TILE_W + gap) + TILE_W] = t"
+evaluation/0.5.5/labelled_sheets.py,55,main,+,gap,right,0,1,"sheet[r * (th + gap):r * (th + gap) + t.shape[0], c * (TILE_W + gap):c * (TILE_W + gap) + TILE_W] = t"
+evaluation/0.5.5/labelled_sheets.py,55,main,*,r,left,0,1,"sheet[r * (th + gap):r * (th + gap) + t.shape[0], c * (TILE_W + gap):c * (TILE_W + gap) + TILE_W] = t"
+evaluation/0.5.5/labelled_sheets.py,55,main,+,th,left,0,1,"sheet[r * (th + gap):r * (th + gap) + t.shape[0], c * (TILE_W + gap):c * (TILE_W + gap) + TILE_W] = t"
+evaluation/0.5.5/labelled_sheets.py,55,main,+,gap,right,0,1,"sheet[r * (th + gap):r * (th + gap) + t.shape[0], c * (TILE_W + gap):c * (TILE_W + gap) + TILE_W] = t"
+evaluation/0.5.5/labelled_sheets.py,55,main,*,r,left,0,1,"sheet[r * (th + gap):r * (th + gap) + t.shape[0], c * (TILE_W + gap):c * (TILE_W + gap) + TILE_W] = t"
+evaluation/0.5.5/labelled_sheets.py,55,main,+,th,left,0,1,"sheet[r * (th + gap):r * (th + gap) + t.shape[0], c * (TILE_W + gap):c * (TILE_W + gap) + TILE_W] = t"
+evaluation/0.5.5/labelled_sheets.py,55,main,+,gap,right,0,1,"sheet[r * (th + gap):r * (th + gap) + t.shape[0], c * (TILE_W + gap):c * (TILE_W + gap) + TILE_W] = t"
+evaluation/0.5.5/labelled_sheets.py,52,main,*,COLS,left,1,1,"sheet = np.full((rows * (th + gap), COLS * (TILE_W + gap), 3), 255, np.uint8)"
+evaluation/0.5.5/labelled_sheets.py,52,main,+,TILE_W,left,3,1,"sheet = np.full((rows * (th + gap), COLS * (TILE_W + gap), 3), 255, np.uint8)"
+evaluation/0.5.5/labelled_sheets.py,52,main,+,gap,right,4,1,"sheet = np.full((rows * (th + gap), COLS * (TILE_W + gap), 3), 255, np.uint8)"
+evaluation/0.5.5/labelled_sheets.py,52,main,*,rows,left,0,1,"sheet = np.full((rows * (th + gap), COLS * (TILE_W + gap), 3), 255, np.uint8)"
+evaluation/0.5.5/labelled_sheets.py,52,main,+,th,left,2,1,"sheet = np.full((rows * (th + gap), COLS * (TILE_W + gap), 3), 255, np.uint8)"
+evaluation/0.5.5/labelled_sheets.py,52,main,+,gap,right,4,1,"sheet = np.full((rows * (th + gap), COLS * (TILE_W + gap), 3), 255, np.uint8)"
+evaluation/0.5.5/labelled_sheets.py,50,main,/,COLS,right,2,1,rows = math.ceil(len(tiles) / COLS)
+evaluation/0.5.5/labelled_sheets.py,46,main,/,SHEETS,left,1,1,"tiles.append(tile(SHEETS / ""overlays"" / f""{r['photo_id']}.jpg"", n, files[r[""photo_id""]], status))"
+evaluation/0.5.5/labelled_sheets.py,40,main,/,HERE,left,1,0,"review = list(csv.DictReader(open(HERE / ""central_review.csv"")))"
+evaluation/0.5.5/labelled_sheets.py,39,main,/,HERE,left,2,0,"files = {r[""photo_id""]: r[""file""] for r in csv.DictReader(open(HERE / ""inventory.csv""))}"
+evaluation/0.5.5/split_photos.py,174,main,/,name,right,0,1,"with open(a.out / name, ""w"", newline="""") as f:"
+evaluation/0.5.5/split_photos.py,152,main,*,SETTING_SHARE,left,1,1,target = round(SETTING_SHARE * len(ids))
+evaluation/0.5.5/split_photos.py,100,main,/,name,right,5,1,orig = a.originals / folder / name
+evaluation/0.5.5/split_photos.py,100,main,/,folder,right,11,1,orig = a.originals / folder / name
+evaluation/0.5.5/volume_mask_check.py,75,owner_map,&,m,left,0,1,take = m & (a < best)
+evaluation/0.5.5/volume_mask_check.py,107,read_export,/,export,left,0,1,"pairs.append((img, export / split / ""labels"" / f""{img.stem}.txt""))"
+evaluation/0.5.5/volume_mask_check.py,107,read_export,/,split,right,0,1,"pairs.append((img, export / split / ""labels"" / f""{img.stem}.txt""))"
+evaluation/0.5.5/volume_mask_check.py,103,read_export,/,export,left,1,1,"idir = export / split / ""images"""
+evaluation/0.5.5/volume_mask_check.py,103,read_export,/,split,right,1,1,"idir = export / split / ""images"""
+evaluation/0.5.5/volume_proposals.py,98,main,+,c,left,0,1,"sheet[30 + r * th:30 + r * th + t.shape[0], c * 360:(c + 1) * 360] = t"
+evaluation/0.5.5/volume_proposals.py,98,main,*,c,left,0,1,"sheet[30 + r * th:30 + r * th + t.shape[0], c * 360:(c + 1) * 360] = t"
+evaluation/0.5.5/volume_proposals.py,98,main,*,r,left,0,1,"sheet[30 + r * th:30 + r * th + t.shape[0], c * 360:(c + 1) * 360] = t"
+evaluation/0.5.5/volume_proposals.py,98,main,*,th,right,0,1,"sheet[30 + r * th:30 + r * th + t.shape[0], c * 360:(c + 1) * 360] = t"
+evaluation/0.5.5/volume_proposals.py,98,main,*,r,left,0,1,"sheet[30 + r * th:30 + r * th + t.shape[0], c * 360:(c + 1) * 360] = t"
+evaluation/0.5.5/volume_proposals.py,98,main,*,th,right,0,1,"sheet[30 + r * th:30 + r * th + t.shape[0], c * 360:(c + 1) * 360] = t"
+evaluation/0.5.5/volume_proposals.py,95,main,*,cols,left,1,0,"sheet = np.full((math.ceil(len(tiles) / cols) * th + 30, cols * 360, 3), 255, np.uint8)"
+evaluation/0.5.5/volume_proposals.py,95,main,*,th,right,2,0,"sheet = np.full((math.ceil(len(tiles) / cols) * th + 30, cols * 360, 3), 255, np.uint8)"
+evaluation/0.5.5/volume_proposals.py,95,main,/,cols,right,1,0,"sheet = np.full((math.ceil(len(tiles) / cols) * th + 30, cols * 360, 3), 255, np.uint8)"
+evaluation/0.5.5/volume_proposals.py,89,main,/,HERE,left,1,1,"with open(HERE / name, ""w"", newline="""") as f:"
+evaluation/0.5.5/volume_proposals.py,89,main,/,name,right,0,1,"with open(HERE / name, ""w"", newline="""") as f:"
+evaluation/0.5.5/volume_proposals.py,81,main,/,W,right,0,1,s = 360 / W
+evaluation/0.5.5/volume_proposals.py,74,main,/,IMPORT,left,0,1,"jpg = IMPORT / ""train/images"" / f""{pid}.jpg"""
+evaluation/0.5.5/volume_proposals.py,73,main,/,HERE,left,2,1,"(HERE / ""volume_proposals/labels"" / f""{pid}.txt"").write_text(text)"
+evaluation/0.5.5/volume_proposals.py,72,main,/,IMPORT,left,1,1,"(IMPORT / ""train/labels"" / f""{pid}.txt"").write_text(text)"
+evaluation/0.5.5/volume_proposals.py,68,main,+,k,left,1,1,"prop_rows.append(dict(photo_id=pid, line=k + 1, cls=cls, armb_cls=names[cid], conf=round(conf, 4),"
+evaluation/0.5.5/volume_proposals.py,66,main,/,y,left,0,1,"lines.append(f""{CLASS_OUT.index(cls)} "" + "" "".join(f""{x / W:.8f} {y / H:.8f}"" for x, y in pts))"
+evaluation/0.5.5/volume_proposals.py,66,main,/,H,right,1,1,"lines.append(f""{CLASS_OUT.index(cls)} "" + "" "".join(f""{x / W:.8f} {y / H:.8f}"" for x, y in pts))"
+evaluation/0.5.5/volume_proposals.py,66,main,/,x,left,0,1,"lines.append(f""{CLASS_OUT.index(cls)} "" + "" "".join(f""{x / W:.8f} {y / H:.8f}"" for x, y in pts))"
+evaluation/0.5.5/volume_proposals.py,66,main,/,W,right,2,1,"lines.append(f""{CLASS_OUT.index(cls)} "" + "" "".join(f""{x / W:.8f} {y / H:.8f}"" for x, y in pts))"
+evaluation/0.5.5/volume_proposals.py,58,main,/,SRGB,left,0,1,"img = cv2.imread(str(SRGB / f""{pid}.png""))"
+evaluation/0.5.5/volume_proposals.py,55,main,/,IMPORT,left,2,0,"(IMPORT / ""data.yaml"").write_text(""names: [volume, hold]\nnc: 2\n"")"
+evaluation/0.5.5/volume_proposals.py,53,main,/,HERE,left,3,1,"for d in (IMPORT / ""train/images"", IMPORT / ""train/labels"", HERE / ""volume_proposals/labels"", HERE / ""sheets"")"
+evaluation/0.5.5/volume_proposals.py,53,main,/,HERE,left,3,1,"for d in (IMPORT / ""train/images"", IMPORT / ""train/labels"", HERE / ""volume_proposals/labels"", HERE / ""sheets"")"
+evaluation/0.5.5/volume_proposals.py,53,main,/,IMPORT,left,3,1,"for d in (IMPORT / ""train/images"", IMPORT / ""train/labels"", HERE / ""volume_proposals/labels"", HERE / ""sheets"")"
+evaluation/0.5.5/volume_proposals.py,53,main,/,IMPORT,left,3,1,"for d in (IMPORT / ""train/images"", IMPORT / ""train/labels"", HERE / ""volume_proposals/labels"", HERE / ""sheets"")"
+evaluation/0.5.5/volume_proposals.py,52,main,/,HERE,left,5,0,"split = {r[""photo_id""]: r for r in csv.DictReader(open(HERE / ""split.csv"")) if r[""folder""] == ""volumes""}"
+evaluation/2.2/report_metrics.py,106,analyse_clip,-,n,left,1,0,fps = (n - 1) / (ts[-1] - ts[0]) if n > 1 and ts[-1] > ts[0] else 30.0
+evaluation/2.2/report_metrics.py,169,_runs,-,i,left,0,1,"out.append((start, i - 1))"
+evaluation/2.2/report_metrics.py,246,plot_gap_timeline,-,row,left,0,1,"ax.broken_barh([(ts[a] - dt / 2, (b - a + 1) * dt)], (row - 0.4, 0.8),"
+evaluation/2.2/report_metrics.py,246,plot_gap_timeline,*,dt,right,0,1,"ax.broken_barh([(ts[a] - dt / 2, (b - a + 1) * dt)], (row - 0.4, 0.8),"
+evaluation/2.2/report_metrics.py,246,plot_gap_timeline,-,b,left,0,1,"ax.broken_barh([(ts[a] - dt / 2, (b - a + 1) * dt)], (row - 0.4, 0.8),"
+evaluation/2.2/report_metrics.py,246,plot_gap_timeline,-,a,right,0,1,"ax.broken_barh([(ts[a] - dt / 2, (b - a + 1) * dt)], (row - 0.4, 0.8),"
+evaluation/2.2/report_metrics.py,246,plot_gap_timeline,/,dt,left,0,1,"ax.broken_barh([(ts[a] - dt / 2, (b - a + 1) * dt)], (row - 0.4, 0.8),"
+evaluation/2.2/report_metrics.py,320,draw_frame,+,thick,left,1,0,"cv2.FONT_HERSHEY_SIMPLEX, font, (255, 255, 255), thick + 2)"
+evaluation/2.2/report_metrics.py,319,draw_frame,-,h,left,1,0,"cv2.putText(frame, f""{res.clip}  frame {t}  t={ts:.2f}s"", (int(20 * scale) + 10, h - int(110 * scale) - 20),"
+evaluation/2.2/report_metrics.py,319,draw_frame,*,scale,right,2,0,"cv2.putText(frame, f""{res.clip}  frame {t}  t={ts:.2f}s"", (int(20 * scale) + 10, h - int(110 * scale) - 20),"
+evaluation/2.2/report_metrics.py,319,draw_frame,*,scale,right,2,0,"cv2.putText(frame, f""{res.clip}  frame {t}  t={ts:.2f}s"", (int(20 * scale) + 10, h - int(110 * scale) - 20),"
+evaluation/2.2/report_metrics.py,317,draw_frame,*,scale,right,4,0,"cv2.rectangle(frame, (0, 0), (w - 1, h - 1), colour, int(14 * scale) + 4)"
+evaluation/2.2/report_metrics.py,317,draw_frame,-,h,left,2,0,"cv2.rectangle(frame, (0, 0), (w - 1, h - 1), colour, int(14 * scale) + 4)"
+evaluation/2.2/report_metrics.py,314,draw_frame,*,scale,right,5,0,"cv2.putText(frame, text, (int(20 * scale) + 10, int(100 * scale) + 20),"
+evaluation/2.2/report_metrics.py,314,draw_frame,*,scale,right,5,0,"cv2.putText(frame, text, (int(20 * scale) + 10, int(100 * scale) + 20),"
+evaluation/2.2/report_metrics.py,313,draw_frame,*,scale,right,7,0,"cv2.rectangle(frame, (0, 0), (w, int(130 * scale) + 40), colour, -1)"
+evaluation/2.2/report_metrics.py,303,draw_frame,+,cy,left,1,0,"cv2.line(frame, (cx, cy - 2 * r), (cx, cy + 2 * r), COL_COM, thick)"
+evaluation/2.2/report_metrics.py,303,draw_frame,*,r,right,2,0,"cv2.line(frame, (cx, cy - 2 * r), (cx, cy + 2 * r), COL_COM, thick)"
+evaluation/2.2/report_metrics.py,303,draw_frame,-,cy,left,1,0,"cv2.line(frame, (cx, cy - 2 * r), (cx, cy + 2 * r), COL_COM, thick)"
+evaluation/2.2/report_metrics.py,303,draw_frame,*,r,right,2,0,"cv2.line(frame, (cx, cy - 2 * r), (cx, cy + 2 * r), COL_COM, thick)"
+evaluation/2.2/report_metrics.py,302,draw_frame,+,cx,left,3,0,"cv2.line(frame, (cx - 2 * r, cy), (cx + 2 * r, cy), COL_COM, thick)"
+evaluation/2.2/report_metrics.py,302,draw_frame,*,r,right,4,0,"cv2.line(frame, (cx - 2 * r, cy), (cx + 2 * r, cy), COL_COM, thick)"
+evaluation/2.2/report_metrics.py,302,draw_frame,-,cx,left,3,0,"cv2.line(frame, (cx - 2 * r, cy), (cx + 2 * r, cy), COL_COM, thick)"
+evaluation/2.2/report_metrics.py,302,draw_frame,*,r,right,4,0,"cv2.line(frame, (cx - 2 * r, cy), (cx + 2 * r, cy), COL_COM, thick)"
+evaluation/2.2/report_metrics.py,300,draw_frame,*,scale,right,8,0,"cx, cy, r = int(c[0]), int(c[1]), int(18 * scale) + 4"
+evaluation/2.2/report_metrics.py,297,draw_frame,*,scale,right,9,1,"cv2.circle(frame, (int(p[0]), int(p[1])), int(11 * scale) + 3, COL_TRUNK, thick)"
+evaluation/2.2/report_metrics.py,289,draw_frame,*,scale,right,10,1,"cv2.circle(frame, (int(p[0]), int(p[1])), int(5 * scale) + 2, COL_SKELETON, -1)"
+evaluation/2.2/report_metrics.py,275,draw_frame,*,scale,right,11,0,font = 1.1 * scale + 0.3
+evaluation/2.2/report_metrics.py,274,draw_frame,*,scale,right,12,0,"thick = max(2, int(3 * scale))"
+evaluation/2.2/report_metrics.py,358,report_clip,/,out,left,1,0,"plot_gap_timeline(res, out / ""gap_timeline.png"")"
+evaluation/2.2/report_metrics.py,357,report_clip,/,out,left,2,0,"plot_com_speed(res, out / ""com_speed.png"")"
+evaluation/2.2/report_metrics.py,356,report_clip,/,out,left,3,0,"plot_com_xy(res, out / ""com_xy.png"")"
+evaluation/2.2/report_metrics.py,355,report_clip,/,out,left,4,0,"_write_csv(out / ""joint_metrics.csv"", JOINT_METRIC_COLUMNS, joint_metric_rows(res))"
+evaluation/2.2/report_metrics.py,398,main,/,out_root,left,1,0,"_write_csv(out_root / ""summary.csv"", SUMMARY_COLUMNS, rows)"
+evaluation/2.2b/compare_com_models.py,128,compare_clip,-,n,left,1,0,fps = (n - 1) / (ts[-1] - ts[0]) if n > 1 and ts[-1] > ts[0] else 30.0
+evaluation/2.2b/compare_com_models.py,141,frame_differences,/,d,left,0,1,"out.append((d, d / torso))"
+evaluation/2.2b/compare_com_models.py,141,frame_differences,/,torso,right,0,1,"out.append((d, d / torso))"
+evaluation/2.2b/compare_com_models.py,178,decompose_offset,*,c,left,1,0,"resid = [math.hypot(d[0] - c * a[0], d[1] - c * a[1]) / math.hypot(a[0], a[1])"
+evaluation/2.2b/compare_com_models.py,178,decompose_offset,*,c,left,1,0,"resid = [math.hypot(d[0] - c * a[0], d[1] - c * a[1]) / math.hypot(a[0], a[1])"
+evaluation/2.2b/compare_com_models.py,237,top_speed_differences,-,t,left,0,1,"lowest_confidence(c, t - 1), lowest_confidence(c, t)])"
+evaluation/2.2b/compare_com_models.py,236,top_speed_differences,-,t,left,2,1,"rows.append([rank, c.clip, t - 1, t, f""{c.proxy.timestamps[t]:.3f}"", _f(a), _f(b), _f(d),"
+evaluation/2.2b/compare_com_models.py,232,top_speed_differences,-,b,left,1,0,"cands = [(abs(b - a), c, t, a, b) for c in comps for t, a, b in speed_steps(c, sex)]"
+evaluation/2.2b/compare_com_models.py,232,top_speed_differences,-,a,right,1,0,"cands = [(abs(b - a), c, t, a, b) for c in comps for t, a, b in speed_steps(c, sex)]"
+evaluation/2.2b/compare_com_models.py,276,summary_row,-,b,left,1,0,"absd = [abs(b - a) for a, b in sp]"
+evaluation/2.2b/compare_com_models.py,276,summary_row,-,a,right,1,0,"absd = [abs(b - a) for a, b in sp]"
+evaluation/2.2b/compare_com_models.py,399,build_manifest,/,footage_dir,left,0,1,vp = footage_dir / c.clip
+evaluation/2.2b/compare_com_models.py,354,build_manifest,-,n_proxy,left,1,0,"f""Frames where only the proxy is defined (not compared): {n_proxy - n_both} """
+evaluation/2.2b/compare_com_models.py,446,main,/,out_root,left,1,0,"(out_root / ""manifest.txt"").write_text(build_manifest("
+evaluation/2.2b/compare_com_models.py,444,main,/,out_root,left,2,0,"write_csv(out_root / ""top_speed_differences.csv"", TOP_SPEED_COLUMNS,"
+evaluation/2.2b/compare_com_models.py,443,main,/,out_root,left,3,0,"write_csv(out_root / ""summary.csv"", SUMMARY_COLUMNS, rows)"
+evaluation/2.2b/compare_com_models.py,436,main,/,folder,left,0,1,"plot_clip(c, args.primary_sex, folder / ""com_compare.png"")"
+evaluation/2.2b/compare_com_models.py,434,main,/,folder,left,1,1,"write_csv(folder / ""frames.csv"", header, rows)"
+evaluation/2.2b/compare_com_models.py,431,main,/,out_root,left,4,1,folder = out_root / Path(clip).stem
+evaluation/2.2b/frame_detail_table.py,38,build_rows,+,end,left,0,1,"for t in range(start, end + 1):"
+evaluation/2.2b/make_overlay_clips.py,174,draw_frame,*,scale,right,0,1,y += int(60 * scale)
+evaluation/2.2b/make_overlay_clips.py,173,draw_frame,+,thick,left,0,1,"(255, 255, 255), thick + 1)"
+evaluation/2.2b/make_overlay_clips.py,172,draw_frame,*,font,left,0,1,"cv2.putText(frame, line, (int(20 * scale) + 10, y), cv2.FONT_HERSHEY_SIMPLEX, font * 0.8,"
+evaluation/2.2b/make_overlay_clips.py,172,draw_frame,*,scale,right,1,1,"cv2.putText(frame, line, (int(20 * scale) + 10, y), cv2.FONT_HERSHEY_SIMPLEX, font * 0.8,"
+evaluation/2.2b/make_overlay_clips.py,170,draw_frame,*,scale,right,2,0,y = h - int(30 * scale) - 20 - int(60 * scale) * (len(out) - 1)
+evaluation/2.2b/make_overlay_clips.py,170,draw_frame,*,scale,right,2,0,y = h - int(30 * scale) - 20 - int(60 * scale) * (len(out) - 1)
+evaluation/2.2b/make_overlay_clips.py,157,draw_frame,-,thick,left,1,1,"font * 0.65, (255, 255, 255), max(1, thick - 1))"
+evaluation/2.2b/make_overlay_clips.py,157,draw_frame,*,font,left,1,1,"font * 0.65, (255, 255, 255), max(1, thick - 1))"
+evaluation/2.2b/make_overlay_clips.py,156,draw_frame,+,yy,left,0,1,"cv2.putText(frame, text, (x0 + 52, yy + int(10 * scale)), cv2.FONT_HERSHEY_SIMPLEX,"
+evaluation/2.2b/make_overlay_clips.py,156,draw_frame,*,scale,right,4,1,"cv2.putText(frame, text, (x0 + 52, yy + int(10 * scale)), cv2.FONT_HERSHEY_SIMPLEX,"
+evaluation/2.2b/make_overlay_clips.py,156,draw_frame,+,x0,left,0,1,"cv2.putText(frame, text, (x0 + 52, yy + int(10 * scale)), cv2.FONT_HERSHEY_SIMPLEX,"
+evaluation/2.2b/make_overlay_clips.py,155,draw_frame,*,scale,right,5,1,"cv2.circle(frame, (x0 + 22, yy), int(11 * scale) + 3, col, -1)"
+evaluation/2.2b/make_overlay_clips.py,155,draw_frame,+,x0,left,1,1,"cv2.circle(frame, (x0 + 22, yy), int(11 * scale) + 3, col, -1)"
+evaluation/2.2b/make_overlay_clips.py,154,draw_frame,//,lh,left,0,1,yy = y0 + 10 + lh * i + lh // 2
+evaluation/2.2b/make_overlay_clips.py,154,draw_frame,*,lh,left,0,1,yy = y0 + 10 + lh * i + lh // 2
+evaluation/2.2b/make_overlay_clips.py,154,draw_frame,*,i,right,0,1,yy = y0 + 10 + lh * i + lh // 2
+evaluation/2.2b/make_overlay_clips.py,154,draw_frame,+,y0,left,0,1,yy = y0 + 10 + lh * i + lh // 2
+evaluation/2.2b/make_overlay_clips.py,152,draw_frame,+,y0,left,1,0,"cv2.rectangle(frame, (x0, y0), (w - 10, y0 + lh * len(lines) + 12), (30, 30, 30), -1)"
+evaluation/2.2b/make_overlay_clips.py,152,draw_frame,*,lh,left,2,0,"cv2.rectangle(frame, (x0, y0), (w - 10, y0 + lh * len(lines) + 12), (30, 30, 30), -1)"
+evaluation/2.2b/make_overlay_clips.py,151,draw_frame,*,scale,right,6,0,"x0, y0 = w - lw - 10, int(140 * scale) + 40"
+evaluation/2.2b/make_overlay_clips.py,151,draw_frame,-,w,left,1,0,"x0, y0 = w - lw - 10, int(140 * scale) + 40"
+evaluation/2.2b/make_overlay_clips.py,150,draw_frame,*,scale,right,7,0,"lh, lw = int(46 * scale) + 8, int(640 * scale) + 20"
+evaluation/2.2b/make_overlay_clips.py,150,draw_frame,*,scale,right,7,0,"lh, lw = int(46 * scale) + 8, int(640 * scale) + 20"
+evaluation/2.2b/make_overlay_clips.py,143,draw_frame,*,scale,right,9,0,"cv2.putText(frame, text, (int(20 * scale) + 10, int(90 * scale) + 20),"
+evaluation/2.2b/make_overlay_clips.py,143,draw_frame,*,scale,right,9,0,"cv2.putText(frame, text, (int(20 * scale) + 10, int(90 * scale) + 20),"
+evaluation/2.2b/make_overlay_clips.py,142,draw_frame,*,scale,right,11,0,"cv2.rectangle(frame, (0, 0), (w, int(120 * scale) + 30), colour, -1)"
+evaluation/2.2b/make_overlay_clips.py,138,draw_frame,*,font,left,3,1,"cv2.putText(frame, label, (tx, y + dy * R), cv2.FONT_HERSHEY_SIMPLEX, font * 0.8, col, thick)"
+evaluation/2.2b/make_overlay_clips.py,138,draw_frame,+,y,left,1,1,"cv2.putText(frame, label, (tx, y + dy * R), cv2.FONT_HERSHEY_SIMPLEX, font * 0.8, col, thick)"
+evaluation/2.2b/make_overlay_clips.py,138,draw_frame,*,dy,left,0,1,"cv2.putText(frame, label, (tx, y + dy * R), cv2.FONT_HERSHEY_SIMPLEX, font * 0.8, col, thick)"
+evaluation/2.2b/make_overlay_clips.py,138,draw_frame,*,R,right,0,1,"cv2.putText(frame, label, (tx, y + dy * R), cv2.FONT_HERSHEY_SIMPLEX, font * 0.8, col, thick)"
+evaluation/2.2b/make_overlay_clips.py,137,draw_frame,+,x,left,0,1,tx = x - R - 8 - tw if dy < 0 else x + R + 8
+evaluation/2.2b/make_overlay_clips.py,137,draw_frame,+,R,right,1,1,tx = x - R - 8 - tw if dy < 0 else x + R + 8
+evaluation/2.2b/make_overlay_clips.py,137,draw_frame,-,tw,right,0,1,tx = x - R - 8 - tw if dy < 0 else x + R + 8
+evaluation/2.2b/make_overlay_clips.py,137,draw_frame,-,x,left,0,1,tx = x - R - 8 - tw if dy < 0 else x + R + 8
+evaluation/2.2b/make_overlay_clips.py,137,draw_frame,-,R,right,1,1,tx = x - R - 8 - tw if dy < 0 else x + R + 8
+evaluation/2.2b/make_overlay_clips.py,136,draw_frame,*,font,left,4,1,"tw = cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, font * 0.8, thick)[0][0]"
+evaluation/2.2b/make_overlay_clips.py,134,draw_frame,-,thick,left,5,1,"cv2.circle(frame, (x, y), R + 3, (0, 0, 0), max(1, thick - 1))"
+evaluation/2.2b/make_overlay_clips.py,134,draw_frame,+,R,left,3,1,"cv2.circle(frame, (x, y), R + 3, (0, 0, 0), max(1, thick - 1))"
+evaluation/2.2b/make_overlay_clips.py,132,draw_frame,*,scale,right,12,1,"x, y, R = int(pos[0]), int(pos[1]), int(14 * scale) + 5"
+evaluation/2.2b/make_overlay_clips.py,125,draw_frame,+,thick,left,6,1,"cv2.line(frame, (int(x) - R, int(y) + R), (int(x) + R, int(y) - R), COL_BAD, thick + 1)"
+evaluation/2.2b/make_overlay_clips.py,125,draw_frame,-,R,right,5,1,"cv2.line(frame, (int(x) - R, int(y) + R), (int(x) + R, int(y) - R), COL_BAD, thick + 1)"
+evaluation/2.2b/make_overlay_clips.py,125,draw_frame,+,R,right,5,1,"cv2.line(frame, (int(x) - R, int(y) + R), (int(x) + R, int(y) - R), COL_BAD, thick + 1)"
+evaluation/2.2b/make_overlay_clips.py,125,draw_frame,+,R,right,5,1,"cv2.line(frame, (int(x) - R, int(y) + R), (int(x) + R, int(y) - R), COL_BAD, thick + 1)"
+evaluation/2.2b/make_overlay_clips.py,125,draw_frame,-,R,right,5,1,"cv2.line(frame, (int(x) - R, int(y) + R), (int(x) + R, int(y) - R), COL_BAD, thick + 1)"
+evaluation/2.2b/make_overlay_clips.py,124,draw_frame,+,thick,left,7,1,"cv2.line(frame, (int(x) - R, int(y) - R), (int(x) + R, int(y) + R), COL_BAD, thick + 1)"
+evaluation/2.2b/make_overlay_clips.py,124,draw_frame,+,R,right,9,1,"cv2.line(frame, (int(x) - R, int(y) - R), (int(x) + R, int(y) + R), COL_BAD, thick + 1)"
+evaluation/2.2b/make_overlay_clips.py,124,draw_frame,+,R,right,9,1,"cv2.line(frame, (int(x) - R, int(y) - R), (int(x) + R, int(y) + R), COL_BAD, thick + 1)"
+evaluation/2.2b/make_overlay_clips.py,124,draw_frame,-,R,right,9,1,"cv2.line(frame, (int(x) - R, int(y) - R), (int(x) + R, int(y) + R), COL_BAD, thick + 1)"
+evaluation/2.2b/make_overlay_clips.py,124,draw_frame,-,R,right,9,1,"cv2.line(frame, (int(x) - R, int(y) - R), (int(x) + R, int(y) + R), COL_BAD, thick + 1)"
+evaluation/2.2b/make_overlay_clips.py,123,draw_frame,*,r,left,1,1,R = r * 2
+evaluation/2.2b/make_overlay_clips.py,120,draw_frame,*,scale,right,13,0,r = int(7 * scale) + 3
+evaluation/2.2b/make_overlay_clips.py,105,draw_frame,*,scale,right,14,0,font = 1.0 * scale + 0.3
+evaluation/2.2b/make_overlay_clips.py,104,draw_frame,*,scale,right,15,0,"thick = max(2, int(3 * scale))"
+evaluation/2.2b/make_overlay_clips.py,199,make_clip,+,end,left,0,1,"for t in range(start, end + 1):"
+evaluation/2.2b/make_overlay_clips.py,233,build_manifest,/,footage_dir,left,0,1,vp = footage_dir / clip
+evaluation/2.2b/make_overlay_clips.py,233,build_manifest,/,clip,right,1,1,vp = footage_dir / clip
+evaluation/2.2b/make_overlay_clips.py,280,main,/,folder,right,1,0,"(args.eval_dir / folder / ""overlay_clips_manifest.txt"").write_text(manifest)"
+evaluation/2.2b/make_overlay_clips.py,277,main,/,out_dir,left,1,1,"""bytes"": (out_dir / name).stat().st_size})"
+evaluation/2.2b/make_overlay_clips.py,277,main,/,name,right,0,1,"""bytes"": (out_dir / name).stat().st_size})"
+evaluation/2.2b/make_overlay_clips.py,272,main,/,out_dir,left,2,1,"n = make_clip(video, out_dir / name, c, raw, args.sex, row, start, end)"
+evaluation/2.2b/make_overlay_clips.py,272,main,/,name,right,2,1,"n = make_clip(video, out_dir / name, c, raw, args.sex, row, start, end)"
+evaluation/2.2b/make_overlay_clips.py,270,main,/,clip,right,2,1,video = args.footage_dir / clip
+evaluation/2.2b/make_overlay_clips.py,257,main,/,folder,right,3,0,"out_dir = args.eval_dir / ""overlays"" / folder"
+evaluation/2.2b/make_overlay_clips.py,254,main,/,folder,right,4,0,"top_csv = args.eval_dir / folder / ""top_speed_differences.csv"""
+evaluation/2.2c/compare_com_candidates.py,172,load_filled_csv,*,n,right,0,1,"d = by.setdefault(r[""keypoint_name""], {""pos"": [None] * n, ""conf"": [None] * n, ""why"": [None] * n, ""flag"": [""una"
+evaluation/2.2c/compare_com_candidates.py,172,load_filled_csv,*,n,right,0,1,"d = by.setdefault(r[""keypoint_name""], {""pos"": [None] * n, ""conf"": [None] * n, ""why"": [None] * n, ""flag"": [""una"
+evaluation/2.2c/compare_com_candidates.py,172,load_filled_csv,*,n,right,0,1,"d = by.setdefault(r[""keypoint_name""], {""pos"": [None] * n, ""conf"": [None] * n, ""why"": [None] * n, ""flag"": [""una"
+evaluation/2.2c/compare_com_candidates.py,172,load_filled_csv,*,n,right,0,1,"d = by.setdefault(r[""keypoint_name""], {""pos"": [None] * n, ""conf"": [None] * n, ""why"": [None] * n, ""flag"": [""una"
+evaluation/2.2c/compare_com_candidates.py,167,load_filled_csv,*,n,right,4,0,ts = [0.0] * n
+evaluation/2.2c/compare_com_candidates.py,193,load_clip_joints,-,n,left,1,0,fps = (n - 1) / (ts[-1] - ts[0]) if n > 1 and ts[-1] > ts[0] else 30.0
+evaluation/2.2c/compare_com_candidates.py,218,mean_distance,/,d,left,0,1,tot += d / L if torso_units else d
+evaluation/2.2c/compare_com_candidates.py,218,mean_distance,/,L,right,0,1,tot += d / L if torso_units else d
+evaluation/2.2c/compare_com_candidates.py,217,mean_distance,*,w,left,0,1,"d = math.hypot(s[0] + w * (h[0] - s[0]) - f[0], s[1] + w * (h[1] - s[1]) - f[1])"
+evaluation/2.2c/compare_com_candidates.py,217,mean_distance,*,w,left,0,1,"d = math.hypot(s[0] + w * (h[0] - s[0]) - f[0], s[1] + w * (h[1] - s[1]) - f[1])"
+evaluation/2.2c/compare_com_candidates.py,239,fit_trunk_weight,+,lo,left,1,1,d = lo + inv * (hi - lo)
+evaluation/2.2c/compare_com_candidates.py,239,fit_trunk_weight,*,inv,left,0,1,d = lo + inv * (hi - lo)
+evaluation/2.2c/compare_com_candidates.py,239,fit_trunk_weight,-,hi,left,1,1,d = lo + inv * (hi - lo)
+evaluation/2.2c/compare_com_candidates.py,239,fit_trunk_weight,-,lo,right,1,1,d = lo + inv * (hi - lo)
+evaluation/2.2c/compare_com_candidates.py,235,fit_trunk_weight,-,hi,left,2,1,c = hi - inv * (hi - lo)
+evaluation/2.2c/compare_com_candidates.py,235,fit_trunk_weight,*,inv,left,1,1,c = hi - inv * (hi - lo)
+evaluation/2.2c/compare_com_candidates.py,235,fit_trunk_weight,-,hi,left,2,1,c = hi - inv * (hi - lo)
+evaluation/2.2c/compare_com_candidates.py,235,fit_trunk_weight,-,lo,right,3,1,c = hi - inv * (hi - lo)
+evaluation/2.2c/compare_com_candidates.py,232,fit_trunk_weight,-,hi,left,4,1,while hi - lo > tol:
+evaluation/2.2c/compare_com_candidates.py,232,fit_trunk_weight,-,lo,right,4,1,while hi - lo > tol:
+evaluation/2.2c/compare_com_candidates.py,230,fit_trunk_weight,+,lo,left,5,0,"c, d = hi - inv * (hi - lo), lo + inv * (hi - lo)"
+evaluation/2.2c/compare_com_candidates.py,230,fit_trunk_weight,*,inv,left,2,0,"c, d = hi - inv * (hi - lo), lo + inv * (hi - lo)"
+evaluation/2.2c/compare_com_candidates.py,230,fit_trunk_weight,-,hi,left,5,0,"c, d = hi - inv * (hi - lo), lo + inv * (hi - lo)"
+evaluation/2.2c/compare_com_candidates.py,230,fit_trunk_weight,-,lo,right,5,0,"c, d = hi - inv * (hi - lo), lo + inv * (hi - lo)"
+evaluation/2.2c/compare_com_candidates.py,230,fit_trunk_weight,-,hi,left,5,0,"c, d = hi - inv * (hi - lo), lo + inv * (hi - lo)"
+evaluation/2.2c/compare_com_candidates.py,230,fit_trunk_weight,*,inv,left,2,0,"c, d = hi - inv * (hi - lo), lo + inv * (hi - lo)"
+evaluation/2.2c/compare_com_candidates.py,230,fit_trunk_weight,-,hi,left,5,0,"c, d = hi - inv * (hi - lo), lo + inv * (hi - lo)"
+evaluation/2.2c/compare_com_candidates.py,230,fit_trunk_weight,-,lo,right,5,0,"c, d = hi - inv * (hi - lo), lo + inv * (hi - lo)"
+evaluation/2.2c/compare_com_candidates.py,306,jitter_series,/,L,right,0,1,"out[t] = math.hypot(c[0] - 2 * b[0] + a[0], c[1] - 2 * b[1] + a[1]) / L"
+evaluation/2.2c/compare_com_candidates.py,303,jitter_series,+,t,left,1,1,"a, b, c, L = pos[t - 1], pos[t], pos[t + 1], torso[t]"
+evaluation/2.2c/compare_com_candidates.py,303,jitter_series,-,t,left,1,1,"a, b, c, L = pos[t - 1], pos[t], pos[t + 1], torso[t]"
+evaluation/2.2c/compare_com_candidates.py,326,percentile,+,lo,left,3,0,"hi = min(lo + 1, len(s) - 1)"
+evaluation/2.2c/compare_com_candidates.py,354,continuity,-,t,left,0,1,prev = positions[t - 1] if t else None
+evaluation/2.2c/compare_com_candidates.py,369,position_diffs,/,d,left,0,1,"out.append((d, d / L))"
+evaluation/2.2c/compare_com_candidates.py,369,position_diffs,/,L,right,0,1,"out.append((d, d / L))"
+evaluation/2.2c/compare_com_candidates.py,387,limb_stats,-,t,left,0,1,toggles += len(set(u[t]) ^ set(u[t - 1]))
+evaluation/2.2c/compare_com_candidates.py,386,limb_stats,-,t,left,2,1,if t and pos[t - 1] is not None:
+evaluation/2.2c/compare_com_candidates.py,427,summary_row,/,n_frames,right,1,0,"_f(sum(defined) / n_frames),"
+evaluation/2.2c/compare_com_candidates.py,415,summary_row,+,runs,left,1,1,"to_none, runs = to_none + a, runs + b"
+evaluation/2.2c/compare_com_candidates.py,415,summary_row,+,b,right,1,1,"to_none, runs = to_none + a, runs + b"
+evaluation/2.2c/compare_com_candidates.py,415,summary_row,+,to_none,left,1,1,"to_none, runs = to_none + a, runs + b"
+evaluation/2.2c/compare_com_candidates.py,415,summary_row,+,a,right,1,1,"to_none, runs = to_none + a, runs + b"
+evaluation/2.2c/compare_com_candidates.py,472,dominates,*,sign,left,0,1,d = sign * (x - y)
+evaluation/2.2c/compare_com_candidates.py,472,dominates,-,x,left,0,1,d = sign * (x - y)
+evaluation/2.2c/compare_com_candidates.py,472,dominates,-,y,right,0,1,d = sign * (x - y)
+evaluation/2.2c/compare_com_candidates.py,544,regression_check,/,ref_dir,left,0,1,"path = ref_dir / Path(c.clip).stem / ""frames.csv"""
+evaluation/2.2c/compare_com_candidates.py,582,regression_check_filled,/,ref_dir,left,0,1,"path = ref_dir / Path(c.clip).stem / ""frames.csv"""
+evaluation/2.2c/compare_com_candidates.py,701,build_manifest,/,footage_dir,left,0,1,vp = footage_dir / c.clip
+evaluation/2.2c/compare_com_candidates.py,796,main,+,m,right,0,1,"print(""  "" + m)"
+evaluation/2.2c/compare_com_candidates.py,791,main,/,out_root,left,1,0,"(out_root / ""manifest.txt"").write_text(build_manifest("
+evaluation/2.2c/compare_com_candidates.py,774,main,/,out_root,left,2,0,"write_csv(out_root / ""loco_trunk_weight.csv"","
+evaluation/2.2c/compare_com_candidates.py,773,main,/,out_root,left,3,0,"write_csv(out_root / ""triage.csv"", *triage_csv_rows(tri))"
+evaluation/2.2c/compare_com_candidates.py,771,main,/,out_root,left,4,0,"write_csv(out_root / ""summary.csv"", SUMMARY_COLUMNS, rows)"
+evaluation/2.2c/compare_com_candidates.py,764,main,/,folder,left,0,1,"write_csv(folder / ""frames.csv"", header, rows)"
+evaluation/2.2c/compare_com_candidates.py,761,main,/,out_root,left,5,1,folder = out_root / Path(c.clip).stem
+evaluation/2.2c/compare_with_first_run.py,83,main,/,NEW,left,2,1,"fn = list(csv.DictReader(open(NEW / d / ""frames.csv"", newline="""")))"
+evaluation/2.2c/compare_with_first_run.py,83,main,/,d,right,0,1,"fn = list(csv.DictReader(open(NEW / d / ""frames.csv"", newline="""")))"
+evaluation/2.2c/compare_with_first_run.py,82,main,/,OLD,left,1,1,"fo = list(csv.DictReader(open(OLD / d / ""frames.csv"", newline="""")))"
+evaluation/2.2c/compare_with_first_run.py,82,main,/,d,right,1,1,"fo = list(csv.DictReader(open(OLD / d / ""frames.csv"", newline="""")))"
+evaluation/2.2c/compare_with_first_run.py,76,main,/,n,right,0,1,"md.append(f""| {l} | {n} | {sums[l][0] / n:.4f} | {sums[l][1] / n:.4f} |"")"
+evaluation/2.2c/compare_with_first_run.py,76,main,/,n,right,0,1,"md.append(f""| {l} | {n} | {sums[l][0] / n:.4f} | {sums[l][1] / n:.4f} |"")"
+evaluation/2.2c/compare_with_first_run.py,67,main,/,NEW,left,3,1,"fn = list(csv.DictReader(open(NEW / d / ""frames.csv"", newline="""")))"
+evaluation/2.2c/compare_with_first_run.py,67,main,/,d,right,2,1,"fn = list(csv.DictReader(open(NEW / d / ""frames.csv"", newline="""")))"
+evaluation/2.2c/compare_with_first_run.py,66,main,/,OLD,left,2,1,"fo = list(csv.DictReader(open(OLD / d / ""frames.csv"", newline="""")))"
+evaluation/2.2c/compare_with_first_run.py,66,main,/,d,right,3,1,"fo = list(csv.DictReader(open(OLD / d / ""frames.csv"", newline="""")))"
+evaluation/2.2c/compare_with_first_run.py,38,main,/,NEW,left,4,0,"with open(NEW / ""comparison_with_first_run.csv"", ""w"", newline="""") as f:"
+evaluation/2.2c/make_candidate_overlays.py,127,window_crop,-,side,right,1,0,"y0 = int(min(max(cy - side / 2, 0), height - side))"
+evaluation/2.2c/make_candidate_overlays.py,127,window_crop,/,side,left,1,0,"y0 = int(min(max(cy - side / 2, 0), height - side))"
+evaluation/2.2c/make_candidate_overlays.py,126,window_crop,-,side,right,3,0,"x0 = int(min(max(cx - side / 2, 0), width - side))"
+evaluation/2.2c/make_candidate_overlays.py,126,window_crop,/,side,left,3,0,"x0 = int(min(max(cx - side / 2, 0), width - side))"
+evaluation/2.2c/make_candidate_overlays.py,116,window_crop,+,end,left,1,0,"pts = [p for l in cc.LABELS for t in range(start, end + 1)"
+evaluation/2.2c/make_candidate_overlays.py,198,draw_panel,//,TITLE_H,left,1,0,"cv2.circle(title, (22, TITLE_H // 2), 9, outline_for(col), -1)"
+evaluation/2.2c/make_candidate_overlays.py,192,draw_panel,-,alpha,right,0,1,"img = cv2.addWeighted(layer, alpha, img, 1 - alpha, 0)"
+evaluation/2.2c/make_candidate_overlays.py,189,draw_panel,-,k,left,2,1,"cv2.line(layer, pts_k[k - 1], pts_k[k], col, 2)"
+evaluation/2.2c/make_candidate_overlays.py,188,draw_panel,-,k,left,4,1,"cv2.line(layer, pts_k[k - 1], pts_k[k], outline_for(col), 4)"
+evaluation/2.2c/make_candidate_overlays.py,187,draw_panel,-,k,left,6,1,if pts_k[k - 1] is not None:
+evaluation/2.2c/make_candidate_overlays.py,184,draw_panel,/,TRAIL,right,0,1,alpha = 0.9 * (1 - (k - 1) / TRAIL)
+evaluation/2.2c/make_candidate_overlays.py,184,draw_panel,-,k,left,8,1,alpha = 0.9 * (1 - (k - 1) / TRAIL)
+evaluation/2.2c/make_candidate_overlays.py,183,draw_panel,+,TRAIL,left,1,1,"for k in range(1, TRAIL + 1):"
+evaluation/2.2c/make_candidate_overlays.py,182,draw_panel,+,TRAIL,left,2,0,for k in range(TRAIL + 1)]
+evaluation/2.2c/make_candidate_overlays.py,181,draw_panel,-,t,left,1,0,pts_k = [tp(pos[t - k]) if t - k >= 0 and pos[t - k] is not None else None
+evaluation/2.2c/make_candidate_overlays.py,181,draw_panel,-,k,right,9,0,pts_k = [tp(pos[t - k]) if t - k >= 0 and pos[t - k] is not None else None
+evaluation/2.2c/make_candidate_overlays.py,181,draw_panel,-,t,left,1,0,pts_k = [tp(pos[t - k]) if t - k >= 0 and pos[t - k] is not None else None
+evaluation/2.2c/make_candidate_overlays.py,181,draw_panel,-,k,right,9,0,pts_k = [tp(pos[t - k]) if t - k >= 0 and pos[t - k] is not None else None
+evaluation/2.2c/make_candidate_overlays.py,181,draw_panel,-,t,left,1,0,pts_k = [tp(pos[t - k]) if t - k >= 0 and pos[t - k] is not None else None
+evaluation/2.2c/make_candidate_overlays.py,181,draw_panel,-,k,right,9,0,pts_k = [tp(pos[t - k]) if t - k >= 0 and pos[t - k] is not None else None
+evaluation/2.2c/make_candidate_overlays.py,177,draw_panel,-,PANEL,left,2,0,"cv2.putText(img, ""undefined"", (PANEL // 2 - 95, PANEL - 30), cv2.FONT_HERSHEY_SIMPLEX,"
+evaluation/2.2c/make_candidate_overlays.py,177,draw_panel,//,PANEL,left,2,0,"cv2.putText(img, ""undefined"", (PANEL // 2 - 95, PANEL - 30), cv2.FONT_HERSHEY_SIMPLEX,"
+evaluation/2.2c/make_candidate_overlays.py,143,draw_panel,+,x0,left,1,0,"img = cv2.resize(frame[y0:y0 + side, x0:x0 + side], (PANEL, PANEL), interpolation=cv2.INTER_AREA)"
+evaluation/2.2c/make_candidate_overlays.py,143,draw_panel,+,y0,left,1,0,"img = cv2.resize(frame[y0:y0 + side, x0:x0 + side], (PANEL, PANEL), interpolation=cv2.INTER_AREA)"
+evaluation/2.2c/make_candidate_overlays.py,142,draw_panel,/,PANEL,left,6,0,s = PANEL / side
+evaluation/2.2c/make_candidate_overlays.py,142,draw_panel,/,side,right,2,0,s = PANEL / side
+evaluation/2.2c/make_candidate_overlays.py,228,draw_grid,+,y,left,1,1,"cv2.putText(grid, text, (x + 18, y + 5), cv2.FONT_HERSHEY_SIMPLEX, 0.5, WHITE, 1)"
+evaluation/2.2c/make_candidate_overlays.py,228,draw_grid,+,x,left,1,1,"cv2.putText(grid, text, (x + 18, y + 5), cv2.FONT_HERSHEY_SIMPLEX, 0.5, WHITE, 1)"
+evaluation/2.2c/make_candidate_overlays.py,226,draw_grid,+,x,left,2,1,"cv2.circle(grid, (x + 6, y), 6, colr, -1)"
+evaluation/2.2c/make_candidate_overlays.py,215,draw_grid,*,PANEL,right,0,1,"grid[HEADER_H + r * ph:HEADER_H + (r + 1) * ph, k * PANEL:(k + 1) * PANEL] = \"
+evaluation/2.2c/make_candidate_overlays.py,215,draw_grid,+,k,left,0,1,"grid[HEADER_H + r * ph:HEADER_H + (r + 1) * ph, k * PANEL:(k + 1) * PANEL] = \"
+evaluation/2.2c/make_candidate_overlays.py,215,draw_grid,*,k,left,0,1,"grid[HEADER_H + r * ph:HEADER_H + (r + 1) * ph, k * PANEL:(k + 1) * PANEL] = \"
+evaluation/2.2c/make_candidate_overlays.py,215,draw_grid,*,PANEL,right,0,1,"grid[HEADER_H + r * ph:HEADER_H + (r + 1) * ph, k * PANEL:(k + 1) * PANEL] = \"
+evaluation/2.2c/make_candidate_overlays.py,215,draw_grid,+,HEADER_H,left,0,1,"grid[HEADER_H + r * ph:HEADER_H + (r + 1) * ph, k * PANEL:(k + 1) * PANEL] = \"
+evaluation/2.2c/make_candidate_overlays.py,215,draw_grid,*,ph,right,0,1,"grid[HEADER_H + r * ph:HEADER_H + (r + 1) * ph, k * PANEL:(k + 1) * PANEL] = \"
+evaluation/2.2c/make_candidate_overlays.py,215,draw_grid,+,r,left,0,1,"grid[HEADER_H + r * ph:HEADER_H + (r + 1) * ph, k * PANEL:(k + 1) * PANEL] = \"
+evaluation/2.2c/make_candidate_overlays.py,215,draw_grid,+,HEADER_H,left,0,1,"grid[HEADER_H + r * ph:HEADER_H + (r + 1) * ph, k * PANEL:(k + 1) * PANEL] = \"
+evaluation/2.2c/make_candidate_overlays.py,215,draw_grid,*,r,left,0,1,"grid[HEADER_H + r * ph:HEADER_H + (r + 1) * ph, k * PANEL:(k + 1) * PANEL] = \"
+evaluation/2.2c/make_candidate_overlays.py,215,draw_grid,*,ph,right,0,1,"grid[HEADER_H + r * ph:HEADER_H + (r + 1) * ph, k * PANEL:(k + 1) * PANEL] = \"
+evaluation/2.2c/make_candidate_overlays.py,211,draw_grid,+,FOOTER_H,right,1,0,"W, H = cols * PANEL, HEADER_H + rows * ph + FOOTER_H"
+evaluation/2.2c/make_candidate_overlays.py,211,draw_grid,+,HEADER_H,left,2,0,"W, H = cols * PANEL, HEADER_H + rows * ph + FOOTER_H"
+evaluation/2.2c/make_candidate_overlays.py,211,draw_grid,*,ph,right,2,0,"W, H = cols * PANEL, HEADER_H + rows * ph + FOOTER_H"
+evaluation/2.2c/make_candidate_overlays.py,211,draw_grid,*,cols,left,1,0,"W, H = cols * PANEL, HEADER_H + rows * ph + FOOTER_H"
+evaluation/2.2c/make_candidate_overlays.py,211,draw_grid,*,PANEL,right,2,0,"W, H = cols * PANEL, HEADER_H + rows * ph + FOOTER_H"
+evaluation/2.2c/make_candidate_overlays.py,210,draw_grid,+,PANEL,left,3,0,ph = PANEL + TITLE_H
+evaluation/2.2c/make_candidate_overlays.py,250,make_clip,+,end,left,0,1,"for t in range(start, end + 1):"
+evaluation/2.2c/make_candidate_overlays.py,296,build_manifest,/,footage_dir,left,0,1,vp = footage_dir / clip
+evaluation/2.2c/make_candidate_overlays.py,296,build_manifest,/,clip,right,1,1,vp = footage_dir / clip
+evaluation/2.2c/make_candidate_overlays.py,353,main,/,folder,right,1,0,"(args.out_dir / folder).mkdir(parents=True, exist_ok=True)"
+evaluation/2.2c/make_candidate_overlays.py,352,main,/,out_dir,left,1,1,"""bytes"": (out_dir / name).stat().st_size})"
+evaluation/2.2c/make_candidate_overlays.py,352,main,/,name,right,0,1,"""bytes"": (out_dir / name).stat().st_size})"
+evaluation/2.2c/make_candidate_overlays.py,347,main,/,out_dir,left,2,1,"n = make_clip(args.footage_dir / clip, out_dir / name, c, raws[clip], row, start, end, panels, crop)"
+evaluation/2.2c/make_candidate_overlays.py,347,main,/,name,right,2,1,"n = make_clip(args.footage_dir / clip, out_dir / name, c, raws[clip], row, start, end, panels, crop)"
+evaluation/2.2c/make_candidate_overlays.py,347,main,/,clip,right,1,1,"n = make_clip(args.footage_dir / clip, out_dir / name, c, raws[clip], row, start, end, panels, crop)"
+evaluation/2.2c/make_candidate_overlays.py,341,main,/,clip,right,5,1,cap = cv2.VideoCapture(str(args.footage_dir / clip))
+evaluation/2.2c/make_candidate_overlays.py,330,main,/,folder,right,3,0,"out_dir = args.out_dir / ""overlays"" / folder"
+evaluation/2.2c/make_candidate_overlays.py,324,main,/,folder,right,4,0,"triage_path = args.out_dir / folder / ""triage.csv"""
+evaluation/2.2c/random_review.py,58,frame_counts,/,filled_dir,left,0,1,"with open(filled_dir / f""{clip}_filled.csv"", newline="""") as f:"
+evaluation/2.2c/random_review.py,74,draw_random_windows,+,s,left,0,1,"out += [(clip, s, s + WINDOW_FRAMES - 1) for s in sorted(starts)]"
+evaluation/2.2c/random_review.py,74,draw_random_windows,+,WINDOW_FRAMES,right,0,1,"out += [(clip, s, s + WINDOW_FRAMES - 1) for s in sorted(starts)]"
+evaluation/2.2c/random_review.py,72,draw_random_windows,-,s,left,3,1,if all(abs(s - o) >= WINDOW_FRAMES for o in starts):
+evaluation/2.2c/random_review.py,72,draw_random_windows,-,o,right,0,1,if all(abs(s - o) >= WINDOW_FRAMES for o in starts):
+evaluation/2.2c/random_review.py,71,draw_random_windows,-,WINDOW_FRAMES,right,2,1,"s = rng.randint(0, counts[clip] - WINDOW_FRAMES)"
+evaluation/2.2c/random_review.py,68,draw_random_windows,+,WINDOW_SEED,left,0,1,rng = random.Random(WINDOW_SEED + i)
+evaluation/2.2c/random_review.py,68,draw_random_windows,+,i,right,0,1,rng = random.Random(WINDOW_SEED + i)
+evaluation/2.2c/random_review.py,114,select,/,OUT,left,1,1,"with open(OUT / name, ""w"", newline="""") as f:"
+evaluation/2.2c/random_review.py,114,select,/,name,right,0,1,"with open(OUT / name, ""w"", newline="""") as f:"
+evaluation/2.2c/random_review.py,221,render,/,video_dir,left,0,1,"print(wid, clip, start, end, ""->"", video_dir / f""{wid}.mp4"", flush=True)"
+evaluation/2.2c/random_review.py,216,render,-,end,left,1,1,"cv2.putText(grid, f""{wid}  {clip}  frame {t}  ({t - start + 1}/{end - start + 1})"", (10, 34),"
+evaluation/2.2c/random_review.py,216,render,-,start,right,1,1,"cv2.putText(grid, f""{wid}  {clip}  frame {t}  ({t - start + 1}/{end - start + 1})"", (10, 34),"
+evaluation/2.2c/random_review.py,216,render,-,t,left,0,1,"cv2.putText(grid, f""{wid}  {clip}  frame {t}  ({t - start + 1}/{end - start + 1})"", (10, 34),"
+evaluation/2.2c/random_review.py,216,render,-,start,right,1,1,"cv2.putText(grid, f""{wid}  {clip}  frame {t}  ({t - start + 1}/{end - start + 1})"", (10, 34),"
+evaluation/2.2c/random_review.py,215,render,+,i,left,0,1,"panel(frame, c, raw, t, label, f""P{i + 1}"", crop)"
+evaluation/2.2c/random_review.py,214,render,*,P,right,0,1,"grid[mo.HEADER_H + r * (P + TH):mo.HEADER_H + (r + 1) * (P + TH), k * P:(k + 1) * P] = \"
+evaluation/2.2c/random_review.py,214,render,+,k,left,0,1,"grid[mo.HEADER_H + r * (P + TH):mo.HEADER_H + (r + 1) * (P + TH), k * P:(k + 1) * P] = \"
+evaluation/2.2c/random_review.py,214,render,*,k,left,0,1,"grid[mo.HEADER_H + r * (P + TH):mo.HEADER_H + (r + 1) * (P + TH), k * P:(k + 1) * P] = \"
+evaluation/2.2c/random_review.py,214,render,*,P,right,0,1,"grid[mo.HEADER_H + r * (P + TH):mo.HEADER_H + (r + 1) * (P + TH), k * P:(k + 1) * P] = \"
+evaluation/2.2c/random_review.py,214,render,+,P,left,0,1,"grid[mo.HEADER_H + r * (P + TH):mo.HEADER_H + (r + 1) * (P + TH), k * P:(k + 1) * P] = \"
+evaluation/2.2c/random_review.py,214,render,+,TH,right,0,1,"grid[mo.HEADER_H + r * (P + TH):mo.HEADER_H + (r + 1) * (P + TH), k * P:(k + 1) * P] = \"
+evaluation/2.2c/random_review.py,214,render,+,r,left,0,1,"grid[mo.HEADER_H + r * (P + TH):mo.HEADER_H + (r + 1) * (P + TH), k * P:(k + 1) * P] = \"
+evaluation/2.2c/random_review.py,214,render,*,r,left,0,1,"grid[mo.HEADER_H + r * (P + TH):mo.HEADER_H + (r + 1) * (P + TH), k * P:(k + 1) * P] = \"
+evaluation/2.2c/random_review.py,214,render,+,P,left,0,1,"grid[mo.HEADER_H + r * (P + TH):mo.HEADER_H + (r + 1) * (P + TH), k * P:(k + 1) * P] = \"
+evaluation/2.2c/random_review.py,214,render,+,TH,right,0,1,"grid[mo.HEADER_H + r * (P + TH):mo.HEADER_H + (r + 1) * (P + TH), k * P:(k + 1) * P] = \"
+evaluation/2.2c/random_review.py,207,render,+,end,left,2,1,"for t in range(start, end + 1):"
+evaluation/2.2c/random_review.py,206,render,/,video_dir,left,1,1,"writer = cv2.VideoWriter(str(video_dir / f""{wid}.mp4""), cv2.VideoWriter_fourcc(*""mp4v""), cap.get(cv2.CAP_PROP_"
+evaluation/2.2c/random_review.py,205,render,+,P,left,4,1,"size = (2 * P, mo.HEADER_H + 2 * (P + TH))"
+evaluation/2.2c/random_review.py,205,render,+,TH,right,2,1,"size = (2 * P, mo.HEADER_H + 2 * (P + TH))"
+evaluation/2.2c/random_review.py,205,render,*,P,right,4,1,"size = (2 * P, mo.HEADER_H + 2 * (P + TH))"
+evaluation/2.2c/random_review.py,201,render,-,H,left,0,1,"crop = (int(min(max(cx - side / 2, 0), W - side)), int(min(max(cy - side / 2, 0), H - side)), side)"
+evaluation/2.2c/random_review.py,201,render,-,side,right,0,1,"crop = (int(min(max(cx - side / 2, 0), W - side)), int(min(max(cy - side / 2, 0), H - side)), side)"
+evaluation/2.2c/random_review.py,201,render,-,cy,left,0,1,"crop = (int(min(max(cx - side / 2, 0), W - side)), int(min(max(cy - side / 2, 0), H - side)), side)"
+evaluation/2.2c/random_review.py,201,render,/,side,left,0,1,"crop = (int(min(max(cx - side / 2, 0), W - side)), int(min(max(cy - side / 2, 0), H - side)), side)"
+evaluation/2.2c/random_review.py,201,render,-,W,left,0,1,"crop = (int(min(max(cx - side / 2, 0), W - side)), int(min(max(cy - side / 2, 0), H - side)), side)"
+evaluation/2.2c/random_review.py,201,render,-,side,right,0,1,"crop = (int(min(max(cx - side / 2, 0), W - side)), int(min(max(cy - side / 2, 0), H - side)), side)"
+evaluation/2.2c/random_review.py,201,render,-,cx,left,0,1,"crop = (int(min(max(cx - side / 2, 0), W - side)), int(min(max(cy - side / 2, 0), H - side)), side)"
+evaluation/2.2c/random_review.py,201,render,/,side,left,0,1,"crop = (int(min(max(cx - side / 2, 0), W - side)), int(min(max(cy - side / 2, 0), H - side)), side)"
+evaluation/2.2c/random_review.py,199,render,*,margin,right,0,1,"side = int(min(max(max(xs) - min(xs), max(ys) - min(ys)) + 2 * margin, full))"
+evaluation/2.2c/random_review.py,195,render,+,end,left,3,1,torsos = [L for L in c.torso[start:end + 1] if L]
+evaluation/2.2c/random_review.py,194,render,+,end,left,4,1,"pts = [p for l in CANDIDATES for t in range(start, end + 1) if (p := c.series[l].positions[t]) is not None]"
+evaluation/2.2c/random_review.py,191,render,/,RAW_DIR,left,0,1,"raw = oc.load_raw(RAW_DIR / f""{clip}_keypoints.csv"")"
+evaluation/2.2c/random_review.py,180,render,-,alpha,right,0,1,"img = cv2.addWeighted(layer, alpha, img, 1 - alpha, 0)"
+evaluation/2.2c/random_review.py,177,render,-,k,left,4,1,"cv2.line(layer, pts_k[k - 1], pts_k[k], COL, 2)"
+evaluation/2.2c/random_review.py,176,render,-,k,left,6,1,"cv2.line(layer, pts_k[k - 1], pts_k[k], mo.BLACK, 4)"
+evaluation/2.2c/random_review.py,175,render,-,k,left,8,1,if pts_k[k - 1] is not None:
+evaluation/2.2c/random_review.py,172,render,-,k,left,10,1,alpha = 0.9 * (1 - (k - 1) / mo.TRAIL)
+evaluation/2.2c/random_review.py,170,render,-,t,left,4,0,pts_k = [tp(pos[t - k]) if t - k >= 0 and pos[t - k] is not None else None for k in range(mo.TRAIL + 1)]
+evaluation/2.2c/random_review.py,170,render,-,k,right,11,0,pts_k = [tp(pos[t - k]) if t - k >= 0 and pos[t - k] is not None else None for k in range(mo.TRAIL + 1)]
+evaluation/2.2c/random_review.py,170,render,-,t,left,4,0,pts_k = [tp(pos[t - k]) if t - k >= 0 and pos[t - k] is not None else None for k in range(mo.TRAIL + 1)]
+evaluation/2.2c/random_review.py,170,render,-,k,right,11,0,pts_k = [tp(pos[t - k]) if t - k >= 0 and pos[t - k] is not None else None for k in range(mo.TRAIL + 1)]
+evaluation/2.2c/random_review.py,170,render,-,t,left,4,0,pts_k = [tp(pos[t - k]) if t - k >= 0 and pos[t - k] is not None else None for k in range(mo.TRAIL + 1)]
+evaluation/2.2c/random_review.py,170,render,-,k,right,11,0,pts_k = [tp(pos[t - k]) if t - k >= 0 and pos[t - k] is not None else None for k in range(mo.TRAIL + 1)]
+evaluation/2.2c/random_review.py,169,render,-,P,left,8,0,"cv2.putText(img, ""undefined"", (P // 2 - 95, P - 30), cv2.FONT_HERSHEY_SIMPLEX, 1.1, mo.COL_BAD, 3)"
+evaluation/2.2c/random_review.py,169,render,//,P,left,8,0,"cv2.putText(img, ""undefined"", (P // 2 - 95, P - 30), cv2.FONT_HERSHEY_SIMPLEX, 1.1, mo.COL_BAD, 3)"
+evaluation/2.2c/random_review.py,145,render,+,side,right,5,0,"img = cv2.resize(frame[y0:y0 + side, x0:x0 + side], (P, P), interpolation=cv2.INTER_AREA)"
+evaluation/2.2c/random_review.py,145,render,+,side,right,5,0,"img = cv2.resize(frame[y0:y0 + side, x0:x0 + side], (P, P), interpolation=cv2.INTER_AREA)"
+evaluation/2.2c/random_review.py,144,render,/,P,left,12,0,s = P / side
+evaluation/2.2c/random_review.py,144,render,/,side,right,7,0,s = P / side
+evaluation/2.2c/random_review.py,133,render,/,OUT,left,1,0,"with open(OUT / ""windows.csv"", newline="""") as f:"
+evaluation/2.2c/random_review.py,180,panel,-,alpha,right,0,1,"img = cv2.addWeighted(layer, alpha, img, 1 - alpha, 0)"
+evaluation/2.2c/random_review.py,177,panel,-,k,left,2,1,"cv2.line(layer, pts_k[k - 1], pts_k[k], COL, 2)"
+evaluation/2.2c/random_review.py,176,panel,-,k,left,4,1,"cv2.line(layer, pts_k[k - 1], pts_k[k], mo.BLACK, 4)"
+evaluation/2.2c/random_review.py,175,panel,-,k,left,6,1,if pts_k[k - 1] is not None:
+evaluation/2.2c/random_review.py,172,panel,-,k,left,8,1,alpha = 0.9 * (1 - (k - 1) / mo.TRAIL)
+evaluation/2.2c/random_review.py,170,panel,-,k,right,9,0,pts_k = [tp(pos[t - k]) if t - k >= 0 and pos[t - k] is not None else None for k in range(mo.TRAIL + 1)]
+evaluation/2.2c/random_review.py,170,panel,-,k,right,9,0,pts_k = [tp(pos[t - k]) if t - k >= 0 and pos[t - k] is not None else None for k in range(mo.TRAIL + 1)]
+evaluation/2.2c/random_review.py,170,panel,-,k,right,9,0,pts_k = [tp(pos[t - k]) if t - k >= 0 and pos[t - k] is not None else None for k in range(mo.TRAIL + 1)]
+evaluation/2.2c/random_review.py,169,panel,-,P,left,2,0,"cv2.putText(img, ""undefined"", (P // 2 - 95, P - 30), cv2.FONT_HERSHEY_SIMPLEX, 1.1, mo.COL_BAD, 3)"
+evaluation/2.2c/random_review.py,169,panel,//,P,left,2,0,"cv2.putText(img, ""undefined"", (P // 2 - 95, P - 30), cv2.FONT_HERSHEY_SIMPLEX, 1.1, mo.COL_BAD, 3)"
+evaluation/2.2c/random_review.py,144,panel,/,P,left,6,0,s = P / side
+evaluation/2.2c/random_review.py,144,panel,/,side,right,2,0,s = P / side
+evaluation/2.2c/score_review.py,47,main,/,D,left,1,0,"with open(D / ""scored_windows.csv"", ""w"", newline="""") as f:"
+evaluation/2.2c/score_review.py,42,main,+,res,left,1,1,"row[f""{cand}_vs_A""] = res + (""+FAIL"" if fail else """")"
+evaluation/2.2c/score_review.py,19,main,/,D,left,2,0,"jud = {r[""window_id""]: r for r in csv.DictReader(open(D / ""judgements.csv""))}"
+evaluation/2.2c/score_review.py,18,main,/,D,left,3,0,"key = {r[""window_id""]: {f""P{i}"": r[f""P{i}""] for i in range(1, 5)} for r in csv.DictReader(open(D / ""key.csv""))"
+evaluation/3.2/make_blind_sheets.py,119,crop,-,x0,right,1,0,"canvas[sy0 - y0:sy1 - y0, sx0 - x0:sx1 - x0] = img[sy0:sy1, sx0:sx1]"
+evaluation/3.2/make_blind_sheets.py,119,crop,-,x0,right,1,0,"canvas[sy0 - y0:sy1 - y0, sx0 - x0:sx1 - x0] = img[sy0:sy1, sx0:sx1]"
+evaluation/3.2/make_blind_sheets.py,119,crop,-,y0,right,1,0,"canvas[sy0 - y0:sy1 - y0, sx0 - x0:sx1 - x0] = img[sy0:sy1, sx0:sx1]"
+evaluation/3.2/make_blind_sheets.py,119,crop,-,y0,right,1,0,"canvas[sy0 - y0:sy1 - y0, sx0 - x0:sx1 - x0] = img[sy0:sy1, sx0:sx1]"
+evaluation/3.2/make_blind_sheets.py,117,crop,+,y0,left,3,0,"sx0, sy0, sx1, sy1 = max(x0, 0), max(y0, 0), min(x0 + side, w), min(y0 + side, h)"
+evaluation/3.2/make_blind_sheets.py,117,crop,+,x0,left,3,0,"sx0, sy0, sx1, sy1 = max(x0, 0), max(y0, 0), min(x0 + side, w), min(y0 + side, h)"
+evaluation/3.2/make_blind_sheets.py,114,crop,/,side,left,4,0,"x0, y0 = int(round(cx - side / 2)), int(round(cy - side / 2))"
+evaluation/3.2/make_blind_sheets.py,114,crop,/,side,left,4,0,"x0, y0 = int(round(cx - side / 2)), int(round(cy - side / 2))"
+evaluation/3.2/make_blind_sheets.py,133,put,+,y,left,1,0,"cv2.putText(panel, label, (x + 12, y + 22), cv2.FONT_HERSHEY_SIMPLEX, 0.7, colour, 2, cv2.LINE_AA)"
+evaluation/3.2/make_blind_sheets.py,133,put,+,x,left,1,0,"cv2.putText(panel, label, (x + 12, y + 22), cv2.FONT_HERSHEY_SIMPLEX, 0.7, colour, 2, cv2.LINE_AA)"
+evaluation/3.2/make_blind_sheets.py,130,put,+,y,left,3,0,"cv2.putText(panel, label, (x + off[0], y + off[1]), cv2.FONT_HERSHEY_SIMPLEX, 0.9, colour, 2, cv2.LINE_AA)"
+evaluation/3.2/make_blind_sheets.py,130,put,+,x,left,3,0,"cv2.putText(panel, label, (x + off[0], y + off[1]), cv2.FONT_HERSHEY_SIMPLEX, 0.9, colour, 2, cv2.LINE_AA)"
+evaluation/3.2/make_blind_sheets.py,129,put,+,y,left,4,0,"cv2.putText(panel, label, (x + off[0], y + off[1]), cv2.FONT_HERSHEY_SIMPLEX, 0.9, (0, 0, 0), 5, cv2.LINE_AA)"
+evaluation/3.2/make_blind_sheets.py,129,put,+,x,left,4,0,"cv2.putText(panel, label, (x + off[0], y + off[1]), cv2.FONT_HERSHEY_SIMPLEX, 0.9, (0, 0, 0), 5, cv2.LINE_AA)"
+evaluation/3.2/make_blind_sheets.py,153,make_sheet,+,f,left,2,1,"for g in range(f - SIDE_FRAMES, f + SIDE_FRAMES + 1):"
+evaluation/3.2/make_blind_sheets.py,153,make_sheet,+,SIDE_FRAMES,right,0,1,"for g in range(f - SIDE_FRAMES, f + SIDE_FRAMES + 1):"
+evaluation/3.2/make_blind_sheets.py,153,make_sheet,-,f,left,2,1,"for g in range(f - SIDE_FRAMES, f + SIDE_FRAMES + 1):"
+evaluation/3.2/make_blind_sheets.py,153,make_sheet,-,SIDE_FRAMES,right,0,1,"for g in range(f - SIDE_FRAMES, f + SIDE_FRAMES + 1):"
+evaluation/3.2/make_blind_sheets.py,151,make_sheet,/,PANEL_PX,left,4,0,scale = PANEL_PX / side
+evaluation/3.2/make_blind_sheets.py,151,make_sheet,/,side,right,2,0,scale = PANEL_PX / side
+evaluation/3.2/make_blind_sheets.py,205,main,+,SIDE_FRAMES,right,0,1,"need[c[""clip""]].update(range(max(c[""frame""] - SIDE_FRAMES, 0), c[""frame""] + SIDE_FRAMES + 1))"
+evaluation/3.2/make_blind_sheets.py,205,main,-,SIDE_FRAMES,right,0,1,"need[c[""clip""]].update(range(max(c[""frame""] - SIDE_FRAMES, 0), c[""frame""] + SIDE_FRAMES + 1))"
+evaluation/3.2/run_gap_filling.py,149,main,/,out,left,1,0,"(out / ""manifest.txt"").write_text(""\n"".join(L) + ""\n"")"
+evaluation/3.2/run_gap_filling.py,124,main,/,out,left,4,0,"with open(out / ""summary.csv"", ""w"", newline="""") as f:"
+evaluation/3.2/run_gap_filling.py,113,main,/,out,left,5,0,"with open(out / ""gap_events.csv"", ""w"", newline="""") as f:"
+evaluation/3.2/run_gap_filling.py,86,main,/,out,left,6,1,"with open(out / f""{path.stem.replace('_keypoints', '')}_filled.csv"", ""w"", newline="""") as f:"
+evaluation/3.2/run_gap_filling.py,66,main,/,out,left,9,0,"if (out / ""summary.csv"").exists():"
+evaluation/3.2/run_gap_filling.py,209,write_previous_comparison,/,out,left,1,1,"pn, nn = fn, out / fn.name"
+evaluation/3.2/run_gap_filling.py,201,write_previous_comparison,/,out,left,2,0,"ev_new = {(r[""clip""], r[""joint""], r[""first""], r[""last""]): r for r in csv.DictReader(open(out / ""gap_events.csv"
+evaluation/3.2/run_gap_filling.py,200,write_previous_comparison,/,prev,left,1,0,"ev_old = {(r[""clip""], r[""joint""], r[""first""], r[""last""]): r for r in csv.DictReader(open(prev / ""gap_events.cs"
+evaluation/3.2/run_gap_filling.py,193,write_previous_comparison,+,L,left,2,0,"(out / ""comparison_previous.md"").write_text(""\n"".join(L + [""previous summary.csv not found.""]) + ""\n"")"
+evaluation/3.2/run_gap_filling.py,193,write_previous_comparison,/,out,left,3,0,"(out / ""comparison_previous.md"").write_text(""\n"".join(L + [""previous summary.csv not found.""]) + ""\n"")"
+evaluation/3.2/run_gap_filling.py,191,write_previous_comparison,/,out,left,4,0,"new = {r[""clip""]: r for r in csv.DictReader(open(out / ""summary.csv"", newline=""""))}"
+evaluation/3.2/run_gap_filling.py,190,write_previous_comparison,/,prev,left,2,0,"old = {r[""clip""]: r for r in csv.DictReader(open(prev / ""summary.csv"", newline=""""))}"
+evaluation/3.3/hide_and_fill.py,134,peak_second_difference,+,t,left,0,1,"a, b, c = positions[t - 1], positions[t], positions[t + 1]"
+evaluation/3.3/hide_and_fill.py,134,peak_second_difference,-,t,left,0,1,"a, b, c = positions[t - 1], positions[t], positions[t + 1]"
+evaluation/3.3/hide_and_fill.py,133,peak_second_difference,+,last,left,0,1,"for t in range(first, last + 1):"
+evaluation/3.3/hide_and_fill.py,152,make_trials,/,peak,left,0,1,"out.append(Trial(clip, joint, length, s, torso, peak / torso))"
+evaluation/3.3/hide_and_fill.py,152,make_trials,/,torso,right,0,1,"out.append(Trial(clip, joint, length, s, torso, peak / torso))"
+evaluation/3.3/hide_and_fill.py,151,make_trials,+,MOTION_MARGIN,right,0,1,"peak = peak_second_difference(joints[joint].positions, s - MOTION_MARGIN + 1, s + length - 1 + MOTION_MARGIN -"
+evaluation/3.3/hide_and_fill.py,151,make_trials,+,s,left,1,1,"peak = peak_second_difference(joints[joint].positions, s - MOTION_MARGIN + 1, s + length - 1 + MOTION_MARGIN -"
+evaluation/3.3/hide_and_fill.py,151,make_trials,+,length,right,1,1,"peak = peak_second_difference(joints[joint].positions, s - MOTION_MARGIN + 1, s + length - 1 + MOTION_MARGIN -"
+evaluation/3.3/hide_and_fill.py,151,make_trials,-,s,left,1,1,"peak = peak_second_difference(joints[joint].positions, s - MOTION_MARGIN + 1, s + length - 1 + MOTION_MARGIN -"
+evaluation/3.3/hide_and_fill.py,151,make_trials,-,MOTION_MARGIN,right,0,1,"peak = peak_second_difference(joints[joint].positions, s - MOTION_MARGIN + 1, s + length - 1 + MOTION_MARGIN -"
+evaluation/3.3/hide_and_fill.py,149,make_trials,+,hi,left,0,1,if bad[hi + 1] - bad[lo] == 0:
+evaluation/3.3/hide_and_fill.py,148,make_trials,+,CONTEXT,right,0,1,"lo, hi = s - CONTEXT, s + length - 1 + CONTEXT"
+evaluation/3.3/hide_and_fill.py,148,make_trials,+,s,left,3,1,"lo, hi = s - CONTEXT, s + length - 1 + CONTEXT"
+evaluation/3.3/hide_and_fill.py,148,make_trials,+,length,right,2,1,"lo, hi = s - CONTEXT, s + length - 1 + CONTEXT"
+evaluation/3.3/hide_and_fill.py,148,make_trials,-,s,left,3,1,"lo, hi = s - CONTEXT, s + length - 1 + CONTEXT"
+evaluation/3.3/hide_and_fill.py,148,make_trials,-,CONTEXT,right,0,1,"lo, hi = s - CONTEXT, s + length - 1 + CONTEXT"
+evaluation/3.3/hide_and_fill.py,147,make_trials,-,n,left,0,1,while s + length - 1 + CONTEXT <= n - 1:
+evaluation/3.3/hide_and_fill.py,147,make_trials,+,CONTEXT,right,2,1,while s + length - 1 + CONTEXT <= n - 1:
+evaluation/3.3/hide_and_fill.py,147,make_trials,+,s,left,5,1,while s + length - 1 + CONTEXT <= n - 1:
+evaluation/3.3/hide_and_fill.py,147,make_trials,+,length,right,3,1,while s + length - 1 + CONTEXT <= n - 1:
+evaluation/3.3/hide_and_fill.py,362,analyse,/,out,left,1,0,"write_csv(out / ""paired_vs_hold.csv"", paired)"
+evaluation/3.3/hide_and_fill.py,361,analyse,/,out,left,2,0,"write_csv(out / ""per_clip.csv"", perclip)"
+evaluation/3.3/hide_and_fill.py,360,analyse,/,out,left,3,0,"write_csv(out / ""summary_by_length.csv"", summ)"
+evaluation/3.3/hide_and_fill.py,337,analyse,/,d,left,0,1,"""median_diff_torso"": float(np.median((d / dl[""torso_px""].to_numpy(float)[ok]))) if len(d) else """"})"
+evaluation/3.3/hide_and_fill.py,333,analyse,&,ok,left,2,1,"diffs_by_clip[L] = {c: (err - hold)[ok & (dl[""clip""].to_numpy() == c)] for c in clips}"
+evaluation/3.3/hide_and_fill.py,333,analyse,-,err,left,0,1,"diffs_by_clip[L] = {c: (err - hold)[ok & (dl[""clip""].to_numpy() == c)] for c in clips}"
+evaluation/3.3/hide_and_fill.py,333,analyse,-,hold,right,0,1,"diffs_by_clip[L] = {c: (err - hold)[ok & (dl[""clip""].to_numpy() == c)] for c in clips}"
+evaluation/3.3/hide_and_fill.py,331,analyse,-,err,left,1,1,d = (err - hold)[ok]
+evaluation/3.3/hide_and_fill.py,331,analyse,-,hold,right,1,1,d = (err - hold)[ok]
+evaluation/3.3/hide_and_fill.py,315,analyse,/,err,left,4,1,"nrm = err / dl[""torso_px""].to_numpy(float)"
+evaluation/3.3/hide_and_fill.py,449,make_figures,/,out,left,0,1,"fig.savefig(out / f""error_vs_length_{gname}.png"", dpi=130)"
+evaluation/3.3/hide_and_fill.py,571,main,/,out,left,1,0,"(out / ""manifest.txt"").write_text(""\n"".join(M) + ""\n"")"
+evaluation/3.3/hide_and_fill.py,539,main,/,out,left,5,0,"df = read_trials(out / ""trials.csv"")"
+evaluation/3.3/hide_and_fill.py,532,main,/,out,left,6,0,"with open(out / ""trials.csv"", ""w"", newline="""") as f:"
+evaluation/3.3/hide_and_fill.py,500,main,/,out,left,7,0,"print(f""stage 1: {len(trials)} trials, cut points written ({out / 'cutpoints.csv'})"", flush=True)"
+evaluation/3.3/hide_and_fill.py,494,main,/,out,left,8,0,"with open(out / ""cutpoints.csv"", ""w"", newline="""") as f:"
+evaluation/3.3/matched_context.py,144,pair_stats,/,d,left,2,0,"""diff_median_torso"": float(np.median(d / torso)) if len(d) else np.nan,"
+evaluation/3.3/matched_context.py,136,pair_stats,-,k,left,1,0,d = k - s
+evaluation/3.3/matched_context.py,136,pair_stats,-,s,right,1,0,d = k - s
+evaluation/3.3/matched_context.py,190,analyse,/,out,left,1,0,"write_csv(out / ""matched_per_clip.csv"", perclip)"
+evaluation/3.3/matched_context.py,189,analyse,/,out,left,2,0,"write_csv(out / ""matched_summary.csv"", summ)"
+evaluation/3.3/matched_context.py,309,reproduction_check,/,compare_dir,left,1,0,"same_cuts = (compare_dir / ""cutpoints.csv"").read_text() == cuts_text"
+evaluation/3.3/matched_context.py,307,reproduction_check,/,compare_dir,left,2,0,"old = pd.read_csv(compare_dir / ""trials.csv"")"
+evaluation/3.3/matched_context.py,304,reproduction_check,/,compare_dir,left,3,0,"if compare_dir is None or not (compare_dir / ""trials.csv"").exists():"
+evaluation/3.3/matched_context.py,438,main,/,out,left,1,0,"(out / ""manifest.txt"").write_text(""\n"".join(M) + ""\n"")"
+evaluation/3.3/matched_context.py,411,main,/,out,left,2,0,"(out / ""reproduction_check.txt"").write_text(""\n"".join(check) + ""\n"")"
+evaluation/3.3/matched_context.py,405,main,/,out,left,6,0,"df = pd.read_csv(out / ""trials.csv"")"
+evaluation/3.3/matched_context.py,398,main,/,out,left,7,0,"with open(out / ""trials.csv"", ""w"", newline="""") as f:"
+evaluation/3.3/matched_context.py,365,main,/,out,left,8,0,"(out / ""cutpoints.csv"").write_text(cuts_text)"
+evaluation/5.1a/common.py,101,defined_runs,-,t,left,0,1,"runs.append((start, t - 1)); start = None"
+evaluation/5.1a/common.py,117,windows,+,s,left,0,1,"out.append((s, s + L - 1))"
+evaluation/5.1a/common.py,117,windows,+,L,right,0,1,"out.append((s, s + L - 1))"
+evaluation/5.1a/common.py,114,windows,+,s,left,2,1,"sl = slice(s, s + L)"
+evaluation/5.1a/common.py,114,windows,+,L,right,1,1,"sl = slice(s, s + L)"
+evaluation/5.1a/common.py,113,windows,-,L,right,2,1,"for s in range(0, clip.n - L + 1, L):"
+evaluation/5.1a/make_tables.py,60,main,/,OUT,left,1,0,"p = pd.read_csv(OUT / ""sparc_parameter_sweep.csv"")"
+evaluation/5.1a/make_tables.py,56,main,/,OUT,left,2,0,"c = pd.read_csv(OUT / ""sparc_cutoff_at_cap.csv"")"
+evaluation/5.1a/make_tables.py,47,main,/,OUT,left,3,0,"s = pd.read_csv(OUT / ""slow_vs_fast.csv"")"
+evaluation/5.1a/make_tables.py,38,main,/,OUT,left,4,0,"r = pd.read_csv(OUT / ""ranking_stability.csv"")"
+evaluation/5.1a/make_tables.py,34,main,/,OUT,left,5,0,"f = pd.read_csv(OUT / ""filter_effect.csv"")"
+evaluation/5.1a/make_tables.py,28,main,/,OUT,left,6,0,"n = pd.read_csv(OUT / ""noise_effect.csv"")"
+evaluation/5.1a/make_tables.py,24,main,/,OUT,left,7,0,"a = pd.read_csv(OUT / ""com_agreement_and_clip_spread.csv"")"
+evaluation/5.1a/make_tables.py,18,main,/,OUT,left,8,0,"nf = pd.read_csv(OUT / ""noise_free_per_clip.csv"")"
+evaluation/5.1a/manifest.py,34,main,/,OUT,left,1,0,"f""raw_results.npz sha256 {hashlib.sha256((OUT / 'raw_results.npz').read_bytes()).hexdigest()} (gitignored, reg"
+evaluation/5.1a/manifest.py,22,main,/,OUT,left,2,0,"info = json.loads((OUT / ""run_info.json"").read_text())"
+evaluation/5.1a/measure_noise.py,51,main,/,sig_d2,left,0,1,"f""{sig_d2:.3f}"", f""{sig_d2 / clip.torso:.5f}""])"
+evaluation/5.1a/measure_noise.py,50,main,/,sd_res,left,0,1,"rows.append([name, len(ws), len(slow), f""{thr:.4f}"", f""{clip.torso:.2f}"", f""{sd_res:.3f}"", f""{sd_res / clip.to"
+evaluation/5.1a/measure_noise.py,49,main,-,d2,left,0,1,sig_d2 = 1.4826 * np.median(np.abs(d2 - np.median(d2))) / 6 ** 0.5
+evaluation/5.1a/measure_noise.py,48,main,/,ss,left,0,1,sd_res = (ss / n_res) ** 0.5
+evaluation/5.1a/measure_noise.py,48,main,/,n_res,right,0,1,sd_res = (ss / n_res) ** 0.5
+evaluation/5.1a/measure_noise.py,45,main,*,r,left,1,1,ss += float(np.sum(r * r)); n_res += len(y) - 4
+evaluation/5.1a/measure_noise.py,45,main,*,r,right,1,1,ss += float(np.sum(r * r)); n_res += len(y) - 4
+evaluation/5.1a/measure_noise.py,44,main,-,y,left,2,1,"r = y - np.polyval(coef, t)"
+evaluation/5.1a/measure_noise.py,42,main,+,b,left,0,1,"y = clip.xy_edl[a:b + 1, ax]"
+evaluation/5.1a/measure_noise.py,40,main,+,b,left,1,1,t = clip.times[a:b + 1] - clip.times[a]
+evaluation/5.1a/measure_noise.py,34,main,+,a,left,3,1,"sp = c.metrics.speed_profile(ser, a + 1, b)"
+evaluation/5.1a/run_sweep.py,51,apply_filter,+,b,left,0,1,"out[a:b + 1] = sosfiltfilt(sos, seg, axis=0)"
+evaluation/5.1a/run_sweep.py,48,apply_filter,+,b,left,1,1,out[a:b + 1] = np.nan
+evaluation/5.1a/run_sweep.py,45,apply_filter,+,b,left,2,1,"out[a:b + 1] = savgol_filter(seg, par, 3, axis=0, mode=""interp"")"
+evaluation/5.1a/run_sweep.py,43,apply_filter,+,b,left,3,1,out[a:b + 1] = np.nan  # no window uses a run this short (windows need >= 30 frames)
+evaluation/5.1a/run_sweep.py,40,apply_filter,+,b,left,4,1,seg = xy[a:b + 1]
+evaluation/5.1a/run_sweep.py,39,apply_filter,-,b,left,5,1,n = b - a + 1
+evaluation/5.1a/run_sweep.py,39,apply_filter,-,a,right,5,1,n = b - a + 1
+evaluation/5.1a/run_sweep.py,130,main,/,OUT,left,1,0,"OUT / ""raw_results.npz"", W=np.array(W), conds=np.array(conds), peak=peak,"
+evaluation/5.1a/run_sweep.py,128,main,-,t0,right,1,1,"print(f""{clip.name}: done ({time.time() - t0:.0f} s)"", flush=True)"
+evaluation/5.1a/run_sweep.py,120,main,+,a,left,0,1,"sp = metrics.speed_profile(ser, a + 1, b)"
+evaluation/5.1a/run_sweep.py,112,main,+,b,left,1,1,"t, s = clip.times[a + 1:b + 1], v[a + 1:b + 1]"
+evaluation/5.1a/run_sweep.py,112,main,+,a,left,1,1,"t, s = clip.times[a + 1:b + 1], v[a + 1:b + 1]"
+evaluation/5.1a/run_sweep.py,112,main,+,b,left,1,1,"t, s = clip.times[a + 1:b + 1], v[a + 1:b + 1]"
+evaluation/5.1a/run_sweep.py,112,main,+,a,left,1,1,"t, s = clip.times[a + 1:b + 1], v[a + 1:b + 1]"
+evaluation/5.1a/run_sweep.py,106,main,+,base,left,0,1,xy = base if lv == 0 else base + lv * clip.torso * rng_z[k]
+evaluation/5.1a/run_sweep.py,106,main,*,lv,left,0,1,xy = base if lv == 0 else base + lv * clip.torso * rng_z[k]
+evaluation/5.1a/run_sweep.py,102,main,+,SEED0,left,1,1,"rng_z = [np.random.default_rng(SEED0 + k).standard_normal((clip.n, 2)) for k in range(N_SEEDS)]"
+evaluation/5.1a/run_sweep.py,102,main,+,k,right,8,1,"rng_z = [np.random.default_rng(SEED0 + k).standard_normal((clip.n, 2)) for k in range(N_SEEDS)]"
+evaluation/lock_rule/bytetrack_reference.py,120,main,/,OUT,left,1,0,"with open(OUT / ""bytetrack_summary.csv"", ""w"", newline="""") as f:"
+evaluation/lock_rule/bytetrack_reference.py,102,main,-,e,left,0,1,"""longest_drop"": max((e - s + 1 for s, e in drops), default=0), ""gained_vs_legacy"": gained,"
+evaluation/lock_rule/bytetrack_reference.py,102,main,-,s,right,0,1,"""longest_drop"": max((e - s + 1 for s, e in drops), default=0), ""gained_vs_legacy"": gained,"
+evaluation/lock_rule/bytetrack_reference.py,89,main,/,OUT,left,2,1,"with open(OUT / f""bytetrack_boxes_{clip}.csv"", ""w"", newline="""") as f:"
+evaluation/lock_rule/bytetrack_reference.py,85,main,-,y2,left,0,1,"float(y2 - y1), float(c))))"
+evaluation/lock_rule/bytetrack_reference.py,85,main,-,y1,right,0,1,"float(y2 - y1), float(c))))"
+evaluation/lock_rule/bytetrack_reference.py,84,main,-,x2,left,0,1,"tracked.append((None if i is None else int(i), Box(float(x1), float(y1), float(x2 - x1),"
+evaluation/lock_rule/bytetrack_reference.py,84,main,-,x1,right,0,1,"tracked.append((None if i is None else int(i), Box(float(x1), float(y1), float(x2 - x1),"
+evaluation/lock_rule/cache_boxes.py,49,detect_all,-,y2,left,0,1,"out.append((float(x1), float(y1), float(x2 - x1), float(y2 - y1), float(c)))"
+evaluation/lock_rule/cache_boxes.py,49,detect_all,-,y1,right,0,1,"out.append((float(x1), float(y1), float(x2 - x1), float(y2 - y1), float(c)))"
+evaluation/lock_rule/cache_boxes.py,49,detect_all,-,x2,left,0,1,"out.append((float(x1), float(y1), float(x2 - x1), float(y2 - y1), float(c)))"
+evaluation/lock_rule/cache_boxes.py,49,detect_all,-,x1,right,0,1,"out.append((float(x1), float(y1), float(x2 - x1), float(y2 - y1), float(c)))"
+evaluation/lock_rule/cache_boxes.py,103,main,/,n,left,2,1,"print(f""  {v.name}: {n} frames ({n / (time.time() - t0):.1f} fps)"", flush=True)"
+evaluation/lock_rule/cache_boxes.py,103,main,-,t0,right,0,1,"print(f""  {v.name}: {n} frames ({n / (time.time() - t0):.1f} fps)"", flush=True)"
+evaluation/lock_rule/cache_boxes.py,102,main,%,n,left,4,1,if n % 200 == 0:
+evaluation/lock_rule/compare_gated_run.py,90,ranges,+,j,left,0,1,i = j + 1
+evaluation/lock_rule/compare_gated_run.py,87,ranges,+,j,left,3,1,while j + 1 < len(fr) and fr[j + 1] == fr[j] + 1:
+evaluation/lock_rule/compare_gated_run.py,87,ranges,+,j,left,3,1,while j + 1 < len(fr) and fr[j + 1] == fr[j] + 1:
+evaluation/lock_rule/compare_gated_run.py,191,main,/,OUT,left,1,0,"with open(OUT / name, ""w"", newline="""") as f:"
+evaluation/lock_rule/compare_gated_run.py,159,main,-,e,left,0,1,"sum(b is None for b in run_boxes), max((e - s + 1 for s, e in drops), default=0),"
+evaluation/lock_rule/compare_gated_run.py,159,main,-,s,right,0,1,"sum(b is None for b in run_boxes), max((e - s + 1 for s, e in drops), default=0),"
+evaluation/lock_rule/compare_gated_run.py,158,main,-,e,left,1,1,"clip_rows.append([clip, n, sum(b is None for b in leg_boxes), max((e - s + 1 for s, e in ldrops), default=0),"
+evaluation/lock_rule/compare_gated_run.py,158,main,-,s,right,1,1,"clip_rows.append([clip, n, sum(b is None for b in leg_boxes), max((e - s + 1 for s, e in ldrops), default=0),"
+evaluation/lock_rule/compare_gated_run.py,99,main,/,EVAL,left,1,0,"label = json.loads((EVAL / ""selected_setting.json"").read_text())[""label""]"
+evaluation/lock_rule/compare_old_new.py,179,main,/,N22,left,1,0,"ow, nw = rows(O22 / ""loco_trunk_weight.csv""), rows(N22 / ""loco_trunk_weight.csv"")"
+evaluation/lock_rule/compare_old_new.py,179,main,/,O22,left,1,0,"ow, nw = rows(O22 / ""loco_trunk_weight.csv""), rows(N22 / ""loco_trunk_weight.csv"")"
+evaluation/lock_rule/compare_old_new.py,156,main,+,t,left,5,1,"near2 = {t + d for t in ch for d in (-2, -1, 0, 1, 2)}"
+evaluation/lock_rule/compare_old_new.py,156,main,+,d,right,0,1,"near2 = {t + d for t in ch for d in (-2, -1, 0, 1, 2)}"
+evaluation/lock_rule/compare_old_new.py,155,main,+,t,left,6,1,"near1 = {t + d for t in ch for d in (-1, 0, 1)}"
+evaluation/lock_rule/compare_old_new.py,155,main,+,d,right,1,1,"near1 = {t + d for t in ch for d in (-1, 0, 1)}"
+evaluation/lock_rule/compare_old_new.py,153,main,/,N22,left,2,1,"new_f = {int(r[""frame_idx""]): r for r in rows(N22 / c / ""frames.csv"")}"
+evaluation/lock_rule/compare_old_new.py,153,main,/,c,right,2,1,"new_f = {int(r[""frame_idx""]): r for r in rows(N22 / c / ""frames.csv"")}"
+evaluation/lock_rule/compare_old_new.py,152,main,/,O22,left,2,1,"old_f = {int(r[""frame_idx""]): r for r in rows(O22 / c / ""frames.csv"")}"
+evaluation/lock_rule/compare_old_new.py,152,main,/,c,right,3,1,"old_f = {int(r[""frame_idx""]): r for r in rows(O22 / c / ""frames.csv"")}"
+evaluation/lock_rule/compare_old_new.py,142,main,+,x,left,0,1,"for c in [x + "".MOV"" for x in CLIPS]:"
+evaluation/lock_rule/compare_old_new.py,136,main,-,b,left,6,1,d = b - a
+evaluation/lock_rule/compare_old_new.py,136,main,-,a,right,7,1,d = b - a
+evaluation/lock_rule/compare_old_new.py,124,main,/,OUT,left,1,0,"with open(OUT / ""rerun_2_2c.csv"", ""w"", newline="""") as f:"
+evaluation/lock_rule/compare_old_new.py,123,main,-,b,left,7,1,"long22.append([clip, cand, m, a, b, None if a is None or b is None else round(b - a, 6)])"
+evaluation/lock_rule/compare_old_new.py,123,main,-,a,right,8,1,"long22.append([clip, cand, m, a, b, None if a is None or b is None else round(b - a, 6)])"
+evaluation/lock_rule/compare_old_new.py,112,main,/,N22,left,3,0,"o22, n22 = rows(O22 / ""summary.csv""), rows(N22 / ""summary.csv"")"
+evaluation/lock_rule/compare_old_new.py,112,main,/,O22,left,3,0,"o22, n22 = rows(O22 / ""summary.csv""), rows(N22 / ""summary.csv"")"
+evaluation/lock_rule/compare_old_new.py,106,main,/,OUT,left,2,0,"with open(OUT / ""rerun_3_1.csv"", ""w"", newline="""") as f:"
+evaluation/lock_rule/compare_old_new.py,91,main,+,CLIPS,left,8,1,"for c in CLIPS + [""ALL""]:"
+evaluation/lock_rule/compare_old_new.py,83,main,+,clip,left,2,0,"ev = [e for e in events if e[""clip""] == clip + "".MOV""]"
+evaluation/lock_rule/compare_old_new.py,82,main,+,clip,left,3,0,"dl = [int(r[""length_frames""]) for r in losses if r[""clip""] == clip + "".MOV"" and r[""kind""] == ""detector_drop""]"
+evaluation/lock_rule/compare_old_new.py,78,main,+,clip,left,4,0,"s = [r for r in summary if r[""clip""] == clip + "".MOV"" and r[""unit""] == ""frames""]   # one row per joint"
+evaluation/lock_rule/compare_old_new.py,71,main,/,N31,left,1,0,"o_ev, n_ev = rows(O31 / ""events.csv""), rows(N31 / ""events.csv"")"
+evaluation/lock_rule/compare_old_new.py,71,main,/,O31,left,1,0,"o_ev, n_ev = rows(O31 / ""events.csv""), rows(N31 / ""events.csv"")"
+evaluation/lock_rule/compare_old_new.py,70,main,/,N31,left,2,0,"o_sum, n_sum = rows(O31 / ""summary.csv""), rows(N31 / ""summary.csv"")"
+evaluation/lock_rule/compare_old_new.py,70,main,/,O31,left,2,0,"o_sum, n_sum = rows(O31 / ""summary.csv""), rows(N31 / ""summary.csv"")"
+evaluation/lock_rule/compare_old_new.py,59,main,/,NEW_KP,left,0,1,"old, new = load_kp(OLD_KP / f""{c}_keypoints.csv""), load_kp(NEW_KP / f""{c}_keypoints.csv"")"
+evaluation/lock_rule/compare_old_new.py,59,main,/,OLD_KP,left,0,1,"old, new = load_kp(OLD_KP / f""{c}_keypoints.csv""), load_kp(NEW_KP / f""{c}_keypoints.csv"")"
+evaluation/lock_rule/compare_old_new.py,82,per_clip,+,clip,left,1,0,"dl = [int(r[""length_frames""]) for r in losses if r[""clip""] == clip + "".MOV"" and r[""kind""] == ""detector_drop""]"
+evaluation/lock_rule/compare_old_new.py,78,per_clip,+,clip,left,2,0,"s = [r for r in summary if r[""clip""] == clip + "".MOV"" and r[""unit""] == ""frames""]   # one row per joint"
+evaluation/lock_rule/lock_common.py,59,run_rule,+,last,left,0,1,"for t in range(first, last + 1):"
+evaluation/lock_rule/lock_common.py,75,runs_of,-,i,left,0,1,"out.append((start, i - 1))"
+evaluation/lock_rule/lock_common.py,71,runs_of,+,flags,left,0,1,"for i, f in enumerate(flags + [False]):"
+evaluation/lock_rule/lock_common.py,94,jump_stats,-,t,left,1,1,"(j if t == prev_t + 1 else gaps).append(d if t == prev_t + 1 else (t - prev_t - 1, d))"
+evaluation/lock_rule/lock_common.py,94,jump_stats,-,prev_t,right,0,1,"(j if t == prev_t + 1 else gaps).append(d if t == prev_t + 1 else (t - prev_t - 1, d))"
+evaluation/lock_rule/lock_common.py,94,jump_stats,+,prev_t,left,0,1,"(j if t == prev_t + 1 else gaps).append(d if t == prev_t + 1 else (t - prev_t - 1, d))"
+evaluation/lock_rule/lock_common.py,94,jump_stats,+,prev_t,left,0,1,"(j if t == prev_t + 1 else gaps).append(d if t == prev_t + 1 else (t - prev_t - 1, d))"
+evaluation/lock_rule/lock_common.py,114,height_ratio_flags,/,med,left,0,1,"if max(b.h / med, med / b.h) > limit:"
+evaluation/lock_rule/lock_common.py,114,height_ratio_flags,/,med,right,0,1,"if max(b.h / med, med / b.h) > limit:"
+evaluation/lock_rule/lock_common.py,133,reference_track_2419,+,av,left,0,1,"interp = Box(*(av + f * (bv - av) for av, bv in zip((a.x, a.y, a.w, a.h), (b.x, b.y, b.w, b.h))), 1.0)"
+evaluation/lock_rule/lock_common.py,133,reference_track_2419,*,f,left,0,1,"interp = Box(*(av + f * (bv - av) for av, bv in zip((a.x, a.y, a.w, a.h), (b.x, b.y, b.w, b.h))), 1.0)"
+evaluation/lock_rule/lock_common.py,133,reference_track_2419,-,bv,left,0,1,"interp = Box(*(av + f * (bv - av) for av, bv in zip((a.x, a.y, a.w, a.h), (b.x, b.y, b.w, b.h))), 1.0)"
+evaluation/lock_rule/lock_common.py,133,reference_track_2419,-,av,right,0,1,"interp = Box(*(av + f * (bv - av) for av, bv in zip((a.x, a.y, a.w, a.h), (b.x, b.y, b.w, b.h))), 1.0)"
+evaluation/lock_rule/lock_common.py,132,reference_track_2419,-,first,left,0,1,f = (t - (first - 1)) / (last + 1 - (first - 1))
+evaluation/lock_rule/lock_common.py,132,reference_track_2419,+,last,left,0,1,f = (t - (first - 1)) / (last + 1 - (first - 1))
+evaluation/lock_rule/lock_common.py,132,reference_track_2419,-,t,left,2,1,f = (t - (first - 1)) / (last + 1 - (first - 1))
+evaluation/lock_rule/lock_common.py,132,reference_track_2419,-,first,left,0,1,f = (t - (first - 1)) / (last + 1 - (first - 1))
+evaluation/lock_rule/lock_common.py,131,reference_track_2419,+,last,left,1,1,"for t in range(first, last + 1):"
+evaluation/lock_rule/lock_common.py,127,reference_track_2419,+,last,left,2,0,"a, b = legacy[first - 1], legacy[last + 1]"
+evaluation/lock_rule/lock_common.py,127,reference_track_2419,-,first,left,3,0,"a, b = legacy[first - 1], legacy[last + 1]"
+evaluation/lock_rule/lock_common.py,166,legitimate_ranges,/,med,left,0,1,"vs_med.append(max(b.h / med, med / b.h))"
+evaluation/lock_rule/lock_common.py,166,legitimate_ranges,/,med,right,0,1,"vs_med.append(max(b.h / med, med / b.h))"
+evaluation/lock_rule/lock_common.py,163,legitimate_ranges,-,t,left,1,1,"gaps.append((t - prev_t - 1, d, r))"
+evaluation/lock_rule/lock_common.py,163,legitimate_ranges,-,prev_t,right,0,1,"gaps.append((t - prev_t - 1, d, r))"
+evaluation/lock_rule/lock_common.py,159,legitimate_ranges,+,prev_t,left,1,1,if t == prev_t + 1:
+evaluation/lock_rule/lock_manifest.py,70,main,/,OUT,left,1,0,"(OUT / ""manifest.txt"").write_text(""\n"".join(L))"
+evaluation/lock_rule/lock_manifest.py,58,main,/,OUT,left,2,0,""""", ""== Selection result"", (OUT / ""selection.txt"").read_text().rstrip(""\n"").split(""\n\n"")[0] if (OUT / ""select"
+evaluation/lock_rule/lock_manifest.py,58,main,/,OUT,left,2,0,""""", ""== Selection result"", (OUT / ""selection.txt"").read_text().rstrip(""\n"").split(""\n\n"")[0] if (OUT / ""select"
+evaluation/lock_rule/make_lists_and_sheets.py,156,main,-,l_,right,0,1,"w.writerow([label, c, s_, e_, e_ - s_ + 1, g, l_, (e_ - s_ + 1) - g - l_,"
+evaluation/lock_rule/make_lists_and_sheets.py,156,main,-,g,right,0,1,"w.writerow([label, c, s_, e_, e_ - s_ + 1, g, l_, (e_ - s_ + 1) - g - l_,"
+evaluation/lock_rule/make_lists_and_sheets.py,156,main,-,e_,left,0,1,"w.writerow([label, c, s_, e_, e_ - s_ + 1, g, l_, (e_ - s_ + 1) - g - l_,"
+evaluation/lock_rule/make_lists_and_sheets.py,156,main,-,s_,right,0,1,"w.writerow([label, c, s_, e_, e_ - s_ + 1, g, l_, (e_ - s_ + 1) - g - l_,"
+evaluation/lock_rule/make_lists_and_sheets.py,156,main,-,e_,left,0,1,"w.writerow([label, c, s_, e_, e_ - s_ + 1, g, l_, (e_ - s_ + 1) - g - l_,"
+evaluation/lock_rule/make_lists_and_sheets.py,156,main,-,s_,right,0,1,"w.writerow([label, c, s_, e_, e_ - s_ + 1, g, l_, (e_ - s_ + 1) - g - l_,"
+evaluation/lock_rule/make_lists_and_sheets.py,153,main,+,e_,left,3,1,"seg = range(s_, e_ + 1)"
+evaluation/lock_rule/make_lists_and_sheets.py,146,main,/,OUT,left,1,0,"with open(OUT / ""changed_runs.csv"", ""w"", newline="""") as f:"
+evaluation/lock_rule/make_lists_and_sheets.py,137,main,-,same,right,1,1,differ = len(feas) - same
+evaluation/lock_rule/make_lists_and_sheets.py,128,main,/,OUT,left,2,0,"with open(OUT / ""case_2420_2380_2400.csv"", ""w"", newline="""") as f:"
+evaluation/lock_rule/make_lists_and_sheets.py,120,main,/,OUT,left,3,0,"with open(OUT / ""sweep_settings.csv"", newline="""") as f:"
+evaluation/lock_rule/make_lists_and_sheets.py,110,main,/,OUT,left,4,0,"with open(OUT / ""case_2419_585_630.csv"", ""w"", newline="""") as f:"
+evaluation/lock_rule/make_lists_and_sheets.py,103,main,/,OUT,left,5,0,"with open(OUT / ""multibox_frames_summary.csv"", ""w"", newline="""") as f:"
+evaluation/lock_rule/make_lists_and_sheets.py,97,main,/,OUT,left,6,0,"with open(OUT / ""multibox_frames.csv"", ""w"", newline="""") as f:"
+evaluation/lock_rule/make_lists_and_sheets.py,90,main,/,max_hr,right,2,1,close = d <= max_jump and 1 / max_hr <= hr <= max_hr
+evaluation/lock_rule/make_lists_and_sheets.py,67,main,/,OUT,left,7,0,"with open(OUT / ""sweep_settings.csv"", newline="""") as f:"
+evaluation/lock_rule/make_lists_and_sheets.py,66,main,/,OUT,left,8,0,"label = json.loads((OUT / ""selected_setting.json"").read_text())[""label""]"
+evaluation/lock_rule/make_lists_and_sheets.py,214,tile,-,inset,right,0,1,"p2 = (int((b.x + b.w) * s) - inset, int((b.y + b.h) * s) - inset)"
+evaluation/lock_rule/make_lists_and_sheets.py,214,tile,*,s,right,0,1,"p2 = (int((b.x + b.w) * s) - inset, int((b.y + b.h) * s) - inset)"
+evaluation/lock_rule/make_lists_and_sheets.py,214,tile,-,inset,right,0,1,"p2 = (int((b.x + b.w) * s) - inset, int((b.y + b.h) * s) - inset)"
+evaluation/lock_rule/make_lists_and_sheets.py,214,tile,*,s,right,0,1,"p2 = (int((b.x + b.w) * s) - inset, int((b.y + b.h) * s) - inset)"
+evaluation/lock_rule/make_lists_and_sheets.py,213,tile,+,inset,right,2,1,"p1 = (int(b.x * s) + inset, int(b.y * s) + inset)"
+evaluation/lock_rule/make_lists_and_sheets.py,213,tile,*,s,right,2,1,"p1 = (int(b.x * s) + inset, int(b.y * s) + inset)"
+evaluation/lock_rule/make_lists_and_sheets.py,213,tile,+,inset,right,2,1,"p1 = (int(b.x * s) + inset, int(b.y * s) + inset)"
+evaluation/lock_rule/make_lists_and_sheets.py,213,tile,*,s,right,2,1,"p1 = (int(b.x * s) + inset, int(b.y * s) + inset)"
+evaluation/lock_rule/make_lists_and_sheets.py,212,tile,*,k,right,0,1,inset = 3 * k
+evaluation/lock_rule/make_lists_and_sheets.py,206,tile,*,s,right,4,1,"p1, p2 = (int(b.x * s), int(b.y * s)), (int((b.x + b.w) * s), int((b.y + b.h) * s))"
+evaluation/lock_rule/make_lists_and_sheets.py,206,tile,*,s,right,4,1,"p1, p2 = (int(b.x * s), int(b.y * s)), (int((b.x + b.w) * s), int((b.y + b.h) * s))"
+evaluation/lock_rule/make_lists_and_sheets.py,206,tile,*,s,right,4,1,"p1, p2 = (int(b.x * s), int(b.y * s)), (int((b.x + b.w) * s), int((b.y + b.h) * s))"
+evaluation/lock_rule/make_lists_and_sheets.py,206,tile,*,s,right,4,1,"p1, p2 = (int(b.x * s), int(b.y * s)), (int((b.x + b.w) * s), int((b.y + b.h) * s))"
+evaluation/lock_rule/make_lists_and_sheets.py,239,sheet,*,w,right,0,1,"canvas[head + r * h:head + (r + 1) * h, k * w:(k + 1) * w] = t"
+evaluation/lock_rule/make_lists_and_sheets.py,239,sheet,+,k,left,0,1,"canvas[head + r * h:head + (r + 1) * h, k * w:(k + 1) * w] = t"
+evaluation/lock_rule/make_lists_and_sheets.py,239,sheet,*,k,left,0,1,"canvas[head + r * h:head + (r + 1) * h, k * w:(k + 1) * w] = t"
+evaluation/lock_rule/make_lists_and_sheets.py,239,sheet,*,w,right,0,1,"canvas[head + r * h:head + (r + 1) * h, k * w:(k + 1) * w] = t"
+evaluation/lock_rule/make_lists_and_sheets.py,239,sheet,+,head,left,0,1,"canvas[head + r * h:head + (r + 1) * h, k * w:(k + 1) * w] = t"
+evaluation/lock_rule/make_lists_and_sheets.py,239,sheet,*,h,right,0,1,"canvas[head + r * h:head + (r + 1) * h, k * w:(k + 1) * w] = t"
+evaluation/lock_rule/make_lists_and_sheets.py,239,sheet,+,r,left,0,1,"canvas[head + r * h:head + (r + 1) * h, k * w:(k + 1) * w] = t"
+evaluation/lock_rule/make_lists_and_sheets.py,239,sheet,+,head,left,0,1,"canvas[head + r * h:head + (r + 1) * h, k * w:(k + 1) * w] = t"
+evaluation/lock_rule/make_lists_and_sheets.py,239,sheet,*,r,left,0,1,"canvas[head + r * h:head + (r + 1) * h, k * w:(k + 1) * w] = t"
+evaluation/lock_rule/make_lists_and_sheets.py,239,sheet,*,h,right,0,1,"canvas[head + r * h:head + (r + 1) * h, k * w:(k + 1) * w] = t"
+evaluation/lock_rule/make_lists_and_sheets.py,234,sheet,*,cols,left,1,0,"canvas = np.full((head + rows * h, cols * w, 3), 20, dtype=np.uint8)"
+evaluation/lock_rule/make_lists_and_sheets.py,234,sheet,*,w,right,2,0,"canvas = np.full((head + rows * h, cols * w, 3), 20, dtype=np.uint8)"
+evaluation/lock_rule/make_lists_and_sheets.py,234,sheet,+,head,left,2,0,"canvas = np.full((head + rows * h, cols * w, 3), 20, dtype=np.uint8)"
+evaluation/lock_rule/make_lists_and_sheets.py,234,sheet,*,h,right,2,0,"canvas = np.full((head + rows * h, cols * w, 3), 20, dtype=np.uint8)"
+evaluation/lock_rule/make_lists_and_sheets.py,232,sheet,/,cols,right,2,0,rows = math.ceil(len(tiles) / cols)
+evaluation/lock_rule/make_lists_and_sheets.py,270,make_sheets,+,i0,left,0,1,"sheet(SHEETS / f""closealt_{c}_{part + 1}.png"", c, idxs[i0:i0 + 64], frames, legacy, SEL, 8,"
+evaluation/lock_rule/make_lists_and_sheets.py,270,make_sheets,/,SHEETS,left,0,1,"sheet(SHEETS / f""closealt_{c}_{part + 1}.png"", c, idxs[i0:i0 + 64], frames, legacy, SEL, 8,"
+evaluation/lock_rule/make_lists_and_sheets.py,270,make_sheets,+,part,left,0,1,"sheet(SHEETS / f""closealt_{c}_{part + 1}.png"", c, idxs[i0:i0 + 64], frames, legacy, SEL, 8,"
+evaluation/lock_rule/make_lists_and_sheets.py,268,make_sheets,+,s_,left,0,1,"idxs += list(range(s_, e_ + 1)) if n <= 3 else [s_, (s_ + e_) // 2, e_]"
+evaluation/lock_rule/make_lists_and_sheets.py,268,make_sheets,+,e_,right,0,1,"idxs += list(range(s_, e_ + 1)) if n <= 3 else [s_, (s_ + e_) // 2, e_]"
+evaluation/lock_rule/make_lists_and_sheets.py,268,make_sheets,+,e_,left,0,1,"idxs += list(range(s_, e_ + 1)) if n <= 3 else [s_, (s_ + e_) // 2, e_]"
+evaluation/lock_rule/make_lists_and_sheets.py,267,make_sheets,-,e_,left,3,1,n = e_ - s_ + 1
+evaluation/lock_rule/make_lists_and_sheets.py,267,make_sheets,-,s_,right,3,1,n = e_ - s_ + 1
+evaluation/lock_rule/make_lists_and_sheets.py,259,make_sheets,/,SHEETS,left,1,0,"sheet(SHEETS / ""changed_IMG_2419.png"", ""IMG_2419"", sorted(set(idxs)), frames, legacy, SEL, 8,"
+evaluation/lock_rule/make_lists_and_sheets.py,258,make_sheets,+,s_,left,4,1,"idxs += list(range(s_, e_ + 1)) if n <= 24 else sorted({s_, e_, *[s_ + round(i * (n - 1) / 23) for i in range("
+evaluation/lock_rule/make_lists_and_sheets.py,258,make_sheets,*,i,left,0,1,"idxs += list(range(s_, e_ + 1)) if n <= 24 else sorted({s_, e_, *[s_ + round(i * (n - 1) / 23) for i in range("
+evaluation/lock_rule/make_lists_and_sheets.py,258,make_sheets,-,n,left,1,1,"idxs += list(range(s_, e_ + 1)) if n <= 24 else sorted({s_, e_, *[s_ + round(i * (n - 1) / 23) for i in range("
+evaluation/lock_rule/make_lists_and_sheets.py,258,make_sheets,+,e_,left,4,1,"idxs += list(range(s_, e_ + 1)) if n <= 24 else sorted({s_, e_, *[s_ + round(i * (n - 1) / 23) for i in range("
+evaluation/lock_rule/make_lists_and_sheets.py,257,make_sheets,-,e_,left,6,1,n = e_ - s_ + 1
+evaluation/lock_rule/make_lists_and_sheets.py,257,make_sheets,-,s_,right,7,1,n = e_ - s_ + 1
+evaluation/lock_rule/make_lists_and_sheets.py,253,make_sheets,+,i0,left,2,1,"sheet(SHEETS / f""rescued_{c}_{part + 1}.png"", c, rescued[c][i0:i0 + 64], frames, legacy, SEL, 8,"
+evaluation/lock_rule/make_lists_and_sheets.py,253,make_sheets,/,SHEETS,left,2,1,"sheet(SHEETS / f""rescued_{c}_{part + 1}.png"", c, rescued[c][i0:i0 + 64], frames, legacy, SEL, 8,"
+evaluation/lock_rule/make_lists_and_sheets.py,253,make_sheets,+,part,left,1,1,"sheet(SHEETS / f""rescued_{c}_{part + 1}.png"", c, rescued[c][i0:i0 + 64], frames, legacy, SEL, 8,"
+evaluation/lock_rule/make_lists_and_sheets.py,250,make_sheets,/,SHEETS,left,3,0,"sheet(SHEETS / ""IMG_2419_608-630.png"", ""IMG_2419"", r[23:], frames, legacy, SEL, 8, ""IMG_2419 608-630"")"
+evaluation/lock_rule/make_lists_and_sheets.py,249,make_sheets,/,SHEETS,left,4,0,"sheet(SHEETS / ""IMG_2419_585-607.png"", ""IMG_2419"", r[:23], frames, legacy, SEL, 8, ""IMG_2419 585-607"")"
+evaluation/lock_rule/make_lists_and_sheets.py,277,runs_of_list,+,p,left,2,1,if f != p + 1:
+evaluation/lock_rule/reference_track_sheet.py,57,main,*,w,right,0,1,"canvas[28 + r * h:28 + (r + 1) * h, k * w:(k + 1) * w] = tile"
+evaluation/lock_rule/reference_track_sheet.py,57,main,+,k,left,0,1,"canvas[28 + r * h:28 + (r + 1) * h, k * w:(k + 1) * w] = tile"
+evaluation/lock_rule/reference_track_sheet.py,57,main,*,k,left,0,1,"canvas[28 + r * h:28 + (r + 1) * h, k * w:(k + 1) * w] = tile"
+evaluation/lock_rule/reference_track_sheet.py,57,main,*,w,right,0,1,"canvas[28 + r * h:28 + (r + 1) * h, k * w:(k + 1) * w] = tile"
+evaluation/lock_rule/reference_track_sheet.py,57,main,*,h,right,0,1,"canvas[28 + r * h:28 + (r + 1) * h, k * w:(k + 1) * w] = tile"
+evaluation/lock_rule/reference_track_sheet.py,57,main,+,r,left,0,1,"canvas[28 + r * h:28 + (r + 1) * h, k * w:(k + 1) * w] = tile"
+evaluation/lock_rule/reference_track_sheet.py,57,main,*,r,left,0,1,"canvas[28 + r * h:28 + (r + 1) * h, k * w:(k + 1) * w] = tile"
+evaluation/lock_rule/reference_track_sheet.py,57,main,*,h,right,0,1,"canvas[28 + r * h:28 + (r + 1) * h, k * w:(k + 1) * w] = tile"
+evaluation/lock_rule/reference_track_sheet.py,52,main,*,COLS,left,1,0,"canvas = np.full((28 + rows * h, COLS * w, 3), 20, dtype=np.uint8)"
+evaluation/lock_rule/reference_track_sheet.py,52,main,*,w,right,2,0,"canvas = np.full((28 + rows * h, COLS * w, 3), 20, dtype=np.uint8)"
+evaluation/lock_rule/reference_track_sheet.py,52,main,*,h,right,2,0,"canvas = np.full((28 + rows * h, COLS * w, 3), 20, dtype=np.uint8)"
+evaluation/lock_rule/reference_track_sheet.py,51,main,/,COLS,right,2,0,rows = math.ceil(len(tiles) / COLS)
+evaluation/lock_rule/reference_track_sheet.py,40,main,*,SCALE,right,0,1,"p1, p2 = (int(box.x * SCALE), int(box.y * SCALE)), (int((box.x + box.w) * SCALE), int((box.y + box.h) * SCALE)"
+evaluation/lock_rule/reference_track_sheet.py,40,main,*,SCALE,right,0,1,"p1, p2 = (int(box.x * SCALE), int(box.y * SCALE)), (int((box.x + box.w) * SCALE), int((box.y + box.h) * SCALE)"
+evaluation/lock_rule/reference_track_sheet.py,40,main,*,SCALE,right,0,1,"p1, p2 = (int(box.x * SCALE), int(box.y * SCALE)), (int((box.x + box.w) * SCALE), int((box.y + box.h) * SCALE)"
+evaluation/lock_rule/reference_track_sheet.py,40,main,*,SCALE,right,0,1,"p1, p2 = (int(box.x * SCALE), int(box.y * SCALE)), (int((box.x + box.w) * SCALE), int((box.y + box.h) * SCALE)"
+evaluation/lock_rule/run_manifest.py,61,main,/,out,left,1,0,"(out / ""run_manifest.txt"").write_text(text)"
+evaluation/lock_rule/select_setting.py,41,load,/,OUT,left,1,0,"with open(OUT / ""sweep_settings.csv"", newline="""") as f:"
+evaluation/lock_rule/select_setting.py,89,neighbours,+,i,left,0,1,j = i + d
+evaluation/lock_rule/select_setting.py,89,neighbours,+,d,right,0,1,j = i + d
+evaluation/lock_rule/select_setting.py,183,main,+,rows,left,0,1,"for role, lab in rows + [(""legacy"", legacy_label)]:"
+evaluation/lock_rule/select_setting.py,179,main,/,OUT,left,1,0,"with open(OUT / ""sweep_settings.csv"", newline="""") as f:"
+evaluation/lock_rule/select_setting.py,174,main,/,OUT,left,2,0,"with open(OUT / ""selected_setting.json"", ""w"") as f:"
+evaluation/lock_rule/select_setting.py,172,main,/,OUT,left,3,0,"(OUT / ""selection.txt"").write_text(""\n"".join(lines) + ""\n"")"
+evaluation/lock_rule/select_setting.py,159,main,/,OUT,left,4,0,"with open(OUT / ""selection_neighbours.csv"", ""w"", newline="""") as f:"
+evaluation/lock_rule/select_setting.py,120,main,/,OUT,left,5,0,"(OUT / ""selection.txt"").write_text(""\n"".join(lines) + ""\n"")"
+evaluation/lock_rule/simulate_gaps.py,61,trial_starts,+,hi,left,0,1,"if all(leg[t] is not None and t not in ex for t in range(lo, hi + 1)):"
+evaluation/lock_rule/simulate_gaps.py,58,trial_starts,+,MARGIN,right,0,1,"lo, hi = s - MARGIN, s + L + MARGIN"
+evaluation/lock_rule/simulate_gaps.py,58,trial_starts,+,s,left,1,1,"lo, hi = s - MARGIN, s + L + MARGIN"
+evaluation/lock_rule/simulate_gaps.py,58,trial_starts,+,L,right,0,1,"lo, hi = s - MARGIN, s + L + MARGIN"
+evaluation/lock_rule/simulate_gaps.py,58,trial_starts,-,s,left,1,1,"lo, hi = s - MARGIN, s + L + MARGIN"
+evaluation/lock_rule/simulate_gaps.py,58,trial_starts,-,MARGIN,right,0,1,"lo, hi = s - MARGIN, s + L + MARGIN"
+evaluation/lock_rule/simulate_gaps.py,94,simulate,+,i,right,0,1,"ok = [b is not None and iou(b, leg[s + L + i]) >= REACQ_IOU for i, b in enumerate(after)]"
+evaluation/lock_rule/simulate_gaps.py,94,simulate,+,s,left,0,1,"ok = [b is not None and iou(b, leg[s + L + i]) >= REACQ_IOU for i, b in enumerate(after)]"
+evaluation/lock_rule/simulate_gaps.py,94,simulate,+,L,right,1,1,"ok = [b is not None and iou(b, leg[s + L + i]) >= REACQ_IOU for i, b in enumerate(after)]"
+evaluation/lock_rule/simulate_gaps.py,88,simulate,-,s,left,1,1,"chosen, _ = run_rule(sub, params, start_state=states[s - 1])"
+evaluation/lock_rule/simulate_gaps.py,85,simulate,+,s,left,2,1,if t < s + L:
+evaluation/lock_rule/simulate_gaps.py,85,simulate,+,L,right,4,1,if t < s + L:
+evaluation/lock_rule/simulate_gaps.py,83,simulate,+,MARGIN,right,0,1,"for t in range(s, s + L + MARGIN):"
+evaluation/lock_rule/simulate_gaps.py,83,simulate,+,s,left,3,1,"for t in range(s, s + L + MARGIN):"
+evaluation/lock_rule/simulate_gaps.py,83,simulate,+,L,right,5,1,"for t in range(s, s + L + MARGIN):"
+evaluation/lock_rule/simulate_gaps.py,104,main,/,OUT,left,1,0,"with open(OUT / ""sweep_settings.csv"", newline="""") as f:"
+evaluation/lock_rule/sweep_lock_rule.py,98,evaluate,-,e,left,0,1,"""longest_drop"": max((e - s + 1 for s, e in drops), default=0),"
+evaluation/lock_rule/sweep_lock_rule.py,98,evaluate,-,s,right,0,1,"""longest_drop"": max((e - s + 1 for s, e in drops), default=0),"
+evaluation/lock_rule/sweep_lock_rule.py,131,margin,*,gap,right,0,1,"vals.append((params.gate_g0 + params.gate_v * gap) / max(jump, 1e-9))"
+evaluation/lock_rule/sweep_lock_rule.py,219,main,/,OUT,left,1,0,"(OUT / ""feasible_summary.txt"").write_text(""\n"".join(lines) + ""\n"")"
+evaluation/lock_rule/sweep_lock_rule.py,185,main,/,OUT,left,2,0,"with open(OUT / ""reference_track_2419.csv"", ""w"", newline="""") as f:"
+evaluation/lock_rule/sweep_lock_rule.py,179,main,/,OUT,left,3,0,"with open(OUT / ""sweep_settings.csv"", ""w"", newline="""") as f:"
+hold_detection.py,84,sample_frame_indices,/,n,right,1,0,step = total_frames / n
+hold_detection.py,157,_iou,-,inter,right,1,0,union = area_a + area_b - inter
+hold_detection.py,264,match_colour,-,med_v,left,0,1,dist = (h_dist**2 + (med_s - s_mid) ** 2 + (med_v - v_mid) ** 2) ** 0.5
+hold_detection.py,264,match_colour,-,v_mid,right,0,1,dist = (h_dist**2 + (med_s - s_mid) ** 2 + (med_v - v_mid) ** 2) ** 0.5
+hold_detection.py,264,match_colour,-,med_s,left,0,1,dist = (h_dist**2 + (med_s - s_mid) ** 2 + (med_v - v_mid) ** 2) ** 0.5
+hold_detection.py,264,match_colour,-,s_mid,right,0,1,dist = (h_dist**2 + (med_s - s_mid) ** 2 + (med_v - v_mid) ** 2) ** 0.5
+hold_detection.py,264,match_colour,**,h_dist,left,0,1,dist = (h_dist**2 + (med_s - s_mid) ** 2 + (med_v - v_mid) ** 2) ** 0.5
+hold_detection.py,263,match_colour,+,v_min,left,0,1,"s_mid, v_mid = (s_min + s_max) / 2, (v_min + v_max) / 2"
+hold_detection.py,263,match_colour,+,v_max,right,0,1,"s_mid, v_mid = (s_min + s_max) / 2, (v_min + v_max) / 2"
+hold_detection.py,263,match_colour,+,s_min,left,0,1,"s_mid, v_mid = (s_min + s_max) / 2, (v_min + v_max) / 2"
+hold_detection.py,263,match_colour,+,s_max,right,0,1,"s_mid, v_mid = (s_min + s_max) / 2, (v_min + v_max) / 2"
+hold_detection.py,262,match_colour,-,med_h,left,0,1,"h_dist = min(abs(med_h - h_mid), 180 - abs(med_h - h_mid))"
+hold_detection.py,262,match_colour,-,h_mid,right,0,1,"h_dist = min(abs(med_h - h_mid), 180 - abs(med_h - h_mid))"
+hold_detection.py,262,match_colour,-,med_h,left,0,1,"h_dist = min(abs(med_h - h_mid), 180 - abs(med_h - h_mid))"
+hold_detection.py,262,match_colour,-,h_mid,right,0,1,"h_dist = min(abs(med_h - h_mid), 180 - abs(med_h - h_mid))"
+hold_detection.py,261,match_colour,+,h_min,left,0,1,h_mid = ((h_min + h_max) / 2) % 180
+hold_detection.py,261,match_colour,+,h_max,right,0,1,h_mid = ((h_min + h_max) / 2) % 180
+hold_detection.py,321,process_clip,-,y2,left,0,1,"bbox=(x1, y1, x2 - x1, y2 - y1),"
+hold_detection.py,321,process_clip,-,y1,right,0,1,"bbox=(x1, y1, x2 - x1, y2 - y1),"
+hold_detection.py,321,process_clip,-,x2,left,0,1,"bbox=(x1, y1, x2 - x1, y2 - y1),"
+hold_detection.py,321,process_clip,-,x1,right,0,1,"bbox=(x1, y1, x2 - x1, y2 - y1),"
+hold_detection.py,386,draw_overlay,-,y,left,0,1,"cv2.putText(frame, label, (x, max(0, y - 6)), cv2.FONT_HERSHEY_SIMPLEX, 0.5, color, 1)"
+metrics.py,183,load_keypoints_csv,+,last_frame,left,0,1,for f in range(last_frame + 1):
+metrics.py,182,load_keypoints_csv,|,float,left,0,1,confs: list[float | None] = []
+metrics.py,181,load_keypoints_csv,|,str,left,0,1,reasons: list[str | None] = []
+metrics.py,168,load_keypoints_csv,+,last_frame,left,1,0,"ts_by_frame.get(f, f / fps) for f in range(last_frame + 1)"
+metrics.py,168,load_keypoints_csv,/,f,left,1,0,"ts_by_frame.get(f, f / fps) for f in range(last_frame + 1)"
+metrics.py,220,compute_velocity,/,dist,left,0,1,out.append(dist / dt if dt > 0 else None)
+metrics.py,220,compute_velocity,/,dt,right,0,1,out.append(dist / dt if dt > 0 else None)
+metrics.py,218,compute_velocity,-,t,left,0,1,dt = timestamps[t] - timestamps[t - 1]
+metrics.py,214,compute_velocity,-,t,left,2,1,"p_prev, p_curr = positions[t - 1], positions[t]"
+metrics.py,245,compute_displacement,-,t,left,0,1,"p_prev, p_curr = positions[t - 1], positions[t]"
+metrics.py,318,compute_com,/,w_total,right,0,1,"y = sum(weights[name] * p[1] for name, p in zip(weights, pts)) / w_total"
+metrics.py,317,compute_com,/,w_total,right,1,1,"x = sum(weights[name] * p[0] for name, p in zip(weights, pts)) / w_total"
+metrics.py,388,_sex_params,+,a,left,0,1,"out[seg] = tuple((a + b) / 2 for a, b in zip(m[seg], f[seg]))"
+metrics.py,388,_sex_params,+,b,right,0,1,"out[seg] = tuple((a + b) / 2 for a, b in zip(m[seg], f[seg]))"
+metrics.py,462,compute_com_from_segments,/,y,left,0,1,"positions.append((x / total_mass, y / total_mass))"
+metrics.py,462,compute_com_from_segments,/,total_mass,right,0,1,"positions.append((x / total_mass, y / total_mass))"
+metrics.py,462,compute_com_from_segments,/,x,left,0,1,"positions.append((x / total_mass, y / total_mass))"
+metrics.py,462,compute_com_from_segments,/,total_mass,right,0,1,"positions.append((x / total_mass, y / total_mass))"
+metrics.py,507,renormalised_specs,/,kept_mass,right,2,0,"out = [SegmentSpec(s.name, s.mass_fraction / kept_mass, s.proximal, s.distal, s.cm_fraction)"
+metrics.py,538,compute_com_trunk_point,/,w_hip,left,1,0,h = w_hip / 2.0
+metrics.py,537,compute_com_trunk_point,-,w_hip,right,2,0,s = (1.0 - w_hip) / 2.0
+metrics.py,581,_blended,|,str,left,1,0,reasons: list[str | None] = []
+metrics.py,683,speed_profile,+,end_idx,left,1,0,window = v[start_idx:end_idx + 1]
+occlusion_handling.py,146,find_gaps,-,t,left,0,1,"out.append((start, t - 1))"
+occlusion_handling.py,141,find_gaps,+,n,left,1,1,for t in range(n + 1):
+occlusion_handling.py,197,estimate_noise,-,t,left,0,1,dts.append(((ts[t + 1] - ts[t - 1]) / 2.0))
+occlusion_handling.py,197,estimate_noise,+,t,left,0,1,dts.append(((ts[t + 1] - ts[t - 1]) / 2.0))
+occlusion_handling.py,196,estimate_noise,-,t,left,2,1,d2.append(pos[t + 1][1] - 2 * pos[t][1] + pos[t - 1][1])
+occlusion_handling.py,196,estimate_noise,+,t,left,2,1,d2.append(pos[t + 1][1] - 2 * pos[t][1] + pos[t - 1][1])
+occlusion_handling.py,195,estimate_noise,-,t,left,5,1,d2.append(pos[t + 1][0] - 2 * pos[t][0] + pos[t - 1][0])
+occlusion_handling.py,195,estimate_noise,+,t,left,5,1,d2.append(pos[t + 1][0] - 2 * pos[t][0] + pos[t - 1][0])
+occlusion_handling.py,193,estimate_noise,+,t,left,8,1,if pos[t - 1] is None or pos[t] is None or pos[t + 1] is None:
+occlusion_handling.py,193,estimate_noise,-,t,left,8,1,if pos[t - 1] is None or pos[t] is None or pos[t + 1] is None:
+occlusion_handling.py,245,_kalman_axis,+,k,left,0,1,ps[k] = pf[k] + c @ (ps[k + 1] - pp[k + 1]) @ c.T
+occlusion_handling.py,245,_kalman_axis,+,k,left,0,1,ps[k] = pf[k] + c @ (ps[k + 1] - pp[k + 1]) @ c.T
+occlusion_handling.py,244,_kalman_axis,+,k,left,4,1,xs[k] = xf[k] + c @ (xs[k + 1] - xp[k + 1])
+occlusion_handling.py,244,_kalman_axis,+,k,left,4,1,xs[k] = xf[k] + c @ (xs[k + 1] - xp[k + 1])
+occlusion_handling.py,243,_kalman_axis,+,k,left,8,1,c = pf[k] @ fs[k + 1].T @ np.linalg.inv(pp[k + 1])
+occlusion_handling.py,243,_kalman_axis,+,k,left,8,1,c = pf[k] @ fs[k + 1].T @ np.linalg.inv(pp[k + 1])
+occlusion_handling.py,242,_kalman_axis,-,i2,left,0,1,"for k in range(n - 2, i2 - 1, -1):"
+occlusion_handling.py,242,_kalman_axis,-,n,left,0,1,"for k in range(n - 2, i2 - 1, -1):"
+occlusion_handling.py,235,_kalman_axis,*,kg,left,1,1,xf[k] = xp[k] + kg * (z[k] - xp[k][0])
+occlusion_handling.py,234,_kalman_axis,/,s,right,0,1,"kg = pp[k][:, 0] / s"
+occlusion_handling.py,233,_kalman_axis,+,r,right,0,1,"s = pp[k][0, 0] + r"
+occlusion_handling.py,231,_kalman_axis,+,q,right,0,1,pp[k] = f @ pf[k - 1] @ f.T + q
+occlusion_handling.py,231,_kalman_axis,-,k,left,25,1,pp[k] = f @ pf[k - 1] @ f.T + q
+occlusion_handling.py,230,_kalman_axis,-,k,left,27,1,xp[k] = f @ xf[k - 1]
+occlusion_handling.py,228,_kalman_axis,**,dt,left,0,1,"q = sigma_a ** 2 * np.array([[dt ** 4 / 4, dt ** 3 / 2], [dt ** 3 / 2, dt ** 2]])"
+occlusion_handling.py,228,_kalman_axis,**,dt,left,0,1,"q = sigma_a ** 2 * np.array([[dt ** 4 / 4, dt ** 3 / 2], [dt ** 3 / 2, dt ** 2]])"
+occlusion_handling.py,228,_kalman_axis,**,dt,left,0,1,"q = sigma_a ** 2 * np.array([[dt ** 4 / 4, dt ** 3 / 2], [dt ** 3 / 2, dt ** 2]])"
+occlusion_handling.py,228,_kalman_axis,**,dt,left,0,1,"q = sigma_a ** 2 * np.array([[dt ** 4 / 4, dt ** 3 / 2], [dt ** 3 / 2, dt ** 2]])"
+occlusion_handling.py,228,_kalman_axis,**,sigma_a,left,0,1,"q = sigma_a ** 2 * np.array([[dt ** 4 / 4, dt ** 3 / 2], [dt ** 3 / 2, dt ** 2]])"
+occlusion_handling.py,226,_kalman_axis,-,k,left,30,1,dt = times[k] - times[k - 1]
+occlusion_handling.py,225,_kalman_axis,+,i2,left,1,1,"for k in range(i2 + 1, n):"
+occlusion_handling.py,223,_kalman_axis,*,n,right,2,0,fs = [None] * n
+occlusion_handling.py,218,_kalman_axis,*,r,right,1,0,"p0 = np.array([[r, r / dt0], [r / dt0, 2 * r / dt0 ** 2]])"
+occlusion_handling.py,218,_kalman_axis,/,r,left,1,0,"p0 = np.array([[r, r / dt0], [r / dt0, 2 * r / dt0 ** 2]])"
+occlusion_handling.py,218,_kalman_axis,/,r,left,1,0,"p0 = np.array([[r, r / dt0], [r / dt0, 2 * r / dt0 ** 2]])"
+occlusion_handling.py,217,_kalman_axis,/,dt0,right,3,0,"x0 = np.array([z[i2], (z[i2] - z[i1]) / dt0])"
+occlusion_handling.py,270,fill_tier2_kalman,-,i,left,0,1,j = i - lo
+occlusion_handling.py,270,fill_tier2_kalman,-,lo,right,0,1,j = i - lo
+occlusion_handling.py,269,fill_tier2_kalman,+,last,left,0,1,"for i in range(first, last + 1):"
+occlusion_handling.py,330,fill_trunk_mirror,*,b,left,0,1,r = q[0] + a * (q[1] - q[0]) + b * (q[2] - q[0])
+occlusion_handling.py,330,fill_trunk_mirror,*,a,left,0,1,r = q[0] + a * (q[1] - q[0]) + b * (q[2] - q[0])
+occlusion_handling.py,328,fill_trunk_mirror,+,last,left,0,1,"for t in range(first, last + 1):"
+occlusion_handling.py,318,fill_trunk_mirror,+,last,left,1,0,"ref = next((t for t in range(last + 1, len(joints[name].positions)) if all_observed(t)), None)"
+occlusion_handling.py,316,fill_trunk_mirror,-,first,left,1,0,"ref = next((t for t in range(first - 1, -1, -1) if all_observed(t)), None)"
+occlusion_handling.py,310,fill_trunk_mirror,+,last,left,2,1,"for t in range(first, last + 1):"
+occlusion_handling.py,351,_trunk_frame,/,s,right,1,0,"u = (ax[0] / s, ax[1] / s)"
+occlusion_handling.py,351,_trunk_frame,/,s,right,1,0,"u = (ax[0] / s, ax[1] / s)"
+occlusion_handling.py,386,fill_tier3,*,s,left,0,1,"out.append((o[0] + s * (cu * u[0] + cw * w[0]), o[1] + s * (cu * u[1] + cw * w[1])))"
+occlusion_handling.py,386,fill_tier3,*,cw,left,0,1,"out.append((o[0] + s * (cu * u[0] + cw * w[0]), o[1] + s * (cu * u[1] + cw * w[1])))"
+occlusion_handling.py,386,fill_tier3,*,cu,left,0,1,"out.append((o[0] + s * (cu * u[0] + cw * w[0]), o[1] + s * (cu * u[1] + cw * w[1])))"
+occlusion_handling.py,386,fill_tier3,*,s,left,0,1,"out.append((o[0] + s * (cu * u[0] + cw * w[0]), o[1] + s * (cu * u[1] + cw * w[1])))"
+occlusion_handling.py,386,fill_tier3,*,cw,left,0,1,"out.append((o[0] + s * (cu * u[0] + cw * w[0]), o[1] + s * (cu * u[1] + cw * w[1])))"
+occlusion_handling.py,386,fill_tier3,*,cu,left,0,1,"out.append((o[0] + s * (cu * u[0] + cw * w[0]), o[1] + s * (cu * u[1] + cw * w[1])))"
+occlusion_handling.py,380,fill_tier3,+,last,left,0,1,"for t in range(first, last + 1):"
+occlusion_handling.py,378,fill_tier3,/,s,right,2,0,"cu, cw = (d[0] * u[0] + d[1] * u[1]) / s, (d[0] * w[0] + d[1] * w[1]) / s"
+occlusion_handling.py,378,fill_tier3,/,s,right,2,0,"cu, cw = (d[0] * u[0] + d[1] * u[1]) / s, (d[0] * w[0] + d[1] * w[1]) / s"
+occlusion_handling.py,372,fill_tier3,+,last,left,1,0,"ref = reference(range(last + 1, len(pos)))"
+occlusion_handling.py,370,fill_tier3,-,first,left,1,0,"ref = reference(range(first - 1, -1, -1))"
+occlusion_handling.py,463,fill_gaps,+,last,left,0,1,"first == 0, last == total - 1, (first - 1 in ex) or (last + 1 in ex), reasons, note))"
+occlusion_handling.py,463,fill_gaps,-,first,left,0,1,"first == 0, last == total - 1, (first - 1 in ex) or (last + 1 in ex), reasons, note))"
+occlusion_handling.py,463,fill_gaps,-,total,left,0,1,"first == 0, last == total - 1, (first - 1 in ex) or (last + 1 in ex), reasons, note))"
+occlusion_handling.py,453,fill_gaps,+,first,left,3,1,t = first + k
+occlusion_handling.py,453,fill_gaps,+,k,right,1,1,t = first + k
+occlusion_handling.py,449,fill_gaps,+,last,left,3,1,"for t in range(first, last + 1):"
+occlusion_handling.py,433,fill_gaps,+,first,left,7,1,"new = [clamp_to_segment(p, parent_pos[first + k], bounds[n])"
+occlusion_handling.py,433,fill_gaps,+,k,right,3,1,"new = [clamp_to_segment(p, parent_pos[first + k], bounds[n])"
+occlusion_handling.py,434,fill_gaps,+,first,left,6,1,if parent_pos is not None and parent_pos[first + k] is not None else p
+occlusion_handling.py,434,fill_gaps,+,k,right,2,1,if parent_pos is not None and parent_pos[first + k] is not None else p
+occlusion_handling.py,415,fill_gaps,+,last,left,8,1,"reasons = tuple(sorted({s.gap_reasons[t] for t in range(first, last + 1) if s.gap_reasons[t]}))"
+occlusion_handling.py,412,fill_gaps,-,last,left,9,1,length = last - first + 1
+occlusion_handling.py,412,fill_gaps,-,first,right,12,1,length = last - first + 1
+occlusion_handling.py,475,as_joint_series,+,USABLE_FLAGS,left,0,1,"ok = USABLE_FLAGS + ((Flag.TIER3,) if include_tier3 else ())"
+person_lock.py,110,_passes,*,h_ref,right,1,0,if d > (params.gate_g0 + params.gate_v * state.gap) * h_ref:
+person_lock.py,195,explain_rejection,/,h_ref,right,1,0,"d = math.hypot(cand.center[0] - state.center[0], cand.center[1] - state.center[1]) / h_ref"
+person_lock.py,209,iou,-,inter,right,1,0,union = a.w * a.h + b.w * b.h - inter
+state_classifier.py,218,_signal,/,std,right,1,1,z[t] = (vel[t] - mean) / std
+state_classifier.py,218,_signal,-,mean,right,1,1,z[t] = (vel[t] - mean) / std
+state_classifier.py,211,_signal,*,n,right,1,0,reason: list[str | None] = [None] * n
+state_classifier.py,210,_signal,*,n,right,2,0,moving: list[bool | None] = [None] * n
+state_classifier.py,209,_signal,*,n,right,3,0,z: list[float | None] = [None] * n
+state_classifier.py,190,_signal,-,t,left,16,1,"a, b = point[t - 1], point[t]"
+state_classifier.py,185,_signal,*,n,right,5,0,nvr: list[str | None] = [None] * n
+state_classifier.py,185,_signal,|,str,left,1,0,nvr: list[str | None] = [None] * n
+state_classifier.py,184,_signal,*,n,right,6,0,prov: list[str | None] = [None] * n
+state_classifier.py,184,_signal,|,str,left,2,0,prov: list[str | None] = [None] * n
+state_classifier.py,233,state_runs,-,t,left,1,1,"out.append((states[start], start, t - 1))"
+state_classifier.py,242,run_duration,+,last,left,1,0,return timestamps[last + 1] - timestamps[first]
+state_classifier.py,241,run_duration,+,last,left,2,0,if last + 1 < len(timestamps):
+state_classifier.py,290,smooth_states,+,b,left,0,1,"for t in range(a, b + 1):"
+state_classifier.py,278,smooth_states,+,i,left,0,1,"for j in range(i + 1, len(runs)):"
+state_classifier.py,267,smooth_states,|,State,left,2,0,prev: State | None = None
+state_classifier.py,319,classify_clip,|,str,left,1,0,unknown_reason: list[str | None] = []
+state_classifier.py,127,summary,-,n,left,3,0,known = n - counts[State.UNKNOWN.value]
+training/audit_hold_data.py,48,self_intersects,-,b,left,1,0,d = b - a
+training/audit_hold_data.py,48,self_intersects,-,a,right,3,0,d = b - a
+training/audit_hold_data.py,64,read_split,/,split_dir,left,0,1,"for line in (split_dir / ""labels"" / f""{img.stem}.txt"").read_text().splitlines():"
+training/audit_hold_data.py,61,read_split,/,split_dir,left,1,1,"for img in sorted((split_dir / ""images"").iterdir()):"
+training/audit_hold_data.py,96,stats,*,h,right,1,1,"bad[""area_over_50pct_of_image""] += area > 0.50 * w * h"
+training/audit_hold_data.py,96,stats,*,w,right,1,1,"bad[""area_over_50pct_of_image""] += area > 0.50 * w * h"
+training/audit_hold_data.py,95,stats,*,h,right,2,1,"bad[""area_over_25pct_of_image""] += area > 0.25 * w * h"
+training/audit_hold_data.py,95,stats,*,w,right,2,1,"bad[""area_over_25pct_of_image""] += area > 0.25 * w * h"
+training/audit_hold_data.py,91,stats,/,area,left,5,1,frac.append(area / (w * h))
+training/audit_hold_data.py,91,stats,*,w,left,3,1,frac.append(area / (w * h))
+training/audit_hold_data.py,91,stats,*,h,right,3,1,frac.append(area / (w * h))
+training/audit_hold_data.py,90,stats,**,area,left,6,1,side[name].append(area ** 0.5)
+training/audit_hold_data.py,119,main,/,split,right,2,1,"images = list(read_split(args.external / split, ext_names))"
+training/build_combined_dataset.py,100,place,/,dest,left,1,0,"shutil.copy2(img, dest / ""images"" / img.name)"
+training/build_combined_dataset.py,98,place,/,dest,left,2,0,"os.link(img, dest / ""images"" / img.name)"
+training/build_combined_dataset.py,96,place,/,dest,left,3,0,"(dest / ""labels"").mkdir(parents=True, exist_ok=True)"
+training/build_combined_dataset.py,95,place,/,dest,left,4,0,"(dest / ""images"").mkdir(parents=True, exist_ok=True)"
+training/build_combined_dataset.py,124,split_own,+,pairs,left,0,1,"for a, b in pairs + MANUAL_PAIRS:"
+training/build_combined_dataset.py,124,split_own,+,MANUAL_PAIRS,right,0,1,"for a, b in pairs + MANUAL_PAIRS:"
+training/build_combined_dataset.py,202,main,*,repeat,left,2,0,"""arm_b"": {""own_repeat"": repeat, ""own_entries"": repeat * len(split[""train""]), ""external_entries"": len(ext),"
+training/build_combined_dataset.py,190,main,/,fname,right,0,1,(args.out / fname).write_text(yaml.safe_dump(
+training/build_combined_dataset.py,185,main,*,repeat,right,4,0,"lines += [f""./own/train/images/{own[i].name}"" for i in split[""train""]] * repeat"
+training/build_combined_dataset.py,173,main,/,name,right,1,1,"total += place(own[i], label_of(own[i]), own_names, args.out / ""own"" / name)"
+training/calibrate_hold_colours.py,70,main,/,colour,right,6,1,colour_dir = args.samples_dir / colour
+training/check_seg_labels.py,126,check_label_file,-,n_classes,left,0,1,"problems.append(LabelProblem(path, line_no, f""class id {class_id} not in data.yaml (expected 0..{n_classes - 1"
+training/convert_coco_to_yolo_seg.py,123,main,+,p,right,0,1,"print(""  "" + p)"
+training/convert_coco_to_yolo_seg.py,106,main,/,img_out,left,0,1,"os.link(src / im[""file_name""], img_out / im[""file_name""])"
+training/convert_coco_to_yolo_seg.py,106,main,/,src,left,0,1,"os.link(src / im[""file_name""], img_out / im[""file_name""])"
+training/convert_coco_to_yolo_seg.py,105,main,+,line,left,0,1,"(lbl_out / f""{stem}.txt"").write_text("""".join(line + ""\n"" for line in lines))"
+training/convert_coco_to_yolo_seg.py,105,main,/,lbl_out,left,0,1,"(lbl_out / f""{stem}.txt"").write_text("""".join(line + ""\n"" for line in lines))"
+training/convert_coco_to_yolo_seg.py,98,main,/,v,left,1,1,"xy = [v / (w if k % 2 == 0 else h) for k, v in enumerate(flat)]"
+training/convert_coco_to_yolo_seg.py,98,main,%,k,left,0,1,"xy = [v / (w if k % 2 == 0 else h) for k, v in enumerate(flat)]"
+training/convert_coco_to_yolo_seg.py,76,main,-,on_disk,left,0,1,"f""{len(on_disk - listed)} files not listed"")"
+training/convert_coco_to_yolo_seg.py,76,main,-,listed,right,0,1,"f""{len(on_disk - listed)} files not listed"")"
+training/convert_coco_to_yolo_seg.py,75,main,-,listed,left,1,1,"problems.append(f""{split}: {len(listed - on_disk)} listed images missing, """
+training/convert_coco_to_yolo_seg.py,75,main,-,on_disk,right,1,1,"problems.append(f""{split}: {len(listed - on_disk)} listed images missing, """
+training/convert_coco_to_yolo_seg.py,69,main,-,ids,right,0,1,for orphan in set(by_image) - ids:
+training/convert_coco_to_yolo_seg.py,61,main,/,split,right,5,1,"lbl_out = args.out_dir / split / ""labels"""
+training/convert_coco_to_yolo_seg.py,60,main,/,split,right,6,1,"img_out = args.out_dir / split / ""images"""
+training/convert_coco_to_yolo_seg.py,59,main,/,split,right,7,1,src = args.coco_dir / split
+training/csf_probe.py,87,main,/,out,left,1,0,"m = YOLO(str(out / ""resume"" / ""weights"" / ""last.pt""))"
+training/csf_probe.py,76,main,/,data,left,1,0,"run(""armA"", str(data / ""data_a.yaml""), 1024, 8, 6)"
+training/csf_probe.py,47,main,/,out,left,4,0,"return str(out / f""{name}.yaml"")"
+training/csf_probe.py,46,main,/,out,left,5,0,"(out / f""{name}.yaml"").write_text(yaml.safe_dump(d, sort_keys=False))"
+training/csf_probe.py,45,main,/,out,left,6,0,"d.update(path=str(data), train=str(out / f""{name}.txt""))"
+training/csf_probe.py,44,main,/,data,left,3,0,"d = yaml.safe_load((data / ""data_a.yaml"").read_text())"
+training/csf_probe.py,43,main,/,out,left,7,0,"(out / f""{name}.txt"").write_text(""\n"".join(train) + ""\n"")"
+training/csf_probe.py,36,main,/,data,left,4,0,"entries = [str(data / line[2:]) for line in (data / ""train_b.txt"").read_text().splitlines()]"
+training/csf_probe.py,36,main,/,data,left,4,0,"entries = [str(data / line[2:]) for line in (data / ""train_b.txt"").read_text().splitlines()]"
+training/csf_probe.py,46,make_yaml,/,out,left,1,0,"(out / f""{name}.yaml"").write_text(yaml.safe_dump(d, sort_keys=False))"
+training/csf_probe.py,45,make_yaml,/,out,left,2,0,"d.update(path=str(data), train=str(out / f""{name}.txt""))"
+training/csf_probe.py,44,make_yaml,/,data,left,1,0,"d = yaml.safe_load((data / ""data_a.yaml"").read_text())"
+training/csf_probe.py,43,make_yaml,/,out,left,3,0,"(out / f""{name}.txt"").write_text(""\n"".join(train) + ""\n"")"
+training/evaluate_arms.py,40,main,/,run,right,0,1,"if not (args.runs / run / ""DONE"").exists() or not path.exists():"
+training/evaluate_arms.py,36,main,/,run,right,1,1,"path = args.runs / run / ""weights"" / ""best.pt"""
+training/extract_annotation_frames.py,31,sample_frame_indices,/,n,right,1,0,step = total_frames / n
+training/extract_annotation_frames.py,45,extract_frames,/,output_dir,left,0,1,"out_path = output_dir / f""{video_path.stem}_frame{idx:05d}.jpg"""
+training/train_hold_detector.py,154,main,/,save_dir,left,2,0,"best_weights = save_dir / ""weights"" / ""best.pt"""
+training/train_hold_detector.py,121,main,/,run_dir,left,1,0,"if args.auto_resume and (run_dir / ""DONE"").exists():"
+training/train_hold_detector.py,120,main,/,run_dir,left,2,0,"last = run_dir / ""weights"" / ""last.pt"""
+training/train_hold_detector.py,183,stop_on_nan,+,epoch,left,1,0,"raise RuntimeError(f""DIVERGED at epoch {epoch + 1}: non-finite loss or fitness; stopping"")"
+training/train_hold_detector.py,183,handle,+,epoch,left,1,0,"raise RuntimeError(f""DIVERGED at epoch {epoch + 1}: non-finite loss or fitness; stopping"")"
+validation/analyze_occlusion_gaps.py,179,find_run_lengths,-,run_end,left,2,0,length = run_end - run_start + 1
+validation/analyze_occlusion_gaps.py,179,find_run_lengths,-,run_start,right,2,0,length = run_end - run_start + 1
+validation/analyze_occlusion_gaps.py,172,find_run_lengths,/,length,left,2,1,"length_seconds=length / fps,"
+validation/analyze_occlusion_gaps.py,172,find_run_lengths,/,fps,right,1,1,"length_seconds=length / fps,"
+validation/analyze_occlusion_gaps.py,167,find_run_lengths,-,run_end,left,6,1,length = run_end - run_start + 1
+validation/analyze_occlusion_gaps.py,167,find_run_lengths,-,run_start,right,7,1,length = run_end - run_start + 1
+validation/analyze_occlusion_gaps.py,166,find_run_lengths,-,frame_idx,left,0,1,run_end = frame_idx - 1
+validation/analyze_occlusion_gaps.py,161,find_run_lengths,+,last_frame,left,2,1,for frame_idx in range(last_frame + 1):
+validation/analyze_occlusion_gaps.py,274,analyze_clip,+,last_frame,left,2,0,n_dropped_frames = (last_frame + 1) - len(detected_frames)
+validation/analyze_occlusion_gaps.py,273,analyze_clip,-,detected_frames,left,1,0,used_frames = detected_frames - set(excluded_in_clip)
+validation/analyze_occlusion_gaps.py,253,analyze_clip,+,last_frame,left,4,0,missing_map = {f: (f not in detected_frames) for f in range(last_frame + 1)}
+validation/analyze_occlusion_gaps.py,245,analyze_clip,-,total_frames,left,1,0,frame_count_known = total_frames is not None and total_frames - 1 >= last_frame
+validation/analyze_occlusion_gaps.py,355,render_pipeline_section,/,used,right,1,1,"pct = f""{100 * low / used:.2f}%"" if used else ""n/a"""
+validation/analyze_occlusion_gaps.py,355,render_pipeline_section,*,low,right,2,1,"pct = f""{100 * low / used:.2f}%"" if used else ""n/a"""
+validation/analyze_occlusion_gaps.py,438,write_frame_losses_csv,-,b,left,0,1,"rows.append([s.clip, kind, a, b, b - a + 1])"
+validation/analyze_occlusion_gaps.py,438,write_frame_losses_csv,-,a,right,0,1,"rows.append([s.clip, kind, a, b, b - a + 1])"
+validation/analyze_occlusion_gaps.py,453,_summary_row,*,n_j,left,1,0,excluded = n_j * sum(len(s.excluded_frames) for s in stats_subset)
+validation/analyze_occlusion_gaps.py,452,_summary_row,*,n_j,left,2,0,dropped = n_j * sum(s.n_dropped_frames for s in stats_subset)
+validation/analyze_occlusion_gaps.py,451,_summary_row,*,n_j,left,3,0,total = n_j * sum(s.total_frames for s in stats_subset)
+validation/analyze_occlusion_gaps.py,574,build_manifest,/,footage_dir,left,0,1,vp = footage_dir / s.clip
+validation/analyze_occlusion_gaps.py,538,build_manifest,/,DETECTOR_WEIGHTS,right,1,0,wp = REPO_ROOT / DETECTOR_WEIGHTS
+validation/analyze_occlusion_gaps.py,750,main,/,out_dir,left,1,0,"(out_dir / ""manifest.txt"").write_text("
+validation/analyze_occlusion_gaps.py,749,main,/,out_dir,left,2,0,"(out_dir / ""report.md"").write_text(report)"
+validation/analyze_occlusion_gaps.py,748,main,/,out_dir,left,3,0,"write_frame_losses_csv(out_dir / ""frame_losses.csv"", all_stats)"
+validation/analyze_occlusion_gaps.py,747,main,/,out_dir,left,4,0,"write_summary_csv(out_dir / ""summary.csv"", all_stats)"
+validation/analyze_occlusion_gaps.py,746,main,/,out_dir,left,5,0,"write_events_csv(out_dir / ""events.csv"", all_stats)"
+validation/validate_vitpose.py,201,detect_person_boxes,-,y2,left,0,1,"boxes_out.append(PersonBox(x=float(x1), y=float(y1), w=float(x2 - x1), h=float(y2 - y1), conf=float(conf)))"
+validation/validate_vitpose.py,201,detect_person_boxes,-,y1,right,0,1,"boxes_out.append(PersonBox(x=float(x1), y=float(y1), w=float(x2 - x1), h=float(y2 - y1), conf=float(conf)))"
+validation/validate_vitpose.py,201,detect_person_boxes,-,x2,left,0,1,"boxes_out.append(PersonBox(x=float(x1), y=float(y1), w=float(x2 - x1), h=float(y2 - y1), conf=float(conf)))"
+validation/validate_vitpose.py,201,detect_person_boxes,-,x1,right,0,1,"boxes_out.append(PersonBox(x=float(x1), y=float(y1), w=float(x2 - x1), h=float(y2 - y1), conf=float(conf)))"
+validation/validate_vitpose.py,386,process_video,/,frame_idx,left,2,1,"print(f""  {video_path.name}: frame {frame_idx} ({frame_idx / elapsed:.1f} fps processing)"")"
+validation/validate_vitpose.py,386,process_video,/,elapsed,right,2,1,"print(f""  {video_path.name}: frame {frame_idx} ({frame_idx / elapsed:.1f} fps processing)"")"
+validation/validate_vitpose.py,385,process_video,-,t_start,right,1,1,elapsed = time.time() - t_start
+validation/validate_vitpose.py,384,process_video,%,frame_idx,left,4,1,if frame_idx % 30 == 0:
+validation/validate_vitpose.py,316,process_video,/,frame_idx,left,10,1,timestamp_s = frame_idx / fps
+validation/validate_vitpose.py,316,process_video,/,fps,right,0,1,timestamp_s = frame_idx / fps
+validation/validate_vitpose.py,296,process_video,/,output_dir,left,1,0,"lock_file = open(output_dir / f""{stem}_lock.csv"", ""w"", newline="""")"
+validation/validate_vitpose.py,271,process_video,/,output_dir,left,2,0,"flags_csv_path = output_dir / f""{stem}_flags.csv"""
+validation/validate_vitpose.py,270,process_video,/,output_dir,left,3,0,"keypoints_csv_path = output_dir / f""{stem}_keypoints.csv"""
+validation/validate_vitpose.py,269,process_video,/,output_dir,left,4,0,"overlay_path = output_dir / f""{stem}_overlay.mp4"""
