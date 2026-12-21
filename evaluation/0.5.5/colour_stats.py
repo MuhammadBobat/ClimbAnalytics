@@ -13,7 +13,7 @@ OpenCV units), plain hue median (as hold_detection.match_colour), S and V median
 
 Per colour (unit: photo): ranges of per-photo medians; overlap of A with B = A's photos whose medians fall inside B's
 minimum-to-maximum range on (i) S and V, (ii) hue arc + S + V, (iii) L*, a*, b*. Two versions: all usable photos and
-flagged photos removed. Black: provenance unknown, reported on its own, never in a shared table or plot (addendum A3).
+flagged photos removed. Black: different camera, originals not available, reported on its own, never in a shared table or plot (addendum A3).
 
 usage (repo root): python3.14 evaluation/0.5.5/colour_stats.py
 """
@@ -180,7 +180,7 @@ def scatter(rows, path, title, flagged_hollow):
     fig.legend(handles=handles, title="hold colour", loc="center right", frameon=False, fontsize=9)
     note = "hollow = flagged mixed (kept)" if flagged_hollow else "flagged photos removed"
     fig.suptitle(f"{title}: one point per rule-setting photo, sRGB, arm B mask eroded 5 px (unvalidated); {note}. "
-                 "Black not shown (provenance unknown).", fontsize=9)
+                 "Black not shown (different camera, originals not available).", fontsize=9)
     fig.tight_layout(rect=(0, 0, 0.86, 1))
     fig.savefig(path, dpi=150)
     plt.close(fig)
@@ -210,7 +210,9 @@ def strips(rows, path, title):
 
 def main() -> None:
     cm = json.loads((HERE / "central_masks.json").read_text())
-    review = {r["photo_id"]: r for r in csv.DictReader(open(HERE / "central_review.csv"))}
+    # --review <csv>: which review table to read (default: the assistant's earlier central_review.csv)
+    review_path = Path(sys.argv[sys.argv.index("--review") + 1]) if "--review" in sys.argv else HERE / "central_review.csv"
+    review = {r["photo_id"]: r for r in csv.DictReader(open(review_path))}
     split = {r["photo_id"]: r for r in csv.DictReader(open(HERE / "split.csv"))}
     groups = {k: v["group_id"] for k, v in split.items()}
     rows = []
@@ -237,6 +239,7 @@ def main() -> None:
           "an unvalidated placeholder. Unit: one photo (photos of one hold are not independent; hold counts given). "
           "Hue: circular mean of OpenCV H (0-179, 0 and 180 are the same hue); a range is the smallest arc covering "
           "the per-photo means. Per-photo values: `colour_per_photo.csv`.", "",
+          f"Review table used: `{review_path.name}`.", "",
           f"Photos: {len(rows)} usable of {len(review)} rule-setting colour photos; {len(excluded)} excluded "
           "(listed at the end); flagged mixed (kept in A, removed in B): "
           f"{sum(r['flag_mixed'] for r in main_rows)} of {len(main_rows)} outside black.", "",
@@ -246,7 +249,7 @@ def main() -> None:
            "## B. Flagged photos removed (black apart)", ""]
     md += summary_table(clean, COLOURS, groups) + [""] + overlap_tables(clean)
     md += ["Plots: `plots/scatter_flagged_removed.png`, `plots/strips_flagged_removed.png`.", "",
-           "## Black: provenance unknown (re-exported JPGs; not pooled into any comparison)", "",
+           "## Black: different camera, originals not available (re-exported JPGs; not pooled into any comparison)", "",
            "All usable:", ""] + summary_table(black, ["black"], groups) + ["", "Flagged removed:", ""]
     md += summary_table([r for r in black if not r["flag_mixed"]], ["black"], groups)
     md += ["", "## Per-photo spread inside the sample (medians over photos of the per-photo IQR)", "",
@@ -254,7 +257,7 @@ def main() -> None:
     for c in COLOURS + ["black"]:
         v = [r for r in rows if r["folder"] == c]
         if v:
-            md.append(f"| {c}{' (provenance unknown)' if c == 'black' else ''} | "
+            md.append(f"| {c}{' (different camera, originals not available)' if c == 'black' else ''} | "
                       f"{np.median([r['s_iqr'] for r in v]):.0f} | {np.median([r['v_iqr'] for r in v]):.0f} | "
                       f"{np.median([r['h_circ_sd'] for r in v]):.1f} | {np.median([r['L_iqr'] for r in v]):.1f} |")
     md += ["", "## Excluded rule-setting photos", "", "| photo | reason |", "|---|---|"]

@@ -2,7 +2,9 @@
 
 Descriptive only: **no cut-off, no classifier, no accuracy figure.** sRGB (from Display P3 via ICC, `convert_srgb_log.txt`). Sample: arm B's central mask (rule in `PROTOCOL.md` addendum A4) eroded by 5 px, an unvalidated placeholder. Unit: one photo (photos of one hold are not independent; hold counts given). Hue: circular mean of OpenCV H (0-179, 0 and 180 are the same hue); a range is the smallest arc covering the per-photo means. Per-photo values: `colour_per_photo.csv`.
 
-Photos: 84 usable of 120 rule-setting colour photos; 36 excluded (listed at the end); flagged mixed (kept in A, removed in B): 23 of 75 outside black.
+Review table used: `central_review_final.csv`.
+
+Photos: 84 usable of 120 rule-setting colour photos; 36 excluded (listed at the end); flagged mixed (kept in A, removed in B): 24 of 75 outside black.
 
 ## A. All usable photos (black apart)
 
@@ -63,7 +65,7 @@ Plots: `plots/scatter_all_usable.png` (flagged hollow), `plots/strips_all_usable
 | colour | photos | holds (groups) | hue circular mean, min to max arc | S median min / med / max | V median min / med / max | L* min / med / max | a* min / med / max | b* min / med / max |
 |---|---|---|---|---|---|---|---|---|
 | green | 12 | 8 | 61 to 64 (width 3) | 129 / 148 / 251 | 80 / 93 / 127 | 30 / 35 / 48 | -33 / -30 / -23 | 19 / 23 / 27 |
-| white | 6 | 6 | 20 to 25 (width 5) | 27 / 36 / 47 | 118 / 122 / 150 | 47 / 49 / 60 | -1 / -0 / 0 | 6 / 8 / 9 |
+| white | 5 | 5 | 20 to 25 (width 5) | 31 / 40 / 47 | 118 / 122 / 150 | 47 / 49 / 60 | -1 / -0 / 0 | 8 / 8 / 9 |
 | blue | 7 | 7 | 103 to 107 (width 4) | 82 / 115 / 174 | 94 / 116 / 180 | 24 / 39 / 60 | -2 / -0 / 2 | -27 / -20 / -12 |
 | pink | 7 | 6 | 174 to 178 (width 4) | 68 / 136 / 248 | 131 / 179 / 221 | 38 / 45 / 51 | 15 / 38 / 65 | 4 / 7 / 34 |
 | red | 4 | 4 | 178 to 0 (width 3) | 46 / 116 / 174 | 105 / 151 / 175 | 25 / 42 / 62 | 10 / 21 / 47 | 4 / 9 / 24 |
@@ -76,7 +78,7 @@ Plots: `plots/scatter_all_usable.png` (flagged hollow), `plots/strips_all_usable
 | photos of \ inside range of | green | white | blue | pink | red | purple | yellow | orange |
 |---|---|---|---|---|---|---|---|---|
 | green (n=12) | 12 | 0 | 6 | 0 | 3 | 0 | 0 | 0 |
-| white (n=6) | 0 | 6 | 0 | 0 | 1 | 4 | 0 | 0 |
+| white (n=5) | 0 | 5 | 0 | 0 | 1 | 3 | 0 | 0 |
 | blue (n=7) | 2 | 0 | 7 | 3 | 5 | 2 | 0 | 0 |
 | pink (n=7) | 0 | 0 | 3 | 7 | 2 | 0 | 3 | 0 |
 | red (n=4) | 1 | 0 | 2 | 1 | 4 | 0 | 0 | 0 |
@@ -89,7 +91,7 @@ Plots: `plots/scatter_all_usable.png` (flagged hollow), `plots/strips_all_usable
 | photos of \ inside range of | green | white | blue | pink | red | purple | yellow | orange |
 |---|---|---|---|---|---|---|---|---|
 | green (n=12) | 12 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| white (n=6) | 0 | 6 | 0 | 0 | 0 | 0 | 0 | 0 |
+| white (n=5) | 0 | 5 | 0 | 0 | 0 | 0 | 0 | 0 |
 | blue (n=7) | 0 | 0 | 7 | 0 | 0 | 0 | 0 | 0 |
 | pink (n=7) | 0 | 0 | 0 | 7 | 0 | 0 | 0 | 0 |
 | red (n=4) | 0 | 0 | 0 | 0 | 4 | 0 | 0 | 0 |
@@ -102,7 +104,7 @@ Plots: `plots/scatter_all_usable.png` (flagged hollow), `plots/strips_all_usable
 | photos of \ inside range of | green | white | blue | pink | red | purple | yellow | orange |
 |---|---|---|---|---|---|---|---|---|
 | green (n=12) | 12 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| white (n=6) | 0 | 6 | 0 | 0 | 0 | 0 | 0 | 0 |
+| white (n=5) | 0 | 5 | 0 | 0 | 0 | 0 | 0 | 0 |
 | blue (n=7) | 0 | 0 | 7 | 0 | 0 | 0 | 0 | 0 |
 | pink (n=7) | 0 | 0 | 0 | 7 | 4 | 0 | 0 | 0 |
 | red (n=4) | 0 | 0 | 0 | 1 | 4 | 0 | 0 | 0 |
@@ -112,7 +114,7 @@ Plots: `plots/scatter_all_usable.png` (flagged hollow), `plots/strips_all_usable
 
 Plots: `plots/scatter_flagged_removed.png`, `plots/strips_flagged_removed.png`.
 
-## Black: provenance unknown (re-exported JPGs; not pooled into any comparison)
+## Black: different camera, originals not available (re-exported JPGs; not pooled into any comparison)
 
 All usable:
 
@@ -138,7 +140,7 @@ Flagged removed:
 | purple | 39 | 47 | 9.2 | 18.8 |
 | yellow | 28 | 62 | 1.4 | 21.4 |
 | orange | 50 | 44 | 1.6 | 12.2 |
-| black (provenance unknown) | 16 | 50 | 7.9 | 21.0 |
+| black (different camera, originals not available) | 16 | 50 | 7.9 | 21.0 |
 
 ## Excluded rule-setting photos
 
@@ -162,12 +164,12 @@ Flagged removed:
 | purple__IMG_3556 | no mask contains the centre pixel |
 | purple__IMG_3562 | no mask contains the centre pixel |
 | purple__IMG_3566 | no mask contains the centre pixel |
-| purple__IMG_3567 | mask not on the target: volume mask covers the wall around the purple hold, not the hold |
-| purple__IMG_3570 | mask not on the target: mask is mostly the dark grey volume below the purple volume |
-| purple__IMG_3571 | mask not on the target: volume mask covers wall, grey volume and a yellow hold around the purple hold |
-| purple__IMG_3572 | no mask contains the centre pixel |
+| purple__IMG_3567 | author: Excluded; assistant: mask not on the target: volume mask covers the wall around the purple hold, not the hold |
+| purple__IMG_3570 | author: Excluded; assistant: mask not on the target: mask is mostly the dark grey volume below the purple volume |
+| purple__IMG_3571 | author: Excluded; assistant: mask not on the target: volume mask covers wall, grey volume and a yellow hold around the purple hold |
+| purple__IMG_3572 | author: Excluded; assistant: no mask contains the centre pixel |
 | red__IMG_3574 | no mask contains the centre pixel |
-| red__IMG_3586 | mask not on the target: smallest mask at the centre is a small object mounted on the red volume, not the volume photographed |
+| red__IMG_3586 | CONFLICT, kept excluded (C3): author describes a sample (Good, but misses part of the hold and captures some of the s), assistant: mask not on the target: smallest mask at the centre is a small object mounted on the red volume, not the volume photographed |
 | red__IMG_3594 | no mask contains the centre pixel |
 | white__IMG_3511 | no mask contains the centre pixel |
 | white__IMG_3516 | mask not on the target: volume mask covers most of the wall, not the white hold |
