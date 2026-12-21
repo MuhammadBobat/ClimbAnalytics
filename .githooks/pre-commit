@@ -1,0 +1,31 @@
+#!/bin/sh
+# Rejects staged files that must not be committed (CLAUDE.md, "Commits"):
+#  - CSF3_GUIDE.md (any path)
+#  - newly added images, video, model files and archives (photos and footage are never committed;
+#    images under a plots/ folder are allowed: charts written by the evaluation scripts)
+#  - any added or changed file over MAX_BYTES (3 MiB; the largest tracked file today is 2.7 MB)
+MAX_BYTES=3145728
+bad=0
+for f in $(git diff --cached --name-only --diff-filter=ACMR); do
+    case "$(basename "$f")" in
+        CSF3_GUIDE.md) echo "pre-commit hook: $f must not be committed." >&2; bad=1 ;;
+    esac
+done
+for f in $(git diff --cached --name-only --diff-filter=A); do
+    lower=$(printf '%s' "$f" | tr 'A-Z' 'a-z')
+    case "$lower" in
+        */plots/*.png|*/plots/*.jpg|*/plots/*.svg|plots/*.png) ;;
+        *.jpg|*.jpeg|*.png|*.gif|*.bmp|*.tif|*.tiff|*.webp|*.heic|*.heif|*.mov|*.mp4|*.m4v|*.avi|*.mkv|*.webm|\
+        *.pt|*.pth|*.onnx|*.ckpt|*.safetensors|*.engine|*.tflite|*.mlmodel|*.h5|*.tar|*.zip|*.gz|*.7z)
+            echo "pre-commit hook: $f is an image, video, model file or archive (new files of these kinds are not committed; charts go under a plots/ folder)." >&2
+            bad=1 ;;
+    esac
+done
+for f in $(git diff --cached --name-only --diff-filter=ACM); do
+    size=$(git cat-file -s ":$f" 2>/dev/null || echo 0)
+    if [ "$size" -gt "$MAX_BYTES" ]; then
+        echo "pre-commit hook: $f is $size bytes, over the $MAX_BYTES byte limit." >&2
+        bad=1
+    fi
+done
+exit $bad
