@@ -21,3 +21,12 @@ These three pairs cross the two sets. Per `PROTOCOL.md` §2 the grouping is not 
 whether they are the same hold. If so, the fix that keeps the seeded procedure is to join them and re-run the same
 script with the same seed (recorded as an addendum), not to move photos by hand. No colour statistic has been computed,
 so nothing has leaked either way.
+
+## Author's decision and re-run (2026-12-21)
+
+The author chose to join the three pairs above as the same hold each (green IMG_3532/3534, green IMG_3545/3546, pink
+IMG_3660/3661). They were added to `AUTHOR_JOINS` in `split_photos.py` and the split was re-run with the same seed
+20261221. Each pair is now in one set (3532/3534 rule-checking; 3545/3546 and 3660/3661 rule-setting). Green and pink
+change because their group lists changed (16 photos move between sets: 11 green, 5 pink); other folders are identical.
+Green: 14 photos / 8 groups rule-setting, 8 / 7 rule-checking; pink: 16 / 10 and 10 / 9. No folder is below 5 groups per
+set. Still no colour statistic had been computed when this was done.

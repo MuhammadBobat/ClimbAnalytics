@@ -67,4 +67,70 @@ author and added to this file as an addendum before any statistic is computed (�
 
 ## 6. Addenda
 
-(none yet)
+### Addendum A (2026-12-21, author's answers; written before any colour statistic)
+
+**A1. Split.** The author judged green IMG_3532/3534, green IMG_3545/3546 and pink IMG_3660/3661 to be the same hold
+each; they are joined (`AUTHOR_JOINS` in `split_photos.py`) and the split re-run with the same seed 20261221. Only
+green and pink change (16 photos move; `split_review.md`).
+
+**A2. Colour space (author's decision).** Every photo is converted to sRGB before anything is measured: decoded upright
+with ImageIO (`decode_photos.swift`, full size, PNG, embedded profile kept), then converted from its embedded ICC
+profile (Display P3 for the HEIC files) to sRGB IEC61966-2.1 with LittleCMS through Pillow `ImageCms`, rendering intent
+relative colorimetric, 8 bits per channel, alpha dropped (`convert_srgb.py`). For matrix/TRC profiles such as P3 and
+sRGB, LittleCMS uses the same colorimetric transform for every intent, so the intent is not a real choice here
+(checked on one photo in `convert_srgb.py`'s log). The black JPGs are tagged sRGB and are copied through unchanged.
+HDR video is not handled (author's decision; a limit in the notes).
+
+**A3. Black (author's decision).** Provenance unknown (re-exported JPGs; the author is looking for originals). Black is
+measured and reported on its own, marked "provenance unknown", and is not pooled into any comparison, table of
+overlaps or shared plot with the other colours.
+
+**A4. The sampled region: arm B's central mask (author's decision: option 2, detector as a helper only).**
+- Detector: arm B, `training/checkpoints/b/weights/best.pt`, loaded by path in place (not copied), called through
+  `hold_detection.detect_holds_in_frame` at `DEFAULT_DETECTOR_CONF` (0.5) on the full-size upright sRGB image;
+  image size from the checkpoint (1024); other predict settings ultralytics defaults. Run on **rule-setting photos
+  only**.
+- **"The central mask" (assistant's rule, no literature source):** the detection whose polygon mask (rasterised with
+  `hold_detection._polygon_mask`) contains the **centre pixel** of the upright photo (column W // 2, row H // 2). If
+  several contain it, the **smallest by mask area** (the D-022 draft "smallest polygon wins" rule). Any of arm B's
+  three classes is accepted (the colour comes from the author's folder, not from the detector's class); the class is
+  recorded. **If no mask contains the centre pixel, the photo is excluded and listed** — no search for the nearest
+  mask, no centre-crop fallback.
+- Sample: that mask eroded with `hold_detection.compute_mask_pixel_counts` at `DEFAULT_MASK_ERODE_PX` = 5 px, the
+  **unvalidated** runtime placeholder, applied at full photo size (note: 5 px is a much smaller share of a close-up
+  hold than of a hold in a video frame). An emptied mask is excluded and listed (no un-eroded fallback, so the sample
+  is always the eroded region).
+- **Target check, by eye** from a per-photo overlay (outline of the sampled pixels, all other detections in thin
+  lines, centre marked): if the sampled region is not on the photographed hold (the hold the photo was taken of), the
+  photo is excluded and listed with the reason.
+- **Out-of-training check:** arm B was trained on whole-wall photos (own holds about 23 px median square-root area at
+  1024, `evaluation/0.5.4a/stage1_report.md`). For each photo the selected mask's square-root area at the 1024
+  inference scale is reported against that, with the number of detections per photo; the by-eye target check is the
+  main evidence.
+- **Flag "mixed" (assistant's rule, by eye, decided from the overlays before any statistic is computed):** flagged,
+  not removed, if the sampled region visibly contains material that is not the target hold's surface beyond a thin
+  edge sliver: wall, another hold or a volume, a tag or plate, or background. Chalk, shadow, glare, bolt holes and
+  screws on the target hold are **noted, not flagged** (they are part of what runtime sampling would see). As a
+  numeric aid only (not the flag rule), the share of sampled pixels also inside another detected mask is written.
+  The author decides any exclusions after looking at the sheets.
+
+**A5. Statistics (rule-setting set only; no cut-off, no classifier, no accuracy figure).** Per photo, over the sampled
+pixels of the sRGB image: HSV as at runtime (OpenCV `COLOR_BGR2HSV`, H 0–179, S and V 0–255): hue circular mean and
+circular standard deviation (angles 2H in degrees, reported in OpenCV units) and the plain median (as
+`hold_detection.match_colour` uses); S and V median and interquartile range. CIELAB (OpenCV, float sRGB in 0–1, D65):
+L*, a*, b* median and IQR. Per colour, with the photo as the unit (photos of one hold are not independent; group
+counts are given): S and V distributions; overlap of colour A with colour B = how many of A's photos have a per-photo
+median inside B's minimum-to-maximum range of per-photo medians on (i) S and V together, (ii) hue (B's smallest
+circular arc), S and V together, (iii) L*, a*, b* together. A table and two scatter plots (hue against saturation,
+value against saturation). Reported twice: all usable photos, and with flagged photos removed. Black reported on its
+own (A3).
+
+**A6. Volumes (author's decision).** Arm B (same settings as A4) is run on all 23 volume photos to propose polygons;
+`volume` stays `volume`; `hold` and `descent_hold` both become `hold` (the calibration project has two classes; a
+mounted descent hold is a mounted hold). Written as a YOLO segmentation import (sRGB JPEG images, labels,
+`data.yaml`) for a NEW Roboflow project. **Bias:** the labels start from detector proposals, so volumes or holds the
+detector misses can stay missing. After the author's corrected export, `compare_corrections.py` reports per photo and
+class how many proposals were accepted, edited, deleted, and how many polygons were added. Matching (assistant's
+choices, no literature source): greedy by mask IoU; a pair with IoU >= 0.5 is the same object; it is "accepted" if the
+class is unchanged and IoU >= 0.99 (allows for coordinate rounding), otherwise "edited"; every pair's IoU is written.
+These photos are a calibration set only: never used for training, validation or the final test.

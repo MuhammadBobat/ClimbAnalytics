@@ -41,6 +41,9 @@ SETTING_SHARE = 0.6        # share of photos (by whole groups) in the rule-setti
 MIN_GROUPS_PER_SET = 5     # warn-and-stop if any folder has fewer groups than this in either set; assistant choice
 HAMMING_NEAR = 10          # of 64 bits, as training/audit_hold_data.py (D-031)
 MIN_INLIERS = 100          # as training/build_combined_dataset.py OVERLAP_MIN_INLIERS (D-031)
+# Pairs the AUTHOR judged to be the same hold (2026-12-21, split_review.md); joined in addition to the automatic rule.
+AUTHOR_JOINS = [("green__IMG_3532", "green__IMG_3534"), ("green__IMG_3545", "green__IMG_3546"),
+                ("pink__IMG_3660", "pink__IMG_3661")]
 
 
 def phash_pair(path: Path) -> tuple[np.ndarray, np.ndarray]:
@@ -133,7 +136,14 @@ def main() -> None:
             if joined:
                 dsu.union(x, y)
             pair_rows.append(dict(folder=folder, photo_a=x, photo_b=y, phash_hamming=ham,
-                                  ratio_test_matches=len(good), homography_inliers=inl, joined=int(joined)))
+                                  ratio_test_matches=len(good), homography_inliers=inl, joined=int(joined), author_join=0))
+        for x, y in AUTHOR_JOINS:
+            if x in dsu.p and y in dsu.p:
+                dsu.union(x, y)
+                for r in pair_rows:
+                    if {r["photo_a"], r["photo_b"]} == {x, y}:
+                        r["joined"] = 1
+                        r["author_join"] = 1
         groups: dict[str, list[str]] = {}
         for pid in ids:
             groups.setdefault(dsu.find(pid), []).append(pid)
