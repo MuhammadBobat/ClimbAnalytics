@@ -1,0 +1,74 @@
+photo_id,folder,group_id,width,height,n_detections,n_containing_centre,status,reason,cls,conf,mask_px,eroded_px
+black__38064ffe-5ab4-460e-8a4e-3a3e6ad0194c,black,black_gblack__38064ffe-5ab4-460e-8a4e-3a3e6ad0194c,1200,1600,1,0,excluded,no mask contains the centre pixel,,,,
+black__3a603ce6-b413-4861-8840-9a03326de731,black,black_gblack__3a603ce6-b413-4861-8840-9a03326de731,1200,1600,2,0,excluded,no mask contains the centre pixel,,,,
+black__5e0fad74-1e58-4562-b2d7-85d599dad27f,black,black_gblack__5e0fad74-1e58-4562-b2d7-85d599dad27f,1200,1600,2,0,excluded,no mask contains the centre pixel,,,,
+black__a38786d5-dc32-485a-95e2-49af62672f67,black,black_gblack__a38786d5-dc32-485a-95e2-49af62672f67,1200,1600,1,1,candidate,,hold,0.805,561228,527235
+black__ad997335-6d77-4311-8329-deeaaada47b1,black,black_gblack__a38786d5-dc32-485a-95e2-49af62672f67,1200,1600,15,1,candidate,,hold,0.9418,227413,214513
+black__b81ad419-5a49-4ada-ad82-14f726899373,black,black_gblack__b81ad419-5a49-4ada-ad82-14f726899373,1200,1600,0,0,excluded,no mask contains the centre pixel,,,,
+black__bb41725e-dbd5-462c-874b-fdb6021677d4,black,black_gblack__bb41725e-dbd5-462c-874b-fdb6021677d4,1254,1600,1,0,excluded,no mask contains the centre pixel,,,,
+black__d4c5e8b8-d073-4983-a2eb-59f7a586db54,black,black_gblack__d4c5e8b8-d073-4983-a2eb-59f7a586db54,1200,1600,11,0,excluded,no mask contains the centre pixel,,,,
+blue__IMG_3483,blue,blue_gblue__IMG_3483,3024,4032,6,1,candidate,,hold,0.9586,1038133,1012563
+blue__IMG_3484,blue,blue_gblue__IMG_3484,3024,4032,2,0,excluded,no mask contains the centre pixel,,,,
+blue__IMG_3488,blue,blue_gblue__IMG_3488,3024,4032,1,0,excluded,no mask contains the centre pixel,,,,
+blue__IMG_3498,blue,blue_gblue__IMG_3498,3024,4032,3,1,candidate,,volume,0.8297,2409596,2362159
+blue__IMG_3499,blue,blue_gblue__IMG_3499,3024,4032,1,0,excluded,no mask contains the centre pixel,,,,
+blue__IMG_3500,blue,blue_gblue__IMG_3500,3024,4032,3,1,candidate,,volume,0.5252,2610888,2562519
+blue__IMG_3504,blue,blue_gblue__IMG_3504,3024,4032,4,2,candidate,,hold,0.5389,2232509,2185296
+blue__IMG_3507,blue,blue_gblue__IMG_3507,3024,4032,4,1,candidate,,hold,0.6127,2897993,2850913
+green__IMG_3532,green,green_ggreen__IMG_3532,3024,4032,1,1,candidate,,hold,0.9626,414536,399566
+green__IMG_3534,green,green_ggreen__IMG_3532,3024,4032,1,1,candidate,,hold,0.9608,567769,549969
+green__IMG_3538,green,green_ggreen__IMG_3538,3024,4032,5,1,candidate,,hold,0.9743,980775,957345
+green__IMG_3539,green,green_ggreen__IMG_3539,3024,4032,1,1,candidate,,hold,0.957,535225,515466
+green__IMG_3547,green,green_ggreen__IMG_3547,3024,4032,14,1,candidate,,hold,0.9714,1006532,982682
+green__IMG_3548,green,green_ggreen__IMG_3548,3024,4032,7,1,candidate,,hold,0.9688,690810,671600
+green__IMG_3549,green,green_ggreen__IMG_3549,3024,4032,6,0,excluded,no mask contains the centre pixel,,,,
+green__IMG_3551,green,green_ggreen__IMG_3551,3024,4032,5,1,candidate,,hold,0.9308,1973232,1937847
+orange__IMG_3596,orange,orange_gorange__IMG_3596,3024,4032,14,1,candidate,,hold,0.9521,4313314,4266403
+orange__IMG_3597,orange,orange_gorange__IMG_3596,3024,4032,15,1,candidate,,hold,0.9331,4091300,4039890
+orange__IMG_3598,orange,orange_gorange__IMG_3596,3024,4032,18,0,excluded,no mask contains the centre pixel,,,,
+orange__IMG_3600,orange,orange_gorange__IMG_3600,3024,4032,15,0,excluded,no mask contains the centre pixel,,,,
+orange__IMG_3607,orange,orange_gorange__IMG_3607,3024,4032,3,1,candidate,,hold,0.5174,3266942,3167434
+orange__IMG_3611,orange,orange_gorange__IMG_3611,3024,4032,1,1,candidate,,hold,0.9651,695107,672657
+orange__IMG_3612,orange,orange_gorange__IMG_3612,3024,4032,3,1,candidate,,volume,0.5235,4141165,4012713
+orange__IMG_3613,orange,orange_gorange__IMG_3596,3024,4032,3,0,excluded,no mask contains the centre pixel,,,,
+pink__IMG_3637,pink,pink_gpink__IMG_3637,3024,4032,7,0,excluded,no mask contains the centre pixel,,,,
+pink__IMG_3642,pink,pink_gpink__IMG_3642,3024,4032,31,1,candidate,,hold,0.964,436037,420997
+pink__IMG_3646,pink,pink_gpink__IMG_3646,3024,4032,5,1,candidate,,hold,0.6704,361565,338977
+pink__IMG_3647,pink,pink_gpink__IMG_3647,3024,4032,3,0,excluded,no mask contains the centre pixel,,,,
+pink__IMG_3648,pink,pink_gpink__IMG_3648,3024,4032,6,1,candidate,,hold,0.857,1091815,1058155
+pink__IMG_3649,pink,pink_gpink__IMG_3647,3024,4032,29,1,candidate,,hold,0.5605,1099741,1055376
+pink__IMG_3654,pink,pink_gpink__IMG_3654,3024,4032,6,0,excluded,no mask contains the centre pixel,,,,
+pink__IMG_3655,pink,pink_gpink__IMG_3655,3024,4032,4,0,excluded,no mask contains the centre pixel,,,,
+pink__IMG_3659,pink,pink_gpink__IMG_3659,3024,4032,2,1,candidate,,volume,0.8446,2328102,2290102
+pink__IMG_3662,pink,pink_gpink__IMG_3662,3024,4032,5,1,candidate,,hold,0.7047,2895270,2847320
+purple__IMG_3552,purple,purple_gpurple__IMG_3552,3024,4032,2,0,excluded,no mask contains the centre pixel,,,,
+purple__IMG_3554,purple,purple_gpurple__IMG_3554,3024,4032,24,1,candidate,,hold,0.9414,935664,907338
+purple__IMG_3555,purple,purple_gpurple__IMG_3555,3024,4032,18,0,excluded,no mask contains the centre pixel,,,,
+purple__IMG_3557,purple,purple_gpurple__IMG_3557,3024,4032,48,0,excluded,no mask contains the centre pixel,,,,
+purple__IMG_3560,purple,purple_gpurple__IMG_3560,3024,4032,31,1,candidate,,hold,0.9672,721659,701849
+purple__IMG_3563,purple,purple_gpurple__IMG_3563,3024,4032,48,0,excluded,no mask contains the centre pixel,,,,
+purple__IMG_3569,purple,purple_gpurple__IMG_3569,3024,4032,5,1,candidate,,volume,0.9078,1808893,1759878
+purple__IMG_3573,purple,purple_gpurple__IMG_3573,3024,4032,4,0,excluded,no mask contains the centre pixel,,,,
+red__IMG_3578,red,red_gred__IMG_3578,3024,4032,27,1,candidate,,hold,0.6251,4077579,4028299
+red__IMG_3579,red,red_gred__IMG_3579,3024,4032,2,0,excluded,no mask contains the centre pixel,,,,
+red__IMG_3581,red,red_gred__IMG_3581,3024,4032,16,0,excluded,no mask contains the centre pixel,,,,
+red__IMG_3582,red,red_gred__IMG_3582,3024,4032,63,0,excluded,no mask contains the centre pixel,,,,
+red__IMG_3583,red,red_gred__IMG_3583,3024,4032,2,1,candidate,,volume,0.7688,2487830,2445850
+red__IMG_3585,red,red_gred__IMG_3585,3024,4032,36,1,candidate,,hold,0.922,840097,815397
+red__IMG_3590,red,red_gred__IMG_3590,3024,4032,8,1,candidate,,hold,0.8436,3502885,3456585
+red__IMG_3591,red,red_gred__IMG_3590,3024,4032,4,1,candidate,,hold,0.9735,676598,657389
+red__IMG_3592,red,red_gred__IMG_3592,3024,4032,34,1,candidate,,hold,0.915,3377044,3329614
+white__IMG_3513,white,white_gwhite__IMG_3513,3024,4032,2,0,excluded,no mask contains the centre pixel,,,,
+white__IMG_3515,white,white_gwhite__IMG_3515,3024,4032,1,0,excluded,no mask contains the centre pixel,,,,
+white__IMG_3517,white,white_gwhite__IMG_3517,3024,4032,5,0,excluded,no mask contains the centre pixel,,,,
+white__IMG_3519,white,white_gwhite__IMG_3519,3024,4032,5,0,excluded,no mask contains the centre pixel,,,,
+white__IMG_3522,white,white_gwhite__IMG_3522,3024,4032,88,1,candidate,,hold,0.5973,698701,674057
+white__IMG_3523,white,white_gwhite__IMG_3523,3024,4032,4,0,excluded,no mask contains the centre pixel,,,,
+yellow__IMG_3619,yellow,yellow_gyellow__IMG_3619,3024,4032,14,0,excluded,no mask contains the centre pixel,,,,
+yellow__IMG_3620,yellow,yellow_gyellow__IMG_3620,3024,4032,2,0,excluded,no mask contains the centre pixel,,,,
+yellow__IMG_3622,yellow,yellow_gyellow__IMG_3622,3024,4032,3,1,candidate,,hold,0.952,1434149,1402995
+yellow__IMG_3623,yellow,yellow_gyellow__IMG_3623,3024,4032,6,0,excluded,no mask contains the centre pixel,,,,
+yellow__IMG_3624,yellow,yellow_gyellow__IMG_3624,3024,4032,4,1,candidate,,hold,0.941,1089640,1065110
+yellow__IMG_3626,yellow,yellow_gyellow__IMG_3626,3024,4032,5,1,candidate,,volume,0.9109,1799988,1726638
+yellow__IMG_3628,yellow,yellow_gyellow__IMG_3628,3024,4032,2,0,excluded,no mask contains the centre pixel,,,,
+yellow__IMG_3633,yellow,yellow_gyellow__IMG_3633,3024,4032,6,1,candidate,,hold,0.9576,181148,169498

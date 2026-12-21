@@ -1,0 +1,28 @@
+{
+ "note": "fitted on the rule-setting set only (STAGE3_PROTOCOL.md); frozen; not refitted on any other data",
+ "n_units": 148,
+ "n_volume": 14,
+ "family_A": {
+  "rule": "volume if S <= t",
+  "t": 34.5,
+  "best_balanced_accuracy": 0.9067164179104478,
+  "n_candidates": 101,
+  "n_tied": 1,
+  "tied_min": 34.5,
+  "tied_max": 34.5
+ },
+ "family_B": {
+  "rule": "volume if w1*S/255 + w2*V/255 + b >= 0",
+  "w": [
+   -4.438221316993604,
+   -0.3471044690844189
+  ],
+  "b": 1.2328559111870765,
+  "converged": true,
+  "iterations": 6,
+  "objective": 73.93254108563015,
+  "C": 1.0,
+  "n_volume": 14,
+  "n_not_volume": 134
+ }
+}

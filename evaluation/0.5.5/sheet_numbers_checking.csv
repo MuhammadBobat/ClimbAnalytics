@@ -1,0 +1,74 @@
+sheet,number,photo_id,file,status,reason
+checking_black.jpg,1,black__38064ffe-5ab4-460e-8a4e-3a3e6ad0194c,38064ffe-5ab4-460e-8a4e-3a3e6ad0194c.JPG,excluded,no mask contains the centre pixel
+checking_black.jpg,2,black__3a603ce6-b413-4861-8840-9a03326de731,3a603ce6-b413-4861-8840-9a03326de731.JPG,excluded,no mask contains the centre pixel
+checking_black.jpg,3,black__5e0fad74-1e58-4562-b2d7-85d599dad27f,5e0fad74-1e58-4562-b2d7-85d599dad27f.JPG,excluded,no mask contains the centre pixel
+checking_black.jpg,4,black__a38786d5-dc32-485a-95e2-49af62672f67,a38786d5-dc32-485a-95e2-49af62672f67.JPG,candidate,
+checking_black.jpg,5,black__ad997335-6d77-4311-8329-deeaaada47b1,ad997335-6d77-4311-8329-deeaaada47b1.JPG,candidate,
+checking_black.jpg,6,black__b81ad419-5a49-4ada-ad82-14f726899373,b81ad419-5a49-4ada-ad82-14f726899373.JPG,excluded,no mask contains the centre pixel
+checking_black.jpg,7,black__bb41725e-dbd5-462c-874b-fdb6021677d4,bb41725e-dbd5-462c-874b-fdb6021677d4.JPG,excluded,no mask contains the centre pixel
+checking_black.jpg,8,black__d4c5e8b8-d073-4983-a2eb-59f7a586db54,d4c5e8b8-d073-4983-a2eb-59f7a586db54.JPG,excluded,no mask contains the centre pixel
+checking_blue.jpg,1,blue__IMG_3483,IMG_3483.HEIC,candidate,
+checking_blue.jpg,2,blue__IMG_3484,IMG_3484.HEIC,excluded,no mask contains the centre pixel
+checking_blue.jpg,3,blue__IMG_3488,IMG_3488.HEIC,excluded,no mask contains the centre pixel
+checking_blue.jpg,4,blue__IMG_3498,IMG_3498.HEIC,candidate,
+checking_blue.jpg,5,blue__IMG_3499,IMG_3499.HEIC,excluded,no mask contains the centre pixel
+checking_blue.jpg,6,blue__IMG_3500,IMG_3500.HEIC,candidate,
+checking_blue.jpg,7,blue__IMG_3504,IMG_3504.HEIC,candidate,
+checking_blue.jpg,8,blue__IMG_3507,IMG_3507.HEIC,candidate,
+checking_green.jpg,1,green__IMG_3532,IMG_3532.HEIC,candidate,
+checking_green.jpg,2,green__IMG_3534,IMG_3534.HEIC,candidate,
+checking_green.jpg,3,green__IMG_3538,IMG_3538.HEIC,candidate,
+checking_green.jpg,4,green__IMG_3539,IMG_3539.HEIC,candidate,
+checking_green.jpg,5,green__IMG_3547,IMG_3547.HEIC,candidate,
+checking_green.jpg,6,green__IMG_3548,IMG_3548.HEIC,candidate,
+checking_green.jpg,7,green__IMG_3549,IMG_3549.HEIC,excluded,no mask contains the centre pixel
+checking_green.jpg,8,green__IMG_3551,IMG_3551.HEIC,candidate,
+checking_orange.jpg,1,orange__IMG_3596,IMG_3596.HEIC,candidate,
+checking_orange.jpg,2,orange__IMG_3597,IMG_3597.HEIC,candidate,
+checking_orange.jpg,3,orange__IMG_3598,IMG_3598.HEIC,excluded,no mask contains the centre pixel
+checking_orange.jpg,4,orange__IMG_3600,IMG_3600.HEIC,excluded,no mask contains the centre pixel
+checking_orange.jpg,5,orange__IMG_3607,IMG_3607.HEIC,candidate,
+checking_orange.jpg,6,orange__IMG_3611,IMG_3611.HEIC,candidate,
+checking_orange.jpg,7,orange__IMG_3612,IMG_3612.HEIC,candidate,
+checking_orange.jpg,8,orange__IMG_3613,IMG_3613.HEIC,excluded,no mask contains the centre pixel
+checking_pink.jpg,1,pink__IMG_3637,IMG_3637.HEIC,excluded,no mask contains the centre pixel
+checking_pink.jpg,2,pink__IMG_3642,IMG_3642.HEIC,candidate,
+checking_pink.jpg,3,pink__IMG_3646,IMG_3646.HEIC,candidate,
+checking_pink.jpg,4,pink__IMG_3647,IMG_3647.HEIC,excluded,no mask contains the centre pixel
+checking_pink.jpg,5,pink__IMG_3648,IMG_3648.HEIC,candidate,
+checking_pink.jpg,6,pink__IMG_3649,IMG_3649.HEIC,candidate,
+checking_pink.jpg,7,pink__IMG_3654,IMG_3654.HEIC,excluded,no mask contains the centre pixel
+checking_pink.jpg,8,pink__IMG_3655,IMG_3655.HEIC,excluded,no mask contains the centre pixel
+checking_pink.jpg,9,pink__IMG_3659,IMG_3659.HEIC,candidate,
+checking_pink.jpg,10,pink__IMG_3662,IMG_3662.HEIC,candidate,
+checking_purple.jpg,1,purple__IMG_3552,IMG_3552.HEIC,excluded,no mask contains the centre pixel
+checking_purple.jpg,2,purple__IMG_3554,IMG_3554.HEIC,candidate,
+checking_purple.jpg,3,purple__IMG_3555,IMG_3555.HEIC,excluded,no mask contains the centre pixel
+checking_purple.jpg,4,purple__IMG_3557,IMG_3557.HEIC,excluded,no mask contains the centre pixel
+checking_purple.jpg,5,purple__IMG_3560,IMG_3560.HEIC,candidate,
+checking_purple.jpg,6,purple__IMG_3563,IMG_3563.HEIC,excluded,no mask contains the centre pixel
+checking_purple.jpg,7,purple__IMG_3569,IMG_3569.HEIC,candidate,
+checking_purple.jpg,8,purple__IMG_3573,IMG_3573.HEIC,excluded,no mask contains the centre pixel
+checking_red.jpg,1,red__IMG_3578,IMG_3578.HEIC,candidate,
+checking_red.jpg,2,red__IMG_3579,IMG_3579.HEIC,excluded,no mask contains the centre pixel
+checking_red.jpg,3,red__IMG_3581,IMG_3581.HEIC,excluded,no mask contains the centre pixel
+checking_red.jpg,4,red__IMG_3582,IMG_3582.HEIC,excluded,no mask contains the centre pixel
+checking_red.jpg,5,red__IMG_3583,IMG_3583.HEIC,candidate,
+checking_red.jpg,6,red__IMG_3585,IMG_3585.HEIC,candidate,
+checking_red.jpg,7,red__IMG_3590,IMG_3590.HEIC,candidate,
+checking_red.jpg,8,red__IMG_3591,IMG_3591.HEIC,candidate,
+checking_red.jpg,9,red__IMG_3592,IMG_3592.HEIC,candidate,
+checking_white.jpg,1,white__IMG_3513,IMG_3513.HEIC,excluded,no mask contains the centre pixel
+checking_white.jpg,2,white__IMG_3515,IMG_3515.HEIC,excluded,no mask contains the centre pixel
+checking_white.jpg,3,white__IMG_3517,IMG_3517.HEIC,excluded,no mask contains the centre pixel
+checking_white.jpg,4,white__IMG_3519,IMG_3519.HEIC,excluded,no mask contains the centre pixel
+checking_white.jpg,5,white__IMG_3522,IMG_3522.HEIC,candidate,
+checking_white.jpg,6,white__IMG_3523,IMG_3523.HEIC,excluded,no mask contains the centre pixel
+checking_yellow.jpg,1,yellow__IMG_3619,IMG_3619.HEIC,excluded,no mask contains the centre pixel
+checking_yellow.jpg,2,yellow__IMG_3620,IMG_3620.HEIC,excluded,no mask contains the centre pixel
+checking_yellow.jpg,3,yellow__IMG_3622,IMG_3622.HEIC,candidate,
+checking_yellow.jpg,4,yellow__IMG_3623,IMG_3623.HEIC,excluded,no mask contains the centre pixel
+checking_yellow.jpg,5,yellow__IMG_3624,IMG_3624.HEIC,candidate,
+checking_yellow.jpg,6,yellow__IMG_3626,IMG_3626.HEIC,candidate,
+checking_yellow.jpg,7,yellow__IMG_3628,IMG_3628.HEIC,excluded,no mask contains the centre pixel
+checking_yellow.jpg,8,yellow__IMG_3633,IMG_3633.HEIC,candidate,
