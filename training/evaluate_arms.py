@@ -18,7 +18,8 @@ import csv
 import hashlib
 from pathlib import Path
 
-ARMS = {"A": "a", "B": "b", "C": "c2"}  # arm C is the fine-tuned second stage
+ARMS = {"A": "a", "B": "b", "C": "c2", "BV": "bv"}  # arm C is the fine-tuned second stage; BV = D-040
+DEFAULT_ARMS = ["A", "B", "C"]
 
 
 def main():
@@ -28,10 +29,13 @@ def main():
     ap.add_argument("--device", default="cpu")
     ap.add_argument("--imgsz", type=int, required=True)
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--arms", nargs="+", default=DEFAULT_ARMS, choices=list(ARMS),
+                    help="arms to test (default A B C; arm BV, D-040, is named explicitly)")
     args = ap.parse_args()
 
     args.out.mkdir(parents=True, exist_ok=True)
-    for arm, run in ARMS.items():
+    for arm in args.arms:
+        run = ARMS[arm]
         out = args.out / f"test_{arm}.csv"
         path = args.runs / run / "weights" / "best.pt"
         if out.exists():

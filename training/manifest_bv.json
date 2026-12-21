@@ -1,0 +1,155 @@
+{
+ "step": "arm BV",
+ "decision": "D-040",
+ "source_dataset": "training/combined",
+ "fill": [
+  114,
+  114,
+  114
+ ],
+ "own_train_labels_before": {
+  "hold": 847,
+  "volume": 20,
+  "descent_hold": 45
+ },
+ "own_train_labels_after": {
+  "hold": 847,
+  "descent_hold": 45
+ },
+ "own_train_volume_labels_removed": 20,
+ "own_train_photos": [
+  {
+   "photo": "IMG_2496_HEIC.rf.2d8d233e267efbb39d46b2b869b3364f",
+   "size": [
+    3024,
+    4032
+   ],
+   "volume_polygons": 0,
+   "painted_px": 0,
+   "share_painted": 0.0
+  },
+  {
+   "photo": "IMG_2498_HEIC.rf.ff99d991195766965b9fbaf239040bae",
+   "size": [
+    3024,
+    4032
+   ],
+   "volume_polygons": 1,
+   "painted_px": 187059,
+   "share_painted": 0.0153
+  },
+  {
+   "photo": "IMG_2499_HEIC.rf.88cc26e05fcabc3b5eda4533730b425b",
+   "size": [
+    3024,
+    4032
+   ],
+   "volume_polygons": 4,
+   "painted_px": 817059,
+   "share_painted": 0.067
+  },
+  {
+   "photo": "IMG_2500_HEIC.rf.b16806e0821a3c3a373245bf0771f071",
+   "size": [
+    3024,
+    4032
+   ],
+   "volume_polygons": 1,
+   "painted_px": 50352,
+   "share_painted": 0.0041
+  },
+  {
+   "photo": "IMG_2501_HEIC.rf.f6df635bccb50a1be30767465ac68185",
+   "size": [
+    3024,
+    4032
+   ],
+   "volume_polygons": 3,
+   "painted_px": 219788,
+   "share_painted": 0.018
+  },
+  {
+   "photo": "IMG_2502_HEIC.rf.b927a9fa522b6726ef2b2808ed798ef4",
+   "size": [
+    3024,
+    4032
+   ],
+   "volume_polygons": 1,
+   "painted_px": 31326,
+   "share_painted": 0.0026
+  },
+  {
+   "photo": "IMG_2507_HEIC.rf.d0fbf93e14746bc5241e498ad6631ae1",
+   "size": [
+    3024,
+    4032
+   ],
+   "volume_polygons": 4,
+   "painted_px": 148644,
+   "share_painted": 0.0122
+  },
+  {
+   "photo": "IMG_2508_HEIC.rf.2517b9211845352bc9a72d507c6eeb01",
+   "size": [
+    3024,
+    4032
+   ],
+   "volume_polygons": 0,
+   "painted_px": 0,
+   "share_painted": 0.0
+  },
+  {
+   "photo": "IMG_2510_HEIC.rf.22c22ce6b1ad7dc2f4c99309b74930bf",
+   "size": [
+    3024,
+    4032
+   ],
+   "volume_polygons": 0,
+   "painted_px": 0,
+   "share_painted": 0.0
+  },
+  {
+   "photo": "IMG_2511_HEIC.rf.8e1f3cb0a43f16efe172249e546e0f4c",
+   "size": [
+    3024,
+    4032
+   ],
+   "volume_polygons": 0,
+   "painted_px": 0,
+   "share_painted": 0.0
+  },
+  {
+   "photo": "IMG_2512_HEIC.rf.af29cf47b0db2afd3d79101583d39d5c",
+   "size": [
+    3024,
+    4032
+   ],
+   "volume_polygons": 4,
+   "painted_px": 604786,
+   "share_painted": 0.0496
+  },
+  {
+   "photo": "IMG_2513_HEIC.rf.08e363ca9e44970496d6f946cb950406",
+   "size": [
+    3024,
+    4032
+   ],
+   "volume_polygons": 2,
+   "painted_px": 314457,
+   "share_painted": 0.0258
+  }
+ ],
+ "train_list": {
+  "entries": 5739,
+  "own_entries": 1152,
+  "external_entries": 4587,
+  "own_share": 0.2007
+ },
+ "source_train_b_sha256": "2b4412998bc5d233cc4a45a0aae8cdf125d72fc33359a30713277047f9635002",
+ "unchanged_parts": "external/train, own/val, own/test, class order: from hold_054a.tar (sha256 in manifest_0.5.4a.json)",
+ "archive": {
+  "name": "hold_bv_delta.tar",
+  "sha256": "9eed406874f48c01fb0073c5114f336d73a3d888c07129a45223a0ca804609c6",
+  "bytes": 39127040
+ }
+}

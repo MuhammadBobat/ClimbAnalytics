@@ -27,6 +27,8 @@ esac
 # Data on the node's local disk, reached through a path that is the same for
 # every job of this arm, so a resumed run finds it where the checkpoint says.
 tar -xf $R/data/hold_054a.tar -C $TMPDIR
+# HOLD_DELTA (arm BV, D-040): replace the own train photos and the train list by the delta archive
+if [ -n "$HOLD_DELTA" ]; then rm -rf $TMPDIR/combined/own/train; tar -xf $R/data/$HOLD_DELTA -C $TMPDIR; fi
 mkdir -p $R/link && ln -sfn $TMPDIR/combined $R/link/$NAME
 cd $R/weights   # ultralytics' AMP check looks for yolo26n.pt in the working directory
 echo "$(date -Is) start $SLURM_JOB_ID" >> $R/runs/$NAME.status

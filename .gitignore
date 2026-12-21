@@ -290,3 +290,4 @@ evaluation/0.5.4/external_volume/external_volume_sheet.png
 # volume labelling pack stay out of git (photos are never committed); contact sheets too
 training/calibration_photos/
 evaluation/0.5.5/sheets/
+training/combined_bv_delta/
