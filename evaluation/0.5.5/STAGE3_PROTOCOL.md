@@ -125,6 +125,10 @@ set is touched), then run **once** on the rule-checking set. Nothing is re-fitte
 chosen after seeing the checking results is marked **not pre-registered**. Reporting a result against a success
 rule written after the numbers is not allowed.
 
+## 6b. Closed (2026-12-21)
+
+Stage 3 was **stopped by the author after the rule-setting numbers were seen** (so the stop is not pre-registered); the rule is not adopted and the rule-checking set was never used (no rule run, no colour statistic). `DECISIONS.md` D-039, D-040. Nothing below was written after that point.
+
 ## 7. Success rule
 
 **To be written by the author before the checking run.** (Empty on purpose. The assistant does not write it.)
