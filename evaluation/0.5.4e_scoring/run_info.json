@@ -1,0 +1,15 @@
+{
+ "arms": [
+  "B",
+  "BV"
+ ],
+ "skipped_missing_checkpoint": [
+  "B2"
+ ],
+ "n_boot": 1000,
+ "seed": 20261222,
+ "checkpoints": {
+  "B": "training/checkpoints/b/weights/best.pt",
+  "BV": "training/checkpoints/bv/weights/best.pt"
+ }
+}

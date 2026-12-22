@@ -1,0 +1,81 @@
+set,arm,run,cls,kind,metric,value,ci_lo,ci_hi,photos,clusters,objects
+Set 1 own gym (calibration + own test),own-volumes,B,hold,box,mAP50-95,0.6427,0.5172,0.725,24,24,475
+Set 1 own gym (calibration + own test),own-volumes,B,hold,box,recall,0.8274,0.7683,0.9058,24,24,475
+Set 1 own gym (calibration + own test),own-volumes,B,hold,box,precision,0.7413,0.4949,0.864,24,24,475
+Set 1 own gym (calibration + own test),own-volumes,B,hold,mask,mAP50-95,0.4556,0.3839,0.5165,24,24,475
+Set 1 own gym (calibration + own test),own-volumes,B,hold,mask,recall,0.8147,0.7492,0.9007,24,24,475
+Set 1 own gym (calibration + own test),own-volumes,B,hold,mask,precision,0.73,0.4895,0.8609,24,24,475
+Set 1 own gym (calibration + own test),own-volumes,B,descent_hold,box,mAP50-95,0.852,0.83,0.8955,24,24,19
+Set 1 own gym (calibration + own test),own-volumes,B,descent_hold,box,recall,0.9601,0.8629,1.0,24,24,19
+Set 1 own gym (calibration + own test),own-volumes,B,descent_hold,box,precision,0.948,0.845,1.0,24,24,19
+Set 1 own gym (calibration + own test),own-volumes,B,descent_hold,mask,mAP50-95,0.6399,0.6008,0.7273,24,24,19
+Set 1 own gym (calibration + own test),own-volumes,B,descent_hold,mask,recall,0.9601,0.8634,1.0,24,24,19
+Set 1 own gym (calibration + own test),own-volumes,B,descent_hold,mask,precision,0.948,0.8454,1.0,24,24,19
+Set 1 own gym (calibration + own test),own-volumes,B,volume,box,mAP50-95,0.4797,0.363,0.6596,24,24,27
+Set 1 own gym (calibration + own test),own-volumes,B,volume,box,recall,0.6982,0.589,0.9616,24,24,27
+Set 1 own gym (calibration + own test),own-volumes,B,volume,box,precision,0.5258,0.3738,0.7532,24,24,27
+Set 1 own gym (calibration + own test),own-volumes,B,volume,mask,mAP50-95,0.415,0.3086,0.5832,24,24,27
+Set 1 own gym (calibration + own test),own-volumes,B,volume,mask,recall,0.6982,0.5781,1.0,24,24,27
+Set 1 own gym (calibration + own test),own-volumes,B,volume,mask,precision,0.5258,0.3838,0.7576,24,24,27
+Set 1 own gym (calibration + own test),external-volumes,BV,hold,box,mAP50-95,0.6349,0.5091,0.7197,24,24,475
+Set 1 own gym (calibration + own test),external-volumes,BV,hold,box,recall,0.8211,0.7634,0.8907,24,24,475
+Set 1 own gym (calibration + own test),external-volumes,BV,hold,box,precision,0.6082,0.3547,0.8145,24,24,475
+Set 1 own gym (calibration + own test),external-volumes,BV,hold,mask,mAP50-95,0.4554,0.3877,0.5144,24,24,475
+Set 1 own gym (calibration + own test),external-volumes,BV,hold,mask,recall,0.7916,0.7425,0.8439,24,24,475
+Set 1 own gym (calibration + own test),external-volumes,BV,hold,mask,precision,0.5878,0.3415,0.7888,24,24,475
+Set 1 own gym (calibration + own test),external-volumes,BV,descent_hold,box,mAP50-95,0.8792,0.8601,0.8979,24,24,19
+Set 1 own gym (calibration + own test),external-volumes,BV,descent_hold,box,recall,0.9824,0.8892,1.0,24,24,19
+Set 1 own gym (calibration + own test),external-volumes,BV,descent_hold,box,precision,1.0,0.9385,1.0,24,24,19
+Set 1 own gym (calibration + own test),external-volumes,BV,descent_hold,mask,mAP50-95,0.6543,0.5738,0.7742,24,24,19
+Set 1 own gym (calibration + own test),external-volumes,BV,descent_hold,mask,recall,0.9823,0.8892,1.0,24,24,19
+Set 1 own gym (calibration + own test),external-volumes,BV,descent_hold,mask,precision,1.0,0.9386,1.0,24,24,19
+Set 1 own gym (calibration + own test),external-volumes,BV,volume,box,mAP50-95,0.3967,0.2524,0.6198,24,24,27
+Set 1 own gym (calibration + own test),external-volumes,BV,volume,box,recall,0.6667,0.4286,0.8214,24,24,27
+Set 1 own gym (calibration + own test),external-volumes,BV,volume,box,precision,0.5365,0.3654,0.7846,24,24,27
+Set 1 own gym (calibration + own test),external-volumes,BV,volume,mask,mAP50-95,0.311,0.1742,0.5231,24,24,27
+Set 1 own gym (calibration + own test),external-volumes,BV,volume,mask,recall,0.6667,0.423,0.8215,24,24,27
+Set 1 own gym (calibration + own test),external-volumes,BV,volume,mask,precision,0.5375,0.3682,0.7846,24,24,27
+Set 1 part: 22 calibration photos,own-volumes,B,hold,box,mAP50-95,0.3953,,,19,,68
+Set 1 part: 22 calibration photos,own-volumes,B,hold,mask,mAP50-95,0.3571,,,19,,68
+Set 1 part: 22 calibration photos,own-volumes,B,volume,box,mAP50-95,0.4976,,,19,,20
+Set 1 part: 22 calibration photos,own-volumes,B,volume,mask,mAP50-95,0.4245,,,19,,20
+Set 1 part: 22 calibration photos,external-volumes,BV,hold,box,mAP50-95,0.3744,,,19,,68
+Set 1 part: 22 calibration photos,external-volumes,BV,hold,mask,mAP50-95,0.3455,,,19,,68
+Set 1 part: 22 calibration photos,external-volumes,BV,volume,box,mAP50-95,0.4134,,,19,,20
+Set 1 part: 22 calibration photos,external-volumes,BV,volume,mask,mAP50-95,0.3057,,,19,,20
+Set 1 part: 5 own test photos,own-volumes,B,hold,box,mAP50-95,0.7896,,,5,,407
+Set 1 part: 5 own test photos,own-volumes,B,hold,mask,mAP50-95,0.5493,,,5,,407
+Set 1 part: 5 own test photos,own-volumes,B,descent_hold,box,mAP50-95,0.852,,,5,,19
+Set 1 part: 5 own test photos,own-volumes,B,descent_hold,mask,mAP50-95,0.6399,,,5,,19
+Set 1 part: 5 own test photos,own-volumes,B,volume,box,mAP50-95,0.622,,,5,,7
+Set 1 part: 5 own test photos,own-volumes,B,volume,mask,mAP50-95,0.5459,,,5,,7
+Set 1 part: 5 own test photos,external-volumes,BV,hold,box,mAP50-95,0.7899,,,5,,407
+Set 1 part: 5 own test photos,external-volumes,BV,hold,mask,mAP50-95,0.5559,,,5,,407
+Set 1 part: 5 own test photos,external-volumes,BV,descent_hold,box,mAP50-95,0.8792,,,5,,19
+Set 1 part: 5 own test photos,external-volumes,BV,descent_hold,mask,mAP50-95,0.6543,,,5,,19
+Set 1 part: 5 own test photos,external-volumes,BV,volume,box,mAP50-95,0.4878,,,5,,7
+Set 1 part: 5 own test photos,external-volumes,BV,volume,mask,mAP50-95,0.4358,,,5,,7
+Set 2 external held out,own-volumes,B,hold,box,mAP50-95,0.703,0.6759,0.7308,145,144,6111
+Set 2 external held out,own-volumes,B,hold,box,recall,0.8822,0.8531,0.9009,145,144,6111
+Set 2 external held out,own-volumes,B,hold,box,precision,0.9289,0.9152,0.9539,145,144,6111
+Set 2 external held out,own-volumes,B,hold,mask,mAP50-95,0.5179,0.4824,0.5513,145,144,6111
+Set 2 external held out,own-volumes,B,hold,mask,recall,0.8277,0.7882,0.854,145,144,6111
+Set 2 external held out,own-volumes,B,hold,mask,precision,0.8851,0.8675,0.9236,145,144,6111
+Set 2 external held out,own-volumes,B,volume,box,mAP50-95,0.7569,0.7033,0.8106,145,144,627
+Set 2 external held out,own-volumes,B,volume,box,recall,0.8054,0.7473,0.8605,145,144,627
+Set 2 external held out,own-volumes,B,volume,box,precision,0.8709,0.8214,0.9179,145,144,627
+Set 2 external held out,own-volumes,B,volume,mask,mAP50-95,0.6429,0.592,0.6962,145,144,627
+Set 2 external held out,own-volumes,B,volume,mask,recall,0.7927,0.7305,0.8414,145,144,627
+Set 2 external held out,own-volumes,B,volume,mask,precision,0.8661,0.8169,0.9259,145,144,627
+Set 2 external held out,external-volumes,BV,hold,box,mAP50-95,0.6859,0.6601,0.7133,145,144,6111
+Set 2 external held out,external-volumes,BV,hold,box,recall,0.8791,0.8562,0.9017,145,144,6111
+Set 2 external held out,external-volumes,BV,hold,box,precision,0.9139,0.8866,0.9375,145,144,6111
+Set 2 external held out,external-volumes,BV,hold,mask,mAP50-95,0.5041,0.4702,0.5371,145,144,6111
+Set 2 external held out,external-volumes,BV,hold,mask,recall,0.8202,0.7888,0.854,145,144,6111
+Set 2 external held out,external-volumes,BV,hold,mask,precision,0.8694,0.8266,0.9036,145,144,6111
+Set 2 external held out,external-volumes,BV,volume,box,mAP50-95,0.7283,0.6811,0.7797,145,144,627
+Set 2 external held out,external-volumes,BV,volume,box,recall,0.7528,0.6917,0.8191,145,144,627
+Set 2 external held out,external-volumes,BV,volume,box,precision,0.8739,0.8257,0.91,145,144,627
+Set 2 external held out,external-volumes,BV,volume,mask,mAP50-95,0.6199,0.5715,0.6736,145,144,627
+Set 2 external held out,external-volumes,BV,volume,mask,recall,0.7308,0.6682,0.811,145,144,627
+Set 2 external held out,external-volumes,BV,volume,mask,precision,0.8691,0.822,0.9129,145,144,627

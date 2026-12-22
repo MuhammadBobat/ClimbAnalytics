@@ -1,0 +1,28 @@
+part,photo,min_hash_dist_own_trainval,min_hash_dist_ext_train,max_sift_inliers_own_trainval,closest_own_trainval,ok,why_not
+calibration,volumes__IMG_3663,20,18,108,IMG_2560_HEIC.rf.24f7b3b643b44f61546553c6bf3e51d4.jpg,0,SIFT inliers 108 with an own train/val photo
+calibration,volumes__IMG_3664,24,16,91,IMG_2560_HEIC.rf.24f7b3b643b44f61546553c6bf3e51d4.jpg,1,
+calibration,volumes__IMG_3687,22,16,23,IMG_2560_HEIC.rf.24f7b3b643b44f61546553c6bf3e51d4.jpg,1,
+calibration,volumes__IMG_3688,26,18,18,IMG_2560_HEIC.rf.24f7b3b643b44f61546553c6bf3e51d4.jpg,1,
+calibration,volumes__IMG_3689,20,16,41,IMG_2560_HEIC.rf.24f7b3b643b44f61546553c6bf3e51d4.jpg,1,
+calibration,volumes__IMG_3690,24,14,66,IMG_2560_HEIC.rf.24f7b3b643b44f61546553c6bf3e51d4.jpg,1,
+calibration,volumes__IMG_3691,26,18,56,IMG_2561_HEIC.rf.55a0812010927b7c63259a0808dc21ed.jpg,1,
+calibration,volumes__IMG_3692,24,16,56,IMG_2560_HEIC.rf.24f7b3b643b44f61546553c6bf3e51d4.jpg,1,
+calibration,volumes__IMG_3693,22,18,92,IMG_2560_HEIC.rf.24f7b3b643b44f61546553c6bf3e51d4.jpg,1,
+calibration,volumes__IMG_3694,26,16,23,IMG_2560_HEIC.rf.24f7b3b643b44f61546553c6bf3e51d4.jpg,1,
+calibration,volumes__IMG_3695,22,14,16,IMG_2560_HEIC.rf.24f7b3b643b44f61546553c6bf3e51d4.jpg,1,
+calibration,volumes__IMG_3696,22,16,139,IMG_2560_HEIC.rf.24f7b3b643b44f61546553c6bf3e51d4.jpg,0,SIFT inliers 139 with an own train/val photo
+calibration,volumes__IMG_3697,24,18,25,IMG_2560_HEIC.rf.24f7b3b643b44f61546553c6bf3e51d4.jpg,1,
+calibration,volumes__IMG_3698,26,16,29,IMG_2560_HEIC.rf.24f7b3b643b44f61546553c6bf3e51d4.jpg,1,
+calibration,volumes__IMG_3699,26,16,125,IMG_2561_HEIC.rf.55a0812010927b7c63259a0808dc21ed.jpg,0,SIFT inliers 125 with an own train/val photo
+calibration,volumes__IMG_3700,26,18,79,IMG_2561_HEIC.rf.55a0812010927b7c63259a0808dc21ed.jpg,1,
+calibration,volumes__IMG_3701,22,16,48,IMG_2502_HEIC.rf.b927a9fa522b6726ef2b2808ed798ef4.jpg,1,
+calibration,volumes__IMG_3702,24,14,48,IMG_2560_HEIC.rf.24f7b3b643b44f61546553c6bf3e51d4.jpg,1,
+calibration,volumes__IMG_3703,26,16,92,IMG_2502_HEIC.rf.b927a9fa522b6726ef2b2808ed798ef4.jpg,1,
+calibration,volumes__IMG_3704,24,16,12,IMG_2561_HEIC.rf.55a0812010927b7c63259a0808dc21ed.jpg,1,
+calibration,volumes__IMG_3706,24,18,36,IMG_2560_HEIC.rf.24f7b3b643b44f61546553c6bf3e51d4.jpg,1,
+calibration,volumes__IMG_3707,24,14,42,IMG_2560_HEIC.rf.24f7b3b643b44f61546553c6bf3e51d4.jpg,1,
+own_test,IMG_2489_HEIC.rf.438b19127d5ce6a59eaaad8e9360fc1d,20,16,10,IMG_2507_HEIC.rf.d0fbf93e14746bc5241e498ad6631ae1.jpg,1,
+own_test,IMG_2492_HEIC.rf.64ca8a87833df1045daf87aef568f51e,20,16,19,IMG_2560_HEIC.rf.24f7b3b643b44f61546553c6bf3e51d4.jpg,1,
+own_test,IMG_2503_HEIC.rf.5568a3eb7ac588f00c53e266203e87d8,20,18,23,IMG_2560_HEIC.rf.24f7b3b643b44f61546553c6bf3e51d4.jpg,1,
+own_test,IMG_2505_HEIC.rf.c0f6495fe1bd801e24d3b5a4b06615b2,20,16,46,IMG_2560_HEIC.rf.24f7b3b643b44f61546553c6bf3e51d4.jpg,1,
+own_test,IMG_2506_HEIC.rf.df807c248605c045f331197817683542,22,18,13,IMG_2501_HEIC.rf.f6df635bccb50a1be30767465ac68185.jpg,1,
