@@ -972,3 +972,9 @@ The smoke run only checks that the code runs. No number from it is a result, and
 **Limits:** hooks are not active in a clone until `core.hooksPath` is set; `git commit --no-verify` skips them; they check names and sizes, not content (a photo renamed to `.txt` would pass).
 **Source(s):** no literature source, working-practice decision.
 **Status:** proposed.
+
+## D-042: Repeat arm B once (arm B2) to measure run-to-run variation behind the BV volume difference
+**Date:** 2026-12-22
+**Decision (author asked for a test of what causes the volume difference between arm B and arm BV; exploratory):** BV differs from B in two ways at once (own volume labels removed, and their pixels painted grey) and is one run each. Keeping the own volume labels in training is arm B's own data, so the clean test is **arm B repeated unchanged** (run name `b2`, same archive `hold_054a.tar`, `data_b.yaml`, D-017b settings, seed 0), tested once on the own test photos. Reading, fixed before the result: if B2's volume scores are close to B's and far from BV's, the difference is more likely due to the data change; if B2 differs from B by about as much as BV does, run-to-run variation (GPU runs are not bit-for-bit reproducible, D-017b) can explain it; with one repeat and 7 test volumes, neither reading is a proof. Not run: a BV variant with the volumes removed but not painted, or a different seed (named as possible follow-ups, not started).
+**Source(s):** no literature source, engineering decision, validate empirically.
+**Status:** proposed.
