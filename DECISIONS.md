@@ -291,6 +291,19 @@ Several entries are grade *bands*, not single values — colour alone does not p
 **Source(s):** author's direct knowledge of their own gym, supplied 2026-10-04. HSV ranges: none yet — pending `training/calibrate_hold_colours.py` measurement against real sample photos (log that measurement as an addendum to this entry once it happens, including sample-photo count per colour).
 **Status:** proposed — grade-band mapping implemented; HSV calibration outstanding, blocking real (non-"unassigned") colour-matching output.
  
+## D-017c: Route-colour matching rule — hue with a low-saturation gate, pink and red merged (exploratory draft; protocol before any statistic)
+**Date:** 2026-12-22
+**Decision (assistant's draft with the author's change of 2026-12-22; proposed, nothing fitted yet):** match a hold's colour to a route colour by circular hue distance to a per-class reference within a per-class radius, after a saturation gate. Full rule, data rules and order: `evaluation/0.5.5/MATCH_PROTOCOL.md` (committed before any new statistic).
+- **Gate:** below a saturation cut-off s\* the object is achromatic: white if its value is at least v\*, otherwise unassigned (grey, black). s\* and v\* come from rule-setting groups only. A no-gate variant (hue only, white a hue class) is frozen too, for comparison.
+- **Hue branch:** reference = circular mean of class group hues; radius = largest leave-one-group-out distance; farther than the radius means unassigned.
+- **Pink and red merged** into one class reporting the band V2-V5 (union of their D-017a bands), because stage 1 found their hues indistinguishable. A pink route and a red route are then not told apart by colour.
+- **Sampling:** circular mean hue over the mask eroded 5 px (unvalidated), the same function in calibration and runtime (the runtime plain median of H is wrong across 0/180 and is replaced). Erosion also checked at 0 px and proportionally.
+- **Data:** author-reviewed arm-B central masks (not raw detector output; no author-drawn colour polygons exist); rule_setting only; rule_checking untouched until the freeze; the 22 volume photos only for one grey-rejection check after the freeze; black apart.
+**Rationale:** hue separates every colour pair except pink/red (stage 1), while S and V overlap heavily; hue is unstable at low saturation, which is why white and grey need the gate.
+**Limits:** leave-one-group-out cannot show rejection of grey or off-palette objects; v\* comes from white alone; SDR sRGB photos against HLG video; small groups per colour; one wall, one phone; orange and yellow saturation may be clipped.
+**Source(s):** no literature source — engineering heuristic, validate empirically.
+**Status:** proposed (exploratory).
+
 ## D-018: Promote hold-relative feedback — contact timeline, hold-to-hold segmentation, and derived timing/foot/balance metrics
 **Date:** 2026-10-07
 **Decision:** Supersede the exclusion of hold-relative feedback written into `PROPOSAL.md` §7 and `ARCHITECTURE.md` §8's intro (D-017 alone — localisation plus colour/route assignment — gave static hold positions, not a per-hold interaction timeline; this entry adds the missing piece). Add to core scope, in this order of dependency:
