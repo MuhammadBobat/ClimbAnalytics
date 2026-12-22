@@ -99,9 +99,12 @@ def sample_frames(video_path: Path, n: int) -> list[tuple[int, np.ndarray]]:
     return frames
 
 
-def load_detector(device: str):
+def load_detector(device: str, checkpoint: Path | None = None):
+    """checkpoint: optional explicit weights path (D-046: arm B is loaded by path, not copied); default unchanged."""
     from ultralytics import YOLO
 
+    if checkpoint is not None:
+        return YOLO(str(checkpoint))
     weights_dir = Path(__file__).parent / "hold_detection_weights"
     checkpoint = weights_dir / "hold_detector_seg.pt"
     if not checkpoint.exists():
