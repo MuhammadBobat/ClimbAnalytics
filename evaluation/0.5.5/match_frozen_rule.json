@@ -1,0 +1,86 @@
+{
+  "protocol": "MATCH_PROTOCOL.md",
+  "decision": "D-017c (proposed)",
+  "fitted_on": "rule_setting only, primary set",
+  "class_bands": {
+    "green": "V0",
+    "white": "V0-V1",
+    "blue": "V1-V3",
+    "pink_red": "V2-V5",
+    "purple": "V5-V7",
+    "yellow": "V7-V8",
+    "orange": "V8+"
+  },
+  "gated": {
+    "rule": {
+      "gated": true,
+      "mu": {
+        "blue": 105.25080910475434,
+        "green": 62.74900383348179,
+        "orange": 7.114323899620306,
+        "pink_red": 177.9311071167899,
+        "purple": 138.63660594828002,
+        "yellow": 23.473877989759607
+      },
+      "r": {
+        "blue": 2.528899699152376,
+        "green": 2.184582831701306,
+        "orange": 1.9405937765023529,
+        "pink_red": 5.546883483041398,
+        "purple": 35.39947872138799,
+        "yellow": 1.4624948218392149
+      },
+      "single_group_classes": [],
+      "s_star": 71.5,
+      "v_star": 105.0,
+      "s_fit": {
+        "balanced_accuracy": 0.9351851851851851,
+        "n_tied": 1,
+        "tied_lo": 71.5,
+        "tied_hi": 71.5
+      }
+    },
+    "n_groups": {
+      "blue": 8,
+      "green": 8,
+      "orange": 9,
+      "pink_red": 17,
+      "purple": 7,
+      "white": 9,
+      "yellow": 5
+    }
+  },
+  "no-gate": {
+    "rule": {
+      "gated": false,
+      "mu": {
+        "blue": 105.25080910475434,
+        "green": 62.74900383348179,
+        "orange": 7.114323899620306,
+        "pink_red": 177.9311071167899,
+        "purple": 138.63660594828002,
+        "white": 20.8456139551299,
+        "yellow": 23.473877989759607
+      },
+      "r": {
+        "blue": 2.528899699152376,
+        "green": 2.184582831701306,
+        "orange": 1.9405937765023529,
+        "pink_red": 5.546883483041398,
+        "purple": 35.39947872138799,
+        "white": 11.415269956723602,
+        "yellow": 1.4624948218392149
+      },
+      "single_group_classes": []
+    },
+    "n_groups": {
+      "blue": 8,
+      "green": 8,
+      "orange": 9,
+      "pink_red": 17,
+      "purple": 7,
+      "white": 9,
+      "yellow": 5
+    }
+  }
+}

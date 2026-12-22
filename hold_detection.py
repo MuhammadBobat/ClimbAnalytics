@@ -220,6 +220,35 @@ def compute_mask_pixel_counts(
     return mask_pixel_count, eroded_pixel_count, used_fallback, mask, sample_mask
 
 
+def circular_mean_hue(h: np.ndarray) -> float:
+    """Circular mean of OpenCV hue (0-179, period 180; 0 and 180 are the same
+    hue). Shared by calibration and runtime colour matching -- see
+    DECISIONS.md D-017c. The plain median of H is wrong for red and pink,
+    whose hues straddle 0/180."""
+    t = np.deg2rad(np.asarray(h, dtype=float) * 2.0)
+    mean = (np.degrees(np.arctan2(np.sin(t).mean(), np.cos(t).mean())) / 2.0) % 180.0
+    return 0.0 if mean >= 180.0 - 1e-9 else float(mean)
+
+
+def sample_hsv_stats(
+    frame_bgr: np.ndarray,
+    polygon_xy: list[tuple[float, float]],
+    erode_px: int = DEFAULT_MASK_ERODE_PX,
+) -> dict | None:
+    """Circular mean hue and median S and V over the eroded mask pixels (the
+    same pixel set match_colour uses; falls back to the un-eroded mask if
+    erosion empties it, flagged). None if the polygon has no pixels.
+    D-017c."""
+    n, n_er, fallback, _, sample_mask = compute_mask_pixel_counts(frame_bgr.shape, polygon_xy, erode_px)
+    if n == 0:
+        return None
+    hsv = cv2.cvtColor(frame_bgr[sample_mask].reshape(1, -1, 3), cv2.COLOR_BGR2HSV).reshape(-1, 3)
+    return dict(
+        hue=circular_mean_hue(hsv[:, 0]), s=float(np.median(hsv[:, 1])), v=float(np.median(hsv[:, 2])),
+        sample_px=int(sample_mask.sum()), used_fallback=bool(fallback),
+    )
+
+
 def match_colour(
     frame_bgr: np.ndarray,
     polygon_xy: list[tuple[float, float]],
@@ -254,7 +283,8 @@ def match_colour(
 
     pixels = frame_bgr[sample_mask]
     hsv_pixels = cv2.cvtColor(pixels.reshape(1, -1, 3), cv2.COLOR_BGR2HSV).reshape(-1, 3)
-    med_h, med_s, med_v = (float(x) for x in np.median(hsv_pixels, axis=0))
+    med_h = circular_mean_hue(hsv_pixels[:, 0])  # D-017c: plain median of H is wrong across 0/180
+    med_s, med_v = (float(x) for x in np.median(hsv_pixels[:, 1:], axis=0))
 
     best_colour, best_dist = None, float("inf")
     for colour, ((h_min, h_max), (s_min, s_max), (v_min, v_max)) in known.items():

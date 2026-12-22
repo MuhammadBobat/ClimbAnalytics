@@ -33,3 +33,7 @@ GYM_COLOUR_GRADE_BANDS: dict[str, str] = {
 GYM_COLOUR_HSV_REFERENCE: dict[str, tuple | None] = {
     colour: None for colour in GYM_COLOUR_GRADE_BANDS
 }
+
+# TBD, see DECISIONS.md D-017c -- frozen rule (reference hues, radii, saturation gate) is in
+# evaluation/0.5.5/match_frozen_rule.json; it is NOT wired into hold_detection.py until the rule-checking run.
+GYM_COLOUR_HUE_REFERENCE: dict | None = None
