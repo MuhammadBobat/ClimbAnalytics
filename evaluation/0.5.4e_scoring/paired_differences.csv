@@ -5,7 +5,27 @@ Set 1 own gym (calibration + own test),external-volumes minus own-volumes,descen
 Set 1 own gym (calibration + own test),external-volumes minus own-volumes,descent_hold,mask,mAP50-95,0.0144,-0.0383,0.0763
 Set 1 own gym (calibration + own test),external-volumes minus own-volumes,volume,box,mAP50-95,-0.083,-0.1789,0.0317
 Set 1 own gym (calibration + own test),external-volumes minus own-volumes,volume,mask,mAP50-95,-0.1039,-0.1992,0.0025
+Set 1 own gym (calibration + own test),own-volumes repeat minus own-volumes,hold,box,mAP50-95,0.0,0.0,0.0
+Set 1 own gym (calibration + own test),own-volumes repeat minus own-volumes,hold,mask,mAP50-95,0.0,0.0,0.0
+Set 1 own gym (calibration + own test),own-volumes repeat minus own-volumes,descent_hold,box,mAP50-95,0.0,0.0,0.0
+Set 1 own gym (calibration + own test),own-volumes repeat minus own-volumes,descent_hold,mask,mAP50-95,0.0,0.0,0.0
+Set 1 own gym (calibration + own test),own-volumes repeat minus own-volumes,volume,box,mAP50-95,0.0,0.0,0.0
+Set 1 own gym (calibration + own test),own-volumes repeat minus own-volumes,volume,mask,mAP50-95,0.0,0.0,0.0
+Set 1 own gym (calibration + own test),external-volumes minus own-volumes repeat,hold,box,mAP50-95,-0.0077,-0.0291,0.015
+Set 1 own gym (calibration + own test),external-volumes minus own-volumes repeat,hold,mask,mAP50-95,-0.0002,-0.0186,0.0183
+Set 1 own gym (calibration + own test),external-volumes minus own-volumes repeat,descent_hold,box,mAP50-95,0.0272,-0.0011,0.0397
+Set 1 own gym (calibration + own test),external-volumes minus own-volumes repeat,descent_hold,mask,mAP50-95,0.0144,-0.0383,0.0763
+Set 1 own gym (calibration + own test),external-volumes minus own-volumes repeat,volume,box,mAP50-95,-0.083,-0.1789,0.0317
+Set 1 own gym (calibration + own test),external-volumes minus own-volumes repeat,volume,mask,mAP50-95,-0.1039,-0.1992,0.0025
 Set 2 external held out,external-volumes minus own-volumes,hold,box,mAP50-95,-0.0171,-0.0236,-0.0108
 Set 2 external held out,external-volumes minus own-volumes,hold,mask,mAP50-95,-0.0137,-0.0192,-0.0077
 Set 2 external held out,external-volumes minus own-volumes,volume,box,mAP50-95,-0.0286,-0.0462,-0.0117
 Set 2 external held out,external-volumes minus own-volumes,volume,mask,mAP50-95,-0.0231,-0.0397,-0.0052
+Set 2 external held out,own-volumes repeat minus own-volumes,hold,box,mAP50-95,0.0,0.0,0.0
+Set 2 external held out,own-volumes repeat minus own-volumes,hold,mask,mAP50-95,0.0,0.0,0.0
+Set 2 external held out,own-volumes repeat minus own-volumes,volume,box,mAP50-95,0.0,0.0,0.0
+Set 2 external held out,own-volumes repeat minus own-volumes,volume,mask,mAP50-95,0.0,0.0,0.0
+Set 2 external held out,external-volumes minus own-volumes repeat,hold,box,mAP50-95,-0.0171,-0.0236,-0.0108
+Set 2 external held out,external-volumes minus own-volumes repeat,hold,mask,mAP50-95,-0.0137,-0.0192,-0.0077
+Set 2 external held out,external-volumes minus own-volumes repeat,volume,box,mAP50-95,-0.0286,-0.0462,-0.0117
+Set 2 external held out,external-volumes minus own-volumes repeat,volume,mask,mAP50-95,-0.0231,-0.0397,-0.0052
