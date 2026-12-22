@@ -4,7 +4,7 @@ Per-photo true-positive matrices come from ultralytics' own SegmentationValidato
 relabels predicted descent_hold as hold where the ground truth has no descent_hold); metrics from ultralytics'
 ap_per_class; bootstrap and same-object comparison as in the protocol.
 
-usage (repo root): ~/venvs/climbanalytics-np232/bin/python evaluation/0.5.4e_scoring/score_arms.py --work <dir> [--arms B BV B2]
+usage (repo root): ~/venvs/climbanalytics-np232/bin/python evaluation/0.5.4e_scoring/score_arms.py --work <dir> [--arms B BV B2 B3]
 """
 from __future__ import annotations
 
@@ -31,10 +31,11 @@ from ultralytics.utils.metrics import ap_per_class  # noqa: E402
 
 ARMS = {"B": ("own-volumes", "training/checkpoints/b/weights/best.pt"),
         "BV": ("external-volumes", "training/checkpoints/bv/weights/best.pt"),
-        "B2": ("own-volumes repeat", "training/checkpoints/b2/weights/best.pt")}
+        "B2": ("own-volumes repeat", "training/checkpoints/b2/weights/best.pt"),
+        "B3": ("own-volumes seed 1", "training/checkpoints/b3/weights/best.pt")}
 CLASSES = ["hold", "descent_hold", "volume"]
 N_BOOT, SEED = 1000, 20261222
-PAIRS = [("BV", "B"), ("B2", "B"), ("BV", "B2")]  # first minus second
+PAIRS = [("BV", "B"), ("B2", "B"), ("BV", "B2"), ("B3", "B"), ("BV", "B3")]  # first minus second
 
 
 class Recorder(SegmentationValidator):
@@ -148,7 +149,7 @@ def same_object(arm_det, ckpt: Path, work: Path, part: str, remap: bool, dev: st
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--work", type=Path, required=True)
-    ap.add_argument("--arms", nargs="+", default=["B", "BV", "B2"])
+    ap.add_argument("--arms", nargs="+", default=["B", "BV", "B2", "B3"])
     ap.add_argument("--quick", action="store_true", help="no bootstrap (for the reproduction check)")
     a = ap.parse_args()
     arms = [x for x in a.arms if (REPO / ARMS[x][1]).exists()]

@@ -34,7 +34,7 @@ cd $R/weights   # ultralytics' AMP check looks for yolo26n.pt in the working dir
 echo "$(date -Is) start $SLURM_JOB_ID" >> $R/runs/$NAME.status
 rc=0
 $R/env/bin/python -u $R/jobs/train_hold_detector.py --data $R/link/$NAME/$DATA --base-weights $BASE \
-    --epochs $EPOCHS --patience $EPOCHS --imgsz $IMGSZ --batch 16 --workers $WORKERS --seed 0 --device 0 \
+    --epochs $EPOCHS --patience $EPOCHS --imgsz $IMGSZ --batch 16 --workers $WORKERS --seed ${HOLD_SEED:-0} --device 0 \
     --project-dir $R/runs --run-name $NAME --auto-resume --no-copy || rc=$?
 echo "$(date -Is) end $SLURM_JOB_ID exit=$rc" >> $R/runs/$NAME.status
 LOG=$R/logs/$SLURM_JOB_NAME.$SLURM_JOB_ID.out

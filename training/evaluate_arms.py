@@ -18,7 +18,7 @@ import csv
 import hashlib
 from pathlib import Path
 
-ARMS = {"A": "a", "B": "b", "C": "c2", "BV": "bv", "B2": "b2"}  # arm C is the fine-tuned second stage; BV = D-040
+ARMS = {"A": "a", "B": "b", "C": "c2", "BV": "bv", "B2": "b2", "B3": "b3"}  # arm C is the fine-tuned second stage; BV = D-040
 DEFAULT_ARMS = ["A", "B", "C"]
 
 
