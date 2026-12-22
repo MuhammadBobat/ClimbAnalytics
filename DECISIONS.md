@@ -1019,3 +1019,27 @@ The smoke run only checks that the code runs. No number from it is a result, and
 **Rationale:** removes the need for a gym-wide colour-to-grade calibration, which stage 4 did not deliver, and uses what the climber actually does.
 **Source(s):** no literature source — engineering heuristic, validate empirically. Extends D-019.
 **Status:** proposed.
+
+## D-046: Contact timeline (0.5.7) and layout paths — choices, climber filter, protocol before build
+**Date:** 2026-12-22
+**Decision (author's direction with four changes; details are the assistant's choices; proposed, exploratory, not pre-registered; nothing built yet):** build `hold_contact.py` per `evaluation/0.5.7_0.5.9/PROTOCOL.md` (committed before any code).
+- **Layout, two paths**, recorded as `layout_source`: (a) a person-free **reference frame** if one exists (an explicit image, or the first of the first 300 frames with no person by the `evaluation/0.5.9/opening_frame_check.py` criterion): one detection pass, no filter; (b) otherwise the ARCHITECTURE §8.1 sampled-frame merge. Hold IDs are deterministic (sorted by centroid y, then x). The merge keeps each detection's source frame index.
+- **Climber filter (exploratory, merge path only):** in each sampled frame a detection is dropped before the merge if its polygon centroid lies inside the tracked climber's box in that frame (box from the pose CSV). No threshold. Risk: holds beside the body inside the box are dropped in that frame and recovered only if seen in another sampled frame. Filter-off is compared in debug runs.
+- **Contact:** wrists and ankles (COCO 9, 10, 15, 16); signed distance to `hold` and `volume` polygons; contact if inside or within a margin (placeholder `None`, swept); smallest polygon wins (D-022 addendum); `descent_hold` ignored; `volume` logged, never route. Observed gives a contact, tier-2 filled is marked, tier-3 or unavailable is unknown, never guessed (D-018). Events: consecutive frames of one limb on one hold; minimum duration placeholder `None`.
+- **Detector loading:** optional checkpoint path on `hold_detection.load_detector`; arm B by path, not copied.
+- **`CLAUDE.md` rule 4 wording updated** (author's request): "colour-calibrated hold detector (Phase 0.5.2–0.5.5)" now reads "the trained hold detector ... absolute colour calibration is closed (D-044) and route identification is by start-hold anchoring with relative colour (D-045)". Nothing else in rule 4 changed.
+**Limits:** the five clips are debugging only and none has an empty start; wrist and ankle keypoints are coarse contact proxies (D-018, D-016); the margin and duration are unmeasured until the review.
+**Source(s):** no literature source — engineering heuristic, validate empirically.
+**Status:** proposed.
+
+## D-047: Route by start hold (0.5.9) — relative colour as one CIELAB distance, position clustering
+**Date:** 2026-12-22
+**Decision (author's direction with changes; proposed, exploratory, not pre-registered; nothing built yet):** implements D-045 per the same protocol.
+- **Start holds (D-019 addendum rule):** the first hand-contact event, plus the other hand's first event on another hold if it begins within a window (placeholder `None`, swept); foot contacts excluded; an unknown start gives "no start hold", reported, not guessed.
+- **Relative colour: one continuous distance, no chromatic/achromatic split.** Per hold in its source frame: median CIELAB (OpenCV, float sRGB in 0-1, as in stage 1) over the mask eroded 5 px (unvalidated). Distance = Euclidean delta E in L\*a\*b\* to the start holds' colour (their mean, or the nearest if two). A hold joins if the distance is at most a cut-off (placeholder `None`, set by the sweep). Stage 1 found pink and red overlap in L\*a\*b\* too: stated, not solved.
+- **Position clustering:** single-link over hold centroids, radius k x median hold sqrt-area (k placeholder `None`, swept), plain NumPy; the route is the colour-matched holds in the cluster(s) containing the start holds. Same-colour routes that touch merge (a listed failure).
+- **Finish and progress** per the D-019 addendum; stale contacts never advance progress. **Fallback:** no usable start hold gives "no route" with a reason; absolute classes are not wired (D-044).
+- **Evaluation:** one combined review gate on new clips with an empty start; about 30 events, 20 misses, route overlays; six grouped causes plus other; the five existing clips are debugging only. Sweep grids are in the protocol.
+**Limits:** n is a handful of climbs; the cut-off and radius are set on the same clips they are reported on; lighting differs between source frames.
+**Source(s):** no literature source — engineering heuristic, validate empirically. Extends D-019, D-045.
+**Status:** proposed.
