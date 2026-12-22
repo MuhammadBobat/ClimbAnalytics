@@ -1,0 +1,720 @@
+JOB 26739220 bv node=node868 partition=gpuL cpus=6 start=2026-12-21T17:19:48+00:00
+NVIDIA L40S, 46068 MiB, 595.112.07
+Classes from /mnt/iusers01/fse-ugpgt01/compsci01/p04283mb/scratch/hold_054a/link/bv/data.yaml: ['hold', 'descent_hold', 'volume']
+
+Checked 4608 label file(s).
+
+Per-class instance counts:
+  hold: 167590
+  descent_hold: 88
+  volume: 11342
+
+No problems found.
+
+Classes from /mnt/iusers01/fse-ugpgt01/compsci01/p04283mb/scratch/hold_054a/link/bv/data_bv.yaml (in index order -- never assumed): ['hold', 'descent_hold', 'volume']
+ENV python=3.14.7 torch=2.11.0+cu130 cuda=13.0 ultralytics=8.4.108 gpu=NVIDIA L40S resume=False
+Ultralytics 8.4.108 🚀 Python-3.14.7 torch-2.11.0+cu130 CUDA:0 (NVIDIA L40S, 45460MiB)
+Overriding model.yaml nc=80 with nc=3
+
+                   from  n    params  module                                       arguments                     
+  0                  -1  1       464  ultralytics.nn.modules.conv.Conv             [3, 16, 3, 2]                 
+  1                  -1  1      4672  ultralytics.nn.modules.conv.Conv             [16, 32, 3, 2]                
+  2                  -1  1      7360  ultralytics.nn.modules.block.C2f             [32, 32, 1, True]             
+  3                  -1  1     18560  ultralytics.nn.modules.conv.Conv             [32, 64, 3, 2]                
+  4                  -1  2     49664  ultralytics.nn.modules.block.C2f             [64, 64, 2, True]             
+  5                  -1  1     73984  ultralytics.nn.modules.conv.Conv             [64, 128, 3, 2]               
+  6                  -1  2    197632  ultralytics.nn.modules.block.C2f             [128, 128, 2, True]           
+  7                  -1  1    295424  ultralytics.nn.modules.conv.Conv             [128, 256, 3, 2]              
+  8                  -1  1    460288  ultralytics.nn.modules.block.C2f             [256, 256, 1, True]           
+  9                  -1  1    164608  ultralytics.nn.modules.block.SPPF            [256, 256, 5]                 
+ 10                  -1  1         0  torch.nn.modules.upsampling.Upsample         [None, 2, 'nearest']          
+ 11             [-1, 6]  1         0  ultralytics.nn.modules.conv.Concat           [1]                           
+ 12                  -1  1    148224  ultralytics.nn.modules.block.C2f             [384, 128, 1]                 
+ 13                  -1  1         0  torch.nn.modules.upsampling.Upsample         [None, 2, 'nearest']          
+ 14             [-1, 4]  1         0  ultralytics.nn.modules.conv.Concat           [1]                           
+ 15                  -1  1     37248  ultralytics.nn.modules.block.C2f             [192, 64, 1]                  
+ 16                  -1  1     36992  ultralytics.nn.modules.conv.Conv             [64, 64, 3, 2]                
+ 17            [-1, 12]  1         0  ultralytics.nn.modules.conv.Concat           [1]                           
+ 18                  -1  1    123648  ultralytics.nn.modules.block.C2f             [192, 128, 1]                 
+ 19                  -1  1    147712  ultralytics.nn.modules.conv.Conv             [128, 128, 3, 2]              
+ 20             [-1, 9]  1         0  ultralytics.nn.modules.conv.Concat           [1]                           
+ 21                  -1  1    493056  ultralytics.nn.modules.block.C2f             [384, 256, 1]                 
+ 22        [15, 18, 21]  1   1004665  ultralytics.nn.modules.head.Segment          [3, 32, 64, 16, None, [64, 128, 256]]
+YOLOv8n-seg summary: 152 layers, 3,264,201 parameters, 3,264,185 gradients, 11.5 GFLOPs
+
+Transferred 381/417 items from pretrained weights
+Freezing layer 'model.22.dfl.conv.weight'
+[34m[1mAMP: [0mrunning Automatic Mixed Precision (AMP) checks...
+[34m[1mAMP: [0mchecks passed ✅
+[34m[1mtrain: [0mFast image access ✅ (ping: 0.0±0.0 ms, read: 3893.5±1318.2 MB/s, size: 90.6 KB)
+
+[34m[1mtrain: [0m/tmp/slurm.26739220/combined/external/train/images/101_jpg.rf.024b03ae9e1340bd191b2488ea3aace1.jpg: 1 duplicate labels removed
+[34m[1mtrain: [0m/tmp/slurm.26739220/combined/external/train/images/2022-12-08_14-47-16_UTC_jpg.rf.625fecb01cfab1d9f36aaf97e2f7b900.jpg: 1 duplicate labels removed
+[34m[1mtrain: [0m/tmp/slurm.26739220/combined/external/train/images/2tTPiuDBfnHHweQAb_jpg.rf.aa54dc26c40244dcd6a9159e4c200a7c.jpg: 1 duplicate labels removed
+[34m[1mtrain: [0m/tmp/slurm.26739220/combined/external/train/images/31_jpg.rf.0f9cb7993a17e3b918eeac4e0466ea9e.jpg: 1 duplicate labels removed
+[34m[1mtrain: [0m/tmp/slurm.26739220/combined/external/train/images/31_jpg.rf.12e2df9a57442d0625049ee86d8a075a.jpg: 1 duplicate labels removed
+[34m[1mtrain: [0m/tmp/slurm.26739220/combined/external/train/images/31_jpg.rf.404c2e46a54834f16b1480e19b89da3c.jpg: 1 duplicate labels removed
+[34m[1mtrain: [0m/tmp/slurm.26739220/combined/external/train/images/415_jpg.rf.67942b5da8dcfe08f308dd20438f2fdd.jpg: 1 duplicate labels removed
+[34m[1mtrain: [0m/tmp/slurm.26739220/combined/external/train/images/42_jpg.rf.230e17fabd1ad0cdf4f0fac7aec7086b.jpg: 1 duplicate labels removed
+[34m[1mtrain: [0m/tmp/slurm.26739220/combined/external/train/images/42_jpg.rf.64ea8e3ac8c86b7b64e45da355eedfe7.jpg: 1 duplicate labels removed
+[34m[1mtrain: [0m/tmp/slurm.26739220/combined/external/train/images/4_jpg.rf.be9df80880dd599742b86210a51ea5ff.jpg: 1 duplicate labels removed
+[34m[1mtrain: [0m/tmp/slurm.26739220/combined/external/train/images/5Depp4PbN53MJNNdd_jpg.rf.41ac57f6e15f0f39acf725ed305eb7ef.jpg: 1 duplicate labels removed
+[34m[1mtrain: [0m/tmp/slurm.26739220/combined/external/train/images/5Depp4PbN53MJNNdd_jpg.rf.88da9218cd9835fc9a7dcfd84d67f37e.jpg: 1 duplicate labels removed
+[34m[1mtrain: [0m/tmp/slurm.26739220/combined/external/train/images/5uX2tJbcajGCXHk9j_jpg.rf.31ba651b808a7fb22762c039efdb0fe9.jpg: 1 duplicate labels removed
+[34m[1mtrain: [0m/tmp/slurm.26739220/combined/external/train/images/5uX2tJbcajGCXHk9j_jpg.rf.b691dde0c02c138ba7fba048cb596679.jpg: 1 duplicate labels removed
+[34m[1mtrain: [0m/tmp/slurm.26739220/combined/external/train/images/5uX2tJbcajGCXHk9j_jpg.rf.caf6eb1effa7bbe910a5d8ef7db82706.jpg: 1 duplicate labels removed
+[34m[1mtrain: [0m/tmp/slurm.26739220/combined/external/train/images/69_jpg.rf.74f16b990a5a09879d684986e9ebddb3.jpg: 1 duplicate labels removed
+[34m[1mtrain: [0m/tmp/slurm.26739220/combined/external/train/images/69_jpg.rf.a5f2d3ee0b0ad84a57ceb0b02435fd48.jpg: 1 duplicate labels removed
+[34m[1mtrain: [0m/tmp/slurm.26739220/combined/external/train/images/6oofqkqKEGDrC8fhD_jpg.rf.71ecd65501764dffdbc30cfac21c2e53.jpg: 1 duplicate labels removed
+[34m[1mtrain: [0m/tmp/slurm.26739220/combined/external/train/images/6oofqkqKEGDrC8fhD_jpg.rf.863541cfb30e16c592f93b0cc418f8e2.jpg: 1 duplicate labels removed
+[34m[1mtrain: [0m/tmp/slurm.26739220/combined/external/train/images/6oofqkqKEGDrC8fhD_jpg.rf.ae0440d7ef2445eaeaaa3776e0f47fc6.jpg: 1 duplicate labels removed
+[34m[1mtrain: [0m/tmp/slurm.26739220/combined/external/train/images/6vukGX5kdtisEWvLo_jpg.rf.f17c097b03d7e07e0ff40b212242da8b.jpg: 1 duplicate labels removed
+[34m[1mtrain: [0m/tmp/slurm.26739220/combined/external/train/images/7Q5FJSfGL5SeM7beq_jpg.rf.bae423fb0485ca721f11a454e1f66aa6.jpg: 1 duplicate labels removed
+[34m[1mtrain: [0m/tmp/slurm.26739220/combined/external/train/images/7imN4YnTevRbSNr22_jpg.rf.d7572d25605979b4f9b4b9381389a57c.jpg: 1 duplicate labels removed
+[34m[1mtrain: [0m/tmp/slurm.26739220/combined/external/train/images/7j2sCcKA8MPxZ7szP_jpg.rf.a1f38cce6a44bf6ce4ae34a27e94346c.jpg: 1 duplicate labels removed
+[34m[1mtrain: [0m/tmp/slurm.26739220/combined/external/train/images/8mgpmexjXR4L3Pe4o_jpg.rf.391a449bfa2e850863378d69e5478811.jpg: 1 duplicate labels removed
+[34m[1mtrain: [0m/tmp/slurm.26739220/combined/external/train/images/8mgpmexjXR4L3Pe4o_jpg.rf.3cb77130060a69f3c9319b8ba50da2bf.jpg: 1 duplicate labels removed
+[34m[1mtrain: [0m/tmp/slurm.26739220/combined/external/train/images/8mgpmexjXR4L3Pe4o_jpg.rf.bbb85e8385a26eac66b03c39f978f4ce.jpg: 1 duplicate labels removed
+[34m[1mtrain: [0m/tmp/slurm.26739220/combined/external/train/images/AWGLpH9iTY8b9hjQW_jpg.rf.beaf43552634e40bbecabb34a3241d86.jpg: 1 duplicate labels removed
+[34m[1mtrain: [0m/tmp/slurm.26739220/combined/external/train/images/AWGLpH9iTY8b9hjQW_jpg.rf.d9f628e039990d6efbfc48205cb20d1f.jpg: 1 duplicate labels removed
+[34m[1mtrain: [0m/tmp/slurm.26739220/combined/external/train/images/BLJNpQy8yPnLcCEM6_jpg.rf.e083f26954a8c2cb6ef5d63d01da0d2b.jpg: 1 duplicate labels removed
+[34m[1mtrain: [0m/tmp/slurm.26739220/combined/external/train/images/GMfuAePpjCT2jnK55_jpg.rf.bf36b35235853328a8246d596aa3d21a.jpg: 1 duplicate labels removed
+[34m[1mtrain: [0m/tmp/slurm.26739220/combined/external/train/images/GMfuAePpjCT2jnK55_jpg.rf.f69eb2de5758e255ffc7eb79d087b8a8.jpg: 1 duplicate labels removed
+[34m[1mtrain: [0m/tmp/slurm.26739220/combined/external/train/images/GsEnw43RuCjCMso4C_jpg.rf.658d7f2d01ce69d51e8096b8463d8e2d.jpg: 1 duplicate labels removed
+[34m[1mtrain: [0m/tmp/slurm.26739220/combined/external/train/images/GsEnw43RuCjCMso4C_jpg.rf.79f0463e362facdae0a196117a005a0d.jpg: 1 duplicate labels removed
+[34m[1mtrain: [0m/tmp/slurm.26739220/combined/external/train/images/GsEnw43RuCjCMso4C_jpg.rf.de47e2a1c4ca8afa3780f54814c640d0.jpg: 1 duplicate labels removed
+[34m[1mtrain: [0m/tmp/slurm.26739220/combined/external/train/images/Q7AYDKB34aM3MH2fk_jpg.rf.7a1b2c53a6501f12557dcca400cdaa01.jpg: 1 duplicate labels removed
+[34m[1mtrain: [0m/tmp/slurm.26739220/combined/external/train/images/Q7AYDKB34aM3MH2fk_jpg.rf.9dc405e6c0501a36b16575bea8098c38.jpg: 1 duplicate labels removed
+[34m[1mtrain: [0m/tmp/slurm.26739220/combined/external/train/images/exZvdXmXfmTQZp5Jj_jpg.rf.4bdd8668a10e190209e907a73c221f22.jpg: 1 duplicate labels removed
+[34m[1mtrain: [0m/tmp/slurm.26739220/combined/external/train/images/exZvdXmXfmTQZp5Jj_jpg.rf.c447d7ae78582dfdc85e12a2129e5a3e.jpg: 1 duplicate labels removed
+[34m[1mtrain: [0m/tmp/slurm.26739220/combined/external/train/images/yRwDfxM5pMFMerqfw_jpg.rf.503027fdc4e1222a72687cbaaff46b4b.jpg: 1 duplicate labels removed
+[34m[1mtrain: [0m/tmp/slurm.26739220/combined/external/train/images/yRwDfxM5pMFMerqfw_jpg.rf.6547a424390c9bffd98b65e030ebc7a9.jpg: 1 duplicate labels removed
+[34m[1mtrain: [0m/tmp/slurm.26739220/combined/external/train/images/yRwDfxM5pMFMerqfw_jpg.rf.99584af786aba026827ab53306851a54.jpg: 1 duplicate labels removed
+[34m[1mtrain: [0mNew cache created: /tmp/slurm.26739220/combined/external/train/labels.cache
+[34m[1mval: [0mFast image access ✅ (ping: 0.0±0.0 ms, read: 4198.2±2396.8 MB/s, size: 1317.4 KB)
+
+[34m[1mval: [0mNew cache created: /tmp/slurm.26739220/combined/own/val/labels.cache
+[34m[1moptimizer:[0m 'optimizer=auto' found, ignoring 'lr0=0.01' and 'momentum=0.937' and determining best 'optimizer', 'lr0' and 'momentum' automatically... 
+[34m[1moptimizer:[0m AdamW(lr=0.001429, momentum=0.9) with parameter groups 66 weight(decay=0.0), 77 weight(decay=0.0005), 76 bias(decay=0.0)
+Plotting labels to /net/scratch/p04283mb/hold_054a/runs/bv/labels.jpg... 
+Image sizes 1024 train, 1024 val
+Using 4 dataloader workers
+Logging results to [1m/net/scratch/p04283mb/hold_054a/runs/bv[0m
+Starting training for 100 epochs...
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K      1/100      10.9G     0.9711      2.197      3.661     0.9378          0       1306       1024: 0% ──────────── 0/359  17.5s
+
+                   all          4        382      0.822      0.795      0.862      0.677      0.799      0.782      0.823      0.559
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K      2/100      18.3G     0.8465      1.493     0.7943     0.8957          0        928       1024: 0% ──────────── 0/359  0.2s
+
+                   all          4        382      0.776      0.728      0.777      0.638      0.717       0.79      0.782      0.525
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K      3/100      18.3G     0.6812       1.14      0.592     0.8501          0        919       1024: 0% ──────────── 0/359  0.2s
+
+                   all          4        382      0.832      0.853      0.849      0.697      0.831      0.852      0.849      0.568
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K      4/100      18.3G     0.6891      1.058     0.4962     0.8444          0       1181       1024: 0% ──────────── 0/359  0.3s
+
+                   all          4        382       0.94      0.704      0.783      0.651      0.933      0.697      0.764      0.504
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K      5/100      18.3G     0.5871     0.8623       0.47     0.8289          0       1029       1024: 0% ──────────── 0/359  0.2s
+
+                   all          4        382      0.932       0.75      0.816      0.671      0.926      0.743      0.791       0.54
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K      6/100      19.8G     0.6871     0.9928     0.4673     0.8376          0       1101       1024: 0% ──────────── 0/359  0.3s
+
+                   all          4        382      0.872      0.657      0.728      0.606      0.866       0.65       0.71      0.518
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K      7/100      19.8G     0.7362      1.108     0.4832     0.8473          0       1278       1024: 0% ──────────── 0/359  0.3s
+
+                   all          4        382      0.951      0.702      0.821      0.675       0.85      0.803      0.806      0.547
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K      8/100      19.8G     0.6117     0.8581     0.4216     0.8338          0       1099       1024: 0% ──────────── 0/359  0.3s
+
+                   all          4        382      0.912      0.801      0.853      0.713      0.909      0.798      0.839      0.575
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K      9/100      19.8G     0.7574      1.143     0.5048     0.8465          0       1785       1024: 0% ──────────── 0/359  0.4s
+
+                   all          4        382       0.92      0.709      0.805      0.669      0.918      0.708       0.78      0.539
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     10/100      19.8G     0.7109      1.085     0.4685     0.8368          0       1160       1024: 0% ──────────── 0/359  0.3s
+
+                   all          4        382      0.839      0.799      0.805      0.663      0.835      0.795      0.798      0.537
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     11/100      19.8G     0.6253     0.9551     0.4339     0.8205          0       1292       1024: 0% ──────────── 0/359  0.3s
+
+                   all          4        382      0.902      0.844      0.841      0.689      0.849       0.82      0.822      0.549
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     12/100      19.8G      0.549     0.7773     0.3805     0.8322          0        751       1024: 0% ──────────── 0/359  0.2s
+
+                   all          4        382      0.967      0.756      0.827      0.687      0.967      0.756      0.806      0.551
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     13/100      21.6G     0.5964     0.9645     0.4092     0.8329          0       1354       1024: 0% ──────────── 0/359  0.3s
+
+                   all          4        382      0.711      0.814      0.751      0.578      0.744      0.846      0.791      0.463
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     14/100      21.6G      0.548     0.8291     0.3837     0.8224          0        896       1024: 0% ──────────── 0/359  0.2s
+
+                   all          4        382      0.893      0.844      0.867      0.632      0.889      0.838      0.837      0.531
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     15/100      21.6G     0.5671     0.8909     0.3799     0.8208          0       1181       1024: 0% ──────────── 0/359  0.3s
+
+                   all          4        382       0.84      0.746      0.848      0.697      0.917      0.774       0.82      0.568
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     16/100      21.6G     0.6146      1.027     0.4141     0.8406          0       1063       1024: 0% ──────────── 0/359  0.3s
+
+                   all          4        382      0.842      0.855       0.87      0.683      0.825       0.85      0.855      0.574
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     17/100      21.6G     0.4917     0.7578      0.355     0.8162          0        837       1024: 0% ──────────── 0/359  0.2s
+
+                   all          4        382      0.963      0.798       0.86      0.685      0.959      0.795       0.83      0.563
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     18/100      21.6G     0.6454     0.9255     0.3747     0.8423          0        973       1024: 0% ──────────── 0/359  0.2s
+
+                   all          4        382      0.823      0.809      0.786      0.637      0.823      0.809      0.818      0.514
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     19/100      21.6G     0.6899      1.086     0.4453     0.8549          0       1012       1024: 0% ──────────── 0/359  0.3s
+
+                   all          4        382      0.794      0.769      0.751       0.63      0.839        0.8      0.804       0.52
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     20/100      21.6G     0.5642     0.8033     0.3798     0.8347          0        716       1024: 0% ──────────── 0/359  0.2s
+
+                   all          4        382       0.83      0.801      0.788      0.625      0.875      0.834      0.834      0.516
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     21/100      21.6G     0.5729       0.87     0.3564     0.8252          0       1353       1024: 0% ──────────── 0/359  0.3s
+
+                   all          4        382      0.809      0.847      0.831      0.689      0.803      0.838      0.825      0.556
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     22/100      21.6G     0.6761     0.9649     0.3935     0.8352          0        920       1024: 0% ──────────── 0/359  0.2s
+
+                   all          4        382      0.799      0.801      0.773      0.607      0.796      0.798      0.768      0.504
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     23/100      21.6G     0.4847     0.8203      0.343     0.8184          0        823       1024: 0% ──────────── 0/359  0.2s
+
+                   all          4        382      0.921      0.815      0.871       0.72      0.919      0.813      0.868      0.602
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     24/100      21.6G     0.6066     0.9405     0.3665     0.8365          0        802       1024: 0% ──────────── 0/359  0.2s
+
+                   all          4        382      0.927      0.842      0.882      0.734      0.924      0.836      0.868      0.598
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     25/100      21.6G     0.6643       0.96     0.3876     0.8483          0        905       1024: 0% ──────────── 0/359  0.2s
+
+                   all          4        382      0.877      0.841      0.856      0.702      0.858      0.821      0.819      0.554
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     26/100      21.6G     0.6471     0.9754     0.3823     0.8399          0       1267       1024: 0% ──────────── 0/359  0.3s
+
+                   all          4        382      0.873        0.8      0.824       0.64       0.87      0.797       0.82      0.522
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     27/100      21.6G     0.5577     0.7696     0.3519     0.8061          0       1568       1024: 0% ──────────── 0/359  0.3s
+
+                   all          4        382      0.956      0.799      0.887      0.746      0.955      0.796      0.882        0.6
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     28/100      21.6G      0.501     0.7926     0.3217     0.8201          0        995       1024: 0% ──────────── 0/359  0.3s
+
+                   all          4        382       0.97      0.864      0.904      0.753      0.967      0.861        0.9      0.629
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     29/100      21.6G      0.482     0.7489      0.311     0.8285          0        829       1024: 0% ──────────── 0/359  0.2s
+
+                   all          4        382      0.879        0.8      0.854      0.691      0.877      0.798       0.85      0.596
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     30/100      21.6G     0.5109     0.6931     0.3126     0.8107          0       1115       1024: 0% ──────────── 0/359  0.3s
+
+                   all          4        382      0.946      0.845      0.885      0.707      0.944      0.842      0.881      0.602
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     31/100      21.6G     0.6307     0.9277     0.3774     0.8187          0       1004       1024: 0% ──────────── 0/359  0.2s
+
+                   all          4        382      0.852      0.881      0.848      0.663      0.848      0.876      0.841      0.554
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     32/100      21.6G      0.598     0.9807     0.3813     0.8337          0       1002       1024: 0% ──────────── 0/359  0.3s
+
+                   all          4        382      0.805       0.85      0.821      0.647      0.802      0.846      0.826       0.54
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     33/100      21.6G     0.5378     0.8615     0.3595     0.8203          0       1048       1024: 0% ──────────── 0/359  0.2s
+
+                   all          4        382      0.958      0.837       0.84      0.686      0.954      0.833      0.833      0.584
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     34/100      21.6G     0.5517     0.8807     0.3463     0.8119          0        923       1024: 0% ──────────── 0/359  0.2s
+
+                   all          4        382       0.85      0.749      0.813      0.677      0.848      0.746      0.809      0.564
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     35/100      21.6G     0.5736     0.8555     0.3484     0.8138          0       1460       1024: 0% ──────────── 0/359  0.3s
+
+                   all          4        382      0.871       0.83       0.86      0.688      0.951      0.775      0.854      0.571
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     36/100      21.6G     0.4586     0.6364     0.2979     0.8057          0       1182       1024: 0% ──────────── 0/359  0.3s
+
+                   all          4        382      0.814      0.849      0.784      0.644       0.81      0.844      0.807      0.544
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     37/100      21.6G     0.5255     0.8426     0.3354     0.8126          0        948       1024: 0% ──────────── 0/359  0.2s
+
+                   all          4        382      0.902      0.843      0.887      0.708      0.897      0.838      0.878      0.586
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     38/100      21.6G     0.6151     0.9448     0.3714      0.822          0       1505       1024: 0% ──────────── 0/359  0.3s
+
+                   all          4        382      0.866      0.916      0.891       0.73      0.901      0.835      0.876      0.592
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     39/100      21.6G     0.6009     0.9814     0.3708     0.8284          0       1492       1024: 0% ──────────── 0/359  0.3s
+
+                   all          4        382      0.756      0.885      0.804      0.659      0.885      0.797       0.83      0.538
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     40/100      21.6G     0.5178     0.7667     0.3138     0.8141          0       1005       1024: 0% ──────────── 0/359  0.2s
+
+                   all          4        382      0.863      0.849      0.877      0.721      0.859      0.846      0.874      0.594
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     41/100      21.6G     0.5223     0.7708       0.33     0.8141          0        838       1024: 0% ──────────── 0/359  0.2s
+
+                   all          4        382      0.888      0.807      0.869      0.698      0.885      0.803      0.865      0.584
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     42/100      21.6G     0.5787     0.8786     0.3541     0.8301          0        892       1024: 0% ──────────── 0/359  0.2s
+
+                   all          4        382      0.865       0.84      0.861      0.678      0.863      0.837      0.858      0.569
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     43/100      21.6G      0.488     0.7441     0.3088     0.8127          0        748       1024: 0% ──────────── 0/359  0.2s
+
+                   all          4        382      0.888      0.915       0.89      0.722      0.885      0.912      0.884      0.597
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     44/100      21.6G     0.6177     0.8982     0.3602     0.8373          0        846       1024: 0% ──────────── 0/359  0.2s
+
+                   all          4        382      0.909      0.836      0.861      0.676      0.907      0.834       0.86      0.577
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     45/100      21.6G     0.6142     0.9229     0.3648      0.827          0       1320       1024: 0% ──────────── 0/359  0.3s
+
+                   all          4        382      0.839      0.805      0.833      0.669      0.836      0.802      0.829      0.554
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     46/100      21.6G     0.5816      0.889     0.3389     0.8365          0       1087       1024: 0% ──────────── 0/359  0.3s
+
+                   all          4        382      0.969      0.793      0.848      0.691      0.967       0.79      0.844      0.569
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     47/100      21.6G     0.6234     0.9157     0.3671     0.8423          0        823       1024: 0% ──────────── 0/359  0.2s
+
+                   all          4        382       0.96      0.838      0.845      0.649      0.956      0.834       0.84       0.55
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     48/100      21.6G     0.5355      0.819     0.3245     0.8328          0        862       1024: 0% ──────────── 0/359  0.2s
+
+                   all          4        382      0.856      0.844      0.861       0.67      0.852       0.84      0.856      0.542
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     49/100      21.6G     0.5398     0.8143     0.3351     0.8148          0       1110       1024: 0% ──────────── 0/359  0.3s
+
+                   all          4        382      0.781      0.847      0.805      0.631      0.901      0.794      0.824      0.529
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     50/100      21.6G     0.4958     0.7477     0.3063       0.81          0        922       1024: 0% ──────────── 0/359  0.2s
+
+                   all          4        382      0.794      0.881      0.802      0.629      0.824      0.872      0.838      0.533
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     51/100      21.6G     0.5587     0.7815     0.3268     0.8217          0        995       1024: 0% ──────────── 0/359  0.2s
+
+                   all          4        382      0.936      0.784      0.843      0.669      0.931      0.782      0.836       0.55
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     52/100      21.6G     0.5147     0.7391      0.299     0.8195          0        980       1024: 0% ──────────── 0/359  0.2s
+
+                   all          4        382       0.81      0.838      0.808      0.643      0.806      0.834      0.801      0.518
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     53/100      21.6G     0.4818     0.6635     0.3166     0.8049          0       1134       1024: 0% ──────────── 0/359  0.3s
+
+                   all          4        382      0.907      0.784      0.827      0.667      0.905      0.782      0.823      0.555
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     54/100      21.6G     0.5594     0.8235     0.3474     0.8233          0       1175       1024: 0% ──────────── 0/359  0.3s
+
+                   all          4        382      0.896      0.799      0.828      0.651      0.892      0.795      0.823      0.548
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     55/100      21.6G     0.5972     0.9471     0.3653     0.8237          0        852       1024: 0% ──────────── 0/359  0.2s
+
+                   all          4        382      0.906      0.794      0.835      0.658      0.905      0.793      0.832      0.547
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     56/100      21.6G     0.4501     0.6743     0.2974     0.8069          0        963       1024: 0% ──────────── 0/359  0.2s
+
+                   all          4        382      0.902       0.84       0.86      0.651      0.899      0.837      0.856      0.546
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     57/100      21.6G     0.5765     0.8795     0.3303     0.8179          0       1217       1024: 0% ──────────── 0/359  0.3s
+
+                   all          4        382      0.828      0.855      0.848      0.662      0.826      0.848      0.844      0.557
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     58/100      21.6G     0.6267     0.9331       0.35     0.8313          0        727       1024: 0% ──────────── 0/359  0.2s
+
+                   all          4        382      0.826      0.863       0.85      0.648       0.82      0.857      0.842       0.54
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     59/100      21.6G     0.6091     0.8642     0.3527      0.816          0       1484       1024: 0% ──────────── 0/359  0.3s
+
+                   all          4        382      0.916      0.868      0.867      0.703      0.914      0.866      0.864      0.579
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     60/100      21.6G     0.4872     0.7373     0.2961      0.817          0        944       1024: 0% ──────────── 0/359  0.2s
+
+                   all          4        382      0.855      0.846      0.816      0.662      0.896      0.834       0.85      0.539
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     61/100      21.6G     0.5352     0.8353      0.326     0.8182          0        855       1024: 0% ──────────── 0/359  0.2s
+
+                   all          4        382      0.887      0.844      0.848      0.677      0.885      0.842      0.844      0.566
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     62/100      21.6G     0.4559     0.7187     0.3055     0.8176          0        873       1024: 0% ──────────── 0/359  0.2s
+
+                   all          4        382      0.848      0.847       0.85        0.7      0.902      0.837      0.862      0.566
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     63/100      21.6G      0.481     0.7205     0.2913     0.8055          0        737       1024: 0% ──────────── 0/359  0.2s
+
+                   all          4        382      0.945      0.767      0.851      0.664      0.942      0.764      0.847      0.552
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     64/100      10.2G     0.4764     0.6946     0.3074     0.8026          0       1145       1024: 0% ──────────── 0/359  0.3s
+
+                   all          4        382      0.854      0.831      0.837      0.705      0.894      0.841      0.849      0.576
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     65/100      17.8G     0.4433      0.709      0.292     0.8142          0       1030       1024: 0% ──────────── 0/359  0.2s
+
+                   all          4        382      0.834       0.84      0.785       0.64      0.831      0.837      0.795      0.532
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     66/100      20.6G     0.4519      0.687     0.2781     0.8043          0       1073       1024: 0% ──────────── 0/359  0.2s
+
+                   all          4        382      0.835      0.843      0.818       0.67      0.916       0.83      0.848      0.561
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     67/100      20.6G     0.4274     0.6672     0.2711      0.804          0       1022       1024: 0% ──────────── 0/359  0.2s
+
+                   all          4        382      0.813      0.841      0.822      0.688      0.908      0.828      0.849      0.561
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     68/100      20.6G     0.5124     0.7666     0.3174     0.8218          0        863       1024: 0% ──────────── 0/359  0.2s
+
+                   all          4        382      0.864      0.791       0.81      0.687       0.91      0.824      0.823      0.556
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     69/100      20.6G     0.5038     0.7469     0.3115     0.8149          0       1021       1024: 0% ──────────── 0/359  0.2s
+
+                   all          4        382      0.842      0.763       0.83      0.696      0.896      0.797      0.839       0.56
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     70/100      20.6G     0.5458     0.8349     0.3439     0.8196          0       1338       1024: 0% ──────────── 0/359  0.3s
+
+                   all          4        382      0.898      0.805      0.829      0.667      0.897      0.803      0.825      0.555
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     71/100      20.6G     0.5612     0.7832     0.3084     0.8137          0       1587       1024: 0% ──────────── 0/359  0.3s
+
+                   all          4        382      0.865       0.84      0.828      0.694      0.862      0.837      0.846      0.568
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     72/100      11.4G     0.5471     0.7898      0.333     0.8138          0       1284       1024: 0% ──────────── 0/359  0.3s
+
+                   all          4        382      0.897      0.839      0.855      0.701      0.894      0.836      0.849      0.562
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     73/100      18.6G     0.4659     0.6969     0.2739     0.7946          0       1367       1024: 0% ──────────── 0/359  0.3s
+
+                   all          4        382      0.905      0.841      0.849      0.701      0.903      0.839      0.845      0.574
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     74/100      20.9G     0.4726     0.7492     0.2881     0.8022          0       1156       1024: 0% ──────────── 0/359  0.3s
+
+                   all          4        382      0.878       0.84      0.827      0.682      0.876      0.838      0.826      0.553
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     75/100      20.9G     0.4859     0.8154     0.2805     0.8196          0        769       1024: 0% ──────────── 0/359  0.2s
+
+                   all          4        382       0.83      0.838      0.803      0.665      0.871      0.799      0.818      0.546
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     76/100      20.9G     0.3518     0.5168     0.2412      0.811          0        594       1024: 0% ──────────── 0/359  0.2s
+
+                   all          4        382      0.848      0.805      0.809      0.675      0.894      0.838      0.837      0.569
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     77/100      20.9G     0.3664     0.5808     0.2379     0.8004          0        928       1024: 0% ──────────── 0/359  0.2s
+
+                   all          4        382      0.848        0.8      0.805      0.676      0.895      0.834      0.836      0.558
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     78/100      20.9G     0.4437     0.6582     0.2819     0.7931          0       1413       1024: 0% ──────────── 0/359  0.3s
+
+                   all          4        382      0.841      0.807      0.796      0.674      0.891      0.841      0.819      0.547
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     79/100      20.9G     0.5027     0.7841     0.3028     0.8196          0       1064       1024: 0% ──────────── 0/359  0.2s
+
+                   all          4        382      0.863      0.801        0.8      0.664      0.907      0.835      0.843      0.554
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     80/100      20.9G     0.4637      0.661     0.2871     0.8113          0       1320       1024: 0% ──────────── 0/359  0.3s
+
+                   all          4        382      0.832      0.804      0.773      0.647       0.87      0.838      0.832      0.549
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     81/100      10.3G     0.5512     0.8091     0.3145     0.8172          0       1055       1024: 0% ──────────── 0/359  0.2s
+
+                   all          4        382      0.844      0.801       0.79      0.669      0.884      0.833      0.843      0.556
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     82/100      9.89G     0.3687     0.6174     0.2416     0.7962          0        884       1024: 0% ──────────── 0/359  0.2s
+
+                   all          4        382      0.858      0.804       0.81      0.692      0.903      0.837      0.854      0.573
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     83/100      8.97G     0.5477     0.8425     0.3017     0.8314          0        707       1024: 0% ──────────── 0/359  0.2s
+
+                   all          4        382      0.858      0.803       0.81      0.694      0.902      0.835      0.851      0.572
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     84/100      19.4G     0.4235     0.7118     0.2698     0.8105          0        808       1024: 0% ──────────── 0/359  0.2s
+
+                   all          4        382      0.846      0.807      0.785      0.657       0.89      0.839      0.826      0.543
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     85/100      19.4G     0.5304     0.8137     0.3133     0.8198          0       1122       1024: 0% ──────────── 0/359  0.3s
+
+                   all          4        382      0.856        0.8      0.809      0.679        0.9      0.831      0.851      0.559
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     86/100      19.4G     0.5086      0.778     0.2961     0.8083          0       1105       1024: 0% ──────────── 0/359  0.2s
+
+                   all          4        382      0.849      0.806      0.828       0.69      0.894      0.838      0.857      0.551
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     87/100      19.4G      0.446     0.6717      0.288     0.8217          0        687       1024: 0% ──────────── 0/359  0.2s
+
+                   all          4        382      0.818      0.807      0.823      0.689      0.857       0.84      0.848      0.565
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     88/100      19.4G     0.6256     0.9531     0.3447     0.8301          0       1117       1024: 0% ──────────── 0/359  0.3s
+
+                   all          4        382      0.813      0.809      0.829      0.702      0.851       0.84      0.844      0.571
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     89/100      19.4G     0.3952     0.5927     0.2546     0.8049          0        773       1024: 0% ──────────── 0/359  0.2s
+
+                   all          4        382      0.817      0.809      0.855      0.719      0.875      0.842      0.857      0.575
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     90/100      19.4G     0.3791     0.5625     0.2539     0.7977          0        870       1024: 0% ──────────── 0/359  0.2s
+
+                   all          4        382      0.837      0.803      0.843      0.702      0.882      0.836      0.844      0.567
+Closing dataloader mosaic
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     91/100      19.4G      0.396     0.6162     0.2428     0.7979          0        595       1024: 0% ──────────── 0/359  1.3s
+
+                   all          4        382      0.822      0.823      0.822      0.679      0.877      0.801      0.826      0.552
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     92/100      19.4G     0.4857     0.7258     0.2702     0.7991          0       1042       1024: 0% ──────────── 0/359  0.2s
+
+                   all          4        382      0.769      0.818      0.803      0.665      0.887      0.801      0.828      0.556
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     93/100      19.4G     0.4693     0.7631     0.2896     0.8152          0        582       1024: 0% ──────────── 0/359  0.2s
+
+                   all          4        382      0.783      0.856      0.817      0.677      0.803      0.842      0.827      0.563
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     94/100      19.4G     0.4697     0.7303     0.3006     0.8174          0        710       1024: 0% ──────────── 0/359  0.2s
+
+                   all          4        382      0.814      0.807        0.8      0.665      0.852      0.836      0.827      0.561
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     95/100      19.4G       0.34     0.5969     0.2182     0.7999          0        474       1024: 0% ──────────── 0/359  0.2s
+
+                   all          4        382      0.762      0.826      0.793      0.651      0.898      0.766      0.815      0.549
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     96/100      19.4G     0.6167      0.951     0.3472     0.8218          0        705       1024: 0% ──────────── 0/359  0.2s
+
+                   all          4        382      0.856      0.769        0.8      0.675      0.911      0.802      0.833      0.555
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     97/100      19.4G     0.3971      0.685     0.2424     0.7852          0        578       1024: 0% ──────────── 0/359  0.2s
+
+                   all          4        382      0.818      0.808      0.818      0.696      0.912      0.799      0.841      0.563
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     98/100      19.4G     0.3457     0.5353     0.1981     0.7896          0        637       1024: 0% ──────────── 0/359  0.2s
+
+                   all          4        382      0.859      0.803       0.84      0.715      0.904      0.836      0.857       0.58
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K     99/100      19.4G     0.3746     0.5512     0.2296     0.7784          0        625       1024: 0% ──────────── 0/359  0.2s
+
+                   all          4        382      0.862      0.803      0.818      0.696      0.907      0.836      0.849      0.567
+
+      Epoch    GPU_mem   box_loss   seg_loss   cls_loss   dfl_loss   sem_loss  Instances       Size
+
+[K    100/100      19.4G     0.3675     0.5503     0.2299     0.7827          0        712       1024: 0% ──────────── 0/359  0.2s
+
+                   all          4        382       0.86      0.803      0.789      0.677      0.905      0.836      0.851      0.565
+
+100 epochs completed in 2.706 hours.
+Optimizer stripped from /net/scratch/p04283mb/hold_054a/runs/bv/weights/last.pt, 6.8MB
+Optimizer stripped from /net/scratch/p04283mb/hold_054a/runs/bv/weights/best.pt, 6.8MB
+
+Validating /net/scratch/p04283mb/hold_054a/runs/bv/weights/best.pt...
+Ultralytics 8.4.108 🚀 Python-3.14.7 torch-2.11.0+cu130 CUDA:0 (NVIDIA L40S, 45460MiB)
+YOLOv8n-seg summary (fused): 86 layers, 3,258,649 parameters, 0 gradients, 11.3 GFLOPs
+
+                   all          4        382       0.97      0.864      0.907      0.746      0.967      0.862        0.9      0.647
+                  hold          4        349      0.923       0.94      0.971      0.831      0.915      0.931      0.952       0.68
+          descent_hold          4         24      0.985      0.917      0.915      0.721      0.985      0.917      0.915      0.688
+                volume          1          9          1      0.737      0.834      0.685          1      0.737      0.834      0.574
+Speed: 0.2ms preprocess, 1.1ms inference, 0.0ms loss, 5.0ms postprocess per image
+Results saved to [1m/net/scratch/p04283mb/hold_054a/runs/bv[0m
+Finished; best checkpoint at /net/scratch/p04283mb/hold_054a/runs/bv/weights/best.pt (not copied).

@@ -963,6 +963,7 @@ The smoke run only checks that the code runs. No number from it is a result, and
 **Limits:** 7 test volumes and 9 validation volumes (all in one photo, IMG_2561, whose label line 9 may be a pink hold on a volume, D-034 evidence 2), so volume scores are counts of a few objects; the validation photos' `volume` labels take part in ultralytics' fitness for choosing `best.pt` (the author asked for them to be used for scoring), so own volume labels influence the checkpoint choice but not the weights; the painted patches are a distribution shift in 9 of 12 own train photos (holds mounted on volumes lose their volume surface); the 4 of 30 external `volume` instances judged incorrect (D-034 evidence 1) stay; external volume shapes come from other gyms; GPU runs are not bit-for-bit reproducible; one run, one seed.
 **Source(s):** no literature source, engineering decision, validate empirically. Dataset: D-031.
 **Status:** proposed.
+**Addendum (2026-12-22):** the run was made once (job 26739220, exit 0) and tested once on the own test photos (`evaluation/0.5.4a_bv/test_BV.csv`). Holds and descent holds: within a few thousandths to a few hundredths of arm B's committed scores; volume (7 objects): lower than arm B (mask mAP50-95 0.4443 against 0.5515; 4 of 7 found against 6 of 7). No arm chosen, status unchanged, nothing copied into `hold_detection_weights/`. Notes item 34.
 
 ## D-041: Faster working rules: decide small things, log, flag; ask in four cases; pre-registration only for headline results; hooks and commands
 **Date:** 2026-12-21
