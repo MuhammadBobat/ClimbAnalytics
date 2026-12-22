@@ -998,3 +998,24 @@ The smoke run only checks that the code runs. No number from it is a result, and
 **Decision (author's request; details are the assistant's choices):** scoring only, no retraining. Arms are named own-volumes (B), external-volumes (BV) and own-volumes repeat (B2, added when finished). Set 1 = the 22 volume calibration photos plus the 5 own test photos; Set 2 = external valid and test photos that have a `volume` label, no source-name match and no perceptual-hash near-duplicate (Hamming <= 10 of 64) of any external train image or own train/validation photo. Per class box and mask mAP50-95, recall and precision, bootstrap 95% intervals resampled by photo or source cluster, and a same-object comparison between arms. Full rules: `evaluation/0.5.4e_scoring/PROTOCOL.md`, committed before scoring. The final-test photos are not used. Facts: B trained on external data (so did BV and B2).
 **Source(s):** no literature source, engineering decision (near-duplicate cut-off from D-031's audit, 1,000 resamples, sign test for discordant objects); metrics as in ultralytics.
 **Status:** proposed (exploratory; not the pre-registered final detector test).
+
+## D-044: Stage 4 (absolute route-colour classes, D-017c) closed as exploratory and partial
+**Date:** 2026-12-22
+**Decision (author's, 2026-12-22):** stop stage 4 here. The rule-setting fit of D-017c (hue with a low-saturation gate, no-gate variant, pink/red merged) was run once and frozen (`evaluation/0.5.5/match_rule_setting.md`, `match_frozen_rule.json`); it is **not tuned further**. The rule-checking set and the 22 volume photos are **left unused**: no rule_checking mask review, no grey sheet, no grey-rejection run, no rule-checking run. The frozen rule is **not wired into runtime**. The absolute colour classes become a **fallback only** (D-045). The circular-hue fix in `hold_detection.py` (`circular_mean_hue`, used by `match_colour`) **stays**. This closes the work as partial: the reported weakness of the gated rule for purple and for some pink/red groups is a result, not a defect that was repaired, and grey rejection was never tested.
+**Source(s):** no literature source, working decision.
+**Status:** proposed (exploratory; not pre-registered). D-017a and D-017c stay proposed.
+
+## D-045: Route identification by start-hold anchoring and relative colour matching (extends D-019)
+**Date:** 2026-12-22
+**Decision (author's direction, 2026-12-22; details are the assistant's draft; proposed, not pre-registered, nothing built):** the route is identified from the **start holds**, the first holds touched by the hands (D-019 addendum rule), not from an absolute colour-to-grade class. Other holds are assigned to the route by **relative colour matching in the same frame**: a hold joins the route if its colour is close to the start holds' colour in that frame (measure and cut-off to be set on labelled data, not now). **Position clustering** (D-019) separates routes of the same colour. Grade from colour is not needed. The absolute classes of D-017c are a fallback only, for when no usable start hold exists. D-019's other parts (finish, progress, volume and descent-hold exclusion, stale keypoints unknown) are unchanged. `ARCHITECTURE.md` §8.3 and §8.7 are not edited here.
+**Caveats (every one):**
+- Two routes of the same colour: colour cannot separate them; only position clustering can, and it fails if they overlap.
+- A misread start: a wrong first hand contact (a hand on the wrong hold, a stale or noisy keypoint, a pre-climb touch) anchors the wrong colour and the whole route.
+- Uneven lighting across the wall: "same colour in the same frame" is relative, but shadow and glare across a wall can still push one route's holds apart.
+- Pink and red look alike (stage 4: not separable by hue), so a pink start can pull in red holds and the reverse.
+- A climber-free opening frame is needed for the hold layout (D-033). **Count on the author's clips (counts only, `evaluation/0.5.9/opening_frame_counts.csv`): 0 of 5 open with a person-free frame**, with a YOLOv8n person detector at confidence 0.25 (a missed detection would count as free, so this can only overcount). So D-033's reference frame does not exist for these clips, and the layout would come from the §8.1 sampled-frame merge or new footage.
+- Start holds need the contact timeline (0.5.7), whose margin and accuracy are unmeasured (D-018), and ViTPose-L gives wrist and ankle only (D-012, D-016).
+- The relative-colour measure and cut-off are open; stage 4's finding that colour overlaps in S and V and that hue is unstable at low saturation applies.
+**Rationale:** removes the need for a gym-wide colour-to-grade calibration, which stage 4 did not deliver, and uses what the climber actually does.
+**Source(s):** no literature source — engineering heuristic, validate empirically. Extends D-019.
+**Status:** proposed.
