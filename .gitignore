@@ -295,3 +295,6 @@ training/combined_bv_delta/
 # Ego-Exo4D data (D-037): licensed, never in the repo
 lab22-data/
 .lab22/
+
+# D-050 frozen-pipeline re-run of the five own clips (keypoint CSVs, overlay videos)
+validation/output_full_frozen_d050/
