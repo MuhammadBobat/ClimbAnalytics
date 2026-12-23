@@ -149,5 +149,50 @@ class ProcessVideoTests(unittest.TestCase):
             self.assertEqual(leg[t], gat[t])
 
 
+class PresetTests(unittest.TestCase):
+    """D-050 (proposed): the default preset and the old setting, which stays selectable."""
+
+    def test_default_preset_is_the_yolov8l_pose_setting_and_the_old_one_is_selectable(self):
+        p = vv.build_parser()
+        self.assertEqual(p.parse_args([]).preset, "yolov8l-pose-gate0.5")
+        self.assertIsNone(p.parse_args([]).bbox_conf)            # taken from the preset in main()
+        self.assertEqual(p.parse_args(["--preset", "yolov8n-d027"]).preset, "yolov8n-d027")
+        with self.assertRaises(SystemExit):
+            p.parse_args(["--preset", "other"])
+
+    def test_preset_values(self):
+        new, old = vv.PRESETS["yolov8l-pose-gate0.5"], vv.PRESETS["yolov8n-d027"]
+        self.assertEqual((new["weights"], new["bbox_conf"]), ("yolov8l-pose.pt", 0.25))
+        self.assertEqual(new["lock"], dict(vv.GATED_LOCK_PARAMS, gate_g0=0.5))
+        self.assertEqual((old["weights"], old["bbox_conf"]), ("yolov8n.pt", 0.5))
+        self.assertEqual(old["lock"], vv.GATED_LOCK_PARAMS)      # the D-027 set, unchanged (0.25)
+        for pr in vv.PRESETS.values():
+            LockParams(conf_main=pr["bbox_conf"], **pr["lock"])  # both valid
+
+    def test_process_video_uses_the_preset_gate(self):
+        # a box 0.4 box-heights from the last centre: inside gate 0.5, outside gate 0.25
+        near = vv.PersonBox(60 + 40, 20, 30, 100, 0.9)
+        script = [[CLIMBER], [near]]
+        got = {}
+        for name, gate in (("old", 0.25), ("new", 0.5)):
+            d = Path(tempfile.mkdtemp())
+            make_video(d / "clip.mp4", 2)
+            out = d / "out"
+            out.mkdir()
+            saved = vv.detect_person_boxes, vv.run_pose
+            it = iter(script)
+            vv.detect_person_boxes = lambda detector, frame, conf, device: [b for b in next(it) if b.conf >= conf]
+            vv.run_pose = fake_run_pose
+            try:
+                vv.process_video(d / "clip.mp4", out, None, None, None, "cpu",
+                                 Namespace(max_frames=None, bbox_conf=0.25, lock_rule="gated",
+                                           lock_params=dict(vv.GATED_LOCK_PARAMS, gate_g0=gate)))
+            finally:
+                vv.detect_person_boxes, vv.run_pose = saved
+            got[name] = sorted({int(r["frame_idx"]) for r in read(out / "clip_keypoints.csv")})
+        self.assertEqual(got["old"], [0])        # gate 0.25 rejects the second box
+        self.assertEqual(got["new"], [0, 1])     # gate 0.5 accepts it
+
+
 if __name__ == "__main__":
     unittest.main()

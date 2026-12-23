@@ -33,14 +33,21 @@ keypoints and flags CSVs.
 --lock-rule gated|legacy (default gated, adopted by the author on 2026-11-03, DECISIONS.md
 D-027: implemented, not validated). gated is the single-climber lock of D-024 / D-027
 (person_lock.py: distance gate, size check, low-confidence rescue tier with the values in
-GATED_LOCK_PARAMS). legacy is the earlier select_person_box, unchanged, and writes exactly
-the files described above (it is how validation/output/ and validation/output_full/ were
+GATED_LOCK_PARAMS; the preset may change the gate, see --preset). legacy is the earlier select_person_box, unchanged, and
+writes exactly the files described above (plus run_info.txt since D-050; it is how validation/output/ and validation/output_full/ were
 made). The gated rule's keypoints and flags CSVs keep the same columns (n_person_boxes
 still counts boxes at or above --bbox-conf) and it additionally writes, per clip,
 <clip>_lock.csv (every frame where the gate or size check rejected the box the legacy
 rule would have chosen from the same state: the rejected box, why, and what the rule did
 instead, for review on new footage), <clip>_lock_frames.csv (the tier each frame was
 accepted through: first / main / rescue / release / none) and run_info.txt.
+
+--preset yolov8l-pose-gate0.5|yolov8n-d027 (default yolov8l-pose-gate0.5, DECISIONS.md D-050, proposed: exploratory,
+post hoc, not pre-registered). yolov8l-pose-gate0.5 = YOLOv8l-pose weights as a person-BOX detector at 640 (box only; its
+keypoints are ignored), --bbox-conf 0.25, the D-027 gated lock with the gate raised from 0.25 to 0.5 box heights, ViTPose-L
+keypoints unchanged. yolov8n-d027 = the earlier setting (YOLOv8n, --bbox-conf 0.5, gate 0.25); with it (and --lock-rule
+legacy where that was used) earlier results such as validation/output_full_lock1/ can be reproduced. An explicit --bbox-conf
+overrides the preset's value. run_info.txt records the preset, the detector weights and their SHA-256.
 
 Requirements: see validation/requirements.txt
 """
@@ -49,6 +56,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import sys
 import time
 from dataclasses import dataclass
@@ -96,6 +104,15 @@ VIDEO_EXTENSIONS = {".mp4", ".mov", ".avi", ".mkv", ".m4v"}
 # --lock-rule gated (the default). conf_main is --bbox-conf. Not a validated threshold set (five clips, one gym,
 # one real failure); to be checked on new footage through the <clip>_lock.csv rejection log.
 GATED_LOCK_PARAMS = dict(gate_g0=0.25, gate_v=0.0, size_s=1.75, size_k=10, conf_rescue=0.1, release_n=None)
+
+# Presets (DECISIONS.md D-050 for the first, D-011 + D-027 for the second). The default is the first. The second reproduces
+# the settings behind validation/output_full_lock1/. GATED_LOCK_PARAMS above stays the D-027 set (pinned by the tests).
+PRESETS = {
+    "yolov8l-pose-gate0.5": dict(weights="yolov8l-pose.pt", bbox_conf=0.25,
+                                 lock=dict(GATED_LOCK_PARAMS, gate_g0=0.5)),
+    "yolov8n-d027": dict(weights="yolov8n.pt", bbox_conf=DEFAULT_BBOX_DETECTOR_CONF, lock=dict(GATED_LOCK_PARAMS)),
+}
+DEFAULT_PRESET = "yolov8l-pose-gate0.5"
 LOCK_COLUMNS = [
     "video", "frame_idx", "timestamp_s", "rejected_x", "rejected_y", "rejected_w", "rejected_h", "rejected_conf",
     "dist_over_h_ref", "allowance_over_h_ref", "h_ratio_to_ref", "check_failed", "gap_before",
@@ -165,15 +182,23 @@ def select_person_box(
     return min(boxes, key=lambda b: (b.center[0] - px) ** 2 + (b.center[1] - py) ** 2)
 
 
-def load_models(device: str):
+def sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def load_models(device: str, detector_weights: str = "yolov8n.pt"):
     from transformers import AutoProcessor, VitPoseForPoseEstimation
     from ultralytics import YOLO
 
     weights_dir = Path(__file__).parent / "weights"
     weights_dir.mkdir(exist_ok=True)
 
-    print("Loading YOLOv8n (person-box detector)...")
-    detector = YOLO(str(weights_dir / "yolov8n.pt"))
+    print(f"Loading {detector_weights} (person-box detector; boxes only)...")
+    detector = YOLO(str(weights_dir / detector_weights))
 
     print("Loading ViTPose-L (usyd-community/vitpose-plus-large)...")
     pose_processor = AutoProcessor.from_pretrained("usyd-community/vitpose-plus-large")
@@ -291,7 +316,7 @@ def process_video(
     gated = args.lock_rule == "gated"
     lock_params = lock_state = lock_file = lock_frames_file = lock_writer = lock_frames_writer = None
     if gated:
-        lock_params = LockParams(conf_main=args.bbox_conf, **GATED_LOCK_PARAMS)
+        lock_params = LockParams(conf_main=args.bbox_conf, **getattr(args, "lock_params", GATED_LOCK_PARAMS))
         lock_state = LockState()
         lock_file = open(output_dir / f"{stem}_lock.csv", "w", newline="")
         lock_writer = csv.writer(lock_file)
@@ -419,8 +444,11 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--input-dir", type=Path, default=Path("footage/test"))
     parser.add_argument("--output-dir", type=Path, default=Path("validation/output"))
-    parser.add_argument("--bbox-conf", type=float, default=DEFAULT_BBOX_DETECTOR_CONF,
-                         help="YOLOv8n person-detection confidence threshold")
+    parser.add_argument("--preset", choices=sorted(PRESETS), default=DEFAULT_PRESET,
+                         help="detector + lock setting: yolov8l-pose-gate0.5 (default, D-050) or yolov8n-d027 (the "
+                              "earlier setting, to reproduce earlier results)")
+    parser.add_argument("--bbox-conf", type=float, default=None,
+                         help="person-detection confidence threshold (default: the preset's value)")
     parser.add_argument("--device", type=str, default=None,
                          help="cpu / mps / cuda — auto-detected if not set")
     parser.add_argument("--lock-rule", choices=("gated", "legacy"), default="gated",
@@ -469,18 +497,34 @@ def main():
         )
         sys.exit(1)
 
-    if args.lock_rule == "gated" and args.bbox_conf <= GATED_LOCK_PARAMS["conf_rescue"]:
-        print(f"--bbox-conf must be above the rescue floor {GATED_LOCK_PARAMS['conf_rescue']}.", file=sys.stderr)
+    preset = PRESETS[args.preset]
+    if args.bbox_conf is None:
+        args.bbox_conf = preset["bbox_conf"]
+    args.lock_params = preset["lock"]
+    weights_path = Path(__file__).parent / "weights" / preset["weights"]
+    if not weights_path.exists():
+        print(f"Detector weights not found: {weights_path} (gitignored; see DECISIONS.md D-050 for the source and SHA-256).",
+              file=sys.stderr)
+        sys.exit(1)
+    if args.lock_rule == "gated" and args.bbox_conf <= args.lock_params["conf_rescue"]:
+        print(f"--bbox-conf must be above the rescue floor {args.lock_params['conf_rescue']}.", file=sys.stderr)
         sys.exit(1)
     args.output_dir.mkdir(parents=True, exist_ok=True)
     if args.lock_rule == "gated":
         (args.output_dir / "run_info.txt").write_text(
-            "lock rule: gated (DECISIONS.md D-027, implemented 2026-11-03, not validated)\n"
-            f"parameters: conf_main={args.bbox_conf} {GATED_LOCK_PARAMS}\n"
+            "lock rule: gated (DECISIONS.md D-027, implemented 2026-11-03, not validated; D-050 proposed for the default preset)\n"
+            f"preset: {args.preset}\n"
+            f"detector weights: {preset['weights']} sha256 {sha256_file(weights_path)}\n"
+            f"parameters: conf_main={args.bbox_conf} {args.lock_params}\n"
             f"max frames: {args.max_frames if args.max_frames is not None else 'all'}\n")
+    else:
+        (args.output_dir / "run_info.txt").write_text(
+            f"lock rule: legacy\npreset: {args.preset}\n"
+            f"detector weights: {preset['weights']} sha256 {sha256_file(weights_path)}\n"
+            f"conf: {args.bbox_conf}\n")
 
     try:
-        detector, pose_processor, pose_model = load_models(device)
+        detector, pose_processor, pose_model = load_models(device, preset["weights"])
     except Exception as exc:
         print(
             "\nViTPose-L / detector setup failed to load. This is exactly the "

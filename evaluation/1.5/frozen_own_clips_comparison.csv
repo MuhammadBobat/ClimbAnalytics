@@ -1,0 +1,6 @@
+clip,frames,missing_old,missing_new,flagged_old,flagged_new,mean_conf_old,mean_conf_new,pose_only_in_old,pose_only_in_new,frames_in_both,hip_dist_median_box_heights,hip_dist_p95_box_heights,box_centres_over_0p25h,seconds_old,seconds_new
+IMG_2412,718,0,0,0,0,0.8562,0.8567,0,0,718,0.0029,0.0092,0,157,164
+IMG_2416,917,0,0,0,0,0.8779,0.8797,0,0,917,0.0030,0.0094,0,199,207
+IMG_2417,980,0,0,1,1,0.8634,0.8662,0,0,980,0.0022,0.0064,0,226,241
+IMG_2419,850,2,0,0,0,0.8674,0.8655,0,2,848,0.0028,0.0074,0,173,230
+IMG_2420,2421,0,0,0,0,0.8906,0.8895,0,0,2421,0.0027,0.0090,0,1367,1121
