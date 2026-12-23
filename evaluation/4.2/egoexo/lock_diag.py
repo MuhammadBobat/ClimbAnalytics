@@ -132,8 +132,8 @@ S("uniandes", "gated_frames_where_any_box_passes_size_check", sum(1 for t in gat
 S("uniandes", "gated_frames_where_any_box_passes_gate", sum(1 for t in gated if any(math.hypot(b.center[0] - rp[t][2].center[0], b.center[1] - rp[t][2].center[1]) / rp[t][3] <= P.gate_g0 for b in boxes[t] if b.conf >= 0.1)))
 last = max(t for t in range(n) if rp[t][0] is not None)
 S("uniandes", "last_accepted_frame", last)
-S("uniandes", "h_ref_px_frozen_at_last_accepted", round(rp[gated[0]][3], 1) if gated else "")
-S("uniandes", "last_accepted_centre_x_y_px", f"{rp[gated[0]][2].center[0]:.0f}, {rp[gated[0]][2].center[1]:.0f}" if gated else "")
+S("uniandes", "h_ref_px_at_frame_after_last_accepted (state frozen from there on)", round(rp[last + 1][3], 1) if last + 1 < n else "")
+S("uniandes", "last_accepted_centre_x_y_px", f"{rp[last + 1][2].center[0]:.0f}, {rp[last + 1][2].center[1]:.0f}" if last + 1 < n else "")
 hg = [J[t][0].h for t in gated]; ha = [rp[t][0].h for t in range(n) if rp[t][0] is not None]
 S("uniandes", "gated_candidate_height_px_median", med(hg)); S("uniandes", "gated_candidate_height_px_range", rng(hg)); S("uniandes", "gated_candidate_height_px_n", len(hg))
 S("uniandes", "accepted_box_height_px_median", med(ha)); S("uniandes", "accepted_box_height_px_range", rng(ha)); S("uniandes", "accepted_box_height_px_n", len(ha))

@@ -39,8 +39,8 @@ uniandes,gated_frames_both_candidate_any_tier,585
 uniandes,gated_frames_where_any_box_passes_size_check,1268
 uniandes,gated_frames_where_any_box_passes_gate,0
 uniandes,last_accepted_frame,263
-uniandes,h_ref_px_frozen_at_last_accepted,80.9
-uniandes,last_accepted_centre_x_y_px,"189, 409"
+uniandes,h_ref_px_at_frame_after_last_accepted (state frozen from there on),89.1
+uniandes,last_accepted_centre_x_y_px,"262, 403"
 uniandes,gated_candidate_height_px_median,109.82
 uniandes,gated_candidate_height_px_range,93.32 to 371.42
 uniandes,gated_candidate_height_px_n,1273

@@ -1,0 +1,10 @@
+# script: evaluation/4.2/egoexo/border_diag.py (EXPLORATORY, D-037; counts only; Uniandes cam03; border tolerance 2 px)
+group,boxes,touching_any_border,touching_bottom_edge
+accepted_boxes,245,239,239
+gated_candidates,1273,596,460
+
+frame,h_ref_px,last_accepted_frame,last_accepted_centre_x,last_accepted_centre_y,last_accepted_height_px
+150,116.9,150,190.8,387.6,117.4
+200,118.6,200,192.7,388.1,118.4
+250,117.3,250,213.7,387.3,117.2
+263,89.1,263,262.2,402.8,89.2

@@ -8,6 +8,7 @@ Writes two videos OUTSIDE the repo (~/lab22-data/smoke/, files mode 600), no pos
   a white circle the gate radius (0.25 x h_ref).
 - overlay_boxes_minnesota_440_720.mp4: frames 440 to 720; every cached box at confidence >= 0.05, colour by band:
   0.05-0.1 blue, 0.1-0.5 orange, >= 0.5 green.
+Frame number and time in seconds are drawn top-left; a box touching the frame border (tolerance 2 px) is DASHED, others solid.
 Boxes are the 0.05-floor cache of evaluation/lock_rule/cache_boxes.py. Prints counts only.
 """
 import csv, os, sys
@@ -21,6 +22,21 @@ SMOKE = Path.home() / "lab22-data" / "smoke"
 assert not str(SMOKE.resolve()).startswith(str(REPO.resolve()))
 P = LockParams(conf_main=0.5, gate_g0=0.25, gate_v=0.0, size_s=1.75, size_k=10, conf_rescue=0.1, release_n=None)
 GREEN, RED, BLUE, ORANGE, WHITE = (0, 200, 0), (0, 0, 255), (255, 120, 0), (0, 165, 255), (255, 255, 255)
+
+TOL = 2   # px; a box touching the frame border within this tolerance is drawn dashed
+
+
+def touches(b, W, H):
+    return b.x <= TOL or b.y <= TOL or b.x + b.w >= W - TOL or b.y + b.h >= H - TOL
+
+
+def dashed_rect(fr, x0, y0, x1, y1, col, th=2, dash=8):
+    for (a, b, c, d) in ((x0, y0, x1, y0), (x1, y0, x1, y1), (x1, y1, x0, y1), (x0, y1, x0, y0)):
+        L = max(abs(c - a), abs(d - b)); n = max(L // dash, 1)
+        for i in range(0, n, 2):
+            p, q = i / n, min((i + 1) / n, 1)
+            cv2.line(fr, (int(a + (c - a) * p), int(b + (d - b) * p)), (int(a + (c - a) * q), int(b + (d - b) * q)), col, th)
+
 
 def load(uni):
     b = defaultdict(list)
@@ -48,9 +64,14 @@ def render(uni, first, last, name, mode):
                 col = GREEN if (chosen is not None and b is chosen) else RED
             else:
                 col = BLUE if b.conf < 0.1 else (ORANGE if b.conf < 0.5 else GREEN)
-            cv2.rectangle(fr, (int(b.x), int(b.y)), (int(b.x + b.w), int(b.y + b.h)), col, 2)
+            if touches(b, W, H):
+                dashed_rect(fr, int(b.x), int(b.y), int(b.x + b.w), int(b.y + b.h), col)
+            else:
+                cv2.rectangle(fr, (int(b.x), int(b.y)), (int(b.x + b.w), int(b.y + b.h)), col, 2)
             cv2.putText(fr, f"{b.conf:.2f}", (int(b.x) + 2, int(b.y) + 12), cv2.FONT_HERSHEY_SIMPLEX, 0.4, col, 1, cv2.LINE_AA)
             nb += 1
+        cv2.putText(fr, f"frame {t}  {t / fps:.2f} s", (6, 16), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (0, 0, 0), 3, cv2.LINE_AA)
+        cv2.putText(fr, f"frame {t}  {t / fps:.2f} s", (6, 16), cv2.FONT_HERSHEY_SIMPLEX, 0.55, WHITE, 1, cv2.LINE_AA)
         txt = f"frame {t}"
         if mode == "lock" and before.center is not None:
             cx, cy = int(before.center[0]), int(before.center[1]); hr = _reference_height(before, P.size_k)
