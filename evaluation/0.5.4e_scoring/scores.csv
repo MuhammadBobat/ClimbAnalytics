@@ -53,6 +53,24 @@ Set 1 own gym (calibration + own test),own-volumes repeat,B2,volume,box,precisio
 Set 1 own gym (calibration + own test),own-volumes repeat,B2,volume,mask,mAP50-95,0.415,0.3086,0.5832,24,24,27
 Set 1 own gym (calibration + own test),own-volumes repeat,B2,volume,mask,recall,0.6982,0.5781,1.0,24,24,27
 Set 1 own gym (calibration + own test),own-volumes repeat,B2,volume,mask,precision,0.5258,0.3838,0.7576,24,24,27
+Set 1 own gym (calibration + own test),own-volumes seed 1,B3,hold,box,mAP50-95,0.6361,0.5006,0.7235,24,24,475
+Set 1 own gym (calibration + own test),own-volumes seed 1,B3,hold,box,recall,0.7937,0.7495,0.8644,24,24,475
+Set 1 own gym (calibration + own test),own-volumes seed 1,B3,hold,box,precision,0.7518,0.5246,0.856,24,24,475
+Set 1 own gym (calibration + own test),own-volumes seed 1,B3,hold,mask,mAP50-95,0.4526,0.3745,0.5145,24,24,475
+Set 1 own gym (calibration + own test),own-volumes seed 1,B3,hold,mask,recall,0.7826,0.7316,0.8576,24,24,475
+Set 1 own gym (calibration + own test),own-volumes seed 1,B3,hold,mask,precision,0.7424,0.517,0.8518,24,24,475
+Set 1 own gym (calibration + own test),own-volumes seed 1,B3,descent_hold,box,mAP50-95,0.87,0.8445,0.9037,24,24,19
+Set 1 own gym (calibration + own test),own-volumes seed 1,B3,descent_hold,box,recall,0.9732,0.9059,1.0,24,24,19
+Set 1 own gym (calibration + own test),own-volumes seed 1,B3,descent_hold,box,precision,1.0,0.9852,1.0,24,24,19
+Set 1 own gym (calibration + own test),own-volumes seed 1,B3,descent_hold,mask,mAP50-95,0.6976,0.6409,0.7867,24,24,19
+Set 1 own gym (calibration + own test),own-volumes seed 1,B3,descent_hold,mask,recall,0.9726,0.903,1.0,24,24,19
+Set 1 own gym (calibration + own test),own-volumes seed 1,B3,descent_hold,mask,precision,1.0,0.9873,1.0,24,24,19
+Set 1 own gym (calibration + own test),own-volumes seed 1,B3,volume,box,mAP50-95,0.4735,0.3626,0.6102,24,24,27
+Set 1 own gym (calibration + own test),own-volumes seed 1,B3,volume,box,recall,0.7037,0.5561,0.9286,24,24,27
+Set 1 own gym (calibration + own test),own-volumes seed 1,B3,volume,box,precision,0.5593,0.4197,0.7331,24,24,27
+Set 1 own gym (calibration + own test),own-volumes seed 1,B3,volume,mask,mAP50-95,0.4212,0.3189,0.5438,24,24,27
+Set 1 own gym (calibration + own test),own-volumes seed 1,B3,volume,mask,recall,0.7037,0.5487,0.9231,24,24,27
+Set 1 own gym (calibration + own test),own-volumes seed 1,B3,volume,mask,precision,0.5612,0.4221,0.7386,24,24,27
 Set 1 part: 22 calibration photos,own-volumes,B,hold,box,mAP50-95,0.3953,,,19,,68
 Set 1 part: 22 calibration photos,own-volumes,B,hold,mask,mAP50-95,0.3571,,,19,,68
 Set 1 part: 22 calibration photos,own-volumes,B,volume,box,mAP50-95,0.4976,,,19,,20
@@ -65,6 +83,10 @@ Set 1 part: 22 calibration photos,own-volumes repeat,B2,hold,box,mAP50-95,0.3953
 Set 1 part: 22 calibration photos,own-volumes repeat,B2,hold,mask,mAP50-95,0.3571,,,19,,68
 Set 1 part: 22 calibration photos,own-volumes repeat,B2,volume,box,mAP50-95,0.4976,,,19,,20
 Set 1 part: 22 calibration photos,own-volumes repeat,B2,volume,mask,mAP50-95,0.4245,,,19,,20
+Set 1 part: 22 calibration photos,own-volumes seed 1,B3,hold,box,mAP50-95,0.3935,,,19,,68
+Set 1 part: 22 calibration photos,own-volumes seed 1,B3,hold,mask,mAP50-95,0.3513,,,19,,68
+Set 1 part: 22 calibration photos,own-volumes seed 1,B3,volume,box,mAP50-95,0.4688,,,19,,20
+Set 1 part: 22 calibration photos,own-volumes seed 1,B3,volume,mask,mAP50-95,0.4,,,19,,20
 Set 1 part: 5 own test photos,own-volumes,B,hold,box,mAP50-95,0.7896,,,5,,407
 Set 1 part: 5 own test photos,own-volumes,B,hold,mask,mAP50-95,0.5493,,,5,,407
 Set 1 part: 5 own test photos,own-volumes,B,descent_hold,box,mAP50-95,0.852,,,5,,19
@@ -83,6 +105,12 @@ Set 1 part: 5 own test photos,own-volumes repeat,B2,descent_hold,box,mAP50-95,0.
 Set 1 part: 5 own test photos,own-volumes repeat,B2,descent_hold,mask,mAP50-95,0.6399,,,5,,19
 Set 1 part: 5 own test photos,own-volumes repeat,B2,volume,box,mAP50-95,0.622,,,5,,7
 Set 1 part: 5 own test photos,own-volumes repeat,B2,volume,mask,mAP50-95,0.5459,,,5,,7
+Set 1 part: 5 own test photos,own-volumes seed 1,B3,hold,box,mAP50-95,0.7958,,,5,,407
+Set 1 part: 5 own test photos,own-volumes seed 1,B3,hold,mask,mAP50-95,0.5577,,,5,,407
+Set 1 part: 5 own test photos,own-volumes seed 1,B3,descent_hold,box,mAP50-95,0.87,,,5,,19
+Set 1 part: 5 own test photos,own-volumes seed 1,B3,descent_hold,mask,mAP50-95,0.6976,,,5,,19
+Set 1 part: 5 own test photos,own-volumes seed 1,B3,volume,box,mAP50-95,0.6871,,,5,,7
+Set 1 part: 5 own test photos,own-volumes seed 1,B3,volume,mask,mAP50-95,0.6392,,,5,,7
 Set 2 external held out,own-volumes,B,hold,box,mAP50-95,0.703,0.6759,0.7308,145,144,6111
 Set 2 external held out,own-volumes,B,hold,box,recall,0.8822,0.8531,0.9009,145,144,6111
 Set 2 external held out,own-volumes,B,hold,box,precision,0.9289,0.9152,0.9539,145,144,6111
@@ -119,3 +147,15 @@ Set 2 external held out,own-volumes repeat,B2,volume,box,precision,0.8709,0.8214
 Set 2 external held out,own-volumes repeat,B2,volume,mask,mAP50-95,0.6429,0.592,0.6962,145,144,627
 Set 2 external held out,own-volumes repeat,B2,volume,mask,recall,0.7927,0.7305,0.8414,145,144,627
 Set 2 external held out,own-volumes repeat,B2,volume,mask,precision,0.8661,0.8169,0.9259,145,144,627
+Set 2 external held out,own-volumes seed 1,B3,hold,box,mAP50-95,0.7021,0.6753,0.7307,145,144,6111
+Set 2 external held out,own-volumes seed 1,B3,hold,box,recall,0.8636,0.841,0.8895,145,144,6111
+Set 2 external held out,own-volumes seed 1,B3,hold,box,precision,0.9471,0.9289,0.9595,145,144,6111
+Set 2 external held out,own-volumes seed 1,B3,hold,mask,mAP50-95,0.5187,0.4835,0.5529,145,144,6111
+Set 2 external held out,own-volumes seed 1,B3,hold,mask,recall,0.8144,0.7878,0.8427,145,144,6111
+Set 2 external held out,own-volumes seed 1,B3,hold,mask,precision,0.9031,0.8818,0.9213,145,144,6111
+Set 2 external held out,own-volumes seed 1,B3,volume,box,mAP50-95,0.7657,0.714,0.8131,145,144,627
+Set 2 external held out,own-volumes seed 1,B3,volume,box,recall,0.7991,0.745,0.8589,145,144,627
+Set 2 external held out,own-volumes seed 1,B3,volume,box,precision,0.8899,0.8412,0.9244,145,144,627
+Set 2 external held out,own-volumes seed 1,B3,volume,mask,mAP50-95,0.6619,0.6121,0.7081,145,144,627
+Set 2 external held out,own-volumes seed 1,B3,volume,mask,recall,0.7879,0.737,0.8459,145,144,627
+Set 2 external held out,own-volumes seed 1,B3,volume,mask,precision,0.8918,0.8447,0.9289,145,144,627

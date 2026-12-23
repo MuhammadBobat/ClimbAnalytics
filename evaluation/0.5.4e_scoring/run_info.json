@@ -2,7 +2,8 @@
  "arms": [
   "B",
   "BV",
-  "B2"
+  "B2",
+  "B3"
  ],
  "skipped_missing_checkpoint": [],
  "n_boot": 1000,
@@ -10,6 +11,7 @@
  "checkpoints": {
   "B": "training/checkpoints/b/weights/best.pt",
   "BV": "training/checkpoints/bv/weights/best.pt",
-  "B2": "training/checkpoints/b2/weights/best.pt"
+  "B2": "training/checkpoints/b2/weights/best.pt",
+  "B3": "training/checkpoints/b3/weights/best.pt"
  }
 }

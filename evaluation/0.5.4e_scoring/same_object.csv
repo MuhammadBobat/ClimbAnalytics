@@ -2,15 +2,25 @@ set,cls,first,second,objects,both_found,only_first,only_second,neither,sign_test
 s1,hold,external-volumes,own-volumes,475,388,16,22,49,0.4177
 s1,hold,own-volumes repeat,own-volumes,475,410,0,0,65,1.0
 s1,hold,external-volumes,own-volumes repeat,475,388,16,22,49,0.4177
+s1,hold,own-volumes seed 1,own-volumes,475,399,9,11,56,0.8238
+s1,hold,external-volumes,own-volumes seed 1,475,387,17,21,50,0.6271
 s1,descent_hold,external-volumes,own-volumes,19,17,0,2,0,0.5
 s1,descent_hold,own-volumes repeat,own-volumes,19,19,0,0,0,1.0
 s1,descent_hold,external-volumes,own-volumes repeat,19,17,0,2,0,0.5
+s1,descent_hold,own-volumes seed 1,own-volumes,19,19,0,0,0,1.0
+s1,descent_hold,external-volumes,own-volumes seed 1,19,17,0,2,0,0.5
 s1,volume,external-volumes,own-volumes,27,19,0,5,3,0.0625
 s1,volume,own-volumes repeat,own-volumes,27,24,0,0,3,1.0
 s1,volume,external-volumes,own-volumes repeat,27,19,0,5,3,0.0625
+s1,volume,own-volumes seed 1,own-volumes,27,23,2,1,1,1.0
+s1,volume,external-volumes,own-volumes seed 1,27,18,1,7,1,0.0703
 s2,hold,external-volumes,own-volumes,6112,5071,135,192,714,0.0019
 s2,hold,own-volumes repeat,own-volumes,6112,5263,0,0,849,1.0
 s2,hold,external-volumes,own-volumes repeat,6112,5071,135,192,714,0.0019
+s2,hold,own-volumes seed 1,own-volumes,6112,5143,148,120,701,0.0989
+s2,hold,external-volumes,own-volumes seed 1,6112,5080,126,211,695,0.0
 s2,volume,external-volumes,own-volumes,628,422,15,62,129,0.0
 s2,volume,own-volumes repeat,own-volumes,628,484,0,0,144,1.0
 s2,volume,external-volumes,own-volumes repeat,628,422,15,62,129,0.0
+s2,volume,own-volumes seed 1,own-volumes,628,461,30,23,114,0.4101
+s2,volume,external-volumes,own-volumes seed 1,628,417,20,74,117,0.0
