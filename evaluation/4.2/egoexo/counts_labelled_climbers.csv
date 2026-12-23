@@ -1,0 +1,17 @@
+# script: evaluation/4.2/egoexo/counts_step2.py
+# git commit: 6cb6af8 (this script not yet committed)
+# release: v2
+# date: 2026-12-23
+# sha256 takes.json: 08a57d4d191ff3e22eadab369d95fd9c371b3b7737076ba87cfd379b421edf2a
+# sha256 participants.json: 0e6d39f4d886867335ee802363dcdc8ac76780a7fe1ae6705b8bb119971116c4
+# sha256 annotations/splits.json: d5ab2aed05cf142206ae2472c64d8f7a09ac6f77059bab1dda1af906df858661
+# sha256 annotations/proficiency_demonstrator_train.json: 471b26248cb43ea30d355933f9466ad80c55ccd61f962a3d38bfe9bfd167f564
+# sha256 annotations/proficiency_demonstrator_val.json: ce849af42b47ad263b7171f1966807690b2f395d5f099fb9b732a2d69fc7a248
+# assumption: all Rock Climbing treated as bouldering (author, from the paper's sections 8.8 and 8.9; not verified here)
+label,climbers_train_file,climbers_val_file,sum_of_files,climbers_combined,climbers_in_both_files,takes,takes_per_climber_min,takes_per_climber_median,takes_per_climber_max
+Novice,6,0,6,6,0,188,20,25.5,60
+Early Expert,5,3,8,8,0,201,9,24.0,42
+Intermediate Expert,8,3,11,11,0,243,1,23,37
+Late Expert,4,2,6,6,0,89,5,15.0,25
+<all labels>,23,8,31,31,0,721,,,
+<climbers with more than one label>,,,,0,,,,,

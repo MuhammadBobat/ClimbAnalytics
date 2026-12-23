@@ -291,3 +291,7 @@ evaluation/0.5.4/external_volume/external_volume_sheet.png
 training/calibration_photos/
 evaluation/0.5.5/sheets/
 training/combined_bv_delta/
+
+# Ego-Exo4D data (D-037): licensed, never in the repo
+lab22-data/
+.lab22/

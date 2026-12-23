@@ -1,0 +1,32 @@
+# script: evaluation/4.2/egoexo/counts_step2.py
+# git commit: 6cb6af8 (this script not yet committed)
+# release: v2
+# date: 2026-12-23
+# sha256 takes.json: 08a57d4d191ff3e22eadab369d95fd9c371b3b7737076ba87cfd379b421edf2a
+# sha256 participants.json: 0e6d39f4d886867335ee802363dcdc8ac76780a7fe1ae6705b8bb119971116c4
+# sha256 annotations/splits.json: d5ab2aed05cf142206ae2472c64d8f7a09ac6f77059bab1dda1af906df858661
+# sha256 annotations/proficiency_demonstrator_train.json: 471b26248cb43ea30d355933f9466ad80c55ccd61f962a3d38bfe9bfd167f564
+# sha256 annotations/proficiency_demonstrator_val.json: ce849af42b47ad263b7171f1966807690b2f395d5f099fb9b732a2d69fc7a248
+# assumption: all Rock Climbing treated as bouldering (author, from the paper's sections 8.8 and 8.9; not verified here)
+check,count
+"labelled Rock Climbing records, train+val",782
+  of which the take is a Rock Climbing take in takes.json (matched),721
+"  unmatched, in train file",58
+"  unmatched, in val file",3
+"  unmatched, take absent from takes.json",60
+"  unmatched, take in takes.json under another scenario",1
+"  unmatched, take absent from splits.json",60
+"  unmatched, distinct climbers",19
+  unmatched climbers who also have matched records,14
+matched records whose splits.json split differs from their file,1
+takes with more than one label record,0
+climber id: proficiency origin_participant_id agrees with participants.json via takes.json,721
+climber id: disagrees,0
+climber id: take has no participant_uid,0
+"Rock Climbing takes in release v2, uniandes",1215
+"Rock Climbing takes in release v2, minnesota",186
+"Rock Climbing takes in the paper (author's figure, UNVERIFIED: not checked against the paper), uniandes",1251
+"Rock Climbing takes in the paper (author's figure, UNVERIFIED: not checked against the paper), minnesota",210
+"takes: minnesota, exo cameras by frame_aligned_videos=5, non-ego cameras listed in capture=5",186
+"takes: uniandes, exo cameras by frame_aligned_videos=4, non-ego cameras listed in capture=4",1025
+"takes: uniandes, exo cameras by frame_aligned_videos=4, non-ego cameras listed in capture=5",190

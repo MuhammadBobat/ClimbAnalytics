@@ -1,0 +1,82 @@
+# script: evaluation/4.2/egoexo/counts_step2.py
+# git commit: 6cb6af8 (this script not yet committed)
+# release: v2
+# date: 2026-12-23
+# sha256 takes.json: 08a57d4d191ff3e22eadab369d95fd9c371b3b7737076ba87cfd379b421edf2a
+# sha256 participants.json: 0e6d39f4d886867335ee802363dcdc8ac76780a7fe1ae6705b8bb119971116c4
+# sha256 annotations/splits.json: d5ab2aed05cf142206ae2472c64d8f7a09ac6f77059bab1dda1af906df858661
+# sha256 annotations/proficiency_demonstrator_train.json: 471b26248cb43ea30d355933f9466ad80c55ccd61f962a3d38bfe9bfd167f564
+# sha256 annotations/proficiency_demonstrator_val.json: ce849af42b47ad263b7171f1966807690b2f395d5f099fb9b732a2d69fc7a248
+# assumption: all Rock Climbing treated as bouldering (author, from the paper's sections 8.8 and 8.9; not verified here)
+family,university,field,value,takes
+LosAndes_V#_R#,uniandes,is_dropped,False,1013
+LosAndes_V#_R#,uniandes,validated,True,1013
+LosAndes_V#_R#,uniandes,is_narrated,False,1013
+LosAndes_V#_R#,uniandes,best_exo,None,34
+LosAndes_V#_R#,uniandes,best_exo,cam01,87
+LosAndes_V#_R#,uniandes,best_exo,cam02,433
+LosAndes_V#_R#,uniandes,best_exo,cam03,440
+LosAndes_V#_R#,uniandes,best_exo,cam04,19
+LosAndes_V#_R#,uniandes,has_trimmed_vrs,True,1013
+LosAndes_V#_R#,uniandes,has_trimmed_trajectory,True,1013
+LosAndes_V#_R#,uniandes,has_trimmed_eye_gaze,True,1013
+Los_Andes_FPC#_men,uniandes,is_dropped,False,63
+Los_Andes_FPC#_men,uniandes,validated,True,63
+Los_Andes_FPC#_men,uniandes,is_narrated,False,63
+Los_Andes_FPC#_men,uniandes,best_exo,cam01,15
+Los_Andes_FPC#_men,uniandes,best_exo,cam02,10
+Los_Andes_FPC#_men,uniandes,best_exo,cam03,36
+Los_Andes_FPC#_men,uniandes,best_exo,cam04,2
+Los_Andes_FPC#_men,uniandes,has_trimmed_vrs,True,63
+Los_Andes_FPC#_men,uniandes,has_trimmed_trajectory,True,63
+Los_Andes_FPC#_men,uniandes,has_trimmed_eye_gaze,True,63
+Los_Andes_FPC#_women,uniandes,is_dropped,False,110
+Los_Andes_FPC#_women,uniandes,validated,True,110
+Los_Andes_FPC#_women,uniandes,is_narrated,False,110
+Los_Andes_FPC#_women,uniandes,best_exo,cam01,33
+Los_Andes_FPC#_women,uniandes,best_exo,cam02,39
+Los_Andes_FPC#_women,uniandes,best_exo,cam03,36
+Los_Andes_FPC#_women,uniandes,best_exo,cam04,2
+Los_Andes_FPC#_women,uniandes,has_trimmed_vrs,True,110
+Los_Andes_FPC#_women,uniandes,has_trimmed_trajectory,True,110
+Los_Andes_FPC#_women,uniandes,has_trimmed_eye_gaze,True,110
+Los_Andes_Super_Final_men,uniandes,is_dropped,False,16
+Los_Andes_Super_Final_men,uniandes,validated,True,16
+Los_Andes_Super_Final_men,uniandes,is_narrated,False,16
+Los_Andes_Super_Final_men,uniandes,best_exo,None,1
+Los_Andes_Super_Final_men,uniandes,best_exo,cam01,3
+Los_Andes_Super_Final_men,uniandes,best_exo,cam02,9
+Los_Andes_Super_Final_men,uniandes,best_exo,cam03,3
+Los_Andes_Super_Final_men,uniandes,has_trimmed_vrs,True,16
+Los_Andes_Super_Final_men,uniandes,has_trimmed_trajectory,True,16
+Los_Andes_Super_Final_men,uniandes,has_trimmed_eye_gaze,True,16
+Minnesota_VE_Casual,minnesota,is_dropped,False,183
+Minnesota_VE_Casual,minnesota,validated,True,183
+Minnesota_VE_Casual,minnesota,is_narrated,False,171
+Minnesota_VE_Casual,minnesota,is_narrated,True,12
+Minnesota_VE_Casual,minnesota,best_exo,None,35
+Minnesota_VE_Casual,minnesota,best_exo,cam01,28
+Minnesota_VE_Casual,minnesota,best_exo,cam02,36
+Minnesota_VE_Casual,minnesota,best_exo,cam03,78
+Minnesota_VE_Casual,minnesota,best_exo,cam04,5
+Minnesota_VE_Casual,minnesota,best_exo,cam05,1
+Minnesota_VE_Casual,minnesota,has_trimmed_vrs,True,183
+Minnesota_VE_Casual,minnesota,has_trimmed_trajectory,True,183
+Minnesota_VE_Casual,minnesota,has_trimmed_eye_gaze,True,183
+Rock Climbing,minnesota,is_dropped,False,3
+Rock Climbing,minnesota,validated,True,3
+Rock Climbing,minnesota,is_narrated,False,3
+Rock Climbing,minnesota,best_exo,None,3
+Rock Climbing,minnesota,has_trimmed_vrs,True,3
+Rock Climbing,minnesota,has_trimmed_trajectory,True,3
+Rock Climbing,minnesota,has_trimmed_eye_gaze,True,3
+Rock Climbing,uniandes,is_dropped,False,13
+Rock Climbing,uniandes,validated,True,13
+Rock Climbing,uniandes,is_narrated,False,13
+Rock Climbing,uniandes,best_exo,cam01,3
+Rock Climbing,uniandes,best_exo,cam02,7
+Rock Climbing,uniandes,best_exo,cam03,2
+Rock Climbing,uniandes,best_exo,cam04,1
+Rock Climbing,uniandes,has_trimmed_vrs,True,13
+Rock Climbing,uniandes,has_trimmed_trajectory,True,13
+Rock Climbing,uniandes,has_trimmed_eye_gaze,True,13

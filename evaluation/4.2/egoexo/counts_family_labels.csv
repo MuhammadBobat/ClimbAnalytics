@@ -1,0 +1,19 @@
+# script: evaluation/4.2/egoexo/counts_step2.py
+# git commit: 6cb6af8 (this script not yet committed)
+# release: v2
+# date: 2026-12-23
+# sha256 takes.json: 08a57d4d191ff3e22eadab369d95fd9c371b3b7737076ba87cfd379b421edf2a
+# sha256 participants.json: 0e6d39f4d886867335ee802363dcdc8ac76780a7fe1ae6705b8bb119971116c4
+# sha256 annotations/splits.json: d5ab2aed05cf142206ae2472c64d8f7a09ac6f77059bab1dda1af906df858661
+# sha256 annotations/proficiency_demonstrator_train.json: 471b26248cb43ea30d355933f9466ad80c55ccd61f962a3d38bfe9bfd167f564
+# sha256 annotations/proficiency_demonstrator_val.json: ce849af42b47ad263b7171f1966807690b2f395d5f099fb9b732a2d69fc7a248
+# assumption: all Rock Climbing treated as bouldering (author, from the paper's sections 8.8 and 8.9; not verified here)
+family,university,split_file,label,records,distinct_takes,distinct_climbers
+LosAndes_V#_R#,uniandes,train,Early Expert,131,131,5
+LosAndes_V#_R#,uniandes,train,Intermediate Expert,178,178,8
+LosAndes_V#_R#,uniandes,train,Late Expert,65,65,4
+LosAndes_V#_R#,uniandes,train,Novice,188,188,6
+LosAndes_V#_R#,uniandes,val,Early Expert,70,70,3
+LosAndes_V#_R#,uniandes,val,Intermediate Expert,65,65,3
+LosAndes_V#_R#,uniandes,val,Late Expert,24,24,2
+LosAndes_V#_R#,uniandes,val,Novice,0,0,0

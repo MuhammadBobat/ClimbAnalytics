@@ -1,0 +1,47 @@
+# script: evaluation/4.2/egoexo/counts_step2.py
+# git commit: 6cb6af8 (this script not yet committed)
+# release: v2
+# date: 2026-12-23
+# sha256 takes.json: 08a57d4d191ff3e22eadab369d95fd9c371b3b7737076ba87cfd379b421edf2a
+# sha256 participants.json: 0e6d39f4d886867335ee802363dcdc8ac76780a7fe1ae6705b8bb119971116c4
+# sha256 annotations/splits.json: d5ab2aed05cf142206ae2472c64d8f7a09ac6f77059bab1dda1af906df858661
+# sha256 annotations/proficiency_demonstrator_train.json: 471b26248cb43ea30d355933f9466ad80c55ccd61f962a3d38bfe9bfd167f564
+# sha256 annotations/proficiency_demonstrator_val.json: ce849af42b47ad263b7171f1966807690b2f395d5f099fb9b732a2d69fc7a248
+# assumption: all Rock Climbing treated as bouldering (author, from the paper's sections 8.8 and 8.9; not verified here)
+family,university,task_name,takes
+LosAndes_V#_R#,uniandes,LosAndes_V1_R1,62
+LosAndes_V#_R#,uniandes,LosAndes_V1_R2,25
+LosAndes_V#_R#,uniandes,LosAndes_V2_R1,72
+LosAndes_V#_R#,uniandes,LosAndes_V2_R2,49
+LosAndes_V#_R#,uniandes,LosAndes_V2_R3,42
+LosAndes_V#_R#,uniandes,LosAndes_V3_R1,92
+LosAndes_V#_R#,uniandes,LosAndes_V3_R2,59
+LosAndes_V#_R#,uniandes,LosAndes_V3_R3,85
+LosAndes_V#_R#,uniandes,LosAndes_V3_R4,41
+LosAndes_V#_R#,uniandes,LosAndes_V4_R1,78
+LosAndes_V#_R#,uniandes,LosAndes_V4_R2,46
+LosAndes_V#_R#,uniandes,LosAndes_V4_R3,56
+LosAndes_V#_R#,uniandes,LosAndes_V4_R4,126
+LosAndes_V#_R#,uniandes,LosAndes_V5_R1,55
+LosAndes_V#_R#,uniandes,LosAndes_V5_R2,62
+LosAndes_V#_R#,uniandes,LosAndes_V6_R1,63
+Los_Andes_FPC#_men,uniandes,Los_Andes_FPC10_men,14
+Los_Andes_FPC#_men,uniandes,Los_Andes_FPC11_men,9
+Los_Andes_FPC#_men,uniandes,Los_Andes_FPC12_men,9
+Los_Andes_FPC#_men,uniandes,Los_Andes_FPC14_men,5
+Los_Andes_FPC#_men,uniandes,Los_Andes_FPC15_men,6
+Los_Andes_FPC#_men,uniandes,Los_Andes_FPC16_men,7
+Los_Andes_FPC#_men,uniandes,Los_Andes_FPC17_men,7
+Los_Andes_FPC#_men,uniandes,Los_Andes_FPC18_men,6
+Los_Andes_FPC#_women,uniandes,Los_Andes_FPC13_women,11
+Los_Andes_FPC#_women,uniandes,Los_Andes_FPC14_women,11
+Los_Andes_FPC#_women,uniandes,Los_Andes_FPC15_women,11
+Los_Andes_FPC#_women,uniandes,Los_Andes_FPC16_women,16
+Los_Andes_FPC#_women,uniandes,Los_Andes_FPC17_women,9
+Los_Andes_FPC#_women,uniandes,Los_Andes_FPC1_women,16
+Los_Andes_FPC#_women,uniandes,Los_Andes_FPC2_women,23
+Los_Andes_FPC#_women,uniandes,Los_Andes_FPC5_women,13
+Los_Andes_Super_Final_men,uniandes,Los_Andes_Super_Final_men,16
+Minnesota_VE_Casual,minnesota,Minnesota_VE_Casual,183
+Rock Climbing,minnesota,Rock Climbing,3
+Rock Climbing,uniandes,Rock Climbing,13
