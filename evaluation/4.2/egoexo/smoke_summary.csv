@@ -1,0 +1,118 @@
+# script: evaluation/4.2/egoexo/smoke_step.py (EXPLORATORY smoke test, not a headline result; D-037)
+# git commit: 34a55d9 (scripts not yet committed at run time)
+# date: 2026-12-23
+# release: v2; videos: cam03 of two takes, 448-px downscaled set
+# device for pose: mps (laptop)
+# versions: numpy 2.3.2, torch 2.11.0, transformers 5.14.1, ultralytics 8.4.108, opencv 5.0.0, scipy 1.17.1
+# pose run_info: lock rule: gated (DECISIONS.md D-027, implemented 2026-11-03, not validated)
+# pose run_info: parameters: conf_main=0.5 {'gate_g0': 0.25, 'gate_v': 0.0, 'size_s': 1.75, 'size_k': 10, 'conf_rescue': 0.1, 'release_n': None}
+# pose run_info: max frames: all
+# sha256 minnesota cam03 video: 014b5cda1f700fbd04ba499a9ac41a3e32175d183bc1d6956316f5b5ab237161
+# sha256 minnesota keypoints csv: 62ef0769adfbe2de1348512a1a3a1646c345de64c1ada4bb0513134fc66696f5
+# sha256 uniandes cam03 video: 968e4c8f76c940cccf1ec2e19597ef3a0d08686fb0134226cb68443bf8d59c33
+# sha256 uniandes keypoints csv: 224cbbc551805144b428f8ef5bd38e6c2f3f4be0e3dd790ed8e6e575d663594a
+# not run: four-state classifier (thresholds unset); no analysis window assumed (the climber starts on the floor; rule open)
+# CoM: male table (D-005 primary, sex of these climbers unknown) with female as sensitivity check
+video,university,family,measure,value
+minnesota,minnesota,Minnesota_VE_Casual,video_frames,970
+minnesota,minnesota,Minnesota_VE_Casual,fps,30.0
+minnesota,minnesota,Minnesota_VE_Casual,duration_s,32.33
+minnesota,minnesota,Minnesota_VE_Casual,resolution,796x448
+minnesota,minnesota,Minnesota_VE_Casual,frames_in_series_to_last_detection,970
+minnesota,minnesota,Minnesota_VE_Casual,frames_with_a_detection,683
+minnesota,minnesota,Minnesota_VE_Casual,frames_with_no_detection_before_last,287
+minnesota,minnesota,Minnesota_VE_Casual,frames_after_last_detection,0
+minnesota,minnesota,Minnesota_VE_Casual,frames_all_four_trunk_joints_observed,682
+minnesota,minnesota,Minnesota_VE_Casual,frames_both_hips_observed,682
+minnesota,minnesota,Minnesota_VE_Casual,body_joint_frames_observed,8010
+minnesota,minnesota,Minnesota_VE_Casual,body_joint_frames_observed_share,0.6881
+minnesota,minnesota,Minnesota_VE_Casual,body_joint_frames_tier1,0
+minnesota,minnesota,Minnesota_VE_Casual,body_joint_frames_tier1_share,0.0
+minnesota,minnesota,Minnesota_VE_Casual,body_joint_frames_tier2,1060
+minnesota,minnesota,Minnesota_VE_Casual,body_joint_frames_tier2_share,0.0911
+minnesota,minnesota,Minnesota_VE_Casual,body_joint_frames_tier3,1726
+minnesota,minnesota,Minnesota_VE_Casual,body_joint_frames_tier3_share,0.1483
+minnesota,minnesota,Minnesota_VE_Casual,body_joint_frames_unavailable,844
+minnesota,minnesota,Minnesota_VE_Casual,body_joint_frames_unavailable_share,0.0725
+minnesota,minnesota,Minnesota_VE_Casual,gap_events_tier2_filled,281
+minnesota,minnesota,Minnesota_VE_Casual,gap_events_tier2_not_filled,0
+minnesota,minnesota,Minnesota_VE_Casual,gap_events_tier3,37
+minnesota,minnesota,Minnesota_VE_Casual,frames_all_four_trunk_joints_with_position_after_filling,759
+minnesota,minnesota,Minnesota_VE_Casual,frames_com_defined_male,759
+minnesota,minnesota,Minnesota_VE_Casual,frames_com_defined_female,759
+minnesota,minnesota,Minnesota_VE_Casual,com_male_vs_female_mean_diff_px,0.39
+minnesota,minnesota,Minnesota_VE_Casual,com_male_vs_female_max_diff_px,0.85
+minnesota,minnesota,Minnesota_VE_Casual,com_male_vs_female_mean_diff_torso_lengths,0.01
+minnesota,minnesota,Minnesota_VE_Casual,median_torso_length_px_observed_frames,38.1
+minnesota,minnesota,Minnesota_VE_Casual,lock_frames_logged,970
+minnesota,minnesota,Minnesota_VE_Casual,lock_tier_first_frames,1
+minnesota,minnesota,Minnesota_VE_Casual,lock_tier_main_frames,447
+minnesota,minnesota,Minnesota_VE_Casual,lock_tier_none_frames,287
+minnesota,minnesota,Minnesota_VE_Casual,lock_tier_rescue_frames,235
+minnesota,minnesota,Minnesota_VE_Casual,lock_reason_accepted_frames,683
+minnesota,minnesota,Minnesota_VE_Casual,lock_reason_no_box_frames,287
+minnesota,minnesota,Minnesota_VE_Casual,lock_lost_events (runs of frames with no accepted box),22
+minnesota,minnesota,Minnesota_VE_Casual,lock_lost_frames_total,287
+minnesota,minnesota,Minnesota_VE_Casual,lock_lost_longest_run,102
+minnesota,minnesota,Minnesota_VE_Casual,lock_longest_lost_run_first_frame,605
+minnesota,minnesota,Minnesota_VE_Casual,lock_last_accepted_frame,969
+minnesota,minnesota,Minnesota_VE_Casual,lock_rejections_logged (gate or size check rejected the legacy choice),0
+minnesota,minnesota,Minnesota_VE_Casual,frames_with_more_than_one_person_box_at_or_above_conf_0.5,0
+minnesota,minnesota,Minnesota_VE_Casual,frames_with_at_least_one_rescue_box (conf 0.1 to 0.5),255
+minnesota,minnesota,Minnesota_VE_Casual,frames_where_the_chosen_box_is_a_rescue_box,235
+minnesota,minnesota,Minnesota_VE_Casual,overlay_frames_written,970
+uniandes,uniandes,LosAndes_V#_R#,video_frames,1521
+uniandes,uniandes,LosAndes_V#_R#,fps,30.0
+uniandes,uniandes,LosAndes_V#_R#,duration_s,50.7
+uniandes,uniandes,LosAndes_V#_R#,resolution,796x448
+uniandes,uniandes,LosAndes_V#_R#,frames_in_series_to_last_detection,264
+uniandes,uniandes,LosAndes_V#_R#,frames_with_a_detection,245
+uniandes,uniandes,LosAndes_V#_R#,frames_with_no_detection_before_last,19
+uniandes,uniandes,LosAndes_V#_R#,frames_after_last_detection,1257
+uniandes,uniandes,LosAndes_V#_R#,frames_all_four_trunk_joints_observed,245
+uniandes,uniandes,LosAndes_V#_R#,frames_both_hips_observed,245
+uniandes,uniandes,LosAndes_V#_R#,body_joint_frames_observed,1714
+uniandes,uniandes,LosAndes_V#_R#,body_joint_frames_observed_share,0.541
+uniandes,uniandes,LosAndes_V#_R#,body_joint_frames_tier1,0
+uniandes,uniandes,LosAndes_V#_R#,body_joint_frames_tier1_share,0.0
+uniandes,uniandes,LosAndes_V#_R#,body_joint_frames_tier2,126
+uniandes,uniandes,LosAndes_V#_R#,body_joint_frames_tier2_share,0.0398
+uniandes,uniandes,LosAndes_V#_R#,body_joint_frames_tier3,1298
+uniandes,uniandes,LosAndes_V#_R#,body_joint_frames_tier3_share,0.4097
+uniandes,uniandes,LosAndes_V#_R#,body_joint_frames_unavailable,30
+uniandes,uniandes,LosAndes_V#_R#,body_joint_frames_unavailable_share,0.0095
+uniandes,uniandes,LosAndes_V#_R#,gap_events_tier2_filled,16
+uniandes,uniandes,LosAndes_V#_R#,gap_events_tier2_not_filled,10
+uniandes,uniandes,LosAndes_V#_R#,gap_events_tier3,6
+uniandes,uniandes,LosAndes_V#_R#,frames_all_four_trunk_joints_with_position_after_filling,261
+uniandes,uniandes,LosAndes_V#_R#,frames_com_defined_male,261
+uniandes,uniandes,LosAndes_V#_R#,frames_com_defined_female,261
+uniandes,uniandes,LosAndes_V#_R#,com_male_vs_female_mean_diff_px,2.79
+uniandes,uniandes,LosAndes_V#_R#,com_male_vs_female_max_diff_px,2.93
+uniandes,uniandes,LosAndes_V#_R#,com_male_vs_female_mean_diff_torso_lengths,0.049
+uniandes,uniandes,LosAndes_V#_R#,median_torso_length_px_observed_frames,57.1
+uniandes,uniandes,LosAndes_V#_R#,lock_frames_logged,1521
+uniandes,uniandes,LosAndes_V#_R#,lock_tier_first_frames,1
+uniandes,uniandes,LosAndes_V#_R#,lock_tier_main_frames,125
+uniandes,uniandes,LosAndes_V#_R#,lock_tier_none_frames,1276
+uniandes,uniandes,LosAndes_V#_R#,lock_tier_rescue_frames,119
+uniandes,uniandes,LosAndes_V#_R#,lock_reason_accepted_frames,245
+uniandes,uniandes,LosAndes_V#_R#,lock_reason_gated_frames,1273
+uniandes,uniandes,LosAndes_V#_R#,lock_reason_no_box_frames,3
+uniandes,uniandes,LosAndes_V#_R#,lock_lost_events (runs of frames with no accepted box),4
+uniandes,uniandes,LosAndes_V#_R#,lock_lost_frames_total,1276
+uniandes,uniandes,LosAndes_V#_R#,lock_lost_longest_run,1257
+uniandes,uniandes,LosAndes_V#_R#,lock_longest_lost_run_first_frame,264
+uniandes,uniandes,LosAndes_V#_R#,lock_last_accepted_frame,263
+uniandes,uniandes,LosAndes_V#_R#,lock_rejected_box_distance_over_h_ref_min,0.26
+uniandes,uniandes,LosAndes_V#_R#,lock_rejected_box_distance_over_h_ref_median,2.42
+uniandes,uniandes,LosAndes_V#_R#,lock_gate_allowance_over_h_ref,['0.250']
+uniandes,uniandes,LosAndes_V#_R#,lock_rejections_logged (gate or size check rejected the legacy choice),851
+uniandes,uniandes,LosAndes_V#_R#,lock_rejection_check_gate,712
+uniandes,uniandes,LosAndes_V#_R#,lock_rejection_check_gate+size,139
+uniandes,uniandes,LosAndes_V#_R#,lock_rejection_outcome_none,798
+uniandes,uniandes,LosAndes_V#_R#,lock_rejection_outcome_rescue,53
+uniandes,uniandes,LosAndes_V#_R#,frames_with_more_than_one_person_box_at_or_above_conf_0.5,218
+uniandes,uniandes,LosAndes_V#_R#,frames_with_at_least_one_rescue_box (conf 0.1 to 0.5),1521
+uniandes,uniandes,LosAndes_V#_R#,frames_where_the_chosen_box_is_a_rescue_box,119
+uniandes,uniandes,LosAndes_V#_R#,overlay_frames_written,1521

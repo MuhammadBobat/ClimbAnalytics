@@ -1,0 +1,54 @@
+# script: evaluation/4.2/egoexo/lock_diag.py (EXPLORATORY diagnostics, D-037; no rule changed; counts only)
+# boxes: YOLOv8n person at conf >= 0.05 via evaluation/lock_rule/cache_boxes.py on cam03 of the two smoke takes; lock replayed unchanged (D-027) and checked to reproduce the smoke run on every frame
+video,measure,value
+minnesota,frames,970
+minnesota,replay_reproduces_smoke_run_all_frames,yes
+minnesota,frames_no_accepted_box,287
+minnesota,no_accepted_box_frames_with_any_box_conf_ge_0.05,41
+minnesota,no_accepted_box_frames_with_any_box_conf_ge_0.1,0
+minnesota,no_accepted_box_frames_with_any_box_conf_ge_0.5,0
+minnesota,no_accepted_box_frames_with_no_box_at_all_ge_0.05,246
+minnesota,no_accepted_best_box_height_px_median,122.59
+minnesota,no_accepted_best_box_height_px_range,87.53 to 152.95
+minnesota,no_accepted_best_box_height_px_n,41
+minnesota,no_accepted_best_box_conf_median,0.07
+minnesota,no_accepted_best_box_conf_range,0.05 to 0.1
+minnesota,accepted_box_height_px_median,127.97
+minnesota,accepted_box_height_px_range,79.92 to 207.94
+minnesota,accepted_box_height_px_n,683
+minnesota,accepted_box_conf_median,0.67
+minnesota,accepted_box_conf_range,0.1 to 0.9
+minnesota,accepted_frames_by_tier,first=1; main=447; rescue=235
+uniandes,frames,1521
+uniandes,replay_reproduces_smoke_run_all_frames,yes
+uniandes,frames_gated,1273
+uniandes,frames_no_box_reason,3
+uniandes,frames_accepted,245
+uniandes,gated_frames_with_any_box_conf_ge_0.5,798
+uniandes,gated_frames_with_boxes_only_in_conf_0.1_to_0.5,475
+uniandes,gated_frames_with_any_box_conf_ge_0.05_boxes_mean,6.09
+uniandes,gated_frames_gate_only_candidate_main_tier,659
+uniandes,gated_frames_size_only_candidate_main_tier,0
+uniandes,gated_frames_both_candidate_main_tier,139
+uniandes,gated_frames_gate_only_candidate_rescue_tier,29
+uniandes,gated_frames_size_only_candidate_rescue_tier,0
+uniandes,gated_frames_both_candidate_rescue_tier,446
+uniandes,gated_frames_gate_only_candidate_any_tier,688
+uniandes,gated_frames_size_only_candidate_any_tier,0
+uniandes,gated_frames_both_candidate_any_tier,585
+uniandes,gated_frames_where_any_box_passes_size_check,1268
+uniandes,gated_frames_where_any_box_passes_gate,0
+uniandes,last_accepted_frame,263
+uniandes,h_ref_px_frozen_at_last_accepted,80.9
+uniandes,last_accepted_centre_x_y_px,"189, 409"
+uniandes,gated_candidate_height_px_median,109.82
+uniandes,gated_candidate_height_px_range,93.32 to 371.42
+uniandes,gated_candidate_height_px_n,1273
+uniandes,accepted_box_height_px_median,107.3
+uniandes,accepted_box_height_px_range,74.43 to 121.99
+uniandes,accepted_box_height_px_n,245
+uniandes,gated_candidate_conf_median,0.52
+uniandes,accepted_box_conf_median,0.52
+uniandes,accepted_height_5th_to_95th_percentile_px,86.0 to 120.4
+uniandes,gated_frames_with_a_box_conf_ge_0.1_inside_that_height_range,1268
+uniandes,gated_frames_with_a_box_conf_ge_0.5_inside_that_height_range,659

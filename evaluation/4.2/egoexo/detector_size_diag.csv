@@ -1,0 +1,13 @@
+# script: evaluation/4.2/egoexo/detector_size_diag.py (EXPLORATORY diagnostic, D-037; counts only; not a decision)
+# Minnesota cam03 frames 440 to 720; person class; conf floor 0.05 (cut-offs 0.1 and 0.5 unchanged); ultralytics 8.4.108, torch 2.11.0, device mps, 2026-12-23
+# weights yolov8n: sha256 f59b3d833e2ff32e194b5bb8e08d211dc7c5bdf144b90d2c8412c47ccfc83b36
+# weights yolov8s: sha256 1f47a78bf100391c2a140b7ac73a1caae18c32779be7d310658112f7ac9aa78a
+# weights yolov8m: sha256 5d4a90cdc7a21786cc59cd19778e9eafff836df9e2da32524737c7ee6efe4fe5
+# weights yolov8l: sha256 64c9115303f6a25575f82200d1b22ec409fa6bd7d08d0313884fc20d919478cd
+# yolov8s/m/l: public Ultralytics release assets v8.4.0, auto-downloaded by the ultralytics package; yolov8n: repo validation/weights/yolov8n.pt
+model,imgsz,frames,frames_with_box_ge_0.05,frames_with_box_ge_0.1,frames_with_box_ge_0.5
+yolov8n,640,281,54,37,8
+yolov8s,640,281,231,227,152
+yolov8m,640,281,281,275,87
+yolov8l,640,281,281,281,53
+yolov8n,1280,281,271,263,155
