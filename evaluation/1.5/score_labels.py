@@ -22,6 +22,10 @@ RULE (fixed here, before any label file was read; no pass threshold is set, only
   the labeller saw no climber).
   The seated-person position is one clicked point per take; if none was marked, on_sitter and both are not computed
   for that take. A click inside the box is not proof that the box is the right person, only that the pelvis is in it.
+  Added after the first scoring run (post hoc, at the author's request): on skip frames that have a box, whether the box
+  contains the sitter point (counts only; Uniandes only, since no sitter was marked on Minnesota). By the author's account
+  the skip frames are the climber (Uniandes: on the floor, top half visible; Minnesota: walking up to the wall), not a wrong
+  person, so a box on them is not by itself an error.
   Nothing here is a test: no threshold, no pass/fail.
 
 Usage (after the author's label files exist; do not run before):
@@ -94,6 +98,7 @@ def score(clicks, skips, sitter, boxes) -> dict:
     n = len(clicks)
     dist.sort()
     return dict(n_click_frames=n, n_skip_frames=len(skips), skip_with_box=sum(1 for f in skips if f in boxes),
+                skip_box_on_sitter=sum(1 for f in skips if f in boxes and sitter is not None and inside(sitter, boxes[f])),
                 sitter_marked=int(sitter is not None), **cat,
                 share_missing=cat["missing"] / n if n else float("nan"),
                 share_on_climber=(cat["on_climber"] + cat["both"]) / n if n else float("nan"),
@@ -137,15 +142,18 @@ def main() -> None:
           "all by one labeller (the author). No threshold was set and none is applied: only shares and counts are reported. "
           "No frames or ids appear here. The rule is in the header of `score_labels.py`, written before the labels were read.", "",
           "A click inside a box means the pelvis is in the box, not that the box is on the right person in every case; the sitter point is one click per take.", "",
-          "| run | take | click frames | missing | on climber | on sitter only | neither | both (in on-climber) | skip frames with a box | click distance median / p90 (box heights) |",
-          "|---|---|---|---|---|---|---|---|---|---|"]
+          "| run | take | click frames | missing | on climber | on sitter only | neither | both (in on-climber) | skip frames with a box | of those, box contains the sitter mark | click distance median / p90 (box heights) |",
+          "|---|---|---|---|---|---|---|---|---|---|---|"]
     for r in rows:
         n = r["n_click_frames"]
         md.append(f"| {r['run']} | {r['take']} | {n} | {r['missing']} ({fm(r['share_missing'])}) | "
                   f"{r['on_climber'] + r['both']} ({fm(r['share_on_climber'])}) | {r['on_sitter']} ({fm(r['share_on_sitter_only'])}) | "
                   f"{r['neither']} ({fm(r['share_neither'])}) | {r['both']} | {r['skip_with_box']} of {r['n_skip_frames']} | "
+                  f"{r['skip_box_on_sitter'] if r['sitter_marked'] else 'n/a (no sitter marked)'} | "
                   f"{fm(r['dist_median'])} / {fm(r['dist_p90'])} |")
-    md += ["", "Runs: " + "; ".join(f"`{k}` = {v}" for k, v in DESC.items()) + ".", "",
+    md += ["", "Skip frames: by the author's account (added after the first run, post hoc) the 3 Uniandes skips are the climber on the floor "
+           "with only the top half visible and the 2 Minnesota skips are the climber walking up to the wall, so they are the climber, not a wrong person.", "",
+           "Runs: " + "; ".join(f"`{k}` = {v}" for k, v in DESC.items()) + ".", "",
            "Tracked box = the box the pose model was run on, kept only if at least 6 joints reached confidence 0.3. "
            "Source files: `labelled_scores.csv` (same numbers), pose runs in `~/lab22-data/exp/pose/` (outside the repo)."]
     md_path = HERE / "LABELLED.md" if a.out_prefix == str(HERE / "labelled") else Path(a.out_prefix + ".md")
