@@ -1,0 +1,11 @@
+run,outcome,note
+A_vit,ok,345s
+A_rtm,ok,465s
+A_yp,ok,585s
+B_vit,ok,390s
+C_vit,ok,375s
+BASE_vit,ok,165s
+B_rtm,ok,450s
+C_rtm,ok,420s
+A_vit_sk,ok,405s
+A_rtm_sk,ok,450s
