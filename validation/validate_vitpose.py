@@ -272,6 +272,35 @@ def draw_overlay(frame, box: PersonBox | None, keypoints, scores):
     return frame
 
 
+def _dotted_rect(frame, box: PersonBox, color, thickness=1, dash=6):
+    x1, y1, x2, y2 = int(box.x), int(box.y), int(box.x + box.w), int(box.y + box.h)
+    for a, b in (((x1, y1), (x2, y1)), ((x2, y1), (x2, y2)), ((x2, y2), (x1, y2)), ((x1, y2), (x1, y1))):
+        length = max(abs(b[0] - a[0]), abs(b[1] - a[1]))
+        for t in range(0, length, 2 * dash):
+            t2 = min(t + dash, length)
+            p1 = (a[0] + (b[0] - a[0]) * t // max(length, 1), a[1] + (b[1] - a[1]) * t // max(length, 1))
+            p2 = (a[0] + (b[0] - a[0]) * t2 // max(length, 1), a[1] + (b[1] - a[1]) * t2 // max(length, 1))
+            cv2.line(frame, p1, p2, color, thickness)
+
+
+def draw_detail(frame, frame_idx: int, chosen: PersonBox | None, candidates: list[PersonBox], conf_main: float):
+    """--overlay-detail (D-050 overlays): frame number; every detector box that was not the tracked one, dotted (grey =
+    below the main confidence, orange = at or above it but not accepted by the lock); a red frame and banner when
+    there is no tracked box. Drawing only; nothing here changes what is tracked."""
+    for b in candidates:
+        if chosen is not None and (b.x, b.y, b.w, b.h) == (chosen.x, chosen.y, chosen.w, chosen.h):
+            continue
+        _dotted_rect(frame, b, (0, 140, 255) if b.conf >= conf_main else (150, 150, 150))
+        cv2.putText(frame, f"{b.conf:.2f}", (int(b.x) + 2, int(b.y) + 12), cv2.FONT_HERSHEY_SIMPLEX, 0.4,
+                    (0, 140, 255) if b.conf >= conf_main else (170, 170, 170), 1)
+    if chosen is None:
+        cv2.rectangle(frame, (0, 0), (frame.shape[1] - 1, frame.shape[0] - 1), (0, 0, 255), 4)
+        cv2.putText(frame, "NO TRACKED BOX", (10, 62), cv2.FONT_HERSHEY_SIMPLEX, 0.9, (0, 0, 255), 2)
+    cv2.putText(frame, f"frame {frame_idx}", (10, frame.shape[0] - 12), cv2.FONT_HERSHEY_SIMPLEX, 0.7,
+                (255, 255, 255), 2)
+    return frame
+
+
 def process_video(
     video_path: Path,
     output_dir: Path,
@@ -368,7 +397,10 @@ def process_video(
         if box is None:
             n_missing += 1
             flag_writer.writerow([video_path.name, frame_idx, f"{timestamp_s:.3f}", "missing_detection", "", "", "", n_boxes])
-            writer.write(draw_overlay(frame, None, None, None))
+            out_frame = draw_overlay(frame, None, None, None)
+            if getattr(args, "overlay_detail", False):
+                draw_detail(out_frame, frame_idx, None, boxes, args.bbox_conf)
+            writer.write(out_frame)
             frame_idx += 1
             continue
 
@@ -403,7 +435,10 @@ def process_video(
                 f"{mean_conf:.4f}", f"{min_conf:.4f}", n_low_conf, n_boxes,
             ])
 
-        writer.write(draw_overlay(frame, box, keypoints, scores))
+        out_frame = draw_overlay(frame, box, keypoints, scores)
+        if getattr(args, "overlay_detail", False):
+            draw_detail(out_frame, frame_idx, box, boxes, args.bbox_conf)
+        writer.write(out_frame)
 
         frame_idx += 1
         if frame_idx % 30 == 0:
@@ -453,6 +488,9 @@ def build_parser() -> argparse.ArgumentParser:
                          help="cpu / mps / cuda — auto-detected if not set")
     parser.add_argument("--lock-rule", choices=("gated", "legacy"), default="gated",
                          help="single-climber lock: gated (default, D-027) or legacy (the earlier select_person_box)")
+    parser.add_argument("--overlay-detail", action="store_true",
+                         help="overlay extras: frame number, detector boxes that were not tracked (dotted: grey below the "
+                              "main confidence, orange at or above it), a red banner when no box is tracked")
     parser.add_argument("--force", action="store_true",
                          help="allow writing into an output dir that already has a summary.csv")
     parser.add_argument("--max-frames", type=int, default=None,

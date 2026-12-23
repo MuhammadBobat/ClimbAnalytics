@@ -194,5 +194,44 @@ class PresetTests(unittest.TestCase):
         self.assertEqual(got["new"], [0, 1])     # gate 0.5 accepts it
 
 
+class OverlayDetailTests(unittest.TestCase):
+    """--overlay-detail only draws; the tracked boxes and the files written are the same with and without it."""
+
+    def test_flag_default_off(self):
+        self.assertFalse(vv.build_parser().parse_args([]).overlay_detail)
+        self.assertTrue(vv.build_parser().parse_args(["--overlay-detail"]).overlay_detail)
+
+    def test_draw_detail_marks_untracked_boxes_and_missing_frames(self):
+        base = np.zeros((240, 320, 3), dtype=np.uint8)
+        grey, orange = vv.PersonBox(10, 10, 40, 100, 0.2), vv.PersonBox(200, 50, 40, 100, 0.8)
+        with_box = vv.draw_detail(base.copy(), 7, CLIMBER, [CLIMBER, grey, orange], 0.5)
+        self.assertTrue((with_box != 0).any())
+        self.assertFalse((with_box[0, :, 2] == 255).all())          # no red frame when a box is tracked
+        none = vv.draw_detail(base.copy(), 8, None, [grey], 0.5)
+        self.assertTrue((none[0, :, 2] == 255).all())                            # red border when nothing is tracked
+        # the tracked box itself is not redrawn as a candidate: with only it as a candidate, only the frame number is drawn
+        only = vv.draw_detail(base.copy(), 9, CLIMBER, [CLIMBER], 0.5)
+        ref = base.copy()
+        cv2.putText(ref, "frame 9", (10, ref.shape[0] - 12), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (255, 255, 255), 2)
+        self.assertTrue((only == ref).all())
+
+    def test_process_video_same_boxes_with_and_without_detail(self):
+        res = {}
+        for detail in (False, True):
+            d = Path(tempfile.mkdtemp())
+            make_video(d / "clip.mp4", len(SCRIPT))
+            out = d / "out"
+            out.mkdir()
+            saved = vv.detect_person_boxes, vv.run_pose
+            vv.detect_person_boxes, vv.run_pose = FakeDetector(), fake_run_pose
+            try:
+                vv.process_video(d / "clip.mp4", out, None, None, None, "cpu",
+                                 Namespace(max_frames=None, bbox_conf=0.5, lock_rule="gated", overlay_detail=detail))
+            finally:
+                vv.detect_person_boxes, vv.run_pose = saved
+            res[detail] = ([r["bbox_x"] for r in read(out / "clip_keypoints.csv")], sorted(p.name for p in out.iterdir()))
+        self.assertEqual(res[False], res[True])
+
+
 if __name__ == "__main__":
     unittest.main()
