@@ -35,7 +35,29 @@ export function lineChart({ series, tMax, yUnit, bands = [], onSeek, label }) {
     svg.addEventListener('pointerup', () => { down = false; });
     svg.addEventListener('pointercancel', () => { down = false; });
   }
-  return { el: svg, setCursor };
+  return { el: h('div', { class: 'ca-chartwrap' }, svg, dataTable(label || 'Chart', () => lineRows(series, tMax, yUnit))), setCursor };
+}
+
+// Data-table alternative to a chart (overnight phase 7, WCAG 1.1.1): a closed "Show as a table" section, built when opened.
+function dataTable(label, rows) {
+  const box = h('div', { 'data-testid': 'chart-table' });
+  const d = h('details', { class: 'ca-details', style: 'margin-top:8px' }, h('summary', { class: 'ca-label' }, 'Show as a table'), box);
+  d.addEventListener('toggle', () => {
+    if (!d.open || box.firstChild) return;
+    const { note, head, body } = rows();
+    box.append(h('p', { class: 'muted', style: 'margin:8px 0' }, note),
+      h('table', { class: 'ca-table' }, h('caption', { class: 'sr' }, label), h('thead', null, h('tr', null, head.map((x) => h('th', { scope: 'col' }, x)))),
+        h('tbody', null, body.map((r) => h('tr', null, r.map((x) => h('td', { class: 'ca-data' }, x)))))));
+  });
+  return d;
+}
+// one row per step (1 s, or 2 s for clips over 60 s): the value at the frame nearest that time, not an average
+function lineRows(series, tMax, yUnit) {
+  const step = tMax > 60 ? 2 : 1;
+  const near = (s, t) => { let best = -1, bd = Infinity; s.t.forEach((x, i) => { const dd = Math.abs(x - t); if (dd < bd) { bd = dd; best = i; } }); return best < 0 || s.v[best] === null ? 'No value' : f2(s.v[best]); };
+  const body = [];
+  for (let t = 0; t <= tMax + 1e-9; t += step) body.push([`${t} s`, ...series.map((s) => near(s, t))]);
+  return { note: `Value at the frame nearest each ${step} s mark (not an average), in ${yUnit}.`, head: ['Time', ...series.map((s, k) => s.name || `Series ${k + 1}`)], body };
 }
 
 // The four-state timeline: one lane per state, "unknown" hollow. Clicking a lane seeks the video.
@@ -55,5 +77,7 @@ export function stateTimeline({ runs, n, fps, onSeek }) {
     bar.addEventListener('pointerup', () => { down = false; });
     root.append(h('div', { class: 'lane' }, h('span', { class: 'ca-label' }, name), bar));
   }
-  return { el: root, setCursor: (t) => heads.forEach((hd) => { hd.style.left = `${Math.max(0, Math.min(1, t / (n / fps))) * 100}%`; }) };
+  const wrap = h('div', null, root, dataTable('Four-state timeline', () => ({ note: 'Each stretch of the clip and the state it was given.',
+    head: ['From', 'To', 'State'], body: runs.map((r) => [`${(r.a / fps).toFixed(1)} s`, `${((r.b + 1) / fps).toFixed(1)} s`, (STATE_LANES.find(([k]) => k === r.v) || [null, 'Unknown'])[1]]) })));
+  return { el: wrap, setCursor: (t) => heads.forEach((hd) => { hd.style.left = `${Math.max(0, Math.min(1, t / (n / fps))) * 100}%`; }) };
 }

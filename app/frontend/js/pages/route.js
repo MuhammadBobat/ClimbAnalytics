@@ -1,13 +1,14 @@
 // Route page: attempts table with chosen measures, overlaid pelvis-speed chart, assign clips, compare two attempts.
 import { h } from '../dom.js';
 import { api } from '../api.js';
-import { pageHead, panel, label, data, empty, btn, banner, errorBanner, seg, legend, confirmDialog } from '../ui.js';
+import { pageHead, panel, label, data, empty, btn, banner, errorBanner, seg, legend, confirmDialog, fieldError } from '../ui.js';
 import { statusTag, outcomeTag, pill, seriesStatus } from '../tags.js';
 import { fmtDate, fmtValue, fmtNum, isMissing, NA } from '../format.js';
 import { prepare } from '../frames.js';
 import { lineChart } from '../charts.js';
 import { createPlayer } from '../player.js';
 import { measureRow } from './review.js';
+import { loadCatalogue } from '../catalogue.js';
 import { gradeSelect, gradeOf, gradeText } from './routes.js';
 
 const STYLES = [{ cls: 'v-s1', style: null, leg: 'border-color:var(--viz-trace-1)' }, { cls: 'v-s2', style: null, leg: 'border-color:var(--viz-trace-2);border-top-style:dashed' },
@@ -26,7 +27,7 @@ export async function render(el, { id }, alive) {
   async function load() {
     clear();
     let routes, clips;
-    try { [routes, clips] = await Promise.all([api.listRoutes(), api.listClips()]); } catch (e) { root.replaceChildren(pageHead('Route', 'Route'), errorBanner(e, load)); return; }
+    try { [routes, clips] = await Promise.all([api.listRoutes(), api.listClips(), loadCatalogue()]); } catch (e) { root.replaceChildren(pageHead('Route', 'Route'), errorBanner(e, load)); return; }
     if (!alive()) return;
     const route = routes.find((r) => r.id === id);
     if (!route) { root.replaceChildren(pageHead('Route', 'No such route'), empty('Not found', 'It may have been deleted', btn('Back to routes', { href: '#/routes' }))); return; }
@@ -55,7 +56,7 @@ export async function render(el, { id }, alive) {
     if (editing) {
       const n = h('input', { class: 'ca-input', value: route.name, 'aria-label': 'Route name', 'data-testid': 'rename-input' }), g = gradeSelect(route.grade, 'rename-grade');
       nodes.push(h('div', { style: 'margin-bottom:24px' }, panel('Edit route', null, h('div', { class: 'ca-row stack-phone' }, h('div', { style: 'flex:1 1 240px' }, n), g,
-        btn('Save', { testid: 'rename-save', onClick: async () => { try { await api.patchRoute(id, { name: n.value, grade: gradeOf(g) }); editing = false; load(); } catch (e) { fail(e); } } }),
+        btn('Save', { testid: 'rename-save', onClick: async () => { try { await api.patchRoute(id, { name: n.value, grade: gradeOf(g) }); editing = false; load(); } catch (e) { fieldError(n, msg, e); } } }),
         btn('Cancel', { kind: 'ghost', onClick: () => { editing = false; load(); } }),
         btn('Delete route', { kind: 'danger', testid: 'delete-route', onClick: async () => {
           if (!(await confirmDialog({ kicker: 'Delete route', title: 'Delete this route?', text: 'The clips stay, but they become unassigned.' }))) return;

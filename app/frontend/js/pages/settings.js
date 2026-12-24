@@ -36,7 +36,7 @@ export async function render(el, _p, alive, notice) {
   const row = (name, val, last) => h('div', { style: `display:flex;justify-content:space-between;padding:14px 0;${last ? '' : 'border-bottom:1px solid var(--line);'}` }, h('span', null, name), data(val));
 
   const storagePanel = panel('Storage', data(storage ? fmtBytes(storage.used_bytes) + ' used' : NA, 'muted'),
-    storage ? progress(storage.used_bytes ? storage.videos_bytes / storage.used_bytes : 0) : null,
+    storage ? progress(storage.used_bytes ? storage.videos_bytes / storage.used_bytes : 0, 'Share of the storage used by videos') : null,
     h('div', { style: 'height:8px' }),
     row('Videos', storage ? fmtBytes(storage.videos_bytes) : NA),
     row('Results and exports', storage ? fmtBytes(storage.results_bytes) : NA, true),

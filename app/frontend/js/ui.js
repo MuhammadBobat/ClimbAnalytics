@@ -46,9 +46,9 @@ export function toggle(labelText, checked, onChange, o = {}) {
   return h('label', { class: 'ca-switch' }, input, h('i'), o.showText ? h('span', null, labelText) : null);
 }
 
-export function progress(frac) {
+export function progress(frac, label) {
   const pct = Math.max(0, Math.min(100, Math.round((frac || 0) * 100)));
-  return h('span', { class: 'ca-progress', role: 'progressbar', 'aria-valuenow': pct, 'aria-valuemin': 0, 'aria-valuemax': 100 }, h('i', { style: { width: pct + '%' } }));
+  return h('span', { class: 'ca-progress', role: 'progressbar', 'aria-label': label || 'Progress', 'aria-valuenow': pct, 'aria-valuemin': 0, 'aria-valuemax': 100 }, h('i', { style: { width: pct + '%' } }));
 }
 
 export function legend(items) {
@@ -93,6 +93,16 @@ export function infoDialog({ kicker, title, body, okText = 'Got it' }) {
     document.addEventListener('keydown', onKey, true);
     ok.focus();
   });
+}
+
+// Show an error that belongs to one form field (overnight phase 7, WCAG 3.3.1): the message box gets an id, the field is
+// marked invalid and described by it, and focus goes back to the field. Typing in the field clears the mark.
+let fieldErrN = 0;
+export function fieldError(input, box, err) {
+  if (!box.id) box.id = `field-err-${++fieldErrN}`;
+  box.replaceChildren(errorBanner(err));
+  input.setAttribute('aria-invalid', 'true'); input.setAttribute('aria-describedby', box.id); input.focus();
+  input.addEventListener('input', () => { input.removeAttribute('aria-invalid'); input.removeAttribute('aria-describedby'); }, { once: true });
 }
 
 export function errorBanner(err, retry) {

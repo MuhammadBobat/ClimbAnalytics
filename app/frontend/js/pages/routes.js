@@ -1,7 +1,7 @@
 // Routes list: create, rename, optional V grade 0 to 15 (a label only), delete.
 import { h } from '../dom.js';
 import { api } from '../api.js';
-import { pageHead, panel, label, empty, btn, errorBanner, confirmDialog } from '../ui.js';
+import { pageHead, panel, label, empty, btn, errorBanner, confirmDialog, fieldError } from '../ui.js';
 
 export const gradeSelect = (value, testid) => h('select', { class: 'ca-select', 'aria-label': 'Grade', 'data-testid': testid },
   h('option', { value: '' }, 'No grade'), ...Array.from({ length: 16 }, (_, g) => h('option', { value: String(g), selected: value === g }, `V${g}`)));
@@ -22,15 +22,15 @@ export async function render(el, _p, alive) {
 
     const name = h('input', { class: 'ca-input', placeholder: 'Route name', 'aria-label': 'Route name', 'data-testid': 'new-name', maxlength: 80 });
     const grade = gradeSelect(null, 'new-grade');
-    const create = async () => { if (!name.value.trim()) { msg.replaceChildren(errorBanner({ message: 'A route needs a name.' })); return; }
-      try { const r = await api.createRoute({ name: name.value.trim(), grade: gradeOf(grade) }); msg.replaceChildren(); location.hash = `#/routes/${r.id}`; } catch (e) { fail(e); } };
+    const create = async () => { if (!name.value.trim()) { fieldError(name, msg, { message: 'A route needs a name.' }); return; }
+      try { const r = await api.createRoute({ name: name.value.trim(), grade: gradeOf(grade) }); msg.replaceChildren(); location.hash = `#/routes/${r.id}`; } catch (e) { fieldError(name, msg, e); } };
     name.addEventListener('keydown', (e) => { if (e.key === 'Enter') create(); });
 
     const rows = routes.map((r) => {
       if (editing === r.id) {
         const n = h('input', { class: 'ca-input', value: r.name, 'aria-label': 'Route name', 'data-testid': 'rename-input', maxlength: 80 }), g = gradeSelect(r.grade, 'rename-grade');
         return h('div', { class: 'ca-clip', 'data-route': r.id }, h('span', { class: 'ca-clip__main' }, n), g,
-          btn('Save', { sm: true, testid: 'rename-save', onClick: async () => { try { await api.patchRoute(r.id, { name: n.value, grade: gradeOf(g) }); editing = null; msg.replaceChildren(); load(); } catch (e) { fail(e); } } }),
+          btn('Save', { sm: true, testid: 'rename-save', onClick: async () => { try { await api.patchRoute(r.id, { name: n.value, grade: gradeOf(g) }); editing = null; msg.replaceChildren(); load(); } catch (e) { fieldError(n, msg, e); } } }),
           btn('Cancel', { sm: true, kind: 'ghost', onClick: () => { editing = null; load(); } }));
       }
       return h('div', { class: 'ca-clip', 'data-route': r.id },
