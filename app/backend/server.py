@@ -19,7 +19,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from . import overlay, paths, run_clip
+from . import holds_route, intake, overlay, paths, pdf_report, run_clip
 from .jobs import JobQueue
 from .store import CLIP_ID, OUTCOMES, ROUTE_ID, SEXES, Store
 
@@ -106,6 +106,55 @@ def create_app(data_dir: Path | None = None, run_fn=None, source_label: str = "u
         return store.set_sex(body["sex"])
 
     # ----------------------------------------------------------------------------- clips
+    def save_limited(file: UploadFile, dest: Path) -> int:
+        """Copy the upload to dest, stopping as soon as it passes the size limit (413 file_too_large, nothing kept)."""
+        cap = intake.limits()["max_file_mb"] * intake.MB
+        n = 0
+        with open(dest, "wb") as out:
+            while chunk := file.file.read(1024 * 1024):
+                n += len(chunk)
+                if n > cap:
+                    break
+                out.write(chunk)
+        if n > cap:
+            dest.unlink(missing_ok=True)
+            size = file.size if file.size and file.size > n else None
+            raise err(413, "file_too_large", intake.size_problem(size or n)["message"] if size else
+                      f"This file is larger than {intake.fmt_mb(cap)}. The largest file the app takes is {intake.fmt_mb(cap)}.")
+        return n
+
+    @app.get("/api/limits")
+    def get_limits():
+        lim = intake.limits()
+        return {"max_file_bytes": lim["max_file_mb"] * intake.MB, "max_file_text": intake.fmt_mb(lim["max_file_mb"] * intake.MB),
+                "max_duration_s": lim["max_duration_s"], "max_duration_text": intake.fmt_duration(lim["max_duration_s"]),
+                "provisional": bool(lim.get("provisional"))}
+
+    @app.post("/api/clips/probe")
+    def probe(file: UploadFile = File(...)):
+        """Facts, limit problems and the time estimate for a file, before it is uploaded for real. Nothing is kept."""
+        tmp_dir = store.root / "tmp"
+        tmp_dir.mkdir(exist_ok=True)
+        tmp = tmp_dir / f"probe_{uuid.uuid4().hex[:8]}"
+        name = Path(file.filename or "clip").name or "clip"
+        try:
+            try:
+                n = save_limited(file, tmp)
+            except ApiError as e:
+                return {"filename": name, "size_bytes": file.size, "video": None, "problems": [{"code": e.code, "message": e.message}], "estimate": None}
+            problems = [x for x in [intake.size_problem(n)] if x]
+            facts = intake.probe(tmp) if n else None
+            if n and facts is None:
+                problems.append({"code": "unreadable", "message": "This file could not be read as a video. Choose an MP4 or MOV video file."})
+            if facts:
+                dp = intake.duration_problem(facts["duration_s"])
+                if dp:
+                    problems.append(dp)
+            est = intake.estimate(facts["n_frames"], facts["width"], facts["height"]) if facts and not problems else None
+            return {"filename": name, "size_bytes": n, "video": facts, "problems": problems, "estimate": est}
+        finally:
+            tmp.unlink(missing_ok=True)
+
     @app.post("/api/clips", status_code=202)
     def upload(file: UploadFile = File(...)):
         sex = store.get_settings()["sex"]
@@ -119,11 +168,20 @@ def create_app(data_dir: Path | None = None, run_fn=None, source_label: str = "u
         name = Path(file.filename or "clip").name or "clip"
         ext = re.sub(r"[^a-z0-9]", "", Path(name).suffix.lower())[:6]
         t0 = time.time()
-        with open(d / f"original.{ext or 'bin'}", "wb") as out:
-            shutil.copyfileobj(file.file, out, 1024 * 1024)
+        dest = d / f"original.{ext or 'bin'}"
+        try:
+            save_limited(file, dest)
+            facts = intake.probe(dest)
+            dp = intake.duration_problem(facts and facts["duration_s"])
+            if dp:
+                raise err(413, dp["code"], dp["message"])
+        except ApiError:
+            shutil.rmtree(d, ignore_errors=True)
+            raise
         clip = run_clip.new_record(cid, name, source_label)
         clip["settings_used"] = {"sex": sex}
         clip["stages"][0]["seconds"] = round(time.time() - t0, 2)
+        clip["estimate"] = intake.estimate(facts["n_frames"], facts["width"], facts["height"]) if facts else None
         store.write_clip(cid, clip)
         jobs.enqueue(cid)
         return {"id": cid}
@@ -213,11 +271,25 @@ def create_app(data_dir: Path | None = None, run_fn=None, source_label: str = "u
             raise err(400, "bad_request", "Nothing to change: give route_id, outcome or note.")
         return store.set_attempt(cid, fields)
 
+    @app.post("/api/clips/{cid}/cancel")
+    def cancel_clip(cid: str):
+        """Stop a queued or running clip and delete it with every file (CONTRACT 0.1.3)."""
+        clip = need_clip(cid)
+        if clip["state"] not in ("queued", "running") and not jobs.is_active(cid):
+            raise err(409, "not_running", "Only a queued or running clip can be cancelled. Delete it instead.")
+        how = jobs.cancel(cid)
+        if how == "stopping":
+            stopped = jobs.wait_idle(cid, timeout=20.0)
+            return JSONResponse({"id": cid, "cancelled": True, "deleted": stopped and not store.exists(cid)},
+                                status_code=200 if stopped else 202)
+        store.delete_clip(cid)
+        return {"id": cid, "cancelled": True, "deleted": True}
+
     @app.delete("/api/clips/{cid}", status_code=204)
     def delete_clip(cid: str):
         need_clip(cid)
         if jobs.is_active(cid):
-            raise err(409, "job_running", "This clip is being processed. Delete it when it has finished.")
+            raise err(409, "job_running", "This clip is being processed. Cancel it instead (POST /clips/{id}/cancel).")
         jobs.remove_queued(cid)
         store.delete_clip(cid)
 
@@ -281,6 +353,60 @@ def create_app(data_dir: Path | None = None, run_fn=None, source_label: str = "u
                         "measures": [{k: x.get(k) for k in ("id", "label", "value", "unit", "status")} for x in m["measures"]]})
         return {"warning": COMPARE_WARNING, "clips": out}
 
+    # ----------------------------------------------------------------------------- hold layer (0.2.0, exploratory, off)
+    NO_HOLDS = "Holds and route were not found for this clip. The hold layer is switched off until its five settings are set."
+
+    @app.get("/api/hold-layer")
+    def hold_layer():
+        return {"enabled": holds_route.enabled(), "exploratory": True, "unset_params": holds_route.unset_params(),
+                "params": holds_route.params()}
+
+    def need_hold_file(cid: str, name: str) -> Path:
+        need_clip(cid)
+        p = store.clip_dir(cid) / name
+        if not p.exists():
+            raise err(409, "not_available", NO_HOLDS)
+        return p
+
+    @app.get("/api/clips/{cid}/reference-frame")
+    def reference_frame(cid: str):
+        return FileResponse(need_hold_file(cid, "reference.jpg"), media_type="image/jpeg")
+
+    @app.get("/api/clips/{cid}/holds")
+    def get_holds(cid: str):
+        return paths.load_json(need_hold_file(cid, "holds.json"))
+
+    @app.get("/api/clips/{cid}/route")
+    def get_route(cid: str):
+        need_hold_file(cid, "route.json")
+        return holds_route.read_route(store.clip_dir(cid))
+
+    @app.put("/api/clips/{cid}/route/correction")
+    async def put_route_correction(cid: str, request: Request):
+        """The user's tap-to-correct: holds added to or removed from the found route, and optionally the start holds.
+        A label only; it is never an input to any measure."""
+        holds = paths.load_json(need_hold_file(cid, "holds.json"))
+        need_hold_file(cid, "route.json")
+        body = await _body(request)
+        try:
+            corr = holds_route.validate_correction(body, {h["id"] for h in holds["holds"]})
+        except ValueError as e:
+            raise err(400, "bad_request", str(e))
+        corr["updated_at"] = run_clip.now_iso()
+        paths.write_json_atomic(store.clip_dir(cid) / "route_correction.json", corr)
+        return holds_route.read_route(store.clip_dir(cid))
+
+    @app.delete("/api/clips/{cid}/route/correction")
+    def delete_route_correction(cid: str):
+        need_hold_file(cid, "route.json")
+        (store.clip_dir(cid) / "route_correction.json").unlink(missing_ok=True)
+        return holds_route.read_route(store.clip_dir(cid))
+
+    @app.get("/api/clips/{cid}/contacts")
+    def get_contacts(cid: str):
+        need_hold_file(cid, "contacts.csv")
+        return {"exploratory": True, "contacts": holds_route.read_contacts(store.clip_dir(cid))}
+
     # ----------------------------------------------------------------------------- catalogue
     @app.get("/api/catalogue")
     def catalogue():
@@ -311,8 +437,17 @@ def create_app(data_dir: Path | None = None, run_fn=None, source_label: str = "u
 
     @app.get("/api/clips/{cid}/export/pdf")
     def export_pdf(cid: str):
-        need_clip(cid)
-        raise err(501, "not_implemented", "The PDF export is not built yet.")
+        """Clip report (pdf_report.py): checks, measures with status tags, plain-language text, method and limits. No frames."""
+        clip = need_clip(cid)
+        need_file(cid, "measures.json")
+        if clip["state"] != "done":
+            raise err(409, "not_ready", "The clip is not done.")
+        try:
+            out = pdf_report.build_for_clip(store.clip_dir(cid))
+        except Exception as e:    # noqa: BLE001
+            raise err(500, "pdf_failed", f"The PDF could not be made ({type(e).__name__}).")
+        stem = Path(clip["original_filename"]).stem or cid
+        return FileResponse(out, media_type="application/pdf", filename=f"{stem}_report.pdf")
 
     @app.api_route("/api/{rest:path}", methods=["GET", "POST", "PUT", "PATCH", "DELETE"])
     def unknown(rest: str):

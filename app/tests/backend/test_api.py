@@ -104,7 +104,7 @@ def test_not_ready_and_unimplemented_and_unknown(client, video_file, fake_stages
     assert client.get("/api/clips/not-an-id").json()["error"]["code"] == "not_found"
     assert client.get("/api/nothing").json()["error"]["code"] == "not_found"
     cid = done_clip(client, video_file)
-    assert client.get(f"/api/clips/{cid}/export/pdf").status_code == 501
+    assert client.get(f"/api/clips/{cid}/export/pdf").status_code == 200     # built in overnight phase 5 (was 501)
     assert client.get("/api/clips/c_00000000/export/pdf").status_code == 404
 
 
@@ -410,10 +410,13 @@ def test_catalogue_endpoint(client):
     labels = json.loads((paths.CONFIG_DIR / "measure_labels.json").read_text())
     assert [m["id"] for m in c["measures"]] == [k for k in labels if not k.startswith("_")]      # one entry per measure
     for m in c["measures"]:
-        assert set(m) == {"id", "label", "unit", "status", "shows", "cannot_say", "decision_refs"}   # status: contract 0.1.2
+        assert set(m) == {"id", "label", "unit", "status", "what_it_is", "why_you_might_care", "cannot_say", "decision_refs",
+                          "sentence_refs", "technical"}          # status: 0.1.2; plain fields: 0.1.4
         assert m["status"] in ("available", "exploratory", "reference", "not_available")
-        assert m["shows"].strip() and m["cannot_say"].strip() and m["decision_refs"]
-        assert m["label"] == labels[m["id"]]["label"] and m["unit"] == labels[m["id"]]["unit"]
+        for k in ("what_it_is", "why_you_might_care", "cannot_say"):
+            assert m[k].strip() and m["sentence_refs"][k], (m["id"], k)        # every sentence rests on a decision entry
+        assert m["decision_refs"] == sorted({r for v in m["sentence_refs"].values() for r in v})
+        assert m["technical"]["label"] == labels[m["id"]]["label"] and m["unit"] == labels[m["id"]]["unit"]
 
 
 def test_measure_status_comes_from_the_catalogue(monkeypatch, tmp_path):
@@ -427,3 +430,214 @@ def test_measure_status_comes_from_the_catalogue(monkeypatch, tmp_path):
     rows = run_clip.build_measures({"fraction_of_known": {"immobility": 0.5}}, None, None, {})
     first = next(r for r in rows if r["id"] == cat["measures"][0]["id"])
     assert first["status"] == "reference"
+
+
+# ---------------------------------------------------------------- cancel and upload limits (contract 0.1.3, overnight phase 3)
+
+def test_cancel_running_clip_stops_its_process_and_deletes_every_file(client, video_file, monkeypatch):
+    """The real process_clip and job queue; the pose stage is a real subprocess (sleep) started through cancel.popen."""
+    import subprocess
+    from app.backend import cancel
+    started, procs = threading.Event(), []
+
+    def slow_pose(video, work, n_frames, progress=None):
+        p = cancel.popen(["sleep", "60"], stdout=subprocess.DEVNULL)
+        procs.append(p)
+        started.set()
+        p.wait()
+        cancel.forget(p)
+        cancel.check()
+        raise run_clip.StageError("pose", "Pose estimation failed. See work/pose.log.")
+
+    fake_pose = run_clip.run_pose
+    monkeypatch.setattr(run_clip, "run_pose", slow_pose)
+    set_sex(client)
+    cid = upload(client, video_file).json()["id"]
+    assert started.wait(30)
+    r = client.post(f"/api/clips/{cid}/cancel")
+    assert r.status_code == 200 and r.json() == {"id": cid, "cancelled": True, "deleted": True}
+    assert procs[0].poll() is not None, "the pose subprocess was stopped"
+    assert not (client.data_dir / "clips" / cid).exists()
+    assert client.get(f"/api/clips/{cid}").status_code == 404
+    # a finished clip cannot be cancelled; it is deleted instead
+    monkeypatch.setattr(run_clip, "run_pose", fake_pose)
+    cid2 = upload(client, video_file).json()["id"]
+    wait_state(client, cid2)
+    assert client.post(f"/api/clips/{cid2}/cancel").json()["error"]["code"] == "not_running"
+
+
+def test_cancel_queued_clip(data_dir, video_file, fake_stages):
+    from fastapi.testclient import TestClient
+    gate, started = threading.Event(), threading.Event()
+
+    def blocking(video, out_dir, sex, **kw):
+        started.set()
+        gate.wait(30)
+
+    with TestClient(server.create_app(data_dir=data_dir, run_fn=blocking, source_label="synthetic")) as c:
+        set_sex(c)
+        first = upload(c, video_file).json()["id"]
+        assert started.wait(10)
+        second = upload(c, video_file).json()["id"]
+        assert c.post(f"/api/clips/{second}/cancel").json()["deleted"] is True
+        assert not (data_dir / "clips" / second).exists()
+        gate.set()
+        assert c.get(f"/api/clips/{first}").status_code == 200
+
+
+def _limits_config(monkeypatch, tmp_path, **over):
+    import shutil as sh
+    cfg = tmp_path / "config"
+    sh.copytree(paths.APP / "config", cfg)          # always from the real config, not an earlier patched copy
+    lim = json.loads((cfg / "limits.json").read_text())
+    lim.update(over)
+    (cfg / "limits.json").write_text(json.dumps(lim))
+    monkeypatch.setattr(paths, "CONFIG_DIR", cfg)
+
+
+def test_upload_over_the_limits_is_refused_with_the_limit_named(client, video_file, monkeypatch, tmp_path):
+    set_sex(client)
+    lim = client.get("/api/limits").json()
+    assert lim["provisional"] is True and lim["max_file_bytes"] > 0 and lim["max_duration_s"] > 0
+    _limits_config(monkeypatch, tmp_path, max_file_mb=0.01)            # 10 kB, smaller than the test video
+    r = upload(client, video_file)
+    assert r.status_code == 413 and r.json()["error"]["code"] == "file_too_large"
+    assert "10 kB" in r.json()["error"]["message"] and "The largest file the app takes is" in r.json()["error"]["message"]
+    _limits_config(monkeypatch, tmp_path / "b", max_duration_s=2)       # the test video is 6 s
+    r = upload(client, video_file)
+    assert r.status_code == 413 and r.json()["error"]["code"] == "clip_too_long"
+    assert "The longest clip the app takes is 2 s" in r.json()["error"]["message"]
+    assert client.get("/api/clips").json() == [] and list((client.data_dir / "clips").iterdir()) == []
+    # the probe reports the same problem without keeping anything
+    pr = client.post("/api/clips/probe", files={"file": ("x.mp4", video_file.read_bytes(), "video/mp4")}).json()
+    assert [p["code"] for p in pr["problems"]] == ["clip_too_long"] and pr["video"]["n_frames"] == 60
+    assert not list((client.data_dir / "tmp").iterdir())
+    nv = client.post("/api/clips/probe", files={"file": ("notes.txt", b"not a video", "text/plain")}).json()
+    assert [p["code"] for p in nv["problems"]] == ["unreadable"]
+
+
+# ---------------------------------------------------------------- PDF export (contract 0.1.5, overnight phase 5)
+
+def _pdf_text_and_images(data: bytes):
+    from pypdf import PdfReader
+    r = PdfReader(io.BytesIO(data))
+    text = "\n".join(pg.extract_text() for pg in r.pages)
+    images = sum(len(pg.images) for pg in r.pages)
+    return " ".join(text.split()), images, r.metadata
+
+
+def test_pdf_export_contents_and_no_frames(client, video_file, fake_stages):
+    set_sex(client)
+    fake_stages["empty_wall"] = {"first_free_frame": None, "frames_scanned": 60, "max_scan": 300}   # one warning
+    cid = done_clip(client, video_file)
+    r = client.get(f"/api/clips/{cid}/export/pdf")
+    assert r.status_code == 200 and r.headers["content-type"] == "application/pdf" and r.content[:5] == b"%PDF-"
+    text, images, meta = _pdf_text_and_images(r.content)
+    assert images == 0, "no video frame (or any image) in the PDF"
+    cat = json.loads((paths.CONFIG_DIR / "measure_catalogue.json").read_text())
+    measures = client.get(f"/api/clips/{cid}").json()["measures"]
+    assert video_file.name in text and "Input checks" in text and "1 warning" in text and "Warning" in text
+    assert "Measures" in text and "What each measure means" in text and "Method and limits" in text and "Exploratory" in text
+    for m in cat["measures"]:
+        assert " ".join(m["label"].split()) in text, m["id"]
+        assert " ".join(m["cannot_say"].split())[:40] in text, m["id"]
+    for m in measures:
+        if m["value"] is not None:
+            assert m["unit"].split()[0] in text
+    # the two slots exist but are left out until their content exists
+    assert "Main charts" not in text and "Written evaluation" not in text
+    assert "ClimbAnalytics report" in (meta.title or "")
+
+
+def test_pdf_slots_appear_only_with_content(client, video_file, tmp_path):
+    from reportlab.platypus import Paragraph
+    from reportlab.lib.styles import getSampleStyleSheet
+    from app.backend import pdf_report
+    set_sex(client)
+    cid = done_clip(client, video_file)
+    st = getSampleStyleSheet()["BodyText"]
+    out = pdf_report.build_for_clip(client.data_dir / "clips" / cid,
+                                    slots={"charts": [Paragraph("Stand-in chart (test only).", st)],
+                                           "evaluation": [Paragraph("Stand-in evaluation (test only).", st)]})
+    text, _, _ = _pdf_text_and_images(out.read_bytes())
+    assert "Main charts Stand-in chart (test only)." in text and "Written evaluation Stand-in evaluation (test only)." in text
+
+
+# ---------------------------------------------------------------- hold layer plumbing (contract 0.2.0, overnight phase 6)
+# Hand-written stand-in data only ("source": "synthetic"). No hold or route accuracy is tested or claimed.
+
+FIVE = ["contact_margin_sqrt_area", "min_contact_duration_s", "second_start_window_s", "colour_cutoff_delta_e", "cluster_radius_k"]
+
+
+def _square(cx, cy, r):
+    return [[cx - r, cy - r], [cx + r, cy - r], [cx + r, cy + r], [cx - r, cy + r]]
+
+
+STAND_IN_LAYOUT = {   # around the synthetic figure's wrists (conftest.write_fake_pose); hand-written, not a detection
+    "layout_source": "merge", "frame_index": 0, "n_detections_dropped_by_climber_filter": 0,
+    "holds": [dict(id=0, cls="hold", conf=0.9, source_frame=0, centroid=[56.0, 108.0], area=900.0, lab=[50.0, 60.0, 40.0], polygon=_square(56, 108, 15)),
+              dict(id=1, cls="hold", conf=0.9, source_frame=0, centroid=[104.0, 108.0], area=900.0, lab=[51.0, 60.0, 40.0], polygon=_square(104, 108, 15)),
+              dict(id=2, cls="volume", conf=0.8, source_frame=0, centroid=[20.0, 20.0], area=400.0, lab=None, polygon=_square(20, 20, 10))]}
+
+
+def test_hold_layer_is_off_and_its_five_settings_are_unset(client, video_file):
+    set_sex(client)
+    hl = client.get("/api/hold-layer").json()
+    assert hl["enabled"] is False and hl["unset_params"] == FIVE and all(v is None for v in hl["params"].values())
+    cid = done_clip(client, video_file)
+    clip = client.get(f"/api/clips/{cid}").json()["clip"]
+    assert next(s for s in clip["stages"] if s["id"] == "holds_route")["status"] == "skipped"
+    for ep in ("holds", "route", "contacts", "reference-frame"):
+        r = client.get(f"/api/clips/{cid}/{ep}")
+        assert r.status_code == 409 and r.json()["error"]["code"] == "not_available", ep
+    assert not any((client.data_dir / "clips" / cid / f).exists() for f in ("holds.json", "route.json", "contacts.csv"))
+
+
+def test_hold_layer_endpoints_and_route_correction_on_stand_in_files(client, video_file):
+    from app.backend import holds_route
+    set_sex(client)
+    cid = done_clip(client, video_file)
+    d = client.data_dir / "clips" / cid
+    route = {"status": "ok", "start_holds": [0], "route_hold_ids": [0, 1], "finish_hold": 1, "progress_holds": [1, 0], "furthest_hold": 1}
+    holds_route.write_outputs(d, STAND_IN_LAYOUT, [], route, {"unknown_share": {}, "short_dropped": 0}, {k: None for k in FIVE})
+    (d / "reference.jpg").write_bytes((d / "thumb.jpg").read_bytes())
+    h = client.get(f"/api/clips/{cid}/holds").json()
+    assert h["exploratory"] is True and [x["id"] for x in h["holds"]] == [0, 1, 2] and h["holds"][2]["class"] == "volume"
+    assert client.get(f"/api/clips/{cid}/reference-frame").headers["content-type"] == "image/jpeg"
+    assert client.get(f"/api/clips/{cid}/contacts").json() == {"exploratory": True, "contacts": []}
+    r = client.get(f"/api/clips/{cid}/route").json()
+    assert r["route_hold_ids"] == [0, 1] and r["corrected"] is False and r["exploratory"] is True
+    # tap-to-correct: remove 1, add 2; the found route is kept beside the corrected one
+    r = client.put(f"/api/clips/{cid}/route/correction", json={"add": [2], "remove": [1]}).json()
+    assert r["route_hold_ids"] == [0, 2] and r["found_route_hold_ids"] == [0, 1] and r["corrected"] is True
+    assert client.put(f"/api/clips/{cid}/route/correction", json={"add": [99]}).status_code == 400
+    assert client.put(f"/api/clips/{cid}/route/correction", json={"add": [1], "remove": [1]}).status_code == 400
+    assert client.delete(f"/api/clips/{cid}/route/correction").json()["route_hold_ids"] == [0, 1]
+    # measures do not change with a correction (it is a label only)
+    before = client.get(f"/api/clips/{cid}").json()["measures"]
+    client.put(f"/api/clips/{cid}/route/correction", json={"remove": [0, 1]})
+    assert client.get(f"/api/clips/{cid}").json()["measures"] == before
+    assert client.delete(f"/api/clips/{cid}").status_code == 204 and not d.exists()
+
+
+def test_hold_stage_runs_through_hold_contact_when_all_five_are_set(client, video_file, monkeypatch, tmp_path):
+    """Wiring only. The five values below are TEST-ONLY numbers to make the code path run; they are not settings and
+    say nothing about what the values should be. The layout is the hand-written stand-in (the detector is not run)."""
+    import shutil as sh
+    from app.backend import holds_route
+    cfg = tmp_path / "config"
+    sh.copytree(paths.CONFIG_DIR, cfg)
+    hl = json.loads((cfg / "hold_layer.json").read_text())
+    hl["params"] = dict(zip(FIVE, [0.5, 0.2, 1.0, 10.0, 5.0]))    # test-only
+    (cfg / "hold_layer.json").write_text(json.dumps(hl))
+    monkeypatch.setattr(paths, "CONFIG_DIR", cfg)
+    monkeypatch.setattr(holds_route, "layout", lambda video, boxes, first_free, work: json.loads(json.dumps(STAND_IN_LAYOUT)))
+    set_sex(client)
+    cid = done_clip(client, video_file)
+    clip = client.get(f"/api/clips/{cid}").json()["clip"]
+    assert next(s for s in clip["stages"] if s["id"] == "holds_route")["status"] == "done", clip.get("holds_route")
+    r = client.get(f"/api/clips/{cid}/route").json()
+    assert r["params"] == hl["params"] and r["status"] in ("ok", "no_hand_contact_on_a_hold", "unknown_before_start", "start_hold_has_no_colour")
+    contacts = client.get(f"/api/clips/{cid}/contacts").json()["contacts"]
+    assert all(c["hold_id"] in (0, 1, 2) and c["limb"] in ("left_wrist", "right_wrist", "left_ankle", "right_ankle") for c in contacts)
+    assert len(contacts) > 0, "the synthetic wrists start inside the stand-in squares"

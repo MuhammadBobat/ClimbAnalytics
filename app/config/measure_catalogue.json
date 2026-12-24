@@ -1,172 +1,502 @@
 {
- "_comment": "Draft text for the Method page (CONTRACT.md section 5a). Each 'shows' and 'cannot_say' sentence is taken from the limits and definitions already written in DECISIONS.md and ARCHITECTURE.md (D-numbers in decision_refs). The tag meanings are a draft. The author edits this file.",
+ "_comment": "Draft text for the Method page and the review panel (CONTRACT.md 0.1.4, section 5a). Plain-language fields written overnight on 2026-12-24 for a climber with no technical background: label, what_it_is, why_you_might_care (neutral and descriptive: never good or bad, skill, efficiency or quality, D-010, D-015), cannot_say, and the DECISIONS.md entries each sentence rests on (sentence_refs; decision_refs is their union). The earlier technical wording is kept under 'technical'. No measure, formula, threshold or status was changed. The author edits this file.",
  "_status_comment": "Each measure's 'status' is its tag: available, exploratory, reference or not_available (CONTRACT.md section 5). Every measure starts as exploratory because every decision behind it is still 'proposed'. The author edits 'status' here to promote a measure. A measure with no value is shown as not_available whatever this file says. (Merged from measure_status.json, overnight phase 2.)",
  "draft": true,
  "measures": [
   {
    "id": "state_share_immobility",
-   "label": "Time in immobility",
+   "label": "Time fully still",
    "unit": "share of classified frames",
-   "shows": "The share of classified frames in which the pelvis and all four limbs (wrists and ankles) were judged still (Boulanger's immobility state, by within-clip z-score).",
-   "cannot_say": "The z-score is relative to each clip, so this share cannot be read as how much the climber moved overall (D-035 limit a).",
+   "status": "exploratory",
+   "what_it_is": "The share of judged moments in which your hips, hands and feet were all still.",
+   "why_you_might_care": "Climbing research splits a climb into four kinds of moment by whether the hips and the hands or feet move; this is one of the four.",
+   "cannot_say": "The app judges 'moving' against this clip's own range of movement, so this share does not tell you how much you moved compared with another clip.",
    "decision_refs": [
     "D-003",
-    "D-004a",
     "D-035"
    ],
-   "status": "exploratory"
+   "sentence_refs": {
+    "what_it_is": [
+     "D-003",
+     "D-035"
+    ],
+    "why_you_might_care": [
+     "D-003"
+    ],
+    "cannot_say": [
+     "D-035"
+    ]
+   },
+   "technical": {
+    "label": "Time in immobility",
+    "shows": "The share of classified frames in which the pelvis and all four limbs (wrists and ankles) were judged still (Boulanger's immobility state, by within-clip z-score).",
+    "cannot_say": "The z-score is relative to each clip, so this share cannot be read as how much the climber moved overall (D-035 limit a).",
+    "decision_refs": [
+     "D-003",
+     "D-004a",
+     "D-035"
+    ]
+   }
   },
   {
    "id": "state_share_postural_regulation",
-   "label": "Time in postural regulation",
+   "label": "Time shifting the hips only",
    "unit": "share of classified frames",
-   "shows": "The share of classified frames in which the pelvis was moving and no limb was (Boulanger's postural regulation state).",
-   "cannot_say": "The z-score is relative to each clip, so this share cannot be read as how much the climber moved overall (D-035 limit a).",
+   "status": "exploratory",
+   "what_it_is": "The share of judged moments in which your hips moved while your hands and feet stayed still.",
+   "why_you_might_care": "Climbing research splits a climb into four kinds of moment by whether the hips and the hands or feet move; this is one of the four.",
+   "cannot_say": "The app judges 'moving' against this clip's own range of movement, so this share does not tell you how much you moved compared with another clip.",
    "decision_refs": [
     "D-003",
-    "D-004a",
     "D-035"
    ],
-   "status": "exploratory"
+   "sentence_refs": {
+    "what_it_is": [
+     "D-003",
+     "D-035"
+    ],
+    "why_you_might_care": [
+     "D-003"
+    ],
+    "cannot_say": [
+     "D-035"
+    ]
+   },
+   "technical": {
+    "label": "Time in postural regulation",
+    "shows": "The share of classified frames in which the pelvis was moving and no limb was (Boulanger's postural regulation state).",
+    "cannot_say": "The z-score is relative to each clip, so this share cannot be read as how much the climber moved overall (D-035 limit a).",
+    "decision_refs": [
+     "D-003",
+     "D-004a",
+     "D-035"
+    ]
+   }
   },
   {
    "id": "state_share_hold_interaction",
-   "label": "Time in hold interaction",
+   "label": "Time moving a hand or foot, hips still",
    "unit": "share of classified frames",
-   "shows": "The share of classified frames in which the pelvis was still and at least one limb was moving (Boulanger's hold interaction state).",
-   "cannot_say": "The z-score is relative to each clip, so this share cannot be read as how much the climber moved overall (D-035 limit a).",
+   "status": "exploratory",
+   "what_it_is": "The share of judged moments in which at least one hand or foot moved while your hips stayed still.",
+   "why_you_might_care": "Climbing research splits a climb into four kinds of moment by whether the hips and the hands or feet move; this is one of the four.",
+   "cannot_say": "The app judges 'moving' against this clip's own range of movement, so this share does not tell you how much you moved compared with another clip.",
    "decision_refs": [
     "D-003",
-    "D-004a",
     "D-035"
    ],
-   "status": "exploratory"
+   "sentence_refs": {
+    "what_it_is": [
+     "D-003",
+     "D-035"
+    ],
+    "why_you_might_care": [
+     "D-003"
+    ],
+    "cannot_say": [
+     "D-035"
+    ]
+   },
+   "technical": {
+    "label": "Time in hold interaction",
+    "shows": "The share of classified frames in which the pelvis was still and at least one limb was moving (Boulanger's hold interaction state).",
+    "cannot_say": "The z-score is relative to each clip, so this share cannot be read as how much the climber moved overall (D-035 limit a).",
+    "decision_refs": [
+     "D-003",
+     "D-004a",
+     "D-035"
+    ]
+   }
   },
   {
    "id": "state_share_traction",
-   "label": "Time in traction",
+   "label": "Time moving the hips and a hand or foot",
    "unit": "share of classified frames",
-   "shows": "The share of classified frames in which the pelvis and at least one limb were both moving (Boulanger's traction state).",
-   "cannot_say": "The z-score is relative to each clip, so this share cannot be read as how much the climber moved overall (D-035 limit a).",
+   "status": "exploratory",
+   "what_it_is": "The share of judged moments in which your hips and at least one hand or foot moved together.",
+   "why_you_might_care": "Climbing research splits a climb into four kinds of moment by whether the hips and the hands or feet move; this is one of the four.",
+   "cannot_say": "The app judges 'moving' against this clip's own range of movement, so this share does not tell you how much you moved compared with another clip.",
    "decision_refs": [
     "D-003",
-    "D-004a",
     "D-035"
    ],
-   "status": "exploratory"
+   "sentence_refs": {
+    "what_it_is": [
+     "D-003",
+     "D-035"
+    ],
+    "why_you_might_care": [
+     "D-003"
+    ],
+    "cannot_say": [
+     "D-035"
+    ]
+   },
+   "technical": {
+    "label": "Time in traction",
+    "shows": "The share of classified frames in which the pelvis and at least one limb were both moving (Boulanger's traction state).",
+    "cannot_say": "The z-score is relative to each clip, so this share cannot be read as how much the climber moved overall (D-035 limit a).",
+    "decision_refs": [
+     "D-003",
+     "D-004a",
+     "D-035"
+    ]
+   }
   },
   {
    "id": "state_share_unknown",
-   "label": "Time with unknown state",
+   "label": "Time the app could not judge",
    "unit": "share of all frames",
-   "shows": "The share of all frames whose state could not be decided, for example because the pelvis or a limb had no usable velocity.",
-   "cannot_say": "It does not say what the climber was doing in those frames; the state is left unknown and never guessed (D-035).",
+   "status": "exploratory",
+   "what_it_is": "The share of the whole clip in which the app could not tell whether your hips, hands or feet were moving.",
+   "why_you_might_care": "The four time shares above leave these moments out, so a larger share here means they describe less of the clip.",
+   "cannot_say": "It does not say what you were doing in those moments; the app leaves them unjudged rather than guess.",
    "decision_refs": [
     "D-035"
    ],
-   "status": "exploratory"
+   "sentence_refs": {
+    "what_it_is": [
+     "D-035"
+    ],
+    "why_you_might_care": [
+     "D-035"
+    ],
+    "cannot_say": [
+     "D-035"
+    ]
+   },
+   "technical": {
+    "label": "Time with unknown state",
+    "shows": "The share of all frames whose state could not be decided, for example because the pelvis or a limb had no usable velocity.",
+    "cannot_say": "It does not say what the climber was doing in those frames; the state is left unknown and never guessed (D-035).",
+    "decision_refs": [
+     "D-035"
+    ]
+   }
   },
   {
    "id": "pelvis_speed_median",
-   "label": "Pelvis speed, median",
+   "label": "Typical hip speed",
    "unit": "torso lengths per second",
-   "shows": "The median speed of the hip midpoint over observed steps, in torso lengths per second (clip median torso length).",
-   "cannot_say": "Speed is measured in the image plane only, so motion toward or away from the wall is missed (D-008, D-035 limit d).",
+   "status": "exploratory",
+   "what_it_is": "The middle value of how fast the point between your hips moved, in torso lengths per second.",
+   "why_you_might_care": "It puts the speed of your hips into one number that you can set beside another clip filmed the same way.",
+   "cannot_say": "It counts only movement across the picture, so moving towards or away from the wall is missed, and a camera that moves during the clip changes it.",
    "decision_refs": [
-    "D-036"
+    "D-008",
+    "D-035",
+    "D-036",
+    "D-052"
    ],
-   "status": "exploratory"
+   "sentence_refs": {
+    "what_it_is": [
+     "D-036"
+    ],
+    "why_you_might_care": [
+     "D-036"
+    ],
+    "cannot_say": [
+     "D-008",
+     "D-035",
+     "D-052"
+    ]
+   },
+   "technical": {
+    "label": "Pelvis speed, median",
+    "shows": "The median speed of the hip midpoint over observed steps, in torso lengths per second (clip median torso length).",
+    "cannot_say": "Speed is measured in the image plane only, so motion toward or away from the wall is missed (D-008, D-035 limit d).",
+    "decision_refs": [
+     "D-036"
+    ]
+   }
   },
   {
    "id": "pelvis_speed_mean",
-   "label": "Pelvis speed, mean",
+   "label": "Average hip speed",
    "unit": "torso lengths per second",
-   "shows": "The mean speed of the hip midpoint over observed steps, in torso lengths per second.",
-   "cannot_say": "Speed is measured in the image plane only, so motion toward or away from the wall is missed (D-008, D-035 limit d).",
+   "status": "exploratory",
+   "what_it_is": "The average of how fast the point between your hips moved, in torso lengths per second.",
+   "why_you_might_care": "It puts the speed of your hips into one number that you can set beside another clip filmed the same way.",
+   "cannot_say": "It counts only movement across the picture, so moving towards or away from the wall is missed, and a camera that moves during the clip changes it.",
    "decision_refs": [
-    "D-036"
+    "D-008",
+    "D-035",
+    "D-036",
+    "D-052"
    ],
-   "status": "exploratory"
+   "sentence_refs": {
+    "what_it_is": [
+     "D-036"
+    ],
+    "why_you_might_care": [
+     "D-036"
+    ],
+    "cannot_say": [
+     "D-008",
+     "D-035",
+     "D-052"
+    ]
+   },
+   "technical": {
+    "label": "Pelvis speed, mean",
+    "shows": "The mean speed of the hip midpoint over observed steps, in torso lengths per second.",
+    "cannot_say": "Speed is measured in the image plane only, so motion toward or away from the wall is missed (D-008, D-035 limit d).",
+    "decision_refs": [
+     "D-036"
+    ]
+   }
   },
   {
    "id": "pelvis_speed_p25",
-   "label": "Pelvis speed, 25th percentile",
+   "label": "Hip speed in slower moments",
    "unit": "torso lengths per second",
-   "shows": "The 25th percentile of the hip-midpoint speed over observed steps.",
-   "cannot_say": "The choice of percentiles has no literature source, and speed is measured in the image plane only (D-036, D-008).",
+   "status": "exploratory",
+   "what_it_is": "A quarter of the measured moments had a slower hip speed than this.",
+   "why_you_might_care": "Read beside the typical speed, it shows how spread out your hip speeds were.",
+   "cannot_say": "It counts only movement across the picture, so moving towards or away from the wall is missed, and a camera that moves during the clip changes it.",
    "decision_refs": [
-    "D-036"
+    "D-008",
+    "D-035",
+    "D-036",
+    "D-052"
    ],
-   "status": "exploratory"
+   "sentence_refs": {
+    "what_it_is": [
+     "D-036"
+    ],
+    "why_you_might_care": [
+     "D-036"
+    ],
+    "cannot_say": [
+     "D-008",
+     "D-035",
+     "D-052"
+    ]
+   },
+   "technical": {
+    "label": "Pelvis speed, 25th percentile",
+    "shows": "The 25th percentile of the hip-midpoint speed over observed steps.",
+    "cannot_say": "The choice of percentiles has no literature source, and speed is measured in the image plane only (D-036, D-008).",
+    "decision_refs": [
+     "D-036"
+    ]
+   }
   },
   {
    "id": "pelvis_speed_p75",
-   "label": "Pelvis speed, 75th percentile",
+   "label": "Hip speed in faster moments",
    "unit": "torso lengths per second",
-   "shows": "The 75th percentile of the hip-midpoint speed over observed steps.",
-   "cannot_say": "The choice of percentiles has no literature source, and speed is measured in the image plane only (D-036, D-008).",
+   "status": "exploratory",
+   "what_it_is": "A quarter of the measured moments had a faster hip speed than this.",
+   "why_you_might_care": "Read beside the typical speed, it shows how spread out your hip speeds were.",
+   "cannot_say": "It counts only movement across the picture, so moving towards or away from the wall is missed, and a camera that moves during the clip changes it.",
    "decision_refs": [
-    "D-036"
+    "D-008",
+    "D-035",
+    "D-036",
+    "D-052"
    ],
-   "status": "exploratory"
+   "sentence_refs": {
+    "what_it_is": [
+     "D-036"
+    ],
+    "why_you_might_care": [
+     "D-036"
+    ],
+    "cannot_say": [
+     "D-008",
+     "D-035",
+     "D-052"
+    ]
+   },
+   "technical": {
+    "label": "Pelvis speed, 75th percentile",
+    "shows": "The 75th percentile of the hip-midpoint speed over observed steps.",
+    "cannot_say": "The choice of percentiles has no literature source, and speed is measured in the image plane only (D-036, D-008).",
+    "decision_refs": [
+     "D-036"
+    ]
+   }
   },
   {
    "id": "pelvis_speed_p90",
-   "label": "Pelvis speed, 90th percentile",
+   "label": "Hip speed in the fastest moments",
    "unit": "torso lengths per second",
-   "shows": "The 90th percentile of the hip-midpoint speed over observed steps.",
-   "cannot_say": "The choice of percentiles has no literature source, and speed is measured in the image plane only (D-036, D-008).",
+   "status": "exploratory",
+   "what_it_is": "One measured moment in ten had a faster hip speed than this.",
+   "why_you_might_care": "Read beside the typical speed, it shows how fast the quickest parts of the clip were.",
+   "cannot_say": "It counts only movement across the picture, so moving towards or away from the wall is missed, and a camera that moves during the clip changes it.",
    "decision_refs": [
-    "D-036"
+    "D-008",
+    "D-035",
+    "D-036",
+    "D-052"
    ],
-   "status": "exploratory"
+   "sentence_refs": {
+    "what_it_is": [
+     "D-036"
+    ],
+    "why_you_might_care": [
+     "D-036"
+    ],
+    "cannot_say": [
+     "D-008",
+     "D-035",
+     "D-052"
+    ]
+   },
+   "technical": {
+    "label": "Pelvis speed, 90th percentile",
+    "shows": "The 90th percentile of the hip-midpoint speed over observed steps.",
+    "cannot_say": "The choice of percentiles has no literature source, and speed is measured in the image plane only (D-036, D-008).",
+    "decision_refs": [
+     "D-036"
+    ]
+   }
   },
   {
    "id": "pelvis_speed_path_over_duration",
-   "label": "Pelvis speed, total path over time",
+   "label": "Hip distance per second",
    "unit": "torso lengths per second",
-   "shows": "The summed length of the observed hip-midpoint steps divided by the summed time of those steps, in torso lengths per second.",
-   "cannot_say": "Speed is measured in the image plane only, so motion toward or away from the wall is missed (D-008, D-035 limit d).",
+   "status": "exploratory",
+   "what_it_is": "The total distance your hips travelled, divided by the time over which it was measured.",
+   "why_you_might_care": "It counts every movement of the hips, small shifts included, as one rate.",
+   "cannot_say": "It counts only movement across the picture, so moving towards or away from the wall is missed, and a camera that moves during the clip changes it.",
    "decision_refs": [
-    "D-036"
+    "D-008",
+    "D-035",
+    "D-036",
+    "D-052"
    ],
-   "status": "exploratory"
+   "sentence_refs": {
+    "what_it_is": [
+     "D-036"
+    ],
+    "why_you_might_care": [
+     "D-036"
+    ],
+    "cannot_say": [
+     "D-008",
+     "D-035",
+     "D-052"
+    ]
+   },
+   "technical": {
+    "label": "Pelvis speed, total path over time",
+    "shows": "The summed length of the observed hip-midpoint steps divided by the summed time of those steps, in torso lengths per second.",
+    "cannot_say": "Speed is measured in the image plane only, so motion toward or away from the wall is missed (D-008, D-035 limit d).",
+    "decision_refs": [
+     "D-036"
+    ]
+   }
   },
   {
    "id": "plateau_count",
-   "label": "Number of pelvis stops (plateaus)",
+   "label": "Pauses of 3 seconds or more",
    "unit": "count",
-   "shows": "The number of runs in which the hip midpoint stayed inside a box of 0.35 torso lengths for at least 3 seconds.",
-   "cannot_say": "The 0.35 torso lengths and 3 s cut-offs are the author's assumption with no data basis, and the box bounds both image axes, so it is stricter than the cited literature definition (D-060).",
+   "status": "exploratory",
+   "what_it_is": "How many times your hips stayed in one small area for at least 3 seconds.",
+   "why_you_might_care": "Climbing studies look at how often and for how long climbers stop, and they do not agree on what more stopping means.",
+   "cannot_say": "A pause here means the hips stayed inside a small area for at least 3 seconds; both cut-offs are the author's assumption and have not been checked against real climbs.",
    "decision_refs": [
+    "D-015",
     "D-036",
     "D-060"
    ],
-   "status": "exploratory"
+   "sentence_refs": {
+    "what_it_is": [
+     "D-036",
+     "D-060"
+    ],
+    "why_you_might_care": [
+     "D-015",
+     "D-036"
+    ],
+    "cannot_say": [
+     "D-060"
+    ]
+   },
+   "technical": {
+    "label": "Number of pelvis stops (plateaus)",
+    "shows": "The number of runs in which the hip midpoint stayed inside a box of 0.35 torso lengths for at least 3 seconds.",
+    "cannot_say": "The 0.35 torso lengths and 3 s cut-offs are the author's assumption with no data basis, and the box bounds both image axes, so it is stricter than the cited literature definition (D-060).",
+    "decision_refs": [
+     "D-036",
+     "D-060"
+    ]
+   }
   },
   {
    "id": "plateau_total_s",
-   "label": "Time stopped on plateaus",
+   "label": "Total time in pauses",
    "unit": "seconds",
-   "shows": "The total time of all pelvis plateaus in the clip.",
-   "cannot_say": "The 0.35 torso lengths and 3 s cut-offs are the author's assumption with no data basis, and the box bounds both image axes, so it is stricter than the cited literature definition (D-060).",
+   "status": "exploratory",
+   "what_it_is": "The time of all those pauses added together.",
+   "why_you_might_care": "Climbing studies look at how often and for how long climbers stop, and they do not agree on what more stopping means.",
+   "cannot_say": "A pause here means the hips stayed inside a small area for at least 3 seconds; both cut-offs are the author's assumption and have not been checked against real climbs.",
    "decision_refs": [
+    "D-015",
     "D-036",
     "D-060"
    ],
-   "status": "exploratory"
+   "sentence_refs": {
+    "what_it_is": [
+     "D-036",
+     "D-060"
+    ],
+    "why_you_might_care": [
+     "D-015",
+     "D-036"
+    ],
+    "cannot_say": [
+     "D-060"
+    ]
+   },
+   "technical": {
+    "label": "Time stopped on plateaus",
+    "shows": "The total time of all pelvis plateaus in the clip.",
+    "cannot_say": "The 0.35 torso lengths and 3 s cut-offs are the author's assumption with no data basis, and the box bounds both image axes, so it is stricter than the cited literature definition (D-060).",
+    "decision_refs": [
+     "D-036",
+     "D-060"
+    ]
+   }
   },
   {
    "id": "plateau_share_of_clip",
-   "label": "Share of the clip on plateaus",
+   "label": "Share of the clip in pauses",
    "unit": "share of clip",
-   "shows": "The total plateau time as a share of the clip duration.",
-   "cannot_say": "The 0.35 torso lengths and 3 s cut-offs are the author's assumption with no data basis, and the box bounds both image axes, so it is stricter than the cited literature definition (D-060).",
+   "status": "exploratory",
+   "what_it_is": "The time in pauses as a share of the whole clip.",
+   "why_you_might_care": "Climbing studies look at how often and for how long climbers stop, and they do not agree on what more stopping means.",
+   "cannot_say": "A pause here means the hips stayed inside a small area for at least 3 seconds; both cut-offs are the author's assumption and have not been checked against real climbs.",
    "decision_refs": [
+    "D-015",
     "D-036",
     "D-060"
    ],
-   "status": "exploratory"
+   "sentence_refs": {
+    "what_it_is": [
+     "D-036",
+     "D-060"
+    ],
+    "why_you_might_care": [
+     "D-015",
+     "D-036"
+    ],
+    "cannot_say": [
+     "D-060"
+    ]
+   },
+   "technical": {
+    "label": "Share of the clip on plateaus",
+    "shows": "The total plateau time as a share of the clip duration.",
+    "cannot_say": "The 0.35 torso lengths and 3 s cut-offs are the author's assumption with no data basis, and the box bounds both image axes, so it is stricter than the cited literature definition (D-060).",
+    "decision_refs": [
+     "D-036",
+     "D-060"
+    ]
+   }
   }
  ],
  "tags": [

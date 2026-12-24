@@ -1,6 +1,6 @@
 # CONTRACT.md: data contract and API for the ClimbAnalytics local app
 
-Version 0.1.2, status: proposed. This is the hand-off between the back end and the front end. Both sides build to this file. Change it only by editing this file and saying so in the commit message.
+Version 0.2.0, status: proposed. This is the hand-off between the back end and the front end. Both sides build to this file. Change it only by editing this file and saying so in the commit message.
 
 **Version note.** 0.1 was written 2026-12-24. 0.1.1 (join of the two branches, 2026-12-24) changes:
 1. `GET /api/routes/{id}/compare` has a fixed shape (section 8): `{"warning", "clips": [{"id", "label", "outcome", "measures": [{"id", "label", "value", "unit", "status"}]}]}`. The front end uses it for the compare view.
@@ -13,6 +13,14 @@ Version 0.1.2, status: proposed. This is the hand-off between the back end and t
 
 **0.1.2** (overnight build, phase 2, 2026-12-24): the status tag of each measure moves into `app/config/measure_catalogue.json` (a `status` field per entry); `measure_status.json` is removed. `GET /api/catalogue` therefore carries `status` per measure (section 5a), and the Method page shows it instead of borrowing the tag of the first finished clip. No other field changes.
 
+**0.1.3** (overnight build, phase 3): (1) `POST /clips/{id}/cancel` stops a queued or running clip and deletes it with every file. 200 `{"id", "cancelled": true, "deleted": true}`; 202 with `"deleted": false` if the job has not stopped within 20 s (it is deleted when it does); 409 `not_running` for a done or failed clip. This replaces item 3 of 0.1.1: "Cancel and delete" now calls this endpoint. `DELETE` of a running clip stays 409 `job_running`. (2) Upload limits, provisional, in `app/config/limits.json` (`max_file_mb`, `max_duration_s`). `GET /limits` returns them. An upload over a limit is refused with 413, code `file_too_large` or `clip_too_long`, and a message that names the limit. Nothing is kept. (3) `POST /clips/probe` (multipart `file`) returns `{"filename", "size_bytes", "video": {"width", "height", "fps", "duration_s", "n_frames", "codec"} | null, "problems": [{"code", "message"}], "estimate"}` and keeps nothing. Problem codes: `file_too_large`, `clip_too_long`, `unreadable`, `empty_file`. (4) `estimate` = `{"low_s", "high_s", "label": "estimate", "text", "same_resolution_as_timed", "note"}` or `null`. It is fitted in `app/config/estimate.json` from timed runs on one laptop and applies to that laptop only. `clip.json` gains `"estimate"` (the same object, set at upload).
+
+**0.1.4** (overnight build, phase 4): catalogue entries carry plain-language fields for a climber with no technical background: `label` (everyday words), `what_it_is`, `why_you_might_care` (neutral, never good or bad), `cannot_say`, `sentence_refs` (`{"what_it_is": [...], "why_you_might_care": [...], "cannot_say": [...]}`, the `DECISIONS.md` entries each sentence rests on) and `decision_refs` (their union). The former `shows`, `cannot_say` and `label` move under `technical`. The Method page and the review panel show the plain fields; the review panel takes each row's label from the catalogue. `measures.json` keeps the technical label from `measure_labels.json`, so the API's measure objects are unchanged.
+
+**0.1.5** (overnight build, phase 5): `GET /clips/{id}/export/pdf` is built (was 501). It returns `application/pdf`: clip name and dates, input checks (each result written as a word), the measure table (plain label, value, unit, status tag as text), what each measure means (the catalogue's plain fields), and the method and limits note. It has two labelled slots (main charts, written evaluation) that are left out until that content exists. It contains no video frames and no images. 409 `not_ready` until the clip is done.
+
+**0.2.0** (overnight build, phase 6): the hold layer of section 10, **switched off and exploratory**. New: `GET /hold-layer` (`{"enabled", "exploratory": true, "unset_params", "params"}`), `GET /clips/{id}/reference-frame` (JPEG), `GET /clips/{id}/holds`, `GET /clips/{id}/route`, `PUT /clips/{id}/route/correction` (`{"add": [ids], "remove": [ids], "start_holds": [ids] | null}`), `DELETE /clips/{id}/route/correction`, `GET /clips/{id}/contacts`. Each answers 409 `not_available` when the clip has no hold data. The `holds_route` stage runs only when all five parameters in `app/config/hold_layer.json` are set; they are unset, so it stays `skipped`. Section 10 below gives the file shapes. No hold or route accuracy is claimed.
+
 It is based on the read-only check of 2026-12-24 (what the pipeline saves today) and on the product requirements in `claude/PROJECT_PLAN.md`, step 5.4.
 
 ## 1. Rules
@@ -22,7 +30,7 @@ It is based on the read-only check of 2026-12-24 (what the pipeline saves today)
 - A missing value is an empty cell or `null`. Never `0`, never a guess.
 - Every measure carries a status tag. The tags are temporary and will be removed once everything is available. Keep them in one place.
 - Input checks never block. Only an unreadable file stops a clip.
-- The hold layer (holds, route, contacts) is NOT in version 0.1. Its fields are reserved (section 10).
+- The hold layer (holds, route, contacts) is built in 0.2.0 but switched off until its five settings are set (section 10). Everything it shows is exploratory.
 - Ego-Exo4D footage never enters the app, its tests or its fixtures.
 - Test fixtures made by hand or by script are labelled `"source": "synthetic"` in `clip.json`.
 
@@ -140,7 +148,9 @@ Columns, in this order:
 
 ```
 {"draft": true,
- "measures": [{"id", "label", "unit", "status", "shows", "cannot_say", "decision_refs": ["D-036"]}],
+ "measures": [{"id", "label", "unit", "status", "what_it_is", "why_you_might_care", "cannot_say",
+               "sentence_refs": {"what_it_is": ["D-036"], "why_you_might_care": ["D-036"], "cannot_say": ["D-008"]},
+               "decision_refs": ["D-008", "D-036"], "technical": {"label", "shows", "cannot_say", "decision_refs"}}],
  "tags": [{"id": "available" | "exploratory" | "reference" | "not_available", "label", "meaning"}]}
 ```
 
@@ -170,7 +180,7 @@ routes.json    [{"id": "r_ab12cd34", "name": "[Route name]", "grade": null | 0..
 
 `sex` has no default. Uploading with `sex` unset is refused (409, code `sex_required`). `grade` is an optional integer from 0 to 15 (V0 to V15). It is a label only. The climber assigns clips to routes by hand.
 
-## 8. API (version 0.1)
+## 8. API (version 0.2.0)
 
 All paths start with `/api`. JSON in and out. Errors: `{"error": {"code": "...", "message": "..."}}` with an HTTP status. The server also serves the front end from `/`.
 
@@ -184,19 +194,23 @@ All paths start with `/api`. JSON in and out. Errors: `{"error": {"code": "...",
 | `GET /clips/{id}/video` | `play.mp4`, with HTTP range requests |
 | `GET /clips/{id}/thumb` | `thumb.jpg` |
 | `POST /clips/{id}/retry` | run a failed clip again |
+| `POST /clips/{id}/cancel` | stop a queued or running clip and delete it (0.1.3) |
+| `POST /clips/probe` (multipart `file`) | facts, limit problems and time estimate of a file; nothing kept (0.1.3) |
+| `GET /limits` | upload limits, provisional (0.1.3) |
 | `PATCH /clips/{id}` | set `route_id`, `outcome`, `note` |
 | `DELETE /clips/{id}` | delete one clip and every file |
 | `DELETE /clips?confirm=delete-all` | delete all clips and routes |
 | `GET /routes`, `POST /routes` | list, create `{name, grade?}` |
 | `PATCH /routes/{id}`, `DELETE /routes/{id}` | rename, set grade; delete (clips become unassigned) |
 | `GET /routes/{id}/compare?clips=a,b` | `{"warning": "Camera position was not checked. Compare with care.", "clips": [{"id", "label", "outcome", "measures": [{"id", "label", "value", "unit", "status"}]}]}`, in the order asked |
+| `GET /hold-layer`, `GET /clips/{id}/reference-frame`, `/holds`, `/route`, `/contacts`; `PUT`, `DELETE /clips/{id}/route/correction` | hold layer, switched off, exploratory (0.2.0, section 10) |
 | `GET /catalogue` | the measure catalogue and tag meanings (section 5a), draft |
 | `GET /storage` | `{"used_bytes", "videos_bytes", "results_bytes"}` |
 | `GET /clips/{id}/export/csv` | `frames.csv` as a download |
 | `GET /clips/{id}/export/overlay` | overlay video (skeleton), H.264, made on request; `501` until built |
-| `GET /clips/{id}/export/pdf` | `501` until built |
+| `GET /clips/{id}/export/pdf` | the clip report PDF (0.1.5) |
 
-There is no cancel endpoint. The front end offers "Cancel and delete" on a queued or running clip, which asks for confirmation and then calls `DELETE /clips/{id}`.
+The front end offers "Cancel and delete" on a queued or running clip, which asks for confirmation and then calls `POST /clips/{id}/cancel` (0.1.3).
 
 Jobs run one at a time in the background. They survive closing the browser. After a restart, a job left `running` is set to `failed` with the message "Interrupted. Retry."
 
@@ -204,14 +218,26 @@ Jobs run one at a time in the background. They survive closing the browser. Afte
 
 The player plays `play.mp4`. The skeleton overlay, CoM and charts are drawn in the browser from the `frames` data (the design system's `v-*` classes), synced to the video time. The exported overlay video is a separate render. `mp4v` files are not playable in browsers, so never use them for `play.mp4`.
 
-## 10. Reserved, not in 0.1
+## 10. Hold layer (0.2.0: plumbing built, switched off, exploratory)
 
-`holds.json` (hold polygons and classes), `route.json` (start holds, route holds, finish), `contact_*` columns in `frames.csv`, `contacts.csv`. Their stage is `holds_route` with status `skipped`. The front end shows "Not available". They wait for the author's contact and route settings (margin, minimum duration, second-start window, colour cut-off, cluster radius), which are unset.
+The stage is `holds_route`. It runs only when all five parameters in `app/config/hold_layer.json` are set (`contact_margin_sqrt_area`, `min_contact_duration_s`, `second_start_window_s`, `colour_cutoff_delta_e`, `cluster_radius_k`; the `hold_contact.py` placeholders, D-046 and D-047). They are unset, so the stage is `skipped` and the front end shows "Not available". When it runs, it writes in the clip folder:
+
+```
+reference.jpg        the frame the layout was found on (person-free opening frame, or the first sampled frame)
+holds.json           {"schema_version": "0.2", "exploratory": true, "layout_source": "opening_frame" | "merge", "frame_index",
+                      "coordinate_space": "upright_pixels", "holds": [{"id", "class": "hold" | "volume" | "descent_hold", "polygon": [[x, y]], "centroid", "conf"}]}
+route.json           {"schema_version": "0.2", "exploratory": true, "status", "start_holds", "route_hold_ids", "finish_hold",
+                      "progress_holds", "furthest_hold", "params", "unknown_share", "short_dropped"}
+contacts.csv         hold_id, limb, class, start_frame, end_frame, start_s, duration_s, provenance (observed | filled)
+route_correction.json  the user's tap-to-correct: {"add", "remove", "start_holds", "updated_at"}; a label only, never a measure input
+```
+
+`GET /clips/{id}/route` returns `route.json` with the correction applied (`route_hold_ids`, `start_holds`) plus `found_route_hold_ids`, `found_start_holds`, `corrected` and `correction`. Contacts that rest on stale (tier-3) or unavailable keypoints are never events (D-018). `contact_*` columns in `frames.csv` are not added (the events are in `contacts.csv`). The front end requests these files only when the `holds_route` stage is `done`. Overlay layers Holds, Route and Contacts and the Route check screen (`#/clips/<id>/route`) are tagged Exploratory.
 
 ## 11. Open points for the author
 
 1. The camera-motion warning cut-off (provisional 10% of video height; only one of the five own clips has real camera movement).
 2. The plain-language labels in `measure_labels.json`.
 3. Which measures to promote from `exploratory`.
-4. Maximum upload size and clip length.
+4. Maximum upload size and clip length (provisional values since 0.1.3: 200 MB and 3 min, `app/config/limits.json`).
 5. Whether a typical clip is 12 s or nearer 24 to 81 s (the own clips). Pose runs at about 4.5 frames per second on the M2.

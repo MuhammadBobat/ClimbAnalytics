@@ -12,7 +12,8 @@ Chain (the order of validation/ and evaluation/env_numpy_fix scripts, the settin
   speed       absolute_immobility.pelvis_speed / speed_summary (D-036)
   plateaus    absolute_immobility.plateau_stops, the "plateau_grid" primary of the same config (D-036, D-060)
 The camera-motion warning cut-off is provisional: net drift as a share of the video height (app/config/checks.json).
-Not built (contract section 10): holds, route, contacts, attempt alignment, written feedback.
+Hold layer (contract 0.2.0): holds_route stage, switched off while any of the five parameters in app/config/hold_layer.json
+is unset (holds_route.py). Not built: attempt alignment, written feedback.
 """
 from __future__ import annotations
 
@@ -29,7 +30,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import paths
+from . import cancel, holds_route, paths
 
 REPO = paths.REPO
 sys.path.insert(0, str(REPO))
@@ -50,6 +51,7 @@ COCO17 = ["nose", "left_eye", "right_eye", "left_ear", "right_ear", "left_should
 TIER_CODE = {oh.Flag.OBSERVED: 0, oh.Flag.TIER1: 1, oh.Flag.TIER2: 2, oh.Flag.TIER3: 3, oh.Flag.UNAVAILABLE: 4}
 STATE_NAMES = [s.value for s in sc.State]
 THUMB_WIDTH = 360
+CANCELLED = "Cancelled."
 
 
 class StageError(Exception):
@@ -156,7 +158,8 @@ def load_settings_used(sex: str) -> dict:
 # --------------------------------------------------------------------------------------------- video
 
 def _run(cmd: list[str], **kw) -> subprocess.CompletedProcess:
-    return subprocess.run(cmd, capture_output=True, text=True, **kw)
+    """Every subprocess goes through cancel.run, so a cancel can stop it (cancel.py)."""
+    return cancel.run(cmd, **kw)
 
 
 def probe_video(path: Path) -> dict:
@@ -252,14 +255,18 @@ def run_pose(video: Path, work: Path, n_frames: int, progress=None) -> Path:
            "--output-dir", str(out_dir), "--preset", POSE_PRESET, "--no-overlay"]
     env = dict(os.environ, HF_HUB_OFFLINE="1", PYTHONUNBUFFERED="1")
     with open(work / "pose.log", "w") as log:
-        p = subprocess.Popen(cmd, cwd=str(REPO), env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-        for line in p.stdout:
-            log.write(line)
-            log.flush()
-            m = _FRAME_LINE.search(line)
-            if m and progress:
-                progress(min(int(m.group(1)) / max(n_frames, 1), 1.0))
-        code = p.wait()
+        p = cancel.popen(cmd, cwd=str(REPO), env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        try:
+            for line in p.stdout:
+                log.write(line)
+                log.flush()
+                m = _FRAME_LINE.search(line)
+                if m and progress:
+                    progress(min(int(m.group(1)) / max(n_frames, 1), 1.0))
+            code = p.wait()
+        finally:
+            cancel.forget(p)
+    cancel.check()          # a stopped pose process is a cancel, not a pose failure
     if code != 0 or not (out_dir / "summary.csv").exists():
         raise StageError("pose", "Pose estimation failed. See work/pose.log.")
     return out_dir
@@ -440,6 +447,8 @@ def compute_and_write(out_dir: Path, work: Path, pose: dict, fps: float, sex: st
             row += [int(plateau_flag[t])]
             w.writerow(row)
     res["plateau_params"] = {"displacement_torso": pd_, "min_duration_s": pm}
+    res["filled"] = filled                                    # for the hold layer (contact timeline), when switched on
+    res["timestamps"] = list(joints["left_wrist"].timestamps) if joints is not None else None
     return res
 
 
@@ -521,10 +530,11 @@ def process_clip(video_path, out_dir, sex, *, clip_id: str | None = None, origin
     clip = paths.load_json(existing) if existing.exists() else new_record(
         clip_id or out_dir.name, original_filename or video_path.name, source)
     reset_for_run(clip)
-    for stale in ("frames.csv", "measures.json", "checks.json"):     # a retry starts clean
+    for stale in ("frames.csv", "measures.json", "checks.json", "holds.json", "route.json", "contacts.csv", "reference.jpg"):  # a retry starts clean
         (out_dir / stale).unlink(missing_ok=True)
     rec = Recorder(out_dir, clip)
     logf = open(work / "log.txt", "a")
+    cancel.begin(out_dir)
 
     def log(msg):
         logf.write(f"{now_iso()} {msg}\n")
@@ -542,6 +552,7 @@ def process_clip(video_path, out_dir, sex, *, clip_id: str | None = None, origin
         clip["software"], clip["settings_used"] = software_info(), load_settings_used(sex)
         checks: list[dict] = []
 
+        cancel.check()
         # checks: readable file, thumbnail, play.mp4, empty-wall scan
         current = "checks"
         rec.begin("checks")
@@ -558,6 +569,7 @@ def process_clip(video_path, out_dir, sex, *, clip_id: str | None = None, origin
         clip["timings_s"]["empty_wall_scan"] = round(time.time() - t1, 2)
         rec.done("checks", time.time() - t0)
 
+        cancel.check()
         # pose
         current = "pose"
         rec.begin("pose")
@@ -567,6 +579,7 @@ def process_clip(video_path, out_dir, sex, *, clip_id: str | None = None, origin
                             lambda p: (rec.progress(PROGRESS_AT["pose"] + span * p), progress_cb and progress_cb(clip)))
         rec.done("pose", time.time() - t0)
 
+        cancel.check()
         # measures (and the three checks that need the pose output)
         current = "measures"
         rec.begin("measures")
@@ -586,13 +599,42 @@ def process_clip(video_path, out_dir, sex, *, clip_id: str | None = None, origin
         measures = build_measures(res["cls"], res["speed"], res["plateau"], res["plateau_params"])
         paths.write_json_atomic(out_dir / "measures.json", {"schema_version": SCHEMA_VERSION, "measures": measures})
         rec.done("measures", time.time() - t0)
+        cancel.check()
+
+        # holds_route: switched off (stays 'skipped') unless all five parameters are set; exploratory; a failure here
+        # marks only this stage failed, the clip still finishes (its measures do not depend on it)
+        if holds_route.enabled() and res.get("filled") is not None:
+            current = "holds_route"
+            rec.begin("holds_route")
+            t0 = time.time()
+            try:
+                clip["holds_route"] = holds_route.run_stage(out_dir, original, pose["boxes"], wall.get("first_free_frame"),
+                                                            res["filled"], res["timestamps"])
+                rec.done("holds_route", time.time() - t0)
+            except cancel.Cancelled:
+                raise
+            except Exception as exc:                            # noqa: BLE001
+                log(f"holds_route failed: {type(exc).__name__}: {exc}")
+                st = rec._stage("holds_route")
+                st["status"], st["seconds"] = "failed", round(time.time() - t0, 2)
+                clip["holds_route"] = {"error": f"{type(exc).__name__}: {exc}"[:300]}
+                rec.save()
+            cancel.check()
         rec.finish()
+    except cancel.Cancelled:
+        log(f"cancelled during {current}")
+        rec.fail(current, CANCELLED)
     except StageError as e:
+        if cancel.is_cancelled():       # a stage that failed because its process was stopped
+            log(f"cancelled during {e.stage}")
+            rec.fail(e.stage, CANCELLED)
+            return clip
         log(f"failed in {e.stage}: {e.message}")
         rec.fail(e.stage, e.message)
     except Exception as exc:                                    # noqa: BLE001  (a bug must not leave a clip 'running')
         log(f"unexpected failure in {current}: {type(exc).__name__}: {exc}")
         rec.fail(current, f"Unexpected error in {current}. See work/log.txt.")
     finally:
+        cancel.end(out_dir)
         logf.close()
     return clip

@@ -1,0 +1,8 @@
+{
+  "_comment": "Upload time estimate (overnight phase 0). Total server time = fixed_s + per_frame_s x frame count, low and high line. Laptop only: Apple M2 (8 cores, 8 GB), plugged in, 2026-12-24. Low line: the line through the faster of each pair of runs (12 s cut of IMG_2416, 362 frames; full IMG_2416, 917 frames). High line: the smallest line at or above every timed run, including the IMG_2420 check run (2421 frames, 610.58 s), which fell above the first high fit (593.6 s), so the high line was widened. Runs and numbers: app/OVERNIGHT_REPORT.md phase 0. Provisional: four short runs and one long run, one resolution.",
+  "provisional": true,
+  "fixed_s": [35.6, 35.9],
+  "per_frame_s": [0.21566, 0.24],
+  "measured_resolution": [1080, 1920],
+  "applies_to": "This laptop only (Apple M2, plugged in)."
+}
