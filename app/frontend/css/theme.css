@@ -14,7 +14,7 @@ body{overflow-x:hidden}
 .xl{font:300 80px/78px var(--font-display);letter-spacing:-3px}
 .h2{font:300 24px/30px var(--font-display);letter-spacing:-.3px}
 .wrap{max-width:1184px;margin:0 auto;padding:0 48px;width:100%;box-sizing:border-box}
-.pg{padding:48px 0 96px}
+.pg{padding-block:48px 96px}
 .head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;border-bottom:1px solid var(--line);padding-bottom:24px;margin-bottom:32px}
 .cols{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
 .cols>*{min-width:0}
@@ -65,7 +65,7 @@ body{overflow-x:hidden}
  .wrap{padding:0 16px}
  .xl{font-size:44px;line-height:46px;letter-spacing:-1.5px}
  .ttl{font-size:36px;line-height:40px}
- .pg{padding:24px 0 48px}
+ .pg{padding-block:24px 48px}
  .desk-nav{display:none!important}
  .phone-head{display:flex}
  #app{padding-bottom:56px}

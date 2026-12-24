@@ -33,6 +33,8 @@ const media = ensureMedia();
 
 // ---- state ----
 const STAGES = [['uploaded', 'Uploaded', 0.5], ['checks', 'Checks', 1.5], ['pose', 'Pose', 5], ['measures', 'Measures', 1]];
+// stands in for app/config/measure_status.json (everything else defaults to exploratory); fixture values only
+const STATUS = { pelvis_speed_median: 'available', plateau_stops: 'reference' };
 let S;
 const frameCache = new Map();
 const framesFor = (variant) => { if (!frameCache.has(variant)) frameCache.set(variant, makeFrames(variant)); return frameCache.get(variant); };
@@ -154,7 +156,7 @@ async function api(req, res, url) {
     if (!c) return err(res, 404, 'not_found', 'No such clip.');
     const v = view(c);
     if (!sub) {
-      if (m === 'GET') return send(res, 200, { clip: clipJson(c), checks: checksOf(c), measures: v.state === 'done' ? makeMeasures(framesFor(c.variant)) : null });
+      if (m === 'GET') return send(res, 200, { clip: clipJson(c), checks: checksOf(c), measures: v.state === 'done' ? makeMeasures(framesFor(c.variant), STATUS) : null });
       if (m === 'DELETE') { S.clips = S.clips.filter((x) => x !== c); return send(res, 200, { deleted: true }); }
       if (m === 'PATCH') {
         const b = await jsonBody(req); if (!b) return err(res, 400, 'bad_request', 'Invalid JSON.');
@@ -188,7 +190,7 @@ async function api(req, res, url) {
     if (g[2] === 'compare' && m === 'GET') {
       const ids = (url.searchParams.get('clips') || '').split(',').filter(Boolean), cl = ids.map(find);
       if (cl.some((c) => !c)) return err(res, 404, 'not_found', 'No such clip.');
-      return send(res, 200, { route_id: r.id, warning: 'Camera position was not checked. Compare with care.', clips: cl.map((c) => ({ id: c.id, measures: view(c).state === 'done' ? makeMeasures(framesFor(c.variant)) : null })) });
+      return send(res, 200, { route_id: r.id, warning: 'Camera position was not checked. Compare with care.', clips: cl.map((c) => ({ id: c.id, measures: view(c).state === 'done' ? makeMeasures(framesFor(c.variant), STATUS) : null })) });
     }
     if (m === 'PATCH') {
       const b = await jsonBody(req); if (!b) return err(res, 400, 'bad_request', 'Invalid JSON.');
