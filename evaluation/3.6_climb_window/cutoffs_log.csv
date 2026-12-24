@@ -1,0 +1,19 @@
+clip,item,value
+IMG_2412,ref_p95_lowest_foot_height_torsos,0.0586
+IMG_2416,ref_p95_lowest_foot_height_torsos,0.1938
+IMG_2417,ref_p95_lowest_foot_height_torsos,0.0327
+IMG_2419,ref_p95_lowest_foot_height_torsos,0.9126
+take_1,ref_p95_lowest_foot_height_torsos,0.0236
+take_2,ref_p95_lowest_foot_height_torsos,0.0142
+IMG_2412,off_runs_lengths,1 1 3 4 628
+IMG_2416,off_runs_lengths,1 3 4 5 61 811
+IMG_2417,off_runs_lengths,137 782
+IMG_2419,off_runs_lengths,819
+take_1,off_runs_lengths,1 1 1 29 324 443
+take_2,off_runs_lengths,1 864
+IMG_2412,together_run_lengths,1 1 3 3 3 5 6 12 23 28 35 37
+IMG_2416,together_run_lengths,1 1 2 9
+IMG_2417,together_run_lengths,1 1 2 4 5 8 11
+IMG_2419,together_run_lengths,4 43
+take_1,together_run_lengths,1 1 1 2 2 20 49
+take_2,together_run_lengths,1 2 3 5 20 70

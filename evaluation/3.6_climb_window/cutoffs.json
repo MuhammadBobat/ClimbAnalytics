@@ -1,0 +1,19 @@
+{
+ "H_OFF": 0.045628012679228634,
+ "N_STAY": 184,
+ "D_PAIR": 0.37082906162992285,
+ "Q_TOP": 0.1,
+ "N_HOLD": 12,
+ "EDGE_FRAC": 0.99,
+ "NREF": 30,
+ "derivation": {
+  "H_OFF": "median over the 6 clips of the per-clip p95 of lowest-foot height (torsos) in the first 30 in-frame frames",
+  "N_STAY": "p95 of off-floor run lengths other than each clip's longest, pooled",
+  "D_PAIR": "p10 of wrist-wrist distance (torsos) over each clip's longest off-floor run, pooled",
+  "Q_TOP": "per-clip level = p10 of mean-wrist y over the window (top decile of height); quantile is a convention",
+  "N_HOLD": "p75 of the lengths of runs with wrist distance <= D_PAIR inside the longest off-floor run, pooled"
+ },
+ "n_flicker_runs": 16,
+ "n_sep_frames": 4258,
+ "n_together_runs": 38
+}
