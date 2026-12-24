@@ -1,0 +1,4 @@
+{
+  "_comment": "Input-check settings (CONTRACT.md section 6). The camera-motion warning cut-off is the author's to set. It is null, so the check only reports measured values (result 'info'). Never fill it in from the assistant's side.",
+  "camera_motion_warn_px_per_frame": null
+}

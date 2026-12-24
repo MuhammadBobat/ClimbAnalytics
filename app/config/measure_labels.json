@@ -1,0 +1,17 @@
+{
+  "_comment": "Plain-language labels and units for each measure id (CONTRACT.md section 5). Drafted by the assistant from the docstrings of state_classifier.ClassificationResult.summary, absolute_immobility.speed_summary and absolute_immobility.plateau_stops. The author reviews and edits these. Note the 'share of classified frames' wording: unknown frames are left out of the four state shares.",
+  "state_share_immobility": {"label": "Time in immobility", "unit": "share of classified frames"},
+  "state_share_postural_regulation": {"label": "Time in postural regulation", "unit": "share of classified frames"},
+  "state_share_hold_interaction": {"label": "Time in hold interaction", "unit": "share of classified frames"},
+  "state_share_traction": {"label": "Time in traction", "unit": "share of classified frames"},
+  "state_share_unknown": {"label": "Time with unknown state", "unit": "share of all frames"},
+  "pelvis_speed_median": {"label": "Pelvis speed, median", "unit": "torso lengths per second"},
+  "pelvis_speed_mean": {"label": "Pelvis speed, mean", "unit": "torso lengths per second"},
+  "pelvis_speed_p25": {"label": "Pelvis speed, 25th percentile", "unit": "torso lengths per second"},
+  "pelvis_speed_p75": {"label": "Pelvis speed, 75th percentile", "unit": "torso lengths per second"},
+  "pelvis_speed_p90": {"label": "Pelvis speed, 90th percentile", "unit": "torso lengths per second"},
+  "pelvis_speed_path_over_duration": {"label": "Pelvis speed, total path over time", "unit": "torso lengths per second"},
+  "plateau_count": {"label": "Number of pelvis stops (plateaus)", "unit": "count"},
+  "plateau_total_s": {"label": "Time stopped on plateaus", "unit": "seconds"},
+  "plateau_share_of_clip": {"label": "Share of the clip on plateaus", "unit": "share of clip"}
+}
