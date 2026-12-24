@@ -1,0 +1,148 @@
+# Overnight report: app build, 2026-12-24 to 25
+
+Branch `app-overnight` (worktree `../ClimbAnalytics-app-overnight`), made from `app-build` at f31e1c7. Not merged. Machine: Apple M2, 8 cores, 8 GB RAM, macOS (Darwin 25.6.0). Decisions made without asking are drafted in `app/OVERNIGHT_DECISIONS_DRAFT.md` (OD-n), not in `DECISIONS.md`.
+
+## How I read the brief
+
+- **Power:** the brief says the laptop is plugged in. At 21:49 it was **on battery (24%, about 1 h 20 min left)**. I tried a notification, but it was not delivered (Remote Control off). Every timing run records its power state. Timings taken on battery are labelled as such.
+- **Phase 0 "longer clip":** the full IMG_2416 (917 frames), the same clip as the 12 s cut. **Clean period:** 1-minute load below 5.0 at the start of each run (OD-1).
+- Separate data folder: the server already reads `CLIMB_APP_DATA`. All runs tonight use folders under the session scratchpad or `app/tmp/`, never `app/data/`.
+- Weights: `validation/weights/yolov8l-pose.pt` and `yolov8n.pt` are symlinked (untracked) from the main checkout.
+- Footage: only `footage/test/IMG_24xx.MOV` (the five own clips) and cuts made from them in the scratchpad.
+
+- Another app server was already running on port 8765 (from the `ClimbAnalytics-app` worktree, started before this session, idle). I left it alone. My servers use ports 8790 and up.
+
+## Phase 0. Clean timing run
+
+**Done.** Real server (`app/start.sh`), separate data folder in the scratchpad, sex male, one job at a time. The driver script uploads through `POST /api/clips`, polls until done, and records `clip.json` timings, load average and power (`pmset`) before and after each run. Script and raw results: session scratchpad `p0/timing_run.py` and `p0/results.json`. They are outside the repo; the numbers are copied below.
+
+**What went wrong first (my error, logged):** the first attempt (21:53) ran on the worktree while I was editing it. Phase 2 removed `measure_status.json`, and the running server still had the old code, which reads that file in the measures stage. The run's measures stage failed, so the run is not counted (its pose stage, 89.7 s for 362 frames, was on battery). From then on the timing server ran from a frozen export of commit 499859e in the scratchpad (`git archive`; `software.git_commit` in those clips is therefore empty). No code or config change could reach it.
+
+**Machine and conditions (all four counted runs):** Apple M2, 8 GB, **plugged in and charging** (the charger was connected at about 21:55; battery 24 to 28%). The 1-minute load at each start was 4.64, 4.46, 4.30 and 2.95. The driver waits for a load below 5.0, which took 0 to 45 s. Nothing else heavy ran: the top processes before each run were WindowServer, VS Code and Malwarebytes, each under 5% CPU. The author's idle server on 8765 was up throughout.
+
+| Run (finished, UTC) | Clip | Frames | Checks s | Pose s | Pose frames/s | Measures s | Server total s | Upload to done s |
+|---|---|---|---|---|---|---|---|---|
+| 1 (21:59:57) | IMG_2416, 12 s cut | 362 | 19.38 | 98.02 | 3.693 | 5.36 | 122.76 | 124.18 |
+| 2 (22:04:21) | IMG_2416, full | 917 | 19.40 | 200.69 | 4.569 | 13.33 | 233.42 | 233.61 |
+| 3 (22:07:01) | IMG_2416, 12 s cut | 362 | 15.87 | 92.34 | 3.920 | 5.52 | 113.73 | 114.89 |
+| 4 (22:11:11) | IMG_2416, full | 917 | 21.20 | 215.24 | 4.260 | 13.22 | 249.66 | 250.18 |
+
+Resolution of all runs: 1080 x 1920 upright (stored 1920 x 1080, HEVC, rotated). Spread: cut total 113.7 to 122.8 s (8% apart), pose 3.69 to 3.92 frames/s. Full total 233.4 to 249.7 s (7% apart), pose 4.26 to 4.57 frames/s. Pose frames per second is lower on the short cut because the fixed cost of loading both models sits inside the pose stage (BACKEND_NOTES, known limits).
+
+**Check run on a long clip (5th run, 22:22:49 UTC, same conditions, plugged in, load 2.84 at start):** IMG_2420, 2421 frames, 1080 x 1920: checks 33.91 s, pose 547.09 s (4.425 frames/s), measures 29.58 s, server total 610.58 s, upload to done 611.26 s. One run only, so no spread for this clip. Checks and measures grow with clip length too, so the "fixed" part is not truly fixed.
+
+**Estimate built (`app/config/estimate.json`, provisional):** total = fixed + per-frame x frame count. Low line 35.6 s + 0.21566 s/frame (through the faster run of each IMG_2416 pair). High line: the first fit through the slower runs (40.0 s + 0.22865 s/frame) gave 593.6 s for IMG_2420, **below** the real 610.58 s. So I widened it to 35.9 s + 0.24 s/frame, the smallest line at or above all five runs (616.9 s for IMG_2420). Every timed run now falls inside its range (checked by script). Shown rounded outward to 10 s, labelled "estimate", with "This laptop only (Apple M2, plugged in)". A clip at another resolution gets an added note that only 1080 x 1920 was timed. It is built from frame count and resolution from ffprobe, not file size (OD-2). **Open:** one resolution, five runs, one long run. Other laptops will differ.
+
+
+## Phase 1. Export tab
+
+**Done (ac73464).** The CSV, overlay video and PDF buttons moved from the row above the tabs into the Export tab. Each sits in a row with its description, and the description is linked to the button (`aria-describedby`). The PDF stayed switched off with its note until phase 5. **Checked:** front-end tests f5 and f11 (new test: "buttons sit in the Export tab next to their descriptions") and the e2e test, which clicks the Export tab before downloading the CSV. **Open:** none.
+
+## Phase 2. Tidy-up
+
+**Done (499859e).** `measure_status.json` is merged into `measure_catalogue.json` (a `status` on each measure) and removed. The server and the Method page read the status from the catalogue. A running clip's "Cancel and delete" said it could not be cancelled yet; phase 3 replaced this. The README says a fresh checkout needs both weights linked (`yolov8l-pose.pt`, `yolov8n.pt`), with the `ln -s` commands; `start.sh` also warns when `yolov8n.pt` is missing. **Checked:** back end 24 passed at that commit. **Found later:** the front-end suite was not run at this commit because its node modules were not installed in the new worktree. When run in phase 3, one test (F8, Method page design classes) failed because of this phase: the grey "Not available" tag no longer appears on a measure panel, since no catalogue measure has that status. The test now also checks the Reliability tags section, where that tag appears.
+
+## Phase 3. Real cancel and upload limits
+
+**Done (85ff69f back end, 23b2474 front end; contract 0.1.3).**
+- `POST /api/clips/{id}/cancel`: a queued clip is removed. For a running clip, the job's subprocesses (pose, helpers) run in their own process group and are stopped (SIGTERM, then SIGKILL after 3 s); the worker deletes the clip's folder. On restart, leftover processes of clips that were running are killed (`cancel.kill_strays`).
+- Limits (`config/limits.json`, `"provisional": true`): **200 MB and 3 min**, from metadata only (OD-6). A clip over a limit is refused with a message that names it.
+- `POST /api/clips/probe` reads the file's facts before upload. The front end now shows a "Ready to process" panel: size, length, frames, picture size, and the phase 0 estimate ("About 1 min 50 s to 2 min 10 s (estimate)", "This laptop only (Apple M2, plugged in)"). A file that is not a video is refused at this step.
+
+**Checked:**
+- Back-end tests for cancel (a real subprocess is stopped), queued cancel, limits, probe and the estimate.
+- Front-end f3 and f4.
+- e2e (it now goes through the confirmation panel).
+- Real app in the browser (scratch data folder, port 8791, Apple M2, plugged in): uploaded the 12 s cut and cancelled during pose. There was 1 pose process before and 0 after, the clip folder was gone, the API answered 404 for that clip, and the browser was back on Clips in 0.2 s. A second upload ran to the end: 110 s from upload to review in the browser, at the low end of the shown 1 min 50 s to 2 min 10 s.
+
+**Failed and fixed:** the limits test copied a config folder that an earlier step of the same test had already patched (test bug).
+
+**Open:**
+- Limits are provisional.
+- An upload sent by `curl` past the browser's check is written to disk once before it is refused (framework buffering, OD-6).
+
+## Phase 4. Plain-language text
+
+**Done (85ff69f; contract 0.1.4).** All 14 measures now have `label`, `what_it_is`, `why_you_might_care`, `cannot_say`, `decision_refs` and per-sentence `sentence_refs`. The old wording is kept under `technical`. Measures, formulas, thresholds and statuses are unchanged: I checked by script that the `status` of all 14 is identical before and after. The Method page shows three columns plus a "Technical wording" section. The review panel shows the plain label and a "What is this?" section. The draft marker and status tags are kept.
+
+**Refs used** (all exist in DECISIONS.md): D-003, D-008, D-015, D-035, D-036, D-052, D-060.
+
+**Dropped sentences: none.** Every sentence found a supporting entry. Wording rules: no good/bad, better/worse, skill, efficiency or quality (D-010, D-015). For pauses, the text says studies "do not agree on what more stopping means".
+
+**Checked:** back-end catalogue test, front-end f9, and the real app. Measure values are unchanged; the API's `measures[].label` still carries the technical label, and the screens and the PDF show the catalogue label.
+
+**Open:** the text is a draft for the author to edit.
+
+## Phase 5. PDF export
+
+**Done (85ff69f; contract 0.1.5).** `backend/pdf_report.py` (reportlab 5.2.0) builds the report on request. It contains: the clip name, upload and report dates, length, frames and size; the input checks with results in words and a warnings count; the measure table with units and status tags; "What each measure means" (the phase 4 text); and "Method and limits" with the settings used. Labelled slots for "Main charts" and "Written evaluation" exist (`SLOTS`) and are drawn only when content is passed, so neither shows today. There are no video frames and no images at all. The PDF button is on.
+
+**Checked:**
+- Back-end test using pypdf text extraction: labels present, slots hidden, 0 images.
+- A real report from the real app (IMG_2416 12 s cut): 4 pages, 0 images, text extracted with pypdf, pages 1 and 4 rendered with mutool and looked at.
+
+**Fixed after looking:** the "What each measure means" heading was left alone at the foot of page 1. Headings now start a new page when less than 50 mm remains; the rebuilt report starts that section on page 2.
+
+**Open:** the PDF is not tagged for screen readers (reportlab limit, OD-9).
+
+## Phase 6. Hold-layer plumbing (switched off)
+
+**Done (85ff69f, 23b2474; contract 0.2.0).** Everything here is exploratory. No accuracy evaluation was run and there is no hold or route result.
+- Endpoints: `/api/hold-layer`, `/clips/{id}/reference-frame`, `/holds`, `/route`, `PUT` and `DELETE /route/correction`, `/contacts`. They are wired to the hold detector by path (D-049), `hold_contact.py` and route by start hold.
+- A new `holds_route` stage runs only when all five parameters are set.
+- The Route check screen (`#/clips/{id}/route`) shows the reference frame with hold shapes, tap or Enter/Space to add or remove a hold, a checkbox list as the alternative, save and reset. The correction is stored apart from what the app found.
+- Overlay layers for holds, route and contacts.
+
+**The five parameters are unset** (`config/hold_layer.json`, all `null`): `contact_margin_sqrt_area`, `min_contact_duration_s`, `second_start_window_s`, `colour_cutoff_delta_e`, `cluster_radius_k`. So the stage stays `skipped`, as seen in the real app run: stages uploaded, checks, pose and measures done, holds_route skipped. The Layers tab shows Holds, Route and Contacts as "Not available". Route check lists the five unset settings.
+
+**Checked:**
+- Back-end tests on hand-written stand-in files: endpoints, correction, and the stage wiring with test-only parameter values and a stubbed layout step.
+- Front-end f12, on the mock's new `holds` scenario.
+
+**Fixed:**
+- The stand-in hold data first sat in the default mock scenario, which broke two older tests and did not match the real app. It is now its own scenario.
+- Clicks on the middle of a hold shape fell through to the picture. The whole shape now takes the click.
+
+**Open:** the detector checkpoint is named by path (`training/checkpoints/b/weights/best.pt`) and is not linked in this worktree. Nothing ran it tonight.
+
+## Phase 7. Accessibility
+
+**Done (884b73f, plus fixes inside 23b2474).** Target WCAG 2.2 AA. **This is not a claim that the app is accessible:** a tool scan and a scripted walk find only part of the problems, and no disabled user has tried it.
+
+**Found by tool (axe-core, 16 screens and states x light and dark = 32 scans, `tests/frontend/a11y/axe_run.mjs`).** First run:
+- `label`: the hidden file input had no name (upload, first-run screens).
+- `aria-progressbar-name`: progress bars had no name (processing, failed, settings).
+- `aria-allowed-attr`: `aria-pressed` on non-toggle volume shapes (route check).
+- `list`: Method index `<li role=button>`.
+
+All four were fixed; the second run found **0 violations in all 32 scans**. axe left "incomplete" items for a manual look:
+- contrast of the theme toggle glyph and the chart axis text (both drawn in `--ink-faint`, 4.7:1 or more by the token check below);
+- the "CoM" label drawn on the video (not judged: video frame);
+- the Play button's name (it is "Play" for a ▶ glyph);
+- video captions (the video has no speech).
+
+**Found by scripted checks:**
+- **Token contrast** (`token_contrast.py`, WCAG formula). All text tokens pass 4.5:1 in both themes; the lowest is `--ink-faint` on raised surface, 4.71 light and 4.76 dark. `--line-strong` is 2.1 to 3.3:1, below 3:1. Fix: the edges of controls (field, select, switch track, scrubber) use `--ink-faint`. Token values are unchanged.
+- **Keyboard walk** (`keyboard_walk.mjs`, 13 screens, Tab until focus comes round). Every stop shows a focus indicator, no traps, and every visible control is reachable. Fixed: targets under 24 px (native checkboxes 13 px, switches and Method index buttons 22 px tall). Remaining "under 24 px": 20 px checkboxes with 2 px margin inside their labels, which pass by the 2.5.8 spacing exception. The walk also listed the measure checkboxes inside the closed "Choose measures" section as unreachable; they are not shown until it is opened, so this is a false alarm.
+- **Zoom** (`zoom_check.mjs`): 200% (640 x 450 CSS px) and 400% (320 x 225), 9 screens each. No sideways scrolling and no clipped text. The review screen at 200% was looked at.
+- **Reduced motion:** the design system already turns off all animation and transition; nothing autoplays.
+- **Colour-vision simulation** (`cvd_sim.py`, Machado, Oliveira & Fernandes 2009, severity 1.0; citation not re-checked against the paper tonight). Overlay colours, CIE76 ΔE:
+
+| Pair | Normal | Protanopia | Deuteranopia | Tritanopia |
+|---|---|---|---|---|
+| left / right | 105.3 | 96.5 | 107.0 | 83.5 |
+| hold / hold-route | 37.8 | 19.4 | 18.4 | 37.2 |
+| right / contact | 30.6 | 19.3 | 18.7 | 30.6 |
+| hold-route / contact | 49.7 | 33.1 | 40.5 | 49.6 |
+
+  Left and right stay far apart. The closest pairs are about 18 to 19 under red-green types, and they differ in shape as well as colour (hold outline vs filled route, contact marker vs limb line). Trunk and hold are both near-white, told apart by shape only (line vs outline). Colours unchanged. **Open:** the ΔE level that counts as "safe" is not settled by a standard; this is a heuristic check.
+
+**Found by manual-style walk** (reading the screens and code, and driving the real app):
+- No table alternative to the charts. Fixed: each line chart and the four-state timeline has a "Show as a table" section.
+- The "a route needs a name" error was not tied to its field. Fixed: `aria-invalid`, `aria-describedby`, focus back to the field.
+- Status tags carry words, never colour alone; warnings have a word label; layers say "Not available" in text.
+- The upload text "Only an unreadable file does [stop a clip]" was wrong after phase 3. Fixed.
+
+**Checked after fixes:** front end 32/32, back end 32/32.
+
+**Open:** the PDF is untagged; no screen-reader run (VoiceOver) was done.
