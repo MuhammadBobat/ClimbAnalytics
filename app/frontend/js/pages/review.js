@@ -8,14 +8,22 @@ import { fmtNum, fmtValue, fmtSeconds, isMissing, NA } from '../format.js';
 import { prepare, ranges } from '../frames.js';
 import { lineChart, stateTimeline } from '../charts.js';
 import { createPlayer } from '../player.js';
+import { loadCatalogue, entry } from '../catalogue.js';
 
 const CHECK_TAG = { ok: ['Ok', 'ca-tag--ok'], info: ['Info', 'ca-tag--info'], warn: ['Warning', 'ca-tag--warn'], unknown: ['Unknown', 'ca-tag--off'] };
 
+// A measure row: the plain label from the catalogue (0.1.4), the value, and a "What is this?" disclosure with the three
+// plain sentences. Call loadCatalogue() before drawing rows; without it the row uses the clip's own label.
 export const measureRow = (m) => {
   const v = fmtValue(m);
+  const c = entry(m.id);
+  const explain = c ? h('details', { class: 'ca-details', 'data-testid': 'explain' }, h('summary', { class: 'ca-label' }, 'What is this?'),
+    h('p', { 'data-field': 'what_it_is' }, c.what_it_is), h('p', { 'data-field': 'why_you_might_care' }, c.why_you_might_care),
+    h('p', { class: 'muted', 'data-field': 'cannot_say' }, h('strong', null, 'Cannot say: '), c.cannot_say)) : null;
   return h('div', { class: 'mrow', 'data-measure': m.id },
-    h('div', null, h('div', null, m.label),
+    h('div', { style: 'min-width:0' }, h('div', null, c ? c.label : m.label),
       h('div', { class: 'ca-data muted', 'data-testid': 'value' }, v === null ? NA : v),
+      explain,
       (m.decision_refs || []).length ? h('div', { class: 'ca-label', style: 'margin-top:4px' }, m.decision_refs.join(' \u00b7 ')) : null),
     statusTag(m.status));
 };
@@ -32,8 +40,8 @@ export async function render(el, detail, alive, reload) {
   const notices = h('div', { class: 'ca-stack', style: 'margin-bottom:24px' });
   el.append(notices);
 
-  let framesData = null, routes = [];
-  try { [framesData, routes] = await Promise.all([api.getFrames(id), api.listRoutes().catch(() => [])]); }
+  let framesData = null, routes = [], holdData = null;
+  try { [framesData, routes, , holdData] = await Promise.all([api.getFrames(id), api.listRoutes().catch(() => []), loadCatalogue(), api.hasHoldData(clip) ? api.holdData(id).catch(() => null) : null]); }
   catch (e) { notices.append(errorBanner(e, () => reload && reload())); }
   if (!alive()) return;
   const routeName = (rid) => (routes.find((r) => r.id === rid) || {}).name;
@@ -48,14 +56,14 @@ export async function render(el, detail, alive, reload) {
   // input-check banners (never block)
   for (const c of checks.filter((x) => x.result === 'warn')) notices.append(banner('warn', c.label, c.detail));
 
-  const layers = { skeleton: true, com: true };
+  const layers = { skeleton: true, com: true, holds: false, route: false, contacts: false };
   const left = h('div', { class: 'rv-left' });
   const aside = h('aside', { class: 'rv-aside' });
   el.append(h('div', { class: 'rv-cols' }, left, aside));
 
   let player = null, speedChart = null, timeline = null, extraCharts = [];
   if (F && F.n) {
-    player = createPlayer({ clip, F, layers, onTime: (t) => { speedChart && speedChart.setCursor(t); timeline && timeline.setCursor(t); } });
+    player = createPlayer({ clip, F, layers, holdData, onTime: (t) => { speedChart && speedChart.setCursor(t); timeline && timeline.setCursor(t); } });
     cleanups.push(() => player.destroy());
     const seek = (t) => player.seek(t);
     player.failed.then(() => notices.append(banner('error', 'Video', 'The video could not be played. The charts and measures below still work.')));
@@ -79,7 +87,10 @@ export async function render(el, detail, alive, reload) {
   const redraw = () => player && player.refresh();
   const layer = (name, key, avail = true) => h('div', { class: 'ca-layer', 'data-layer-row': key }, h('span', null, name),
     avail ? toggle(name, layers[key], (on) => { layers[key] = on; redraw(); }) : h('span', { class: 'ca-row', style: 'gap:12px' }, statusTag('not_available') || h('span', { class: 'ca-data faint' }, NA), toggle(name, false, () => {}, { disabled: true })));
-  const layersTab = h('div', null, h('div', { class: 'ca-panel__head' }, label('Layers')), layer('Skeleton', 'skeleton'), layer('Centre of mass', 'com'), layer('Holds', 'holds', false), layer('Route', 'route', false), layer('Contacts', 'contacts', false));
+  // hold layers (contract 0.2.0): on only when the clip has hold data; exploratory whenever shown
+  const holdLayer = (name, key) => holdData ? h('div', { class: 'ca-layer', 'data-layer-row': key }, h('span', null, name, ' ', statusTag('exploratory')), toggle(name, layers[key], (on) => { layers[key] = on; redraw(); })) : layer(name, key, false);
+  const layersTab = h('div', null, h('div', { class: 'ca-panel__head' }, label('Layers')), layer('Skeleton', 'skeleton'), layer('Centre of mass', 'com'), holdLayer('Holds', 'holds'), holdLayer('Route', 'route'), holdLayer('Contacts', 'contacts'),
+    h('div', { style: 'margin-top:16px' }, btn(holdData ? 'Check the route' : 'Route check (not available)', { kind: 'ghost', sm: true, href: `#/clips/${id}/route`, testid: 'route-check' })));
 
   const section = (title, right, ...body) => h('div', { class: 'rv-sec' }, h('div', { class: 'ca-panel__head' }, label(title), right || null), ...body);
 
@@ -90,7 +101,7 @@ export async function render(el, detail, alive, reload) {
     measuresTab = h('div', null, h('div', { class: 'ca-panel__head' }, label('Measures'), data(String(measures.length), 'faint')), ...measures.map(measureRow));
     const lines = measures.filter((m) => !isMissing(m.value));
     linesSec = section('What the clip shows', null, h('div', { style: 'display:flex;flex-direction:column', 'data-testid': 'lines' },
-      lines.length ? lines.map((m) => h('div', { class: 'mrow' }, h('span', null, m.label, ' ', h('span', { class: 'ca-data' }, fmtValue(m))), statusTag(m.status))) : h('p', { class: 'muted' }, NA)),
+      lines.length ? lines.map((m) => h('div', { class: 'mrow' }, h('span', null, (entry(m.id) || m).label, ' ', h('span', { class: 'ca-data' }, fmtValue(m))), statusTag(m.status))) : h('p', { class: 'muted' }, NA)),
       h('p', { class: 'ca-label', style: 'margin-top:12px' }, 'These lines are the measures. No text is generated.'));
   }
 
@@ -126,12 +137,10 @@ export async function render(el, detail, alive, reload) {
       const r = await api.probeExport(id, kind);
       if (r.unavailable) { b.disabled = true; b.append(' ', statusTag('not_available') || h('span', { class: 'ca-data faint' }, NA)); exportMsg.replaceChildren(); return; }
       if (!r.ok) { exportMsg.replaceChildren(banner('error', 'Export failed', `The server answered ${r.status || 'with no reply'}.`)); return; }
-      const url = URL.createObjectURL(r.blob); const a = h('a', { href: url, download: `${id}_${kind === 'overlay' ? 'overlay.mp4' : 'report.pdf'}` }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000);
+      const url = URL.createObjectURL(r.blob); const stem = (clip.original_filename || id).replace(/\.[^.]+$/, ''); const a = h('a', { href: url, download: `${stem}_${kind === 'overlay' ? 'overlay.mp4' : 'report.pdf'}` }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000);
     } });
     return b;
   };
-  // PDF: off until the server builds it (shown disabled with the Not available tag, no click needed)
-  const pdfOff = () => { const b = btn('Download PDF', { kind: 'ghost', sm: true, testid: 'export-pdf', disabled: true }); b.append(' ', statusTag('not_available') || h('span', { class: 'ca-data faint' }, NA)); return b; };
   const fileRow = (key, name, text, button) => h('div', { class: 'mrow', 'data-export-row': key },
     h('div', null, h('div', null, name), h('div', { class: 'ca-data muted', id: `export-desc-${key}` }, text)), button);
   const described = (b, key) => { b.setAttribute('aria-describedby', `export-desc-${key}`); return b; };
@@ -139,7 +148,7 @@ export async function render(el, detail, alive, reload) {
     fileRow('csv', 'CSV', 'One row per frame, as the server wrote it.',
       described(btn('Download CSV', { kind: 'ghost', sm: true, href: api.url(`/clips/${id}/export/csv`), download: `${id}_frames.csv`, testid: 'export-csv' }), 'csv')),
     fileRow('overlay', 'Overlay video', 'The clip with the skeleton drawn on it, made when you ask.', described(exportBtn('Download video', 'overlay'), 'overlay')),
-    fileRow('pdf', 'PDF', 'Not available in this version.', described(pdfOff(), 'pdf')),
+    fileRow('pdf', 'PDF report', 'A printable summary: input checks, measures with their tags, what each measure means, and the method and limits. No video frames.', described(exportBtn('Download PDF', 'pdf'), 'pdf')),
     exportMsg);
 
   const tabs = [['measures', 'Measures', measuresTab], ['layers', 'Layers', layersTab], ['about', 'About this clip', aboutTab], ['export', 'Export', exportTab]];

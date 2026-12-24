@@ -77,10 +77,10 @@ test('F11: four tabs, one visible at a time; CSV, Overlay video and PDF buttons 
   // keyboard: arrow keys move between tabs
   await page.locator('[data-tab=measures]').focus(); await page.keyboard.press('ArrowRight');
   assert.equal(await page.locator('[data-tab=layers]').getAttribute('aria-selected'), 'true');
-  // PDF is disabled with the Not available note until the server builds it
+  // PDF is on (overnight phase 5): enabled, and its description says there are no video frames
   await openTab(page, 'export');
-  await page.locator('[data-testid=export-pdf][disabled]').waitFor();
-  assert.match(await page.locator('[data-testid=export-pdf]').innerText(), /Not available/i);
+  assert.equal(await page.locator('[data-testid=export-pdf]').isDisabled(), false);
+  assert.match(await page.locator('#export-desc-pdf').innerText(), /No video frames/);
   // content that moved is still there: checks and warnings in About, banners above
   await openTab(page, 'about');
   assert.ok(await page.locator('[data-check]').count() > 0 && await page.locator('[data-testid=lines]').isVisible() && await page.locator('[data-testid=note]').isVisible());

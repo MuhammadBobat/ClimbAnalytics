@@ -23,9 +23,12 @@ export async function render(el, _p, alive) {
   ((cat && cat.measures) || []).forEach((m) => { if (m.status) statusOf[m.id] = m.status; });
   if (!alive()) return;
 
-  const two = (a, b) => h('div', { class: 'cols', style: 'gap:32px' },
-    h('div', { style: 'flex:1 1 240px' }, h('p', { class: 'ca-label', style: 'margin-bottom:8px' }, 'What it shows'), h('p', null, a)),
-    h('div', { style: 'flex:1 1 240px' }, h('p', { class: 'ca-label', style: 'margin-bottom:8px' }, 'What it cannot say'), h('p', null, b)));
+  // Plain-language catalogue fields (CONTRACT 0.1.4): what it is, why you might care, what it cannot say.
+  const col = (title, text, key) => h('div', { style: 'flex:1 1 200px', 'data-field': key }, h('h3', { class: 'ca-label', style: 'margin-bottom:8px' }, title), h('p', null, isMissing(text) ? NA : text));
+  const three = (m) => h('div', { class: 'cols', style: 'gap:32px' },
+    col('What it is', m.what_it_is, 'what_it_is'), col('Why you might care', m.why_you_might_care, 'why_you_might_care'), col('What it cannot say', m.cannot_say, 'cannot_say'));
+  const technical = (m) => m.technical ? h('details', { class: 'ca-details', style: 'margin-top:12px' }, h('summary', { class: 'ca-label' }, 'Technical wording'),
+    h('p', { class: 'muted', style: 'margin-top:8px' }, `${m.technical.label}. ${m.technical.shows} ${m.technical.cannot_say}`)) : null;
 
   secs.filming = [panel('Filming', null, h('ul', { class: 'ca-index' },
     h('li', { style: 'color:var(--ink)' }, h('span', null, 'Camera fixed, square-on')),
@@ -35,9 +38,8 @@ export async function render(el, _p, alive) {
 
   const draftNote = () => h('p', { class: 'ca-label', 'data-testid': 'draft-note' }, 'Draft text. The author will edit it.');
   secs.measures = err ? [errorBanner(err)] : !cat || !(cat.measures || []).length ? [empty('No measures listed', 'The catalogue is empty')]
-    : [cat.draft ? draftNote() : null, ...cat.measures.map((m) => panel(m.label, statusOf[m.id] ? statusTag(statusOf[m.id]) : null, h('div', { 'data-catalogue-measure': m.id }, two(
-      isMissing(m.shows) ? NA : m.shows, isMissing(m.cannot_say) ? NA : m.cannot_say),
-      h('p', { class: 'ca-label', style: 'margin-top:12px' }, [m.unit ? `Unit: ${m.unit}.` : '', (m.decision_refs || []).length ? `Decisions: ${m.decision_refs.join(', ')}.` : ''].filter(Boolean).join(' ') || NA))))].filter(Boolean);
+    : [cat.draft ? draftNote() : null, ...cat.measures.map((m) => panel(m.label, statusOf[m.id] ? statusTag(statusOf[m.id]) : null, h('div', { 'data-catalogue-measure': m.id }, three(m),
+      h('p', { class: 'ca-label', style: 'margin-top:12px' }, [m.unit ? `Unit: ${m.unit}.` : '', (m.decision_refs || []).length ? `Decisions: ${m.decision_refs.join(', ')}.` : ''].filter(Boolean).join(' ') || NA), technical(m))))].filter(Boolean);
 
   const meaning = (s) => ((cat && cat.tags) || []).find((t) => t.id === s)?.meaning;
   secs.tags = [panel('Reliability tags', null, h('div', { class: 'ca-stack' }, STATUS_ORDER.map((s) => h('div', { class: 'mrow', 'data-tag-row': s },
@@ -51,9 +53,9 @@ export async function render(el, _p, alive) {
     h('p', null, 'Behaviour interpretation and written feedback are not built. The review shows measures only.')))];
 
   const draw = () => {
-    index.replaceChildren(...SECTIONS.map(([k, name], i) => h('li', { 'aria-current': k === current ? 'true' : null, style: 'cursor:pointer', tabindex: '0', role: 'button', 'data-section': k,
+    index.replaceChildren(...SECTIONS.map(([k, name], i) => h('li', { 'aria-current': k === current ? 'true' : null, style: 'cursor:pointer', 'data-section': k,   // the button is the inner span (axe: a <ul> holds only list items)
       onclick: () => { current = k; draw(); }, onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); current = k; draw(); } } },
-      h('span', null, name, h('sup', null, String(i + 1).padStart(2, '0'))))));
+      h('span', { role: 'button', tabindex: '0', 'aria-current': k === current ? 'true' : null }, name, h('sup', { 'aria-hidden': 'true' }, String(i + 1).padStart(2, '0'))))));
     content.replaceChildren(...secs[current]);
   };
   draw();

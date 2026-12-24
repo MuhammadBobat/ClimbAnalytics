@@ -75,6 +75,10 @@ test('F8: each screen has the structure of its design file', async () => {
     if (name === 'method') { // the design shows the measure panels under the first index item: join the classes of the Measures section
       await page.locator('[data-section=measures]').click(); await page.locator('.ca-panel .ca-tag').first().waitFor();
       const c2 = await page.evaluate(probe); got = { ...got, classes: [...new Set([...got.classes, ...c2.classes])] };
+      // since overnight phase 2 a measure's tag comes from the catalogue, which has no 'Not available' measure: the
+      // grey tag now shows in the Reliability tags section only, so join that section's classes too
+      await page.locator('[data-section=tags]').click(); await page.locator('[data-tag-row]').first().waitFor();
+      const c3 = await page.evaluate(probe); got = { ...got, classes: [...new Set([...got.classes, ...c3.classes])] };
     }
     for (const head of want.heads) {
       if (name === 'review' && head === 'time across the wall') continue; // heatmap: placeholder, not built (BRIEF)

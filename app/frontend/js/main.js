@@ -8,6 +8,7 @@ const page = (mod, fn = 'render') => async (el, params, alive) => (await import(
 
 route('/clips', 'clips', page('./pages/clips.js'));
 route('/upload', 'clips', page('./pages/upload.js'));
+route('/clips/:id/route', 'clips', page('./pages/routecheck.js'));
 route('/clips/:id', 'clips', page('./pages/clip.js'));
 route('/routes', 'routes', page('./pages/routes.js'));
 route('/routes/:id', 'routes', page('./pages/route.js'));

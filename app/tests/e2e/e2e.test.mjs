@@ -80,6 +80,9 @@ COMBOS.forEach(([width, height, theme], n) => {
     await page.goto(`${BASE}/#/upload`);
     await page.locator('[data-testid=dropzone]:not([aria-disabled=true])').waitFor();
     await page.locator('[data-testid=file-input]').setInputFiles(CUT);
+    await page.locator('[data-testid=confirm-upload]').waitFor({ timeout: 60000 });     // facts and estimate first (overnight phase 3)
+    assert.match(await page.locator('[data-testid=estimate]').innerText(), /\(estimate\)/);
+    await page.locator('[data-testid=start-upload]').click();
     await page.waitForURL(/#\/clips\/c_[0-9a-f]{8}$/, { timeout: 60000 });
     const id = page.url().match(/(c_[0-9a-f]{8})$/)[1];
     const clipDir = path.join(DATA, 'clips', id);

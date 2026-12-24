@@ -102,3 +102,25 @@ body{overflow-x:hidden}
  .rv-cols{grid-template-columns:minmax(0,1fr)}
  .rv-aside{min-height:0;height:560px}
 }
+
+/* "What is this?" disclosures (plain-language catalogue, overnight phase 4) */
+.ca-details{margin-top:8px}
+.ca-details summary{cursor:pointer;min-height:24px;display:inline-flex;align-items:center}
+.ca-details p{margin-top:6px;max-width:60ch}
+
+/* hold layer overlays (contract 0.2.0, exploratory): strokes in screen pixels whatever the video size */
+[data-layer] polygon,[data-testid=hold-map] polygon{vector-effect:non-scaling-stroke}
+[data-testid=hold-map] polygon:focus-visible{outline:none;stroke:var(--accent);stroke-width:4}
+[data-testid=hold-map] polygon{pointer-events:all;cursor:pointer}
+[data-testid=hold-map] polygon[data-kind=volume]{cursor:default}
+/* overnight phase 7, WCAG 1.4.11 (non-text contrast): --line-strong is 2.1 to 3.3:1 on the backgrounds, below 3:1, so the
+   edges that mark where a control is (text field, select, switch track, video scrubber track) use --ink-faint (4.7:1 or
+   more, light and dark). The token values are unchanged; decorative lines keep --line-strong. */
+.ca-input,.ca-select{border-color:var(--ink-faint)}
+.ca-switch i{border-color:var(--ink-faint)}
+.ca-scrub::before{background:var(--ink-faint)}
+/* overnight phase 7, WCAG 2.5.8 (target size, 24 x 24 CSS px): native checkboxes were 13 px, switches 22 px tall, the
+   Method index buttons 22 px tall */
+input[type=checkbox]:not(.tgl):not(.ca-switch > input){width:20px;height:20px;margin:2px;accent-color:var(--accent)}
+label.ca-row:has(> input[type=checkbox]),.ca-switch{min-height:24px}
+.ca-index li > [role=button]{display:inline-block;min-height:24px;line-height:24px}

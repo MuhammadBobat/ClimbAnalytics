@@ -48,7 +48,7 @@ test('v0.1.1: Method page shows the catalogue (draft) and the tag meanings from 
   assert.deepEqual(await page.locator('[data-catalogue-measure]').evaluateAll((a) => a.map((x) => x.dataset.catalogueMeasure)), cat.measures.map((m) => m.id));
   assert.equal(await page.locator('[data-testid=draft-note]').count(), 1);
   const first = page.locator(`[data-catalogue-measure=${cat.measures[0].id}]`);
-  assert.ok((await first.innerText()).includes(cat.measures[0].shows) && (await first.innerText()).includes(cat.measures[0].cannot_say));
+  for (const k of ['what_it_is', 'why_you_might_care', 'cannot_say']) assert.ok((await first.locator(`[data-field=${k}]`).innerText()).includes(cat.measures[0][k]), k);   // 0.1.4 plain fields
   await page.locator('[data-section=tags]').click();
   assert.deepEqual(await page.locator('[data-testid=tag-meaning]').allInnerTexts(), cat.tags.map((t) => t.meaning));
   assert.deepEqual(errors, []);

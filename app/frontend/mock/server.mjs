@@ -1,5 +1,5 @@
 // Mock API for the front end: implements app/CONTRACT.md section 8 with synthetic data, and serves the front end
-// from "/". Start:  node app/frontend/mock/server.mjs [--port 4173] [--scenario seeded|empty|nosex]
+// from "/". Start:  node app/frontend/mock/server.mjs [--port 4173] [--scenario seeded|empty|nosex|holds]
 // State is in memory. POST /__mock/reset?scenario=... resets it (used by the tests). No dependencies.
 // The sample video is made at start-up with ffmpeg into app/tmp/mock/ (gitignored) and is never committed.
 import http from 'node:http';
@@ -45,9 +45,10 @@ const iso = (ms) => new Date(ms).toISOString().replace(/\.\d+Z$/, 'Z');
 function newClip({ id = 'c_' + hex8(), name, ageMin = 0, variant = 0, state = 'done', warn = false, route = null, outcome = null, note = '', failure = null, speed = 1, stage = null }) {
   return { id, name, created: now() - ageMin * 60000, variant, finalState: state, warn, route_id: route, outcome, note, failure, startedAt: now(), speed, stage };
 }
+const hasHolds = (c) => S.holds && c.id === 'c_aaaa0001';
 function reset(scenario = 'seeded') {
-  S = { sex: scenario === 'nosex' ? null : 'female', clips: [], routes: [], scenario };
-  if (scenario === 'seeded' || scenario === 'nosex') {
+  S = { sex: scenario === 'nosex' ? null : 'female', clips: [], routes: [], scenario, holds: scenario === 'holds' };
+  if (scenario === 'seeded' || scenario === 'nosex' || scenario === 'holds') {
     S.routes = [{ id: 'r_00000001', name: 'Blue arete', grade: 4 }, { id: 'r_00000002', name: 'Overhang left', grade: null }];
     S.clips = [
       newClip({ id: 'c_aaaa0001', name: 'IMG_2412.MOV', ageMin: 30, variant: 0, route: 'r_00000001', outcome: 'topped', note: 'Clean.' }),
@@ -77,7 +78,10 @@ function view(c) {
     }
   } else STAGES.forEach(([id]) => { stageStatus[id] = 'done'; });
   const stages = STAGES.map(([id, labelText, d]) => ({ id, label: labelText, status: stageStatus[id], seconds: stageStatus[id] === 'done' ? d : null }));
-  stages.push({ id: 'holds_route', label: 'Holds and route', status: 'skipped', seconds: null });
+  // the stand-in hold data exists only in the 'holds' scenario, for c_aaaa0001 (its holds_route stage is 'done'); otherwise
+  // every clip is 'skipped', as in the real app with the five hold settings unset
+  const hd = hasHolds(c) && state === 'done';
+  stages.push({ id: 'holds_route', label: 'Holds and route', status: hd ? 'done' : 'skipped', seconds: hd ? 1 : null });
   return { state, progress: +progress.toFixed(3), stage: state === 'done' ? null : stage, stages };
 }
 const startJob = (c, speed = 1) => { Object.assign(c, { fresh: true, startedAt: now(), speed, finalState: 'done', failure: null, queuedUntil: now() + 600 }); };
@@ -126,6 +130,17 @@ function serveFile(req, res, file, type) {
 }
 
 const find = (id) => S.clips.find((c) => c.id === id);
+// hold layer stand-in (contract 0.2.0): hand-written polygons for c_aaaa0001 only; every other clip answers 409, as the
+// real server does while the five settings are unset. Synthetic, exploratory, no accuracy meaning.
+const SQ = (cx, cy, r) => [[cx - r, cy - r], [cx + r, cy - r], [cx + r, cy + r], [cx - r, cy + r]];
+const MOCK_HOLDS = { schema_version: '0.2', exploratory: true, layout_source: 'merge', frame_index: 0, coordinate_space: 'upright_pixels',
+  holds: [[0, 'hold', 120, 500], [1, 'hold', 240, 420], [2, 'hold', 150, 300], [3, 'volume', 260, 200], [4, 'hold', 90, 140]].map(([id, cls, x, y]) => ({ id, class: cls, polygon: SQ(x, y, 22), centroid: [x, y], conf: 0.9 })) };
+const MOCK_ROUTE0 = { schema_version: '0.2', exploratory: true, status: 'ok', start_holds: [0], route_hold_ids: [0, 2, 4], finish_hold: 4, progress_holds: [4, 2, 0], furthest_hold: 4 };
+const MOCK_CONTACTS = [{ hold_id: 0, limb: 'left_wrist', class: 'hold', start_frame: 0, end_frame: 40, start_s: 0, duration_s: 1.6, provenance: 'observed' }, { hold_id: 2, limb: 'right_wrist', class: 'hold', start_frame: 30, end_frame: 90, start_s: 1.2, duration_s: 2.4, provenance: 'filled' }];
+const routeView = (c) => { const k = c.routeCorr; const found = MOCK_ROUTE0.route_hold_ids; const ids = k ? [...found.filter((i) => !k.remove.includes(i)), ...k.add.filter((i) => !found.includes(i))].sort((a, b) => a - b) : found;
+  return { ...MOCK_ROUTE0, found_route_hold_ids: found, found_start_holds: MOCK_ROUTE0.start_holds, route_hold_ids: ids, corrected: !!k, correction: k || null }; };
+// a one-page synthetic PDF (text "Mock report"); the real one is built by app/backend/pdf_report.py
+const MOCK_PDF = Buffer.from('%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj 2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj 3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 200 100]/Contents 4 0 R/Resources<</Font<</F1<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>>>>>>>endobj 4 0 obj<</Length 44>>stream\nBT /F1 12 Tf 20 50 Td (Mock report) Tj ET\nendstream endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n', 'latin1');
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.woff2': 'font/woff2', '.txt': 'text/plain' };
 const sizes = () => { const n = S.clips.length, vid = fs.statSync(media.mp4).size; return { used_bytes: n * (vid + 120000), videos_bytes: n * vid, results_bytes: n * 120000 }; };
 
@@ -136,6 +151,19 @@ async function api(req, res, url) {
   if (p === '/settings') {
     if (m === 'GET') return send(res, 200, { schema_version: '0.1', sex: S.sex });
     if (m === 'PUT') { const b = await jsonBody(req); if (!b || !['male', 'female', null].includes(b.sex)) return err(res, 400, 'bad_request', 'Sex must be male or female.'); S.sex = b.sex; return send(res, 200, { schema_version: '0.1', sex: S.sex }); }
+  }
+  if (p === '/hold-layer' && m === 'GET') return send(res, 200, { enabled: false, exploratory: true, unset_params: ['contact_margin_sqrt_area', 'min_contact_duration_s', 'second_start_window_s', 'colour_cutoff_delta_e', 'cluster_radius_k'], params: {} });
+  if (p === '/limits' && m === 'GET') {
+    const L = JSON.parse(fs.readFileSync(path.resolve(here, '../../config/limits.json'), 'utf8'));
+    return send(res, 200, { max_file_bytes: L.max_file_mb * 1e6, max_file_text: `${L.max_file_mb} MB`, max_duration_s: L.max_duration_s, max_duration_text: `${L.max_duration_s / 60} min`, provisional: !!L.provisional });
+  }
+  if (p === '/clips/probe' && m === 'POST') { // synthetic facts; a part whose type is not video/* is "unreadable"
+    const raw = (await readBody(req)).toString('latin1');
+    const name = (/filename="([^"]*)"/.exec(raw) || [])[1] || 'clip';
+    const type = (/filename="[^"]*"\r\nContent-Type: ([^\r\n]*)/i.exec(raw) || [])[1] || '';
+    if (!/^video\//.test(type)) return send(res, 200, { filename: name, size_bytes: raw.length, video: null, problems: [{ code: 'unreadable', message: 'This file could not be read as a video. Choose an MP4 or MOV video file.' }], estimate: null });
+    return send(res, 200, { filename: name, size_bytes: raw.length, video: { width: 1080, height: 1920, fps: 30, duration_s: 12.07, n_frames: 362, codec: 'hevc' }, problems: [],
+      estimate: { low_s: 110, high_s: 140, label: 'estimate', text: '1 min 50 s to 2 min 20 s', same_resolution_as_timed: true, note: 'Synthetic (mock API).' } });
   }
   if (p === '/clips' && m === 'POST') {
     await readBody(req); // the file is discarded: the mock makes synthetic output
@@ -166,6 +194,16 @@ async function api(req, res, url) {
         return send(res, 200, clipJson(c));
       }
     }
+    if (['holds', 'route', 'contacts', 'reference-frame', 'route/correction'].includes(sub)) {
+      if (!hasHolds(c) || v.state !== 'done') return err(res, 409, 'not_available', 'Holds and route were not found for this clip. The hold layer is switched off until its five settings are set.');
+      if (sub === 'holds' && m === 'GET') return send(res, 200, MOCK_HOLDS);
+      if (sub === 'route' && m === 'GET') return send(res, 200, routeView(c));
+      if (sub === 'contacts' && m === 'GET') return send(res, 200, { exploratory: true, contacts: MOCK_CONTACTS });
+      if (sub === 'reference-frame' && m === 'GET') return serveFile(req, res, media.jpg, 'image/jpeg');
+      if (sub === 'route/correction' && m === 'PUT') { const b = await jsonBody(req); const ok = (a) => Array.isArray(a) && a.every((i) => MOCK_HOLDS.holds.some((x) => x.id === i)); if (!b || !ok(b.add || []) || !ok(b.remove || [])) return err(res, 400, 'bad_request', 'Not hold ids.'); c.routeCorr = { add: b.add || [], remove: b.remove || [], start_holds: null }; return send(res, 200, routeView(c)); }
+      if (sub === 'route/correction' && m === 'DELETE') { c.routeCorr = null; return send(res, 200, routeView(c)); }
+    }
+    if (sub === 'cancel' && m === 'POST') { if (!['queued', 'running'].includes(v.state)) return err(res, 409, 'not_running', 'Only a queued or running clip can be cancelled. Delete it instead.'); S.clips = S.clips.filter((x) => x !== c); return send(res, 200, { id: c.id, cancelled: true, deleted: true }); }
     if (sub === 'retry' && m === 'POST') { if (v.state !== 'failed') return err(res, 409, 'not_failed', 'Only a failed clip can be retried.'); startJob(c, 1); return send(res, 202, { id: c.id }); }
     if (sub === 'frames' && m === 'GET') {
       if (v.state !== 'done') return err(res, 409, 'not_ready', 'The clip is not processed yet.');
@@ -176,7 +214,8 @@ async function api(req, res, url) {
     if (sub === 'video' && m === 'GET') return serveFile(req, res, media.mp4, 'video/mp4');
     if (sub === 'thumb' && m === 'GET') return serveFile(req, res, media.jpg, 'image/jpeg');
     if (sub === 'export/csv' && m === 'GET') return send(res, 200, csvOf(framesFor(c.variant)), { 'Content-Type': 'text/csv', 'Content-Disposition': `attachment; filename="${c.id}_frames.csv"` });
-    if ((sub === 'export/overlay' || sub === 'export/pdf') && m === 'GET') return err(res, 501, 'not_implemented', 'This export is not built yet.');
+    if (sub === 'export/overlay' && m === 'GET') return err(res, 501, 'not_implemented', 'This export is not built yet.');
+    if (sub === 'export/pdf' && m === 'GET') return send(res, 200, MOCK_PDF, { 'Content-Type': 'application/pdf', 'Content-Disposition': `attachment; filename="${c.id}_report.pdf"` });
   }
   if (p === '/routes' && m === 'GET') return send(res, 200, S.routes.map((r) => ({ ...r, clip_ids: S.clips.filter((c) => c.route_id === r.id).map((c) => c.id) })));
   if (p === '/routes' && m === 'POST') {

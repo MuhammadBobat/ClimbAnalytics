@@ -9,14 +9,30 @@ import { fmtNum } from './format.js';
 const SVGNS = 'http://www.w3.org/2000/svg';
 const mk = (tag, attrs) => { const e = document.createElementNS(SVGNS, tag); for (const [k, v] of Object.entries(attrs || {})) e.setAttribute(k, v); return e; };
 
-// opts: {clip, F (prepared frames), layers: {skeleton, com}, onTime(t), compact}
-export function createPlayer({ clip, F, layers, onTime, compact }) {
+// opts: {clip, F (prepared frames), layers: {skeleton, com, holds, route, contacts}, onTime(t), compact, holdData}
+// holdData (CONTRACT 0.2.0, exploratory): {holds, route, contacts} or null; the three hold layers draw only when it exists.
+export function createPlayer({ clip, F, layers, onTime, compact, holdData }) {
   const W = clip.video.width, H = clip.video.height;
   const video = h('video', { src: api.url(`/clips/${clip.id}/video`), playsinline: true, preload: 'auto', muted: true, 'data-testid': 'video', 'aria-label': 'Clip video' });
   video.muted = true;
   const svg = mk('svg', { viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: 'xMidYMid meet', 'data-testid': 'overlay', 'aria-hidden': 'true' });
   const gSkel = mk('g', { 'data-layer': 'skeleton' }), gCom = mk('g', { 'data-layer': 'com' });
-  svg.append(gSkel, gCom);
+  const gHolds = mk('g', { 'data-layer': 'holds' }), gRoute = mk('g', { 'data-layer': 'route' }), gContacts = mk('g', { 'data-layer': 'contacts' });
+  svg.append(gHolds, gRoute, gContacts, gSkel, gCom);
+  // hold layer: static polygons (holds, route) and per-frame contacts. Outline style differs, not only colour.
+  const holdPoly = new Map();
+  const contactsAt = [];
+  if (holdData) {
+    const routeIds = new Set(holdData.route.route_hold_ids || []), startIds = new Set(holdData.route.start_holds || []);
+    for (const hd of holdData.holds.holds) {
+      const pts = hd.polygon.map((q) => q.join(',')).join(' ');
+      gHolds.append(mk('polygon', { points: pts, class: 'v-hold', 'data-hold': hd.id }));
+      if (routeIds.has(hd.id)) gRoute.append(mk('polygon', { points: pts, class: startIds.has(hd.id) ? 'v-hold-start' : 'v-hold-route', 'data-route-hold': hd.id }));
+      holdPoly.set(hd.id, pts);
+    }
+    for (const c of holdData.contacts || []) contactsAt.push(c);
+  }
+  const contactShapes = [];
   const lines = EDGES.map(([a, b, side]) => { const l = mk('line', { class: `v-limb v-${side}` }); l.style.display = 'none'; gSkel.append(l); return { a, b, l }; });
   const dots = JOINTS.map((j) => { const c = mk('circle', { class: 'v-joint', 'data-joint': j }); c.style.display = 'none'; gSkel.append(c); return { j, c }; });
   const comRing = mk('circle', { fill: 'none', stroke: 'var(--viz-joint)' }), comH = mk('line', { stroke: 'var(--viz-joint)' }), comV = mk('line', { stroke: 'var(--viz-joint)' });
@@ -39,6 +55,21 @@ export function createPlayer({ clip, F, layers, onTime, compact }) {
   const ro = new ResizeObserver(restyle); ro.observe(stage);
 
   function drawFrame(idx) {
+    gHolds.style.display = layers.holds && holdData ? '' : 'none';
+    gRoute.style.display = layers.route && holdData ? '' : 'none';
+    gContacts.style.display = layers.contacts && holdData ? '' : 'none';
+    if (layers.contacts && holdData) {
+      const now = contactsAt.filter((c) => c.start_frame <= idx && idx <= c.end_frame);
+      while (contactShapes.length < now.length) { const g = mk('g'); const pl = mk('polygon', { class: 'v-contact' }); const tx = mk('text', { class: 'v-tx' }); g.append(pl, tx); gContacts.append(g); contactShapes.push({ g, pl, tx }); }
+      contactShapes.forEach((s, i) => {
+        const c = now[i]; if (!c || !holdPoly.has(c.hold_id)) { s.g.style.display = 'none'; return; }
+        s.g.style.display = ''; s.pl.setAttribute('points', holdPoly.get(c.hold_id)); s.pl.style.strokeWidth = 3;
+        s.pl.style.strokeDasharray = c.provenance === 'filled' ? '2 4' : 'none';   // screen pixels (non-scaling stroke)
+        const first = holdPoly.get(c.hold_id).split(' ')[0].split(',').map(Number);
+        s.tx.setAttribute('x', first[0]); s.tx.setAttribute('y', first[1] - 4 * unit); s.tx.style.fontSize = 10 * unit + 'px';
+        s.tx.textContent = c.limb.replace('_', ' ');
+      });
+    }
     gSkel.style.display = layers.skeleton ? '' : 'none';
     gCom.style.display = layers.com ? '' : 'none';
     if (layers.skeleton) {

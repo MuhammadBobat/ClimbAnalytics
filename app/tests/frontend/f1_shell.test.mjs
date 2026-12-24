@@ -45,6 +45,6 @@ test('F1: mock API answers the contract endpoints', async () => {
   const f = await (await get('/clips/c_aaaa0001/frames')).json();
   assert.equal(f.columns.t_s.length, f.n_frames);
   const r = await get('/clips/c_aaaa0001/video'); assert.equal(r.headers.get('content-type'), 'video/mp4');
-  assert.equal((await get('/clips/c_aaaa0001/export/pdf')).status, 501);
+  assert.equal((await get('/clips/c_aaaa0001/export/pdf')).status, 200);   // contract 0.1.5: the PDF exists
   assert.equal((await get('/nope')).status, 404);
 });

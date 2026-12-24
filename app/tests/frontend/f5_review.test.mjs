@@ -79,8 +79,8 @@ test('F5: measures with tags, only contract data, null shows Not available, bann
   await openTab(page, 'export');
   const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('[data-testid=export-csv]').click()]);
   assert.match(dl.suggestedFilename(), /frames\.csv$/);
-  await page.locator('[data-testid=export-pdf][disabled]').waitFor();
-  assert.match(await page.locator('[data-testid=export-pdf]').innerText(), /Not available/i);
+  const [pdf] = await Promise.all([page.waitForEvent('download'), page.locator('[data-testid=export-pdf]').click()]);   // phase 5: PDF on
+  assert.match(pdf.suggestedFilename(), /_report\.pdf$/);
   await page.locator('[data-testid=export-overlay]').click();
   await page.locator('[data-testid=export-overlay][disabled]').waitFor();
   // delete asks first (About this clip tab)

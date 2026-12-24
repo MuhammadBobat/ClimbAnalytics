@@ -64,7 +64,16 @@ test('F3: filming guide shows once on first use, upload goes to processing', asy
   assert.equal(await page.locator('[data-testid=filming] .h2').count(), 3);
   // a stand-in file (text bytes named .mp4; the mock discards it)
   const f = path.join(os.tmpdir(), 'standin.mp4'); fs.writeFileSync(f, 'not a real video');
+  // limits are shown; a file that is not a video is refused before upload with a plain message
+  assert.match(await page.locator('[data-testid=limits]').innerText(), /Up to \d+ MB and \d+ min/i);
+  const t = path.join(os.tmpdir(), 'notes.txt'); fs.writeFileSync(t, 'plain text');
+  await page.locator('[data-testid=file-input]').setInputFiles(t);
+  await page.locator('.ca-banner--error', { hasText: 'could not be read as a video' }).waitFor();
+  // a video: confirmation with the facts and the estimate (labelled estimate), then Start (overnight phase 3)
   await page.locator('[data-testid=file-input]').setInputFiles(f);
+  await page.locator('[data-testid=confirm-upload]').waitFor();
+  assert.match(await page.locator('[data-testid=estimate]').innerText(), /\(estimate\)/);
+  await page.locator('[data-testid=start-upload]').click();
   await page.waitForURL(/#\/clips\/c_[0-9a-f]{8}$/);
   assert.deepEqual(errors, []);
   await ctx.close();
