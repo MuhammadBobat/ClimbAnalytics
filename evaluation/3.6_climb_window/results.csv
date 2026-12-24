@@ -1,0 +1,8 @@
+clip,n,fps,start,floor,iters,first_in_frame,note,end_a_pelvis,end_a_wrists,end_b,end_b_run_last,end_c,excluded,gap_start_frames,gap_start_s,gap_end_a_pelvis_frames,gap_end_a_pelvis_s,gap_end_a_wrists_frames,gap_end_a_wrists_s,gap_end_c_frames,gap_end_c_s,gap_end_b_frames,gap_end_b_s
+IMG_2412,718,29.99,88,1581.9,3,0,,699,692,688,699,717,False,,,,,,,,,,
+IMG_2416,917,30.0,128,1740.1,4,0,,738,837,,,916,False,,,,,,,,,,
+IMG_2417,980,29.94,198,1674.8,2,0,,928,952,,,979,False,,,,,,,,,,
+IMG_2419,850,30.0,19,1804.5,3,0,,667,666,651,688,849,False,,,,,,,,,,
+take_1,1521,30.0,1197,312.5,4,389,start possibly late: feet out of frame before first_feet_in_frame,1503,1454,,,1520,False,861,28.7,41,1.37,-8,-0.27,58,1.93,,
+take_2,970,30.0,38,356.4,1,0,,596,608,588,607,969,False,,,-2,-0.07,10,0.33,371,12.37,-10,-0.33
+IMG_2420,2421,30.0,208,1463.6,5,56,start possibly late: feet out of frame before first_feet_in_frame,2314,2362,2145,2193,2420,True,,,,,,,,,,
