@@ -44,5 +44,5 @@ export function draw(el, detail, { onRetry, onGone }) {
         h('div', { class: 'ca-row' },
           failed ? btn('Retry', { testid: 'retry', onClick: async () => { try { await api.retryClip(clip.id); onRetry(); } catch (e) { el.prepend(errorBanner(e)); } } }) : null,
           btn('Back to clips', { kind: 'ghost', href: '#/clips' }),
-          btn(failed ? 'Delete' : 'Cancel', { kind: 'danger', testid: 'cancel-delete', onClick: del })))));
+          btn(failed ? 'Delete' : 'Cancel and delete', { kind: 'danger', testid: 'cancel-delete', onClick: del })))));
 }

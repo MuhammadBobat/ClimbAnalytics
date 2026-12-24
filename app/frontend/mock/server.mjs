@@ -34,7 +34,7 @@ const media = ensureMedia();
 // ---- state ----
 const STAGES = [['uploaded', 'Uploaded', 0.5], ['checks', 'Checks', 1.5], ['pose', 'Pose', 5], ['measures', 'Measures', 1]];
 // stands in for app/config/measure_status.json (everything else defaults to exploratory); fixture values only
-const STATUS = { pelvis_speed_median: 'available', plateau_stops: 'reference' };
+const STATUS = { pelvis_speed_median: 'available', plateau_count: 'reference' };
 let S;
 const frameCache = new Map();
 const framesFor = (variant) => { if (!frameCache.has(variant)) frameCache.set(variant, makeFrames(variant)); return frameCache.get(variant); };
@@ -190,7 +190,7 @@ async function api(req, res, url) {
     if (g[2] === 'compare' && m === 'GET') {
       const ids = (url.searchParams.get('clips') || '').split(',').filter(Boolean), cl = ids.map(find);
       if (cl.some((c) => !c)) return err(res, 404, 'not_found', 'No such clip.');
-      return send(res, 200, { route_id: r.id, warning: 'Camera position was not checked. Compare with care.', clips: cl.map((c) => ({ id: c.id, measures: view(c).state === 'done' ? makeMeasures(framesFor(c.variant), STATUS) : null })) });
+      return send(res, 200, { warning: 'Camera position was not checked. Compare with care.', clips: cl.map((c) => ({ id: c.id, label: c.name, outcome: c.outcome, measures: view(c).state === 'done' ? makeMeasures(framesFor(c.variant), STATUS).map(({ id, label, value, unit, status }) => ({ id, label, value, unit, status })) : [] })) });
     }
     if (m === 'PATCH') {
       const b = await jsonBody(req); if (!b) return err(res, 400, 'bad_request', 'Invalid JSON.');
@@ -200,6 +200,7 @@ async function api(req, res, url) {
     }
     if (m === 'DELETE') { S.routes = S.routes.filter((x) => x !== r); S.clips.forEach((c) => { if (c.route_id === r.id) c.route_id = null; }); return send(res, 200, { deleted: true }); }
   }
+  if (p === '/catalogue' && m === 'GET') return send(res, 200, JSON.parse(fs.readFileSync(path.resolve(here, '../../config/measure_catalogue.json'), 'utf8')));
   if (p === '/storage' && m === 'GET') return send(res, 200, sizes());
   return err(res, 404, 'not_found', 'No such endpoint.');
 }

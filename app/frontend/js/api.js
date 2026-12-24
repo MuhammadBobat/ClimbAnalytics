@@ -39,6 +39,7 @@ export const api = {
   patchRoute: (id, patch) => req('PATCH', `/routes/${id}`, patch),
   deleteRoute: (id) => req('DELETE', `/routes/${id}`),
   compare: (id, clipIds) => req('GET', `/routes/${id}/compare?clips=${clipIds.join(',')}`),
+  catalogue: () => req('GET', '/catalogue'),
   storage: () => req('GET', '/storage'),
   // Export endpoints: fetch only to learn whether the server has built them (501 = not yet).
   probeExport: async (id, kind) => {

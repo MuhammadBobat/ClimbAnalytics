@@ -118,12 +118,15 @@ export async function render(el, { id }, alive) {
       if (done.length < 2) return h('div', { 'data-testid': 'compare-empty' }, empty(done.length ? 'One attempt so far' : 'No finished attempts', 'Upload another to compare'));
       const pick = (k) => { const s = h('select', { class: 'ca-select', 'aria-label': `Attempt ${k ? 'B' : 'A'}`, 'data-testid': `cmp-${k}`, onchange: () => { cmp[k] = s.value; load(); } },
         done.map((c) => h('option', { value: c.id, selected: c.id === cmp[k] }, `Attempt ${num[c.id]} \u00b7 ${fmtDate(c.created_at)}`))); return s; };
+      // the measures of both attempts come from the compare endpoint (CONTRACT v0.1.1, section 8)
+      const cmpData = await api.compare(id, [cmp[0], cmp[1]]);
       const side = async (cid, k) => {
         const d = cache.detail[cid], F = await framesOf(cid);
+        const cm = (cmpData.clips.find((x) => x.id === cid) || {}).measures || [];
         const box = h('div', { style: 'flex:1 1 280px;min-width:0', 'data-side': k }, h('div', { style: 'margin-bottom:8px' }, pick(k)));
         const layers = { skeleton: true, com: true };
         const pl = createPlayer({ clip: d.clip, F, layers }); cleanups.push(() => pl.destroy());
-        box.append(h('div', { style: 'border:1px solid var(--line)' }, pl.stage), pl.controls, h('div', { style: 'margin-top:16px' }, panel('Measures', null, ...(d.measures || []).map(measureRow))));
+        box.append(h('div', { style: 'border:1px solid var(--line)' }, pl.stage), pl.controls, h('div', { style: 'margin-top:16px' }, panel('Measures', null, ...cm.map(measureRow))));
         return { box, F };
       };
       const a = await side(cmp[0], 0), b = await side(cmp[1], 1);

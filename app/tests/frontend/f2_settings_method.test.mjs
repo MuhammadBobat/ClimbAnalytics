@@ -39,13 +39,13 @@ test('F2: settings, required sex, storage, delete everything asks first', async 
   await ctx.close();
 });
 
-test('F2: method page lists sections and the measures from the data', async () => {
+test('F2: method page lists sections and the measures from the catalogue', async () => {
   await mock.reset('seeded');
   const { page, errors, ctx } = await openPage(browser, { width: 390, height: 844, base: mock.base, hash: '#/method' });
   assert.equal(await page.locator('.ca-index li[aria-current="true"]').innerText(), 'Filming01');
   await page.locator('[data-section=measures]').click();
   await page.locator('.ca-panel', { hasText: 'Time in traction' }).waitFor();
-  assert.ok(await page.locator('.ca-panel .ca-tag').count() >= 5);
+  assert.ok(await page.locator('[data-catalogue-measure]').count() >= 5);   // from GET /catalogue (v0.1.1)
   await page.locator('[data-section=tags]').click();
   assert.equal(await page.locator('[data-tag-row]').count(), 4);
   assert.ok(await noHorizontalOverflow(page));

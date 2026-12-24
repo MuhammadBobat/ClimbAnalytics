@@ -277,9 +277,14 @@ def create_app(data_dir: Path | None = None, run_fn=None, source_label: str = "u
             m = store.read_optional(cid, "measures.json")
             if clip["state"] != "done" or m is None:
                 raise err(409, "not_ready", f"Clip {cid} has no measures yet.")
-            out.append({"id": cid, "original_filename": clip["original_filename"], "created_at": clip["created_at"],
-                        "outcome": clip["attempt"]["outcome"], "measures": m["measures"]})
-        return {"route": route_view(route), "warning": COMPARE_WARNING, "clips": out}
+            out.append({"id": cid, "label": clip["original_filename"], "outcome": clip["attempt"]["outcome"],
+                        "measures": [{k: x.get(k) for k in ("id", "label", "value", "unit", "status")} for x in m["measures"]]})
+        return {"warning": COMPARE_WARNING, "clips": out}
+
+    # ----------------------------------------------------------------------------- catalogue
+    @app.get("/api/catalogue")
+    def catalogue():
+        return paths.load_json(paths.CONFIG_DIR / "measure_catalogue.json")
 
     # ----------------------------------------------------------------------------- storage and exports
     @app.get("/api/storage")

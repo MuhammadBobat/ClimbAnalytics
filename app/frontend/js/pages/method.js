@@ -15,13 +15,15 @@ export async function render(el, _p, alive) {
   let current = 'filming';
   const secs = {};
 
-  // Measures come from the first finished clip: there is no separate catalogue endpoint in the contract.
-  let measures = null, err = null;
+  // Measures and tag meanings come from GET /catalogue (CONTRACT v0.1.1, section 5a). The catalogue is a draft.
+  let cat = null, err = null;
+  try { cat = await api.catalogue(); } catch (e) { err = e; }
+  // The catalogue has no status. The tag of each measure is the one the first finished clip carries (none if there is no clip yet).
+  const statusOf = {};
   try {
-    const clips = await api.listClips();
-    const done = clips.find((c) => c.state === 'done');
-    if (done) measures = (await api.getClip(done.id)).measures;
-  } catch (e) { err = e; }
+    const done = (await api.listClips()).find((c) => c.state === 'done');
+    if (done) ((await api.getClip(done.id)).measures || []).forEach((m) => { statusOf[m.id] = m.status; });
+  } catch (e) { /* no tags on the Method page if this fails */ }
   if (!alive()) return;
 
   const two = (a, b) => h('div', { class: 'cols', style: 'gap:32px' },
@@ -31,15 +33,19 @@ export async function render(el, _p, alive) {
   secs.filming = [panel('Filming', null, h('ul', { class: 'ca-index' },
     h('li', { style: 'color:var(--ink)' }, h('span', null, 'Camera fixed, square-on')),
     h('li', { style: 'color:var(--ink)' }, h('span', null, 'Whole climb in frame')),
-    h('li', { style: 'color:var(--ink)' }, h('span', null, 'Empty wall at the start')),
+    h('li', { style: 'color:var(--ink)' }, h('span', null, '5 s of empty wall first')),
     h('li', { style: 'color:var(--ink)' }, h('span', null, 'One climber'))))];
 
-  secs.measures = err ? [errorBanner(err)] : !measures ? [empty('No measures listed yet', 'They are listed here after the first clip is processed')]
-    : measures.map((m) => panel(m.label, statusTag(m.status), two(
-      [m.unit ? `Unit: ${m.unit}. ` : '', m.source ? `Source: ${m.source}. ` : '', (m.decision_refs || []).length ? `Decisions: ${m.decision_refs.join(', ')}.` : ''].join('') || NA,
-      isMissing(m.note) ? NA : m.note)));
+  const draftNote = () => h('p', { class: 'ca-label', 'data-testid': 'draft-note' }, 'Draft text. The author will edit it.');
+  secs.measures = err ? [errorBanner(err)] : !cat || !(cat.measures || []).length ? [empty('No measures listed', 'The catalogue is empty')]
+    : [cat.draft ? draftNote() : null, ...cat.measures.map((m) => panel(m.label, statusOf[m.id] ? statusTag(statusOf[m.id]) : null, h('div', { 'data-catalogue-measure': m.id }, two(
+      isMissing(m.shows) ? NA : m.shows, isMissing(m.cannot_say) ? NA : m.cannot_say),
+      h('p', { class: 'ca-label', style: 'margin-top:12px' }, [m.unit ? `Unit: ${m.unit}.` : '', (m.decision_refs || []).length ? `Decisions: ${m.decision_refs.join(', ')}.` : ''].filter(Boolean).join(' ') || NA))))].filter(Boolean);
 
-  secs.tags = [panel('Reliability tags', null, h('div', { class: 'ca-stack' }, STATUS_ORDER.map((s) => h('div', { class: 'mrow', 'data-tag-row': s }, h('span', null, STATUS_NAMES[s]), statusTag(s) || h('span'))),
+  const meaning = (s) => ((cat && cat.tags) || []).find((t) => t.id === s)?.meaning;
+  secs.tags = [panel('Reliability tags', null, h('div', { class: 'ca-stack' }, STATUS_ORDER.map((s) => h('div', { class: 'mrow', 'data-tag-row': s },
+    h('div', null, h('div', null, STATUS_NAMES[s]), h('div', { class: 'muted', 'data-testid': 'tag-meaning' }, meaning(s) || NA)), statusTag(s) || h('span'))),
+    cat && cat.draft ? draftNote() : null,
     h('p', { class: 'ca-label' }, 'Every measure carries one tag. The tags are temporary.')))];
 
   secs.limits = [panel('What it cannot say', null, h('div', { class: 'ca-stack' },

@@ -1,6 +1,15 @@
 # CONTRACT.md: data contract and API for the ClimbAnalytics local app
 
-Version 0.1, written 2026-12-24, status: proposed. This is the hand-off between the back end and the front end. Both sides build to this file. Change it only by editing this file and saying so in the commit message.
+Version 0.1.1, status: proposed. This is the hand-off between the back end and the front end. Both sides build to this file. Change it only by editing this file and saying so in the commit message.
+
+**Version note.** 0.1 was written 2026-12-24. 0.1.1 (join of the two branches, 2026-12-24) changes:
+1. `GET /api/routes/{id}/compare` has a fixed shape (section 8): `{"warning", "clips": [{"id", "label", "outcome", "measures": [{"id", "label", "value", "unit", "status"}]}]}`. The front end uses it for the compare view.
+2. New `GET /api/catalogue` (sections 5a and 8), stored in `app/config/measure_catalogue.json`, marked `"draft": true`. The Method page shows it.
+3. There is no cancel endpoint. Cancel is a confirmed `DELETE /api/clips/{id}`, and the button reads "Cancel and delete".
+4. The pelvis-speed chart tag follows the measure `pelvis_speed_median`. If that measure is missing, the tag is Not available.
+5. `camera_motion` (section 6): warns when net drift is at least 10% of the video height. The cut-off is `camera_motion_warn_net_drift_frac_of_height` in `app/config/checks.json`, provisional. The old per-frame key `camera_motion_warn_px_per_frame` is removed. `value` is now the net drift as a share of the video height (was the median step).
+6. `second_person` (section 6): `warn` only if the person-lock log has a row; `info` if only unused detections; else `ok`.
+7. Missing values in `GET /clips/{id}/frames` are `null` and tier 4 means unavailable (section 4a, checked in J3).
 
 It is based on the read-only check of 2026-12-24 (what the pipeline saves today) and on the product requirements in `claude/PROJECT_PLAN.md`, step 5.4.
 
@@ -118,6 +127,16 @@ Columns, in this order:
 - Labels and units come from `app/config/measure_labels.json` (plain language, taken from the functions' docstrings; the author reviews it).
 - Status comes from `app/config/measure_status.json`, a map from measure id to status. Every measure defaults to `exploratory` (every decision involved is still proposed). The author edits this file to promote a measure.
 
+## 5a. Catalogue (`GET /api/catalogue`)
+
+```
+{"draft": true,
+ "measures": [{"id", "label", "unit", "shows", "cannot_say", "decision_refs": ["D-036"]}],
+ "tags": [{"id": "available" | "exploratory" | "reference" | "not_available", "label", "meaning"}]}
+```
+
+One entry per measure id in `measure_labels.json`. `shows` and `cannot_say` are one plain sentence each, taken only from the definitions and limits already written in `DECISIONS.md` and `ARCHITECTURE.md` (the D-number is in `decision_refs`). The tag meanings are a draft for the author to edit. Source: `app/config/measure_catalogue.json`.
+
 ## 6. checks.json
 
 ```
@@ -128,9 +147,9 @@ Columns, in this order:
 ```
 
 - `climber_found`: `warn` only if no frame has a climber. Otherwise `info` with the share of frames.
-- `second_person`: `warn` if the person lock rejected at least one other box in any frame. The detail gives the number of frames.
+- `second_person`: `warn` only if the person-lock log (`<clip>_lock.csv`) has at least one row, meaning the lock refused a box it would otherwise have chosen. Otherwise, if any frame has an unused detection at confidence 0.25 or above, `info` with the share of frames in `value` and the sentence "Other people may be in frame. The climber was tracked without ambiguity." Otherwise `ok`. No new threshold.
 - `empty_wall_start`: `ok` if a person-free opening frame exists (existing scan), else `warn`. `unknown` if the scan cannot run.
-- `camera_motion`: measured values only (median step in px per frame, net drift in px) using the existing 6.2 / 6.3 diagnostic if it can be called without editing it. The warning cut-off is UNSET in `app/config/checks.json` (`"camera_motion_warn_px_per_frame": null`). With no cut-off the result is `info` and shows the numbers. The author sets the cut-off. Never invent one.
+- `camera_motion`: measured values (median step in px per frame, net drift in px, both in upright pixels) using the existing 6.2 / 6.3 diagnostic, unedited. `warn` when the net drift is at least `camera_motion_warn_net_drift_frac_of_height` (0.10) times the video height. The cut-off is stored in `app/config/checks.json` with `"provisional": true` and the note "Set after seeing five own clips (only one with real camera movement). Not validated." Below the cut-off the result is `info` and shows the numbers. `value` is the net drift as a share of the video height. `unknown` if the estimate cannot run.
 - None of these stops a clip.
 
 ## 7. settings.json and routes.json
@@ -161,11 +180,14 @@ All paths start with `/api`. JSON in and out. Errors: `{"error": {"code": "...",
 | `DELETE /clips?confirm=delete-all` | delete all clips and routes |
 | `GET /routes`, `POST /routes` | list, create `{name, grade?}` |
 | `PATCH /routes/{id}`, `DELETE /routes/{id}` | rename, set grade; delete (clips become unassigned) |
-| `GET /routes/{id}/compare?clips=a,b` | measures of the chosen clips side by side. Includes `"warning": "Camera position was not checked. Compare with care."` |
+| `GET /routes/{id}/compare?clips=a,b` | `{"warning": "Camera position was not checked. Compare with care.", "clips": [{"id", "label", "outcome", "measures": [{"id", "label", "value", "unit", "status"}]}]}`, in the order asked |
+| `GET /catalogue` | the measure catalogue and tag meanings (section 5a), draft |
 | `GET /storage` | `{"used_bytes", "videos_bytes", "results_bytes"}` |
 | `GET /clips/{id}/export/csv` | `frames.csv` as a download |
 | `GET /clips/{id}/export/overlay` | overlay video (skeleton), H.264, made on request; `501` until built |
 | `GET /clips/{id}/export/pdf` | `501` until built |
+
+There is no cancel endpoint. The front end offers "Cancel and delete" on a queued or running clip, which asks for confirmation and then calls `DELETE /clips/{id}`.
 
 Jobs run one at a time in the background. They survive closing the browser. After a restart, a job left `running` is set to `failed` with the message "Interrupted. Retry."
 
@@ -179,7 +201,7 @@ The player plays `play.mp4`. The skeleton overlay, CoM and charts are drawn in t
 
 ## 11. Open points for the author
 
-1. The camera-motion warning cut-off (all five own clips move slowly, so the choice matters).
+1. The camera-motion warning cut-off (provisional 10% of video height; only one of the five own clips has real camera movement).
 2. The plain-language labels in `measure_labels.json`.
 3. Which measures to promote from `exploratory`.
 4. Maximum upload size and clip length.

@@ -21,11 +21,11 @@ export const STATUS_ORDER = ['available', 'exploratory', 'reference', 'not_avail
 export const STATUS_NAMES = { available: 'Available', exploratory: 'Exploratory', reference: 'Reference', not_available: 'Not available' };
 
 // A chart that draws a frames column has no measure entry of its own. It takes the status of the measure named
-// here, and if that measure is missing it takes the contract default, "exploratory" (CONTRACT section 5).
+// here. If that measure is missing, the chart is Not available (CONTRACT v0.1.1 item 4), never Exploratory.
 export const SERIES_MEASURE = { pelvis_speed: 'pelvis_speed_median' };
 export function seriesStatus(seriesKey, measures) {
   const m = (measures || []).find((x) => x.id === SERIES_MEASURE[seriesKey]);
-  return m ? m.status : 'exploratory';
+  return m ? m.status : 'not_available';
 }
 
 // Tags that are not measure statuses (clip state, outcome, check result). These are not "status tags".

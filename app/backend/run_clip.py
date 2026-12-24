@@ -11,7 +11,7 @@ Chain (the order of validation/ and evaluation/env_numpy_fix scripts, the settin
   CoM         metrics.compute_com_working for the sex given (D-026)
   speed       absolute_immobility.pelvis_speed / speed_summary (D-036)
   plateaus    absolute_immobility.plateau_stops, the "plateau_grid" primary of the same config (D-036, D-060)
-No threshold is set here. The camera-motion warning cut-off stays null (app/config/checks.json).
+The camera-motion warning cut-off is provisional: net drift as a share of the video height (app/config/checks.json).
 Not built (contract section 10): holds, route, contacts, attempt alignment, written feedback.
 """
 from __future__ import annotations
@@ -291,7 +291,12 @@ def read_pose(pose_dir: Path) -> dict:
         for r in csv.DictReader(f):
             if r["reason"] == "missing_detection" and int(r["frame_idx"]) < n:
                 n_boxes[int(r["frame_idx"])] = int(r["n_person_boxes"])
-    return {"n_frames": n, "boxes": boxes, "n_boxes": n_boxes, "found": found, "keypoints_csv": kp}
+    lock_rows = 0                      # rows of the person-lock log: boxes the lock refused (validate_vitpose.py <clip>_lock.csv)
+    lock_csv = pose_dir / "clip_lock.csv"
+    if lock_csv.exists():
+        with open(lock_csv, newline="") as f:
+            lock_rows = sum(1 for _ in csv.DictReader(f))
+    return {"n_frames": n, "boxes": boxes, "n_boxes": n_boxes, "found": found, "keypoints_csv": kp, "lock_rows": lock_rows}
 
 
 def pad_joints(joints: dict, n: int, fps: float) -> dict:
@@ -451,14 +456,21 @@ def climber_found_check(pose: dict) -> dict:
 
 
 def second_person_check(pose: dict) -> dict:
-    """Frames where the person lock left at least one detected person box unused (boxes at or above the detector's
-    confidence, minus the one tracked). D-027 / D-050 lock."""
+    """CONTRACT section 6 (v0.1.1). warn only if the person-lock log (<clip>_lock.csv) has at least one row (the lock refused a
+    box it would otherwise have chosen). Else info if any frame has an unused detection at the detector's confidence (0.25
+    in the D-050 preset) or above, with the share of frames. Else ok. No new threshold. D-027 / D-050 lock."""
+    n = pose["n_frames"]
     extra = pose["n_boxes"] - pose["found"].astype(int)
     k = int((extra >= 1).sum())
-    n = pose["n_frames"]
+    rows = int(pose.get("lock_rows", 0))
+    if rows >= 1:
+        return check_row("second_person", "Second person", "warn", round(k / n, 4) if n else 0.0,
+                         f"The climber lock refused another person-like box in {rows} frame{'s' if rows != 1 else ''}"
+                         f" (log rows). Check that the right person was followed.")
     if k:
-        return check_row("second_person", "Second person", "warn", round(k / n, 4),
-                         f"Another person-like box was rejected by the climber lock in {k} of {n} frames.")
+        return check_row("second_person", "Second person", "info", round(k / n, 4),
+                         f"Other people may be in frame. The climber was tracked without ambiguity. "
+                         f"({k} of {n} frames, {round(100 * k / n)}%, had an unused detection.)")
     return check_row("second_person", "Second person", "ok", 0.0, "No other person was detected.")
 
 
@@ -474,16 +486,21 @@ def empty_wall_check(res: dict, fps: float) -> dict:
                      f"No frame without a person in the first {res['frames_scanned']} frames.")
 
 
-def camera_motion_check(res: dict, cutoff) -> dict:
+def camera_motion_check(res: dict, cutoff_frac, height) -> dict:
+    """CONTRACT section 6 (v0.1.1). warn when net drift >= cutoff_frac x video height (upright pixels), else info with the
+    numbers. cutoff_frac is provisional (app/config/checks.json). value = net drift as a share of the video height."""
     label = "Camera motion"
     if "error" in res:
         return check_row("camera_motion", label, "unknown", None, f"The estimate could not run: {res['error']}")
     m, net = res["median_step_px_per_frame"], res["net_drift_px"]
-    detail = (f"Median camera step {m:.3f} px per frame, net drift {net:.1f} px over the clip "
+    frac = net / height if height else None
+    detail = (f"Median camera step {m:.3f} px per frame, net drift {net:.1f} px over the clip"
+              f"{f' ({100 * frac:.1f}% of the video height)' if frac is not None else ''} "
               f"({res['n_pairs_valid']} of {res['n_pairs']} frame pairs measured).")
-    if cutoff is None:
-        return check_row("camera_motion", label, "info", round(m, 4), detail + " No warning cut-off is set.")
-    return check_row("camera_motion", label, "warn" if m > cutoff else "ok", round(m, 4), detail)
+    if cutoff_frac is not None and frac is not None and frac >= cutoff_frac:
+        return check_row("camera_motion", label, "warn", round(frac, 4),
+                         detail + f" The camera may have moved (net drift is at least {round(100 * cutoff_frac)}% of the video height). Speeds and positions may be off.")
+    return check_row("camera_motion", label, "info", round(frac, 4) if frac is not None else None, detail)
 
 
 # --------------------------------------------------------------------------------------------- entry point
@@ -561,9 +578,9 @@ def process_clip(video_path, out_dir, sex, *, clip_id: str | None = None, origin
         t1 = time.time()
         cam = camera_motion(original, pose["boxes"], res["pelvis"], work)
         clip["timings_s"]["camera_motion"] = round(time.time() - t1, 2)
-        cutoff = paths.load_json(paths.CONFIG_DIR / "checks.json").get("camera_motion_warn_px_per_frame")
+        cutoff = paths.load_json(paths.CONFIG_DIR / "checks.json").get("camera_motion_warn_net_drift_frac_of_height")
         checks = [climber_found_check(pose), second_person_check(pose), empty_wall_check(wall, facts["fps"]),
-                  camera_motion_check(cam, cutoff)]
+                  camera_motion_check(cam, cutoff, facts["height"])]
         paths.write_json_atomic(out_dir / "checks.json", checks)
         measures = build_measures(res["cls"], res["speed"], res["plateau"], res["plateau_params"])
         paths.write_json_atomic(out_dir / "measures.json", {"schema_version": SCHEMA_VERSION, "measures": measures})

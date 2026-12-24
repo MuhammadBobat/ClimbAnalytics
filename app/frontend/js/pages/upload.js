@@ -4,7 +4,7 @@ import { api } from '../api.js';
 import { panel, label, btn, banner, errorBanner, infoDialog, progress } from '../ui.js';
 import { pill } from '../tags.js';
 
-const GUIDE = ['Camera fixed, square-on', 'Whole climb in frame', 'Empty wall at the start'];
+const GUIDE = ['Camera fixed, square-on', 'Whole climb in frame', '5 s of empty wall first'];
 // The four checks of CONTRACT section 6. They run after upload and never stop a clip.
 const CHECKS = ['Climber found', 'Second person', 'Empty wall at start', 'Camera motion'];
 const SEEN = 'ca.guideSeen';

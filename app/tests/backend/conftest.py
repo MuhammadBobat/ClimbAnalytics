@@ -63,11 +63,17 @@ def write_fake_pose(pose_dir: Path, n: int, mode: str = "normal") -> None:
                 fl.writerow(["clip.mov", t, f"{t / FPS:.3f}", "missing_detection", "", "", "", 0])
                 continue
             px, py = 80 + 12 * math.sin(t / 5), 120 - 0.8 * t + 5 * math.sin(t / 2.3)
-            nb = 2 if (mode == "second" and 10 <= t < 20) else 1
+            nb = 2 if (mode in ("second", "second_rejected") and 10 <= t < 20) else 1
             for k, nm in enumerate(names):
                 dx, dy = off[nm]
                 w.writerow(["clip.mov", t, f"{t / FPS:.3f}", k, nm, f"{px + dx:.2f}", f"{py + dy:.2f}", "0.9000",
                             f"{px - 35:.1f}", f"{py - 105:.1f}", "70.0", "200.0", nb])
+    if mode == "second_rejected":      # the person-lock log (validate_vitpose.py <clip>_lock.csv): one refused box
+        with open(pose_dir / "clip_lock.csv", "w", newline="") as f:
+            lw = csv.writer(f)
+            lw.writerow(["video", "frame_idx", "timestamp_s", "rejected_x", "rejected_y", "rejected_w", "rejected_h", "rejected_conf",
+                         "check_failed", "rule_outcome"])
+            lw.writerow(["clip.mov", 12, "1.200", 200, 100, 60, 180, "0.80", "gate+size", "rescue"])
     with open(pose_dir / "summary.csv", "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["video", "total_frames", "missing_detection_frames", "flagged_frames", "mean_confidence",

@@ -4,10 +4,11 @@ from __future__ import annotations
 
 import csv
 import io
+import json
 import threading
 
 from conftest import upload, wait_state
-from app.backend import run_clip, server
+from app.backend import paths, run_clip, server
 
 
 def set_sex(client, sex="male"):
@@ -61,7 +62,7 @@ def test_full_path_and_files(client, video_file):
     assert {"pose", "measures"} <= set(c["timings_s"])
     assert [x["id"] for x in clip["checks"]] == ["climber_found", "second_person", "empty_wall_start", "camera_motion"]
     cam = clip["checks"][3]
-    assert cam["result"] == "info" and cam["value"] == 0.05          # cut-off is null, so numbers only
+    assert cam["result"] == "info" and cam["value"] == round(1.5 / 240, 4)   # net drift 1.5 px on a 240 px frame: below the cut-off
     assert clip["measures"] and all(m["status"] in ("exploratory", "not_available") for m in clip["measures"])
     assert all(m["status"] == "exploratory" for m in clip["measures"] if m["value"] is not None)
 
@@ -141,12 +142,45 @@ def test_no_climber_finishes_with_warning(client, video_file, fake_stages):
     assert client.get("/api/clips").json()[0]["warnings_count"] >= 1
 
 
-def test_second_person_finishes_with_warning(client, video_file, fake_stages):
-    fake_stages["mode"] = "second"
+def test_second_person_rejected_box_is_a_warning(client, video_file, fake_stages):
+    fake_stages["mode"] = "second_rejected"
     cid = done_clip(client, video_file)
     checks = {c["id"]: c for c in client.get(f"/api/clips/{cid}").json()["checks"]}
-    assert checks["second_person"]["result"] == "warn" and "10 of 60 frames" in checks["second_person"]["detail"]
+    assert checks["second_person"]["result"] == "warn" and "1 frame " in checks["second_person"]["detail"]
     assert checks["climber_found"]["result"] == "info"
+
+
+def test_second_person_unused_boxes_without_a_lock_row_is_info(client, video_file, fake_stages):
+    fake_stages["mode"] = "second"                 # 10 frames with an unused detection, empty lock log
+    cid = done_clip(client, video_file)
+    c = {c["id"]: c for c in client.get(f"/api/clips/{cid}").json()["checks"]}["second_person"]
+    assert c["result"] == "info" and "Other people may be in frame. The climber was tracked without ambiguity." in c["detail"]
+    assert c["value"] == round(10 / 60, 4)
+    assert client.get("/api/clips").json()[0]["warnings_count"] == 0
+
+
+def test_second_person_check_unit():
+    import numpy as np
+    base = {"n_frames": 100, "found": np.ones(100, bool)}
+    many = {**base, "n_boxes": np.full(100, 3), "lock_rows": 0}
+    assert run_clip.second_person_check(many)["result"] == "info"                      # empty log, many unused boxes
+    assert run_clip.second_person_check({**many, "lock_rows": 1})["result"] == "warn"   # one rejected row
+    assert run_clip.second_person_check({**base, "n_boxes": np.ones(100, int), "lock_rows": 0})["result"] == "ok"
+    assert run_clip.second_person_check({**base, "n_boxes": np.ones(100, int)})["result"] == "ok"
+
+
+def test_camera_motion_check_cutoff_from_recorded_numbers():
+    cutoff = json.loads((paths.CONFIG_DIR / "checks.json").read_text())
+    assert cutoff["camera_motion_warn_net_drift_frac_of_height"] == 0.10 and cutoff["provisional"] is True
+    assert "px_per_frame" not in json.dumps(cutoff)
+    frac = cutoff["camera_motion_warn_net_drift_frac_of_height"]
+    got = [run_clip.camera_motion_check({"median_step_px_per_frame": 0.1, "net_drift_px": d, "n_pairs_valid": 9, "n_pairs": 9}, frac, 1920)["result"]
+           for d in (14.6, 39.2, 56.8, 49.6, 708.6)]
+    assert got == ["info", "info", "info", "info", "warn"]
+    r = run_clip.camera_motion_check({"median_step_px_per_frame": 0.1, "net_drift_px": 192.0, "n_pairs_valid": 9, "n_pairs": 9}, frac, 1920)
+    assert r["result"] == "warn"                                                       # exactly 10% warns (at least)
+    assert "net drift 14.6 px" in run_clip.camera_motion_check({"median_step_px_per_frame": 0.1, "net_drift_px": 14.6, "n_pairs_valid": 9, "n_pairs": 9}, frac, 1920)["detail"]
+    assert run_clip.camera_motion_check({"error": "x"}, frac, 1920)["result"] == "unknown"
 
 
 def test_no_empty_wall_is_a_warning_and_unknown_scan_does_not_block(client, video_file, fake_stages):
@@ -198,7 +232,10 @@ def test_patch_routes_and_compare(client, video_file):
 
     cmp_ = client.get(f"/api/routes/{rid}/compare?clips={a},{b}").json()
     assert cmp_["warning"] == "Camera position was not checked. Compare with care."
+    assert set(cmp_) == {"warning", "clips"}
     assert [c["id"] for c in cmp_["clips"]] == [a, b] and cmp_["clips"][0]["measures"]
+    assert set(cmp_["clips"][0]) == {"id", "label", "outcome", "measures"} and cmp_["clips"][0]["outcome"] == "topped"
+    assert set(cmp_["clips"][0]["measures"][0]) == {"id", "label", "value", "unit", "status"}
     assert client.get(f"/api/routes/{rid}/compare?clips=c_00000000").status_code == 404
     assert client.get(f"/api/routes/{rid}/compare").status_code == 400
 
@@ -364,3 +401,15 @@ def test_overlay_needs_a_finished_clip(client, video_file):
     set_sex(client)
     cid = wait_state(client, upload(client, video_file, filename="broken.mov", content=b"nope").json()["id"])["id"]
     assert client.get(f"/api/clips/{cid}/export/overlay").json()["error"]["code"] == "not_ready"
+
+
+def test_catalogue_endpoint(client):
+    c = client.get("/api/catalogue").json()
+    assert c["draft"] is True
+    assert [t["id"] for t in c["tags"]] == ["available", "exploratory", "reference", "not_available"]
+    labels = json.loads((paths.CONFIG_DIR / "measure_labels.json").read_text())
+    assert [m["id"] for m in c["measures"]] == [k for k in labels if not k.startswith("_")]      # one entry per measure
+    for m in c["measures"]:
+        assert set(m) == {"id", "label", "unit", "shows", "cannot_say", "decision_refs"}
+        assert m["shows"].strip() and m["cannot_say"].strip() and m["decision_refs"]
+        assert m["label"] == labels[m["id"]]["label"] and m["unit"] == labels[m["id"]]["unit"]

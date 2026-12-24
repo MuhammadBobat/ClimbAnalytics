@@ -97,17 +97,22 @@ export function makeMeasures(frames, status = {}) {
     id, label, value: value === null ? null : +value.toFixed(4), unit, status: value === null ? 'not_available' : (status[id] || 'exploratory'),
     decision_refs: refs, source: src, note });
   const S = 'state_classifier.ClassificationResult.summary', P = 'absolute_immobility.speed_summary', Q = 'absolute_immobility.plateau_stops';
+  const q = (p) => pct(sp, p), n = c.plateau.length, nPl = c.plateau.filter((v) => v).length;
   return [
     mk('state_share_immobility', 'Time in immobility', share('immobility'), 'share of classified frames', S, ['D-035']),
     mk('state_share_postural_regulation', 'Time in postural regulation', share('postural_regulation'), 'share of classified frames', S, ['D-035']),
     mk('state_share_hold_interaction', 'Time in hold interaction', share('hold_interaction'), 'share of classified frames', S, ['D-035']),
     mk('state_share_traction', 'Time in traction', share('traction'), 'share of classified frames', S, ['D-035']),
-    mk('unknown_frames', 'Frames with unknown state', c.state.length - known, 'frames', S, ['D-035'], 'Unknown frames are left out of the shares.'),
-    mk('pelvis_speed_median', 'Pelvis speed, median', median(sp), 'torso lengths/s', P, ['D-036'], 'Observed steps only.'),
-    mk('pelvis_speed_mean', 'Pelvis speed, mean', sp.length ? sp.reduce((a, b) => a + b, 0) / sp.length : null, 'torso lengths/s', P, ['D-036']),
-    mk('pelvis_speed_p90', 'Pelvis speed, 90th percentile', pct(sp, 0.9), 'torso lengths/s', P, ['D-036']),
-    mk('pelvis_path_over_duration', 'Pelvis path length over duration', null, 'torso lengths/s', P, ['D-036'], 'Could not be computed for this clip.'),
-    mk('plateau_stops', 'Plateau stops', stops, 'stops', Q, ['D-060']),
+    mk('state_share_unknown', 'Time with unknown state', (c.state.length - known) / c.state.length, 'share of all frames', S, ['D-035'], 'Unknown frames are left out of the shares.'),
+    mk('pelvis_speed_median', 'Pelvis speed, median', median(sp), 'torso lengths per second', P, ['D-036'], 'Observed steps only.'),
+    mk('pelvis_speed_mean', 'Pelvis speed, mean', sp.length ? sp.reduce((x, y) => x + y, 0) / sp.length : null, 'torso lengths per second', P, ['D-036']),
+    mk('pelvis_speed_p25', 'Pelvis speed, 25th percentile', q(0.25), 'torso lengths per second', P, ['D-036']),
+    mk('pelvis_speed_p75', 'Pelvis speed, 75th percentile', q(0.75), 'torso lengths per second', P, ['D-036']),
+    mk('pelvis_speed_p90', 'Pelvis speed, 90th percentile', q(0.9), 'torso lengths per second', P, ['D-036']),
+    mk('pelvis_speed_path_over_duration', 'Pelvis speed, total path over time', null, 'torso lengths per second', P, ['D-036'], 'Could not be computed for this clip.'),
+    mk('plateau_count', 'Number of pelvis stops (plateaus)', stops, 'count', Q, ['D-060']),
+    mk('plateau_total_s', 'Time stopped on plateaus', nPl / frames.fps, 'seconds', Q, ['D-060']),
+    mk('plateau_share_of_clip', 'Share of the clip on plateaus', nPl / n, 'share of clip', Q, ['D-060']),
   ];
 }
 

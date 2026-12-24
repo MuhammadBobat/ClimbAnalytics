@@ -1,0 +1,179 @@
+{
+ "_comment": "Draft text for the Method page (CONTRACT.md section 5a). Each 'shows' and 'cannot_say' sentence is taken from the limits and definitions already written in DECISIONS.md and ARCHITECTURE.md (D-numbers in decision_refs). The tag meanings are a draft. The author edits this file.",
+ "draft": true,
+ "measures": [
+  {
+   "id": "state_share_immobility",
+   "label": "Time in immobility",
+   "unit": "share of classified frames",
+   "shows": "The share of classified frames in which the pelvis and all four limbs (wrists and ankles) were judged still (Boulanger's immobility state, by within-clip z-score).",
+   "cannot_say": "The z-score is relative to each clip, so this share cannot be read as how much the climber moved overall (D-035 limit a).",
+   "decision_refs": [
+    "D-003",
+    "D-004a",
+    "D-035"
+   ]
+  },
+  {
+   "id": "state_share_postural_regulation",
+   "label": "Time in postural regulation",
+   "unit": "share of classified frames",
+   "shows": "The share of classified frames in which the pelvis was moving and no limb was (Boulanger's postural regulation state).",
+   "cannot_say": "The z-score is relative to each clip, so this share cannot be read as how much the climber moved overall (D-035 limit a).",
+   "decision_refs": [
+    "D-003",
+    "D-004a",
+    "D-035"
+   ]
+  },
+  {
+   "id": "state_share_hold_interaction",
+   "label": "Time in hold interaction",
+   "unit": "share of classified frames",
+   "shows": "The share of classified frames in which the pelvis was still and at least one limb was moving (Boulanger's hold interaction state).",
+   "cannot_say": "The z-score is relative to each clip, so this share cannot be read as how much the climber moved overall (D-035 limit a).",
+   "decision_refs": [
+    "D-003",
+    "D-004a",
+    "D-035"
+   ]
+  },
+  {
+   "id": "state_share_traction",
+   "label": "Time in traction",
+   "unit": "share of classified frames",
+   "shows": "The share of classified frames in which the pelvis and at least one limb were both moving (Boulanger's traction state).",
+   "cannot_say": "The z-score is relative to each clip, so this share cannot be read as how much the climber moved overall (D-035 limit a).",
+   "decision_refs": [
+    "D-003",
+    "D-004a",
+    "D-035"
+   ]
+  },
+  {
+   "id": "state_share_unknown",
+   "label": "Time with unknown state",
+   "unit": "share of all frames",
+   "shows": "The share of all frames whose state could not be decided, for example because the pelvis or a limb had no usable velocity.",
+   "cannot_say": "It does not say what the climber was doing in those frames; the state is left unknown and never guessed (D-035).",
+   "decision_refs": [
+    "D-035"
+   ]
+  },
+  {
+   "id": "pelvis_speed_median",
+   "label": "Pelvis speed, median",
+   "unit": "torso lengths per second",
+   "shows": "The median speed of the hip midpoint over observed steps, in torso lengths per second (clip median torso length).",
+   "cannot_say": "Speed is measured in the image plane only, so motion toward or away from the wall is missed (D-008, D-035 limit d).",
+   "decision_refs": [
+    "D-036"
+   ]
+  },
+  {
+   "id": "pelvis_speed_mean",
+   "label": "Pelvis speed, mean",
+   "unit": "torso lengths per second",
+   "shows": "The mean speed of the hip midpoint over observed steps, in torso lengths per second.",
+   "cannot_say": "Speed is measured in the image plane only, so motion toward or away from the wall is missed (D-008, D-035 limit d).",
+   "decision_refs": [
+    "D-036"
+   ]
+  },
+  {
+   "id": "pelvis_speed_p25",
+   "label": "Pelvis speed, 25th percentile",
+   "unit": "torso lengths per second",
+   "shows": "The 25th percentile of the hip-midpoint speed over observed steps.",
+   "cannot_say": "The choice of percentiles has no literature source, and speed is measured in the image plane only (D-036, D-008).",
+   "decision_refs": [
+    "D-036"
+   ]
+  },
+  {
+   "id": "pelvis_speed_p75",
+   "label": "Pelvis speed, 75th percentile",
+   "unit": "torso lengths per second",
+   "shows": "The 75th percentile of the hip-midpoint speed over observed steps.",
+   "cannot_say": "The choice of percentiles has no literature source, and speed is measured in the image plane only (D-036, D-008).",
+   "decision_refs": [
+    "D-036"
+   ]
+  },
+  {
+   "id": "pelvis_speed_p90",
+   "label": "Pelvis speed, 90th percentile",
+   "unit": "torso lengths per second",
+   "shows": "The 90th percentile of the hip-midpoint speed over observed steps.",
+   "cannot_say": "The choice of percentiles has no literature source, and speed is measured in the image plane only (D-036, D-008).",
+   "decision_refs": [
+    "D-036"
+   ]
+  },
+  {
+   "id": "pelvis_speed_path_over_duration",
+   "label": "Pelvis speed, total path over time",
+   "unit": "torso lengths per second",
+   "shows": "The summed length of the observed hip-midpoint steps divided by the summed time of those steps, in torso lengths per second.",
+   "cannot_say": "Speed is measured in the image plane only, so motion toward or away from the wall is missed (D-008, D-035 limit d).",
+   "decision_refs": [
+    "D-036"
+   ]
+  },
+  {
+   "id": "plateau_count",
+   "label": "Number of pelvis stops (plateaus)",
+   "unit": "count",
+   "shows": "The number of runs in which the hip midpoint stayed inside a box of 0.35 torso lengths for at least 3 seconds.",
+   "cannot_say": "The 0.35 torso lengths and 3 s cut-offs are the author's assumption with no data basis, and the box bounds both image axes, so it is stricter than the cited literature definition (D-060).",
+   "decision_refs": [
+    "D-036",
+    "D-060"
+   ]
+  },
+  {
+   "id": "plateau_total_s",
+   "label": "Time stopped on plateaus",
+   "unit": "seconds",
+   "shows": "The total time of all pelvis plateaus in the clip.",
+   "cannot_say": "The 0.35 torso lengths and 3 s cut-offs are the author's assumption with no data basis, and the box bounds both image axes, so it is stricter than the cited literature definition (D-060).",
+   "decision_refs": [
+    "D-036",
+    "D-060"
+   ]
+  },
+  {
+   "id": "plateau_share_of_clip",
+   "label": "Share of the clip on plateaus",
+   "unit": "share of clip",
+   "shows": "The total plateau time as a share of the clip duration.",
+   "cannot_say": "The 0.35 torso lengths and 3 s cut-offs are the author's assumption with no data basis, and the box bounds both image axes, so it is stricter than the cited literature definition (D-060).",
+   "decision_refs": [
+    "D-036",
+    "D-060"
+   ]
+  }
+ ],
+ "tags": [
+  {
+   "id": "available",
+   "label": "Available",
+   "meaning": "Computed and checked on the author's own footage."
+  },
+  {
+   "id": "exploratory",
+   "label": "Exploratory",
+   "meaning": "Computed from a decision that is still proposed, not validated."
+  },
+  {
+   "id": "reference",
+   "label": "Reference",
+   "meaning": "Shown for context, not a result about the climber's performance."
+  },
+  {
+   "id": "not_available",
+   "label": "Not available",
+   "meaning": "Could not be computed, or not built in this version."
+  }
+ ]
+}
