@@ -144,7 +144,7 @@ class TestLateralSway(unittest.TestCase):
         for gi, ng in enumerate((6, 8, 11, 6)):
             for c in range(ng):
                 k += 1
-                amp = 40 - 8 * gi + (c % 3)                     # sway falls with level: built in
+                amp = 10 + 8 * gi + (c % 3)                     # sway rises with level: built in (the direction is open; the test only checks the code finds a built-in trend)
                 filled = oh.fill_gaps(body_joints(amp * np.sin(2 * np.pi * 0.5 * self.t)))
                 takes.append({"climber": f"c{gi}_{c}", "group": kg.LEVELS[gi], "measures": kg.take_measures(filled, GRID, PGRID, SWAY)})
         rows = kg.evaluate(takes, {**CFG, "secondary_lateral_sway": SWAY})
@@ -152,7 +152,7 @@ class TestLateralSway(unittest.TestCase):
         self.assertEqual(len(sec), 1)
         self.assertEqual(sec[0]["measure"], "lateral_com_sway_torso")
         self.assertFalse(sec[0]["primary"])
-        self.assertLess(sec[0]["spearman_rho"], -0.8); self.assertLess(sec[0]["spearman_p"], 0.001)
+        self.assertGreater(sec[0]["spearman_rho"], 0.8); self.assertLess(sec[0]["spearman_p"], 0.001)
         self.assertEqual(sec[0]["group_sizes"], [6, 8, 11, 6])
         self.assertTrue(all(r["block"] == "main" for r in rows if r is not sec[0]))
         self.assertEqual(sum(bool(r["primary"]) for r in rows), 5)       # unchanged: 2 state + 2 plateau + 1 speed; sway adds none
@@ -225,6 +225,9 @@ class TestGate(unittest.TestCase):
         sw = kg.check_config(self.cfg, self.d)["secondary_lateral_sway"]
         self.assertEqual(sw["detrend"]["method"], "linear_least_squares_on_time")
         self.assertIn("hypothesis only", sw["direction_hypothesis"])
+        self.assertTrue(sw["direction_hypothesis"].startswith("higher sway with higher level, as in Zampagni"))
+        self.assertIn("the direction is open", sw["direction_hypothesis"])
+        self.assertNotIn("lower sway with higher level (", sw["direction_hypothesis"])
         self.assertIn("2 tests", sw["tests"])
 
     def test_refuses_without_config_file(self):

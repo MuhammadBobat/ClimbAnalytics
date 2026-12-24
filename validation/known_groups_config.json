@@ -64,7 +64,7 @@
     "sex_table_basis": "the sex of the climbers is unknown; the male table is the D-005 primary and the D-037 smoke-test default; the x position of the CoM is little affected by the table, not measured",
     "unit": "climber: median over that climber's usable takes (as the other measures)",
     "tests": "Kruskal-Wallis across the four levels and Spearman rank correlation with the ordered level, both two-sided, one cell, no grid; 2 tests, counted among the tests of the known-groups report",
-    "direction_hypothesis": "lower sway with higher level (hypothesis only; the tests are two-sided and the direction is not a pass criterion)",
+    "direction_hypothesis": "higher sway with higher level, as in Zampagni et al. (a controlled ladder task, elite vs non-climbers); other work links skill with smoother, more direct hip paths, which would predict less sway, so the direction is open (hypothesis only; corrected 2026-12-24 before any group result: an earlier wording said lower sway with higher level, which reversed Zampagni et al. 2011; the tests are two-sided and the direction is not a pass criterion)",
     "report": "separate block ('secondary_exploratory') in the output; the 'primary' flag is false for it; labelled exploratory"
   },
   "unit": "climber (one value per climber: the median over that climber's takes)",
