@@ -87,7 +87,7 @@ Stage mapping (a clarification of contract section 3): `uploaded` = copy of the 
 | `climber_found` | frames with a keypoint row in the pose CSV | `warn` if none, else `info` with the share |
 | `second_person` | per frame: boxes at or above the detector confidence (`n_person_boxes`) minus the one tracked | `warn` if at least one frame has an unused box; detail gives frames; else `ok` |
 | `empty_wall_start` | `evaluation/0.5.7_0.5.9/run_clip.py` `scan_person_free` (YOLOv8n, person, conf 0.25, first 300 frames), then `hold_contact.first_person_free_frame` | `ok` with the time of the first person-free frame; `warn` if none in 300 frames; `unknown` on error |
-| `camera_motion` | `evaluation/6.2_stabiliser/estimate_motion.py` `run`, then the 6.3 step of the reference point | `info` with measured numbers while `camera_motion_warn_px_per_frame` is null; `warn`/`ok` only if the author sets a cut-off. `value` = median step in px per frame; the detail gives the net drift in px |
+| `camera_motion` | `evaluation/6.2_stabiliser/estimate_motion.py` `run`, then the 6.3 step of the reference point | `warn` when net drift is at least `camera_motion_warn_net_drift_frac_of_height` (0.10, provisional) of the video height, else `info` with the numbers (contract 0.1.1). `value` = net drift as a share of the height; the detail gives the median step and the drift in px |
 
 How the unedited scripts are used: the scan is imported and called as is. `estimate_motion.run` is written for the project's named clips (its loader `clips` and output folder `OUT` are fixed). The wrapper `helpers/camera_motion.py` swaps three module attributes of the imported module (`C`, `video_path`, `OUT`) for the one clip; the estimator code runs untouched. Then the 6.3 formula (`s = M[0] q - q`, q the median pelvis) gives the median step. The **net drift** is the wrapper's own summary (the reference point moved by the composed valid frame-pair transforms), not part of 6.3.
 
@@ -171,7 +171,7 @@ Each is a small engineering choice with no literature source; the author can ove
 1. App environment: a new venv that reads the np232 packages through a `.pth` file (no copy).
 2. Pose, empty-wall scan and camera motion run in subprocesses of the pipeline python, so the server process stays light and the numerics are the np232 ones.
 3. Which values are exposed as measures (B4) and the label wording.
-4. `second_person` counts frames where a detected person box at or above the detector confidence was left unused by the lock (not the lock's rejection log, which lists only boxes the old rule would have chosen).
+4. `second_person` (contract 0.1.1): `warn` only if the lock log `clip_lock.csv` has a row; `info` (share of frames) if only unused detections at or above the detector confidence exist; else `ok`.
 5. Camera-motion net drift as the composed valid frame-pair transforms of the reference point (own summary), and `value` = the median step.
 6. `empty_wall_start` uses the 300-frame scan as it is (`warn` when the person is in all of them).
 7. Tier code 4 for `unavailable`.

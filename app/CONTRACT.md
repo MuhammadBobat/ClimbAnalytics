@@ -109,6 +109,13 @@ Columns, in this order:
 8. `state`: `immobility`, `postural_regulation`, `hold_interaction`, `traction` or `unknown`. `state_raw`: the same before the minimum-duration step. `state_unknown_reason`: the classifier's reason, or empty.
 9. `plateau`: 1 if the frame lies inside a pelvis plateau stop (D-060), else 0.
 
+## 4a. How `GET /clips/{id}/frames` carries missing values and tiers (checked on a real 12 s own clip, 2026-12-24)
+
+- A missing value is JSON `null`. The server never sends `NaN` or `Infinity`. The front end reads `null` (and `""`) as "not there".
+- Tier codes: `0` observed, `1` tier 1 (legacy, never seen), `2` filled across a gap (has a position), `3` stale (no position), `4` unavailable (no position). Face points (nose, eyes, ears) are not gap-filled: they have a position and tier `0` where observed, and `null` x, y, conf and tier where not.
+- The front end draws only joints that have both `x` and `y`. A joint is drawn as filled (dotted) only for tiers 1 to 3.
+- The API base is `/api` (`app/frontend/config.js`); the real server serves `app/frontend/` from `/`.
+
 ## 5. measures.json
 
 ```

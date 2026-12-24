@@ -23,8 +23,10 @@ export function prepare(data) {
     const x = get(`${j}_x`, i), y = get(`${j}_y`, i);
     if (x === null || y === null) return null;
     const tier = cols[`${j}_tier`] ? cols[`${j}_tier`][i] : null;
-    // CONTRACT: tier 0 = observed. Any other tier that still has a position was filled across a gap.
-    return { x, y, filled: !(tier === 0 || tier === '0' || tier === 'observed') };
+    // Drawn only if there is a position (the real server writes tier 3 and 4 and the face points' empty tier without one).
+    // CONTRACT 0.1.1 section 4a: tier 0 = observed, 1 to 3 = filled across a gap, 4 = unavailable, empty = a face point (not gap-filled).
+    const t = tier === null || tier === undefined || tier === '' ? null : Number(tier);
+    return { x, y, filled: t !== null && t >= 1 && t <= 3 };
   };
   const series = (name) => Array.from({ length: n }, (_, i) => get(name, i));
   const t = Array.from({ length: n }, (_, i) => (get('t_s', i) ?? i / fps));

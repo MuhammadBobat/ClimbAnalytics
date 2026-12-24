@@ -16,6 +16,7 @@ function progressAt(t, k) {
   return 0.75 + 0.25 * ease((t - d) / (12 - d));
 }
 
+const FACE = ['nose', 'left_eye', 'right_eye', 'left_ear', 'right_ear'];
 export function makeFrames(variant = 0, duration = 12) {
   const k = { stretch: [1, 0.9, 1.1][variant % 3], sway: [30, 45, 22][variant % 3] };
   const n = Math.round(duration * FPS), T = 110;
@@ -48,7 +49,9 @@ export function makeFrames(variant = 0, duration = 12) {
       let [jx, jy] = pos[j], tier = 0, conf = +(0.85 + 0.1 * Math.sin(i * 0.1 + j.length)).toFixed(2);
       if (!found) { cols[`${j}_x`].push(null); cols[`${j}_y`].push(null); cols[`${j}_conf`].push(null); cols[`${j}_tier`].push(null); continue; }
       if (j === 'left_wrist' && i >= 120 && i < 140) { tier = 2; conf = null; }              // filled across a gap
-      if ((j === 'left_ankle' || j === 'right_ankle') && i >= 250 && i < 270) { tier = 3; conf = null; jx = null; jy = null; } // no position
+      if ((j === 'left_ankle' || j === 'right_ankle') && i >= 250 && i < 270) { tier = 4; conf = null; jx = null; jy = null; } // unavailable: no position (as the real server writes it)
+      if (j === 'left_knee' && i >= 300 && i < 310) { tier = 3; conf = null; jx = null; jy = null; }                      // stale: no position
+      if (FACE.includes(j) && i >= 60 && i < 80) { tier = null; conf = null; jx = null; jy = null; }                       // face points are not gap-filled: empty tier, no position
       cols[`${j}_x`].push(jx === null ? null : +jx.toFixed(1)); cols[`${j}_y`].push(jy === null ? null : +jy.toFixed(1));
       cols[`${j}_conf`].push(conf); cols[`${j}_tier`].push(tier);
     }
