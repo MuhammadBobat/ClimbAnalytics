@@ -1,0 +1,7 @@
+{
+  "name": "climbanalytics-e2e-tests",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test --test-concurrency=1 --test-timeout=1500000 ." },
+  "devDependencies": { "playwright-core": "^1.50.0" }
+}
