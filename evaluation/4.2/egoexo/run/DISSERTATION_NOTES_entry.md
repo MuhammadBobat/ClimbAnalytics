@@ -17,3 +17,9 @@ State of `docs/DISSERTATION_NOTES.md` at the recheck: the run-preparation entry 
   - **Cameras:** the three other exo cameras are deleted immediately after the fetch; only cam03 is copied to the CSF.
   - **Tests:** `tests/test_egoexo_run.py` has 17 synthetic tests (adds run record, hash guard, gate checks a to d). No real take, model or CSF job has been run.
   - **What it cannot show:** that the gate numbers are the right ones for the CSF hardware; they were fixed before any comparison and may fail for reasons unrelated to the pipeline.
+
+## Addendum 2026-12-24 (second): trial run and gate decision (D-061 item 14; exploratory QC, not pre-registered as a test)
+- **Tried:** the 33-take trial (32 seeded + 1 reference) on one L40S (CSF job 26875156; module Python 3.14.9, NumPy 2.3.2, D-038 fault test passed on that Python). Outputs are private on the CSF; log `logs/egoexo_trial.26875156.out`.
+- **Result (gate fixed before the trial):** (a) PASS, (b) PASS (median 0.0012, 95th percentile 0.0078 box heights; 12 box-presence differences of 1,521 frames), (c) FAIL (untracked share 0.1756 against 0.020; 16 takes with a run over 20 frames; rejection rows per frame 0.2081 against 0.0164), (d) PASS. **Gate not passed; full run not submitted; no gate number changed.**
+- **Exploratory, post hoc, counts only:** most untracked frames are `gated` (box found, lock gate rejected it), not missing boxes; 3,063 of 5,474 are after the take's last tracked frame; 5 of 33 takes are over half untracked. Cause not known: frames were not viewed (rule) and the D-058 window was not applied.
+- **What it cannot show:** whether the lock follows the climber in the climb window; the (c) bounds came from two climb windows and one whole take, so a whole-take bound may be the wrong test, but that is a judgement after the result and is not pre-registered. Speed: 23.9 frames/s (pipeline), 21.0 with model loads.
