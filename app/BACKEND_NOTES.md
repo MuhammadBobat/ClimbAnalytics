@@ -91,7 +91,7 @@ Stage mapping (a clarification of contract section 3): `uploaded` = copy of the 
 
 How the unedited scripts are used: the scan is imported and called as is. `estimate_motion.run` is written for the project's named clips (its loader `clips` and output folder `OUT` are fixed). The wrapper `helpers/camera_motion.py` swaps three module attributes of the imported module (`C`, `video_path`, `OUT`) for the one clip; the estimator code runs untouched. Then the 6.3 formula (`s = M[0] q - q`, q the median pelvis) gives the median step. The **net drift** is the wrapper's own summary (the reference point moved by the composed valid frame-pair transforms), not part of 6.3.
 
-Findings: on the five own clips' hold-free opening the scan reports `warn` when a person is in frame throughout, as for IMG_2412 (first 300 frames). This is the real result, not an error.
+Finding (IMG_2412 only; the other own clips were not run): the scan reports `warn` because a person is in frame throughout the first 300 frames. This is the scan's real result, not an error.
 
 ## B4. Measures
 
@@ -188,4 +188,4 @@ Each is a small engineering choice with no literature source; the author can ove
 - A 12 s cut made with `-c copy` has 371 container frames but 362 decodable frames; the app counts decodable frames.
 - The front end was not available in this branch, so serving it from `/` was not tested.
 - Only one real clip went through the API (B8); the other four own clips were not run.
-- The pose subprocess loads both models for every clip (about 10 s of the pose time).
+- The pose subprocess loads both models for every clip (the time this takes was not measured separately; it is inside the pose seconds).
