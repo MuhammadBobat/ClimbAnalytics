@@ -410,6 +410,20 @@ def test_catalogue_endpoint(client):
     labels = json.loads((paths.CONFIG_DIR / "measure_labels.json").read_text())
     assert [m["id"] for m in c["measures"]] == [k for k in labels if not k.startswith("_")]      # one entry per measure
     for m in c["measures"]:
-        assert set(m) == {"id", "label", "unit", "shows", "cannot_say", "decision_refs"}
+        assert set(m) == {"id", "label", "unit", "status", "shows", "cannot_say", "decision_refs"}   # status: contract 0.1.2
+        assert m["status"] in ("available", "exploratory", "reference", "not_available")
         assert m["shows"].strip() and m["cannot_say"].strip() and m["decision_refs"]
         assert m["label"] == labels[m["id"]]["label"] and m["unit"] == labels[m["id"]]["unit"]
+
+
+def test_measure_status_comes_from_the_catalogue(monkeypatch, tmp_path):
+    """Contract 0.1.2: the status tag of a measure is its catalogue entry's 'status' (measure_status.json is gone)."""
+    assert not (paths.CONFIG_DIR / "measure_status.json").exists()
+    cat = json.loads((paths.CONFIG_DIR / "measure_catalogue.json").read_text())
+    cat["measures"][0]["status"] = "reference"
+    (tmp_path / "measure_catalogue.json").write_text(json.dumps(cat))
+    (tmp_path / "measure_labels.json").write_text((paths.CONFIG_DIR / "measure_labels.json").read_text())
+    monkeypatch.setattr(paths, "CONFIG_DIR", tmp_path)
+    rows = run_clip.build_measures({"fraction_of_known": {"immobility": 0.5}}, None, None, {})
+    first = next(r for r in rows if r["id"] == cat["measures"][0]["id"])
+    assert first["status"] == "reference"

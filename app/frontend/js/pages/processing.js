@@ -1,7 +1,7 @@
 // Processing: stages from clip.json, progress, leave-and-come-back note, cancel (delete) or retry.
 import { h } from '../dom.js';
 import { api } from '../api.js';
-import { pageHead, panel, label, data, progress, banner, btn, confirmDialog, errorBanner } from '../ui.js';
+import { pageHead, panel, label, data, progress, banner, btn, confirmDialog, infoDialog, errorBanner } from '../ui.js';
 import { pill } from '../tags.js';
 import { NA, fmtSeconds } from '../format.js';
 
@@ -24,7 +24,13 @@ export function draw(el, detail, { onRetry, onGone }) {
   const warns = (checks || []).filter((c) => c.result === 'warn');
   const pct = Math.round((clip.progress || 0) * 100);
 
+  const running = clip.state === 'running';
   const del = async () => {
+    if (running) { // no cancel endpoint yet (CONTRACT 0.1.1 item 3): say so plainly instead of sending a delete the server refuses
+      await infoDialog({ kicker: 'Cancel processing', title: 'A running clip cannot be cancelled yet',
+        body: h('p', { 'data-testid': 'cannot-cancel' }, 'This clip is being processed now. Cancelling a running clip is not built yet. Wait until it has finished or failed, then delete it.'), okText: 'OK' });
+      return;
+    }
     const ok = await confirmDialog({ kicker: failed ? 'Delete clip' : 'Cancel processing', title: failed ? 'Delete this clip?' : 'Cancel and delete this clip?',
       text: 'The video and its results are removed from this machine. This cannot be undone.', confirmText: failed ? 'Delete' : 'Cancel and delete', cancelText: failed ? 'Cancel' : 'Keep processing' });
     if (!ok) return;

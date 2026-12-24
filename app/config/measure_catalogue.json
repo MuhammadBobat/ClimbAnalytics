@@ -1,5 +1,6 @@
 {
  "_comment": "Draft text for the Method page (CONTRACT.md section 5a). Each 'shows' and 'cannot_say' sentence is taken from the limits and definitions already written in DECISIONS.md and ARCHITECTURE.md (D-numbers in decision_refs). The tag meanings are a draft. The author edits this file.",
+ "_status_comment": "Each measure's 'status' is its tag: available, exploratory, reference or not_available (CONTRACT.md section 5). Every measure starts as exploratory because every decision behind it is still 'proposed'. The author edits 'status' here to promote a measure. A measure with no value is shown as not_available whatever this file says. (Merged from measure_status.json, overnight phase 2.)",
  "draft": true,
  "measures": [
   {
@@ -12,7 +13,8 @@
     "D-003",
     "D-004a",
     "D-035"
-   ]
+   ],
+   "status": "exploratory"
   },
   {
    "id": "state_share_postural_regulation",
@@ -24,7 +26,8 @@
     "D-003",
     "D-004a",
     "D-035"
-   ]
+   ],
+   "status": "exploratory"
   },
   {
    "id": "state_share_hold_interaction",
@@ -36,7 +39,8 @@
     "D-003",
     "D-004a",
     "D-035"
-   ]
+   ],
+   "status": "exploratory"
   },
   {
    "id": "state_share_traction",
@@ -48,7 +52,8 @@
     "D-003",
     "D-004a",
     "D-035"
-   ]
+   ],
+   "status": "exploratory"
   },
   {
    "id": "state_share_unknown",
@@ -58,7 +63,8 @@
    "cannot_say": "It does not say what the climber was doing in those frames; the state is left unknown and never guessed (D-035).",
    "decision_refs": [
     "D-035"
-   ]
+   ],
+   "status": "exploratory"
   },
   {
    "id": "pelvis_speed_median",
@@ -68,7 +74,8 @@
    "cannot_say": "Speed is measured in the image plane only, so motion toward or away from the wall is missed (D-008, D-035 limit d).",
    "decision_refs": [
     "D-036"
-   ]
+   ],
+   "status": "exploratory"
   },
   {
    "id": "pelvis_speed_mean",
@@ -78,7 +85,8 @@
    "cannot_say": "Speed is measured in the image plane only, so motion toward or away from the wall is missed (D-008, D-035 limit d).",
    "decision_refs": [
     "D-036"
-   ]
+   ],
+   "status": "exploratory"
   },
   {
    "id": "pelvis_speed_p25",
@@ -88,7 +96,8 @@
    "cannot_say": "The choice of percentiles has no literature source, and speed is measured in the image plane only (D-036, D-008).",
    "decision_refs": [
     "D-036"
-   ]
+   ],
+   "status": "exploratory"
   },
   {
    "id": "pelvis_speed_p75",
@@ -98,7 +107,8 @@
    "cannot_say": "The choice of percentiles has no literature source, and speed is measured in the image plane only (D-036, D-008).",
    "decision_refs": [
     "D-036"
-   ]
+   ],
+   "status": "exploratory"
   },
   {
    "id": "pelvis_speed_p90",
@@ -108,7 +118,8 @@
    "cannot_say": "The choice of percentiles has no literature source, and speed is measured in the image plane only (D-036, D-008).",
    "decision_refs": [
     "D-036"
-   ]
+   ],
+   "status": "exploratory"
   },
   {
    "id": "pelvis_speed_path_over_duration",
@@ -118,7 +129,8 @@
    "cannot_say": "Speed is measured in the image plane only, so motion toward or away from the wall is missed (D-008, D-035 limit d).",
    "decision_refs": [
     "D-036"
-   ]
+   ],
+   "status": "exploratory"
   },
   {
    "id": "plateau_count",
@@ -129,7 +141,8 @@
    "decision_refs": [
     "D-036",
     "D-060"
-   ]
+   ],
+   "status": "exploratory"
   },
   {
    "id": "plateau_total_s",
@@ -140,7 +153,8 @@
    "decision_refs": [
     "D-036",
     "D-060"
-   ]
+   ],
+   "status": "exploratory"
   },
   {
    "id": "plateau_share_of_clip",
@@ -151,7 +165,8 @@
    "decision_refs": [
     "D-036",
     "D-060"
-   ]
+   ],
+   "status": "exploratory"
   }
  ],
  "tags": [

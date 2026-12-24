@@ -326,10 +326,11 @@ def _g(d: dict, *keys):
 
 def build_measures(cls_summary: dict | None, speed: dict | None, plateau, plateau_params: dict) -> list[dict]:
     """One measure per value of ClassificationResult.summary(), speed_summary() and plateau_stops() that the app shows.
-    Labels from app/config/measure_labels.json, status from measure_status.json (default exploratory). A value that could
+    Labels from app/config/measure_labels.json, status from the 'status' field of measure_catalogue.json (default exploratory). A value that could
     not be computed is null with status not_available (CONTRACT.md section 5). Nothing is invented."""
     labels = paths.load_json(paths.CONFIG_DIR / "measure_labels.json")
-    status_map = paths.load_json(paths.CONFIG_DIR / "measure_status.json")
+    status_map = {m["id"]: m.get("status", "exploratory")
+                  for m in paths.load_json(paths.CONFIG_DIR / "measure_catalogue.json")["measures"]}
     CS = "state_classifier.ClassificationResult.summary"
     SS = "absolute_immobility.speed_summary"
     PS = "absolute_immobility.plateau_stops"

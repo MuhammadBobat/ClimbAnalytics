@@ -6,7 +6,13 @@ A local web app: upload a climbing clip, watch it process, review the skeleton, 
 
 - macOS or Linux with `ffmpeg` and `ffprobe` on the path, and Node 20+ (tests only).
 - The pipeline environment `~/venvs/climbanalytics-np232` (Python 3.14, NumPy 2.3.2, D-038). The app never changes it.
-- The detector weights `validation/weights/yolov8l-pose.pt` (gitignored, DECISIONS.md D-050). In a git worktree, link or copy the file from the main checkout.
+- Two detector weight files in `validation/weights/` (gitignored, so **a fresh checkout or a new git worktree does not have them**): `yolov8l-pose.pt` (person boxes for pose, DECISIONS.md D-050) and `yolov8n.pt` (the empty-wall scan). Link them from a checkout that has them before the first upload, or every upload fails at the pose stage:
+
+      mkdir -p validation/weights
+      ln -s /path/to/main/checkout/validation/weights/yolov8l-pose.pt validation/weights/
+      ln -s /path/to/main/checkout/validation/weights/yolov8n.pt validation/weights/
+
+  `app/start.sh` warns when either file is missing. The ViTPose model is read from the Hugging Face cache (offline, `HF_HUB_OFFLINE=1`).
 - Google Chrome for the browser tests.
 
 ## Install
@@ -26,7 +32,7 @@ Then open <http://127.0.0.1:8765>. The server serves the front end from `/` and 
 
 ## Where data lives
 
-Everything the app writes is under `app/data/` (gitignored): `settings.json`, `routes.json` and one folder per clip, `clips/c_xxxxxxxx/`, with the uploaded file, `play.mp4`, `thumb.jpg`, `clip.json`, `checks.json`, `measures.json`, `frames.csv`, and `work/` (temporary). Deleting a clip in the app removes its whole folder. Settings that are not code: `app/config/` (`checks.json`, `measure_labels.json`, `measure_status.json`, `measure_catalogue.json`).
+Everything the app writes is under `app/data/` (gitignored): `settings.json`, `routes.json` and one folder per clip, `clips/c_xxxxxxxx/`, with the uploaded file, `play.mp4`, `thumb.jpg`, `clip.json`, `checks.json`, `measures.json`, `frames.csv`, and `work/` (temporary). Deleting a clip in the app removes its whole folder. Settings that are not code: `app/config/` (`checks.json`, `measure_labels.json`, `measure_catalogue.json`; each measure's status tag is the `status` field of its catalogue entry).
 
 ## Tests
 

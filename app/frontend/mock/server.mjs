@@ -33,7 +33,7 @@ const media = ensureMedia();
 
 // ---- state ----
 const STAGES = [['uploaded', 'Uploaded', 0.5], ['checks', 'Checks', 1.5], ['pose', 'Pose', 5], ['measures', 'Measures', 1]];
-// stands in for app/config/measure_status.json (everything else defaults to exploratory); fixture values only
+// stands in for the 'status' fields of app/config/measure_catalogue.json (everything else: the file's value); fixture values only
 const STATUS = { pelvis_speed_median: 'available', plateau_count: 'reference' };
 let S;
 const frameCache = new Map();
@@ -200,7 +200,11 @@ async function api(req, res, url) {
     }
     if (m === 'DELETE') { S.routes = S.routes.filter((x) => x !== r); S.clips.forEach((c) => { if (c.route_id === r.id) c.route_id = null; }); return send(res, 200, { deleted: true }); }
   }
-  if (p === '/catalogue' && m === 'GET') return send(res, 200, JSON.parse(fs.readFileSync(path.resolve(here, '../../config/measure_catalogue.json'), 'utf8')));
+  if (p === '/catalogue' && m === 'GET') {
+    const cat = JSON.parse(fs.readFileSync(path.resolve(here, '../../config/measure_catalogue.json'), 'utf8'));
+    cat.measures.forEach((x) => { if (STATUS[x.id]) x.status = STATUS[x.id]; });
+    return send(res, 200, cat);
+  }
   if (p === '/storage' && m === 'GET') return send(res, 200, sizes());
   return err(res, 404, 'not_found', 'No such endpoint.');
 }

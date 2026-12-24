@@ -1,6 +1,6 @@
 # CONTRACT.md: data contract and API for the ClimbAnalytics local app
 
-Version 0.1.1, status: proposed. This is the hand-off between the back end and the front end. Both sides build to this file. Change it only by editing this file and saying so in the commit message.
+Version 0.1.2, status: proposed. This is the hand-off between the back end and the front end. Both sides build to this file. Change it only by editing this file and saying so in the commit message.
 
 **Version note.** 0.1 was written 2026-12-24. 0.1.1 (join of the two branches, 2026-12-24) changes:
 1. `GET /api/routes/{id}/compare` has a fixed shape (section 8): `{"warning", "clips": [{"id", "label", "outcome", "measures": [{"id", "label", "value", "unit", "status"}]}]}`. The front end uses it for the compare view.
@@ -10,6 +10,8 @@ Version 0.1.1, status: proposed. This is the hand-off between the back end and t
 5. `camera_motion` (section 6): warns when net drift is at least 10% of the video height. The cut-off is `camera_motion_warn_net_drift_frac_of_height` in `app/config/checks.json`, provisional. The old per-frame key `camera_motion_warn_px_per_frame` is removed. `value` is now the net drift as a share of the video height (was the median step).
 6. `second_person` (section 6): `warn` only if the person-lock log has a row; `info` if only unused detections; else `ok`.
 7. Missing values in `GET /clips/{id}/frames` are `null` and tier 4 means unavailable (section 4a, checked in J3).
+
+**0.1.2** (overnight build, phase 2, 2026-12-24): the status tag of each measure moves into `app/config/measure_catalogue.json` (a `status` field per entry); `measure_status.json` is removed. `GET /api/catalogue` therefore carries `status` per measure (section 5a), and the Method page shows it instead of borrowing the tag of the first finished clip. No other field changes.
 
 It is based on the read-only check of 2026-12-24 (what the pipeline saves today) and on the product requirements in `claude/PROJECT_PLAN.md`, step 5.4.
 
@@ -132,13 +134,13 @@ Columns, in this order:
 - A measure exists only if an existing function returns it: one measure per value returned by `ClassificationResult.summary()`, `absolute_immobility.speed_summary()` and `plateau_stops()`. Do not add new measures.
 - If a value could not be computed, write `"value": null` and `"status": "not_available"`.
 - Labels and units come from `app/config/measure_labels.json` (plain language, taken from the functions' docstrings; the author reviews it).
-- Status comes from `app/config/measure_status.json`, a map from measure id to status. Every measure defaults to `exploratory` (every decision involved is still proposed). The author edits this file to promote a measure.
+- Status comes from the `status` field of each entry in `app/config/measure_catalogue.json` (merged from the former `measure_status.json`, version 0.1.2). Every measure defaults to `exploratory` (every decision involved is still proposed). The author edits that field to promote a measure.
 
 ## 5a. Catalogue (`GET /api/catalogue`)
 
 ```
 {"draft": true,
- "measures": [{"id", "label", "unit", "shows", "cannot_say", "decision_refs": ["D-036"]}],
+ "measures": [{"id", "label", "unit", "status", "shows", "cannot_say", "decision_refs": ["D-036"]}],
  "tags": [{"id": "available" | "exploratory" | "reference" | "not_available", "label", "meaning"}]}
 ```
 

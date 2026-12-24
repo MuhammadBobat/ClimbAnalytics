@@ -18,12 +18,9 @@ export async function render(el, _p, alive) {
   // Measures and tag meanings come from GET /catalogue (CONTRACT v0.1.1, section 5a). The catalogue is a draft.
   let cat = null, err = null;
   try { cat = await api.catalogue(); } catch (e) { err = e; }
-  // The catalogue has no status. The tag of each measure is the one the first finished clip carries (none if there is no clip yet).
+  // Each catalogue entry carries its own status tag (measure_catalogue.json "status", overnight phase 2).
   const statusOf = {};
-  try {
-    const done = (await api.listClips()).find((c) => c.state === 'done');
-    if (done) ((await api.getClip(done.id)).measures || []).forEach((m) => { statusOf[m.id] = m.status; });
-  } catch (e) { /* no tags on the Method page if this fails */ }
+  ((cat && cat.measures) || []).forEach((m) => { if (m.status) statusOf[m.id] = m.status; });
   if (!alive()) return;
 
   const two = (a, b) => h('div', { class: 'cols', style: 'gap:32px' },

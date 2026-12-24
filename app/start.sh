@@ -14,6 +14,7 @@ fail() { echo "start.sh: $1" >&2; exit 1; }
 command -v ffmpeg >/dev/null || fail "ffmpeg not found (brew install ffmpeg)."
 "$VENV/bin/python" -c "import fastapi, uvicorn, multipart" 2>/dev/null || fail "fastapi, uvicorn or python-multipart missing in $VENV (pip install -r app/requirements.txt)."
 [ -e validation/weights/yolov8l-pose.pt ] || echo "start.sh: warning: validation/weights/yolov8l-pose.pt is missing. Uploads will fail at the pose stage (DECISIONS.md D-050)." >&2
+[ -e validation/weights/yolov8n.pt ] || echo "start.sh: warning: validation/weights/yolov8n.pt is missing. The empty-wall check may show Unknown. See app/README.md, Needs." >&2
 
 export HF_HUB_OFFLINE=1
 [ "${OPEN_BROWSER:-0}" = "1" ] && (sleep 2; open "http://127.0.0.1:$PORT" 2>/dev/null || true) &

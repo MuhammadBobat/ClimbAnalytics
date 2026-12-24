@@ -6,7 +6,7 @@ let mock, browser;
 test.before(async () => { mock = await startMock(4604); browser = await launch(); });
 test.after(async () => { await browser?.close(); mock?.stop(); });
 
-test('F4: running clip shows stages from clip.json, progress, leave note; cancel asks first', async () => {
+test('F4: running clip shows stages from clip.json, progress, leave note; cancel says a running clip cannot be cancelled yet', async () => {
   await mock.reset('seeded');
   const { page, errors, ctx } = await openPage(browser, { width: 1280, height: 900, base: mock.base, hash: '#/clips/c_aaaa0005' });
   await page.locator('[data-testid=stages]').waitFor();
@@ -16,16 +16,11 @@ test('F4: running clip shows stages from clip.json, progress, leave note; cancel
   assert.match(await page.locator('.ca-panel__head').first().innerText(), /\d+%/);
   assert.match(await page.locator('.ca-banner--info').innerText(), /Processing continues in the background/);
   assert.equal(await page.locator('[data-testid=state-tag]').innerText(), 'RUNNING');
-  // cancel -> dialog -> keep
+  // a running clip cannot be cancelled yet: the button says so and nothing is deleted
   await page.locator('[data-testid=cancel-delete]').click();
-  await page.locator('[data-testid=confirm-no]').click();
-  assert.equal(await page.locator('[data-testid=confirm-dialog]').count(), 0);
+  await page.locator('[data-testid=cannot-cancel]').waitFor();
+  await page.locator('[data-testid=guide-ok]').click();
   assert.equal((await (await fetch(mock.base + '/api/clips/c_aaaa0005')).status), 200);
-  // cancel -> confirm -> deleted and back to the list
-  await page.locator('[data-testid=cancel-delete]').click();
-  await page.locator('[data-testid=confirm-yes]').click();
-  await page.waitForURL(/#\/clips$/);
-  assert.equal((await fetch(mock.base + '/api/clips/c_aaaa0005')).status, 404);
   assert.deepEqual(errors, []);
   await ctx.close();
 });
