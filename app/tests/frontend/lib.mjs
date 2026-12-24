@@ -24,9 +24,9 @@ export async function launch() {
 }
 
 // Opens a page and records console errors, page errors and failed requests (other than expected 4xx/5xx the test provokes).
-export async function openPage(browser, { width, height, theme = 'light', base, hash = '#/clips', allow = [] }) {
+export async function openPage(browser, { width, height, theme = 'light', base, hash = '#/clips', allow = [], guideSeen = true }) {
   const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, acceptDownloads: true });
-  await ctx.addInitScript((t) => { try { if (!localStorage.getItem('ca.theme')) localStorage.setItem('ca.theme', t); localStorage.setItem('ca.guideSeen', '1'); } catch (e) {} }, theme);
+  await ctx.addInitScript(([t, g]) => { try { if (!localStorage.getItem('ca.theme')) localStorage.setItem('ca.theme', t); if (g) localStorage.setItem('ca.guideSeen', '1'); } catch (e) {} }, [theme, guideSeen]);
   const page = await ctx.newPage();
   const errors = [];
   page.on('console', (m) => { if (m.type() === 'error' && !allow.some((a) => m.text().includes(a))) errors.push('console: ' + m.text()); });
