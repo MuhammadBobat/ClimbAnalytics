@@ -21,7 +21,7 @@ assert numpy.__version__ == "2.3.2", "NumPy must be 2.3.2 (D-038)"
 assert torch.cuda.is_available(), "no CUDA"
 PY
 [ $? = 0 ] || exit 1
-python -m unittest tests.test_numpy_temporary_elision -v 2>&1 | tail -6 || exit 2
+python -m unittest discover -s tests -p 'test_numpy_temporary_elision.py' -v 2>&1 | tail -6    # (a top-level 'tests' package in site-packages hides tests.<name>; discover by path)
 python - <<'PY'
 import sys, numpy as np, torch
 from pathlib import Path
