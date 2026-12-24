@@ -1,6 +1,6 @@
 #!/bin/bash --login
 #SBATCH -J egoexo_stage_check
-#SBATCH -p UNSET_GPU_PARTITION   # UNCONFIRMED: set with `sbatch -p <name>` after RUNBOOK H
+#SBATCH -p gpuL
 #SBATCH -G 1
 #SBATCH -n 1
 #SBATCH -c 4

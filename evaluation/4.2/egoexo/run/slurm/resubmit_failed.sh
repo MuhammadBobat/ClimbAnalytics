@@ -20,6 +20,6 @@ done
 [ ${#GIVEUP[@]} -gt 0 ] && echo "NOT resubmitted (already retried $MAXRETRY times): ${GIVEUP[*]}"
 if [ ${#RE[@]} -gt 0 ]; then
   LIST=$(IFS=,; echo "${RE[*]}")
-  cd "$EGO" && BATCH="$BATCH" NCHUNK="$NCHUNK" sbatch --parsable --array="$LIST" "$@" code/evaluation/4.2/egoexo/run/slurm/egoexo_run.sbatch
+  cd "$EGO" && BATCH="$BATCH" NCHUNK="$NCHUNK" bash code/evaluation/4.2/egoexo/run/slurm/csf_submit.sh gpu --parsable --array="$LIST" "$@" code/evaluation/4.2/egoexo/run/slurm/egoexo_run.sbatch
   echo "resubmitted tasks: $LIST"
 fi

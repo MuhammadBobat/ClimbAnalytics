@@ -1,6 +1,6 @@
 #!/bin/bash --login
 #SBATCH -J egoexo_manifest
-#SBATCH -p UNSET_CPU_PARTITION   # UNCONFIRMED: set with `sbatch -p <name>` after RUNBOOK H
+#SBATCH -p serial
 #SBATCH -t 0-2
 #SBATCH -o logs/%x.%j.out
 # Builds the private known-groups manifest from the run's whole-take outputs (D-061, D-058). CPU only; run after the run (or the trial,

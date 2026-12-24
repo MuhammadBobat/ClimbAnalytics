@@ -1,6 +1,6 @@
 #!/bin/bash --login
 #SBATCH -J egoexo_stage_install
-#SBATCH -p UNSET_CPU_PARTITION   # UNCONFIRMED: set with `sbatch -p <name>` after RUNBOOK H
+#SBATCH -p serial
 #SBATCH -t 0-2
 #SBATCH -o logs/%x.%j.out
 # Builds the Python 3.14 venv from the staged wheelhouse (no network, no conda channel), unpacks the code, links the weights.

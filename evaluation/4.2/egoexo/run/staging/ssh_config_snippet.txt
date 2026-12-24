@@ -1,0 +1,16 @@
+# One-time SSH setup for the Ego-Exo4D run (D-061). Put this block in ~/.ssh/config (the author's own file; it holds no key and no password).
+# The socket lives in ~/.ssh, outside the repo. With ControlMaster/ControlPersist the author logs in ONCE; every later ssh/rsync of the
+# driver and of the assistant re-uses that connection, so nothing else ever authenticates. If the session is closed, they fail and stop.
+#
+# Replace <CSF-USERNAME> with your own login. (This repo file deliberately does not contain it.)
+Host csf3
+  HostName csf3.itservices.manchester.ac.uk
+  User <CSF-USERNAME>
+  ControlMaster auto
+  ControlPath ~/.ssh/cm-%r@%h:%p
+  ControlPersist yes
+  ServerAliveInterval 60
+
+# Use:   ssh csf3            (log in once, with your own credentials, and leave this window open)
+# Check: ssh -O check csf3   ("Master running" = a session is open)
+# Close: ssh -O exit csf3    (when everything is finished)

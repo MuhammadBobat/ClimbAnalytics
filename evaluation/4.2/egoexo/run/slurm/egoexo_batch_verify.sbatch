@@ -1,6 +1,6 @@
 #!/bin/bash --login
 #SBATCH -J egoexo_batch_verify
-#SBATCH -p UNSET_CPU_PARTITION   # UNCONFIRMED: set with `sbatch -p <name>` after RUNBOOK H
+#SBATCH -p serial
 #SBATCH -t 0-1
 #SBATCH -o logs/%x.%j.out
 # Checks one copied batch against the laptop's SHA-256 list (hashing only). BATCH=batch_01 sbatch .../egoexo_batch_verify.sbatch

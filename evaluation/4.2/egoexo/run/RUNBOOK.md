@@ -1,9 +1,14 @@
-# RUNBOOK: Ego-Exo4D whole-take run (D-061). NOT STARTED. Written 2026-12-24; gate, camera deletion and CSF names revised the same day on the author's answers.
+# RUNBOOK: Ego-Exo4D whole-take run (D-061). Written 2026-12-24; automated route added the same day on the author's instruction (D-061 item 13).
 
-The author runs every `lab22` and `rsync`/`ssh` command and keeps the SSH session open. The assistant runs none of them, reads no key, prints no
-environment. **The full run (section F) starts only when the author says go after the trial gate (section E) passes.**
-Private files live in `~/lab22-data/run/` (mode 700; not in the repo, Desktop, Documents, Library or iCloud). Names below: `R` = the scripts folder.
+## 0. AUTOMATED ROUTE (the manual sections A to H below stay as the fallback and as the record of what each step does)
+The author does two things: (1) logs in to the CSF once (`ssh csf3`, config in `staging/ssh_config_snippet.txt`) and leaves that window open; (2) starts the laptop driver once:
+`caffeinate -i bash ~/Desktop/University/ClimbAnalytics/evaluation/4.2/egoexo/run/run_laptop_driver.sh`   (pause: `touch ~/lab22-data/run/driver/STOP`; resume: remove it and start again; progress: `~/lab22-data/run/driver/progress.log`).
+- **The driver** (`run_laptop_driver.sh`, resumable by markers) does the size dry runs (stops on a bad part or file count, or if less than 10 GiB would stay free), then the trial batch FIRST, then every planned batch: fetch (named part only, exo view), delete the three other cameras at once, rsync cam03 to the CSF, CSF-side hash check, delete the laptop copy. It reads the Lab22 key into one subshell only and never prints it; the CSF is reached only through the open ControlMaster socket and it stops with a message if no session is open (it never logs in).
+- **The assistant** (over the same open session; it never runs lab22, never reads the key, never authenticates, never prints the environment, never touches the author's other CSF project): RUNBOOK H read-only checks (done 2026-12-24; values in `slurm/csf_env.sh`), staging (environment, weights, hash checks), the trial job, `trial_gate.py` against section E, at most two resubmissions of a failed task, the manifest builder, counts-only reports.
+- **Pre-authorised by the author (2026-12-24):** if EVERY gate check (a) to (d) of section E passes, the full run is submitted without waiting for a separate "go"; if ANY check fails, nothing is submitted and the failure is reported. **No gate number is changed after seeing a result.** Before the submission the author's GPU limits (sacctmgr) and the estimated GPU hours are reported.
+- Confirmed on the live CSF (read-only commands, 2026-12-24): Python module `apps/binapps/conda/miniforge3/26.9.4-0` (Python 3.14.9); partitions `serial` (CPU) and `gpuL` (L40S, 4 per node, 4-day limit); the GPU account's QOS allows 4 GPUs at once in total, so arrays use `%4`; `-G 1` validated with `sbatch --test-only`. The Slurm account names are in `$EGO/site.env` on the CSF only (not in the repo). All submissions go through `slurm/csf_submit.sh cpu|gpu`.
 
+## Manual route (fallback)
 ```bash
 R=~/Desktop/University/ClimbAnalytics/evaluation/4.2/egoexo/run
 V=~/lab22-data/egoexo4d_video          # one video folder for all batches (the metadata folder ~/lab22-data/egoexo4d is not touched)
@@ -12,7 +17,7 @@ export CSF=USERNAME@csf3.itservices.manchester.ac.uk   # the author's login (not
 ```
 
 ## A. Lists (done by the assistant, metadata only; counts: 721 takes, 31 climbers)
-`$P/takes_721.txt` (all), `$P/trial_uids.txt` (32 takes, seed 20261224, committed d2b1292 before the draw), `$P/takes_meta.csv`, and for the trial itself `$P/trial_run_uids.txt` / `$P/trial_names.txt` / `$P/reference_name.txt`: the 32 seeded takes **plus one reference take** (33 takes) that was already processed on the laptop with the D-050 configuration, so that gate check (b) can compare. The trial takes are takes of the 721: their outputs are kept and reused by the full run (it skips takes with a DONE marker; `plan_batches.py --exclude` leaves them out).
+`$P/takes_721.txt` (all), `$P/trial_uids.txt` (32 takes, seed 20261224, committed d2b1292 before the draw), `$P/takes_meta.csv`, and for the trial itself `$P/trial_run_uids.txt` / `$P/trial_names.txt` / `$P/reference_name.txt`: the 32 seeded takes **plus one reference take** (33 takes) that was already processed on the laptop with the D-050 configuration, so that gate check (b) can compare. The trial takes are takes of the 721: their outputs are kept and reused by the full run (it skips takes with a DONE marker; `plan_batches.py --exclude trial_run_uids.txt` leaves all 33 out).
 NO group measure and no known-groups manifest is computed on trial takes (the trial scripts print pooled counts only; `egoexo_manifest.sbatch` refuses TAG=trial).
 
 ## B. Size check (author; no dataset file is fetched)
@@ -23,7 +28,7 @@ lab22 download egoexo4d -o $V --parts downscaled_takes/448 --views exo --uid-fil
 lab22 download egoexo4d -o $V --parts downscaled_takes/448 --views exo --uid-file $P/trial_run_uids.txt --dry-run --json > $P/dry/trial.json 2> $P/dry/trial.txt
 python3 -I $R/parse_dry_run.py $P/dry/all721.json --stderr $P/dry/all721.txt --expect-takes 721 --cams 4
 python3 -I $R/parse_dry_run.py $P/dry/trial.json  --stderr $P/dry/trial.txt  --expect-takes 33  --cams 4
-python3 -I $R/plan_batches.py --manifest $V/.lab22/manifest.csv.gz --takes-meta $P/takes_meta.csv --out-dir $P/batches --exclude $P/trial_uids.txt
+python3 -I $R/plan_batches.py --manifest $V/.lab22/manifest.csv.gz --takes-meta $P/takes_meta.csv --out-dir $P/batches --exclude $P/trial_run_uids.txt
 ```
 Named part only (`downscaled_takes/448`), `--views exo` (the narrowest the filters allow: no per-camera filter exists, so all 4 exo cameras of a take are fetched
 and 3 are deleted before the copy). Never `default`, `all`, `--delete`, `--force`, `--refresh-manifest`. Stop if `parse_dry_run.py` prints STOP, or if
