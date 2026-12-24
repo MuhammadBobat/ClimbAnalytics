@@ -2,6 +2,45 @@
 
 Branch `app-overnight` (worktree `../ClimbAnalytics-app-overnight`), made from `app-build` at f31e1c7. Not merged. Machine: Apple M2, 8 cores, 8 GB RAM, macOS (Darwin 25.6.0). Decisions made without asking are drafted in `app/OVERNIGHT_DECISIONS_DRAFT.md` (OD-n), not in `DECISIONS.md`.
 
+## Summary (one screen)
+
+**Done.** All ten phases ran; every phase passed its own checks by 23:44 UK time on 2026-12-24 (deadline 09:00). Final suites on the final code (Apple M2): back end **34/34**, front end on the mock **32/32**, real end to end **5/5**; axe-core **0 violations in 32 scans**. Branch `app-overnight`, not merged. Commits ac73464 to the last report commit.
+- **0. Timing:** 4 counted runs plus a long check run, plugged in. Pose 3.69 to 4.57 frames/s. Estimate in `config/estimate.json` (high bound widened after IMG_2420).
+- **1. Export tab:** export buttons moved into the Export tab.
+- **2. Tidy-up:** status merged into the catalogue.
+- **3. Cancel and limits:** real cancel, tested on the real app (pose stopped, files gone). Limits 200 MB and 3 min, provisional. Upload confirmation with the estimate.
+- **4. Plain text:** for 14 measures; no sentence dropped.
+- **5. PDF:** 4 pages, no images, slots hidden; checked by text extraction and by rendering.
+- **6. Hold layer:** plumbing, switched off: the five parameters are unset and shown as unset.
+- **7. Accessibility:** fixes made. Found by tool and by manual walk are listed apart. Not a claim that the app is accessible.
+- **8. Usability:** expert review, not a user study; 2 high-severity problems fixed. FK grade 5.1 overall.
+- **9. Robustness:** 18 cases. Fixed: a damaged file finishing silently, wrong messages on server stop, an orphan pose process after Ctrl+C, no low-disk check, and a silent internet download of a missing weight file.
+- **10. Final:** README updated.
+
+**Decided and logged** (drafts in `OVERNIGHT_DECISIONS_DRAFT.md`, not in DECISIONS.md):
+- OD-1 how I read the brief;
+- OD-2 to OD-4 export and tidy-up;
+- OD-5 cancel;
+- OD-6 limits (provisional);
+- OD-7 estimate;
+- OD-8 plain text;
+- OD-9 PDF;
+- OD-10 hold layer off;
+- OD-11 accessibility (control edges use `--ink-faint`, tokens unchanged);
+- OD-12 usability fixes;
+- OD-13 robustness: `frames_read` check with a 2% margin, 2 GB disk floor, shut-down handling, no auto-download.
+
+Contract now 0.2.1.
+
+**Needs me:**
+1. Read OD-1 to OD-13 and log the ones you keep in DECISIONS.md. The plain-language text (phase 4) is a draft for you to edit, with each sentence's refs in `sentence_refs`.
+2. Confirm or change the provisional values: limits 200 MB and 3 min, disk floor 2 GB, the M2-only estimate. And the hold layer's five parameters, when you want it on.
+3. Design calls I did not make:
+   - a warning for a sideways picture;
+   - phone access (the server listens on 127.0.0.1 only);
+   - plain names for the four timeline states (D-003);
+   - search on Clips and comparing outside routes.
+
 ## How I read the brief
 
 - **Power:** the brief says the laptop is plugged in. At 21:49 it was **on battery (24%, about 1 h 20 min left)**. I tried a notification, but it was not delivered (Remote Control off). Every timing run records its power state. Timings taken on battery are labelled as such.
@@ -244,3 +283,15 @@ Screens with no new prose (clips empty, upload, failed, routes) are left out of 
 - Helpers other than pose that are killed by a signal at shut-down report a helper error, not the interrupted message. Rare; the clip can be retried.
 - Low disk tested by fake only.
 - An upload sent by curl past the browser check is buffered to disk once before it is refused (phase 3).
+
+## Phase 10. Final
+
+**Done.** Final runs on the final code (Apple M2, plugged in):
+- back end 34/34 (`pytest app/tests/backend`);
+- front end 32/32 against the mock (`npm test`, `app/tests/frontend`);
+- real end to end 5/5 (`npm test`, `app/tests/e2e`, 487 s, 12 s cut of IMG_2412, light and dark at 1280 and 390 wide);
+- axe-core 0 violations in 32 scans.
+
+`app/README.md` updated: contract 0.2.1, PDF, config files, cancel and Ctrl+C behaviour, missing-weights behaviour, 127.0.0.1 only, and the scan scripts.
+
+Not merged, to main or to app-build. My scratch servers (ports 8790 to 8793) are stopped. The author's server on 8765 was not touched all night. Disk at the end: 13 GB free.

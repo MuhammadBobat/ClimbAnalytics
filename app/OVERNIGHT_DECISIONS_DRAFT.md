@@ -58,3 +58,16 @@ Written for the author to move into `DECISIONS.md` (the overnight brief kept tha
 - Form errors tied to the field (`fieldError` in `ui.js`): `aria-invalid`, `aria-describedby` and focus back to the field.
 - Overlay colours were not changed: the colour-vision simulation (Machado et al. 2009, severity 1.0) keeps left and right apart under all three types; the close pairs are told apart by shape (see the report).
 - Mock: the stand-in hold data now lives in its own scenario (`holds`), so the default mock matches the real app, where the hold layer is off.
+
+## OD-12. Usability fixes (phase 8)
+- High-severity fixes made without asking: a failed clip no longer says "processing continues", and its unrun steps read "Not run"; the "Set sex first" notice moved above the drop zone.
+- Wording: the chart panels say "Hip speed" and "Pause (3 s or more)", matching the phase 4 labels; the design file's "Pelvis speed" panel is mapped in test F8 as a deliberate rename. Two long "Cannot say" sentences were split (9 catalogue entries, same meaning and refs).
+- Readability counted with my own Flesch-Kincaid script (vowel-group syllables, approximate), because no readability library was installed.
+- Left for the author (design decisions): search or filter on Clips, comparing outside routes, plain names for the four timeline states (D-003), serving on the local network for phones.
+
+## OD-13. Robustness fixes (phase 9)
+- `frames_read` warning check, only when fewer than 98% of the frames the file declares were decoded. The 2% margin: no literature source, engineering heuristic. An optional fifth check, so the four usual checks are unchanged (contract 0.2.1).
+- Low disk: refuse upload and probe (507 `low_disk`) when free space after the upload would fall below `min_free_disk_mb` (2000, provisional) plus twice the file. No literature source, engineering heuristic.
+- Shut-down: the server stops the running job's subprocesses (no cancel flag, so the clip is kept). A pose exit by signal is recorded as interrupted, not as a pose failure. One plain message for both cases.
+- Missing weights: pose names the missing file. The empty-wall helper refuses a missing `yolov8n.pt` rather than letting ultralytics download it (the app should make no network calls; the downloaded file's hash did match the author's copy).
+- API uploads of unreadable or empty files still return 202 and then fail at checks with "The file could not be read." This is the existing, tested behaviour. The front end refuses them before upload.

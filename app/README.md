@@ -1,6 +1,6 @@
 # ClimbAnalytics local app
 
-A local web app: upload a climbing clip, watch it process, review the skeleton, centre of mass, speed chart, four-state timeline and measures. One climber per install, no accounts, nothing leaves the machine. The data contract is `CONTRACT.md` (version 0.1.1); the front-end design brief is `design/BRIEF.md`.
+A local web app: upload a climbing clip, watch it process, review the skeleton, centre of mass, hip speed chart, four-state timeline and measures, and download CSV, overlay video or a PDF report. One climber per install, no accounts, nothing leaves the machine. The data contract is `CONTRACT.md` (version 0.2.1); the front-end design brief is `design/BRIEF.md`.
 
 ## Needs
 
@@ -12,7 +12,7 @@ A local web app: upload a climbing clip, watch it process, review the skeleton, 
       ln -s /path/to/main/checkout/validation/weights/yolov8l-pose.pt validation/weights/
       ln -s /path/to/main/checkout/validation/weights/yolov8n.pt validation/weights/
 
-  `app/start.sh` warns when either file is missing. The ViTPose model is read from the Hugging Face cache (offline, `HF_HUB_OFFLINE=1`).
+  `app/start.sh` warns when either file is missing. Without `yolov8l-pose.pt` an upload fails at the pose stage with a message that names the file; without `yolov8n.pt` the empty-wall check shows Unknown (the app does not download it). The ViTPose model is read from the Hugging Face cache (offline, `HF_HUB_OFFLINE=1`).
 - Google Chrome for the browser tests.
 
 ## Install
@@ -28,11 +28,20 @@ The app has its own venv. It reads the packages of the pipeline environment thro
 
     app/start.sh
 
-Then open <http://127.0.0.1:8765>. The server serves the front end from `/` and the API from `/api`, on 127.0.0.1 only. Options (environment): `PORT`, `CLIMB_APP_DATA`, `OPEN_BROWSER=1`. First use: set Male or Female in Settings (there is no default); uploads are refused until it is set.
+Then open <http://127.0.0.1:8765>. The server serves the front end from `/` and the API from `/api`, on 127.0.0.1 only, so a phone cannot reach it. Options (environment): `PORT`, `CLIMB_APP_DATA`, `OPEN_BROWSER=1`. First use: set Male or Female in Settings (there is no default); uploads are refused until it is set.
+
+Processing: the upload screen shows the file's facts and a time estimate (laptop only) before it starts. A queued or running clip can be cancelled (its files are deleted). Ctrl+C stops the server and the running job. That clip is kept, marked "The app was stopped while this clip was processing", and can be retried.
 
 ## Where data lives
 
-Everything the app writes is under `app/data/` (gitignored): `settings.json`, `routes.json` and one folder per clip, `clips/c_xxxxxxxx/`, with the uploaded file, `play.mp4`, `thumb.jpg`, `clip.json`, `checks.json`, `measures.json`, `frames.csv`, and `work/` (temporary). Deleting a clip in the app removes its whole folder. Settings that are not code: `app/config/` (`checks.json`, `measure_labels.json`, `measure_catalogue.json`; each measure's status tag is the `status` field of its catalogue entry).
+Everything the app writes is under `app/data/` (gitignored): `settings.json`, `routes.json` and one folder per clip, `clips/c_xxxxxxxx/`, with the uploaded file, `play.mp4`, `thumb.jpg`, `clip.json`, `checks.json`, `measures.json`, `frames.csv`, and `work/` (temporary). Deleting a clip in the app removes its whole folder. Settings that are not code: `app/config/`:
+- `checks.json`, `measure_labels.json`;
+- `measure_catalogue.json`: each measure's status tag (`status`) and its plain-language text (draft);
+- `limits.json`: upload limits 200 MB and 3 min, and the 2 GB free-disk floor (provisional);
+- `estimate.json`: the upload time estimate, timed on an Apple M2 only;
+- `hold_layer.json`: the hold layer's five settings. All unset, so the layer is off.
+
+To use a different data folder (tests, trials), set `CLIMB_APP_DATA`.
 
 ## Tests
 
@@ -41,6 +50,8 @@ Everything the app writes is under `app/data/` (gitignored): `settings.json`, `r
     cd app/tests/e2e && npm install && npm test                             # real server, real pose model, a 12 s own clip (see its README)
 
 Test output and screenshots go outside the repo or under `app/tmp/` (gitignored). No test uses Ego-Exo4D footage.
+
+Accessibility and readability scans (not tests; they print tables, see `OVERNIGHT_REPORT.md`): `node a11y/axe_run.mjs`, `node a11y/keyboard_walk.mjs` and `node a11y/zoom_check.mjs`, run in `app/tests/frontend`; `python a11y/token_contrast.py`, `python a11y/cvd_sim.py` and `python a11y/readability.py` in the same folder. The mock also has a `holds` scenario with hand-written stand-in hold data, for the switched-off hold layer.
 
 ## Mock API
 
