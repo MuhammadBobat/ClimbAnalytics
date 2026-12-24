@@ -1,0 +1,1 @@
+Hairline-separated row: thumbnail, name with a mono line for route, date and length, then a status tag. The whole row is the link. Status words: Ready, Processing, Failed, plus a warning name such as Camera moved.

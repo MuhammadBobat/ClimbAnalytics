@@ -1,0 +1,1 @@
+Bar showing which stretches of the clip were seen, filled or unknown. Seen is solid accent, filled is grey, unknown is hollow. The same three states are used for the skeleton and for chart bands.

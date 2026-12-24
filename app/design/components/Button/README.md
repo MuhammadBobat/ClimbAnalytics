@@ -1,0 +1,1 @@
+Sharp rectangular button. Primary is filled ink, secondary is outlined, accent only for the single main action on a screen. Radius is always zero. Icon buttons are 32px squares, in pairs, flush together.

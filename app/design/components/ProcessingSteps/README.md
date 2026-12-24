@@ -1,0 +1,1 @@
+Progress bar and a list of steps. A step is Done (filled accent square), Running (accent square with a ring) or Queued (hollow, faint). Shows state in words as well as marks. Used on the Processing screen and in a clip row's detail.

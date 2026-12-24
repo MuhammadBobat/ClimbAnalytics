@@ -298,3 +298,16 @@ lab22-data/
 
 # D-050 frozen-pipeline re-run of the five own clips (keypoint CSVs, overlay videos)
 validation/output_full_frozen_d050/
+
+# App build: runtime data, scratch, node deps, video files
+app/data/
+app/tmp/
+node_modules/
+app/**/*.mov
+app/**/*.mp4
+app/**/*.m4v
+app/**/*.avi
+app/**/*.MOV
+app/**/*.MP4
+app/**/*.M4V
+app/**/*.AVI

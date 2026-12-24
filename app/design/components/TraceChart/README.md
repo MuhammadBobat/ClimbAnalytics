@@ -1,0 +1,1 @@
+Line chart for one or two measures over time. Hairline gridlines, mono axis labels, no shadows. Series use viz-trace colours plus a dash pattern, so colour is never the only cue. A grey band marks stretches where data was filled. Units always on the axis; the status tag goes in the panel head.

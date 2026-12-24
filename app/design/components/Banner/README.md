@@ -1,0 +1,1 @@
+Full-border box with a mono label coloured by severity and one line of plain text. Amber warns and carries on, blue informs, red means the step failed. Never a coloured side stripe. Place at the top of the page or panel it concerns.

@@ -1,0 +1,1 @@
+Dashed square area with one plain heading, one mono line and one button. Used for an empty library, an empty route, or a route with only one attempt.

@@ -1,0 +1,1 @@
+Phone navigation: four mono labels along the bottom edge, current one in full ink with a 2px top rule. Upload is a separate button on the Clips screen, not a tab. Desktop uses the Nav bar instead.

@@ -1,0 +1,1 @@
+Text input with a mono label above, a segmented control for a small fixed set of choices, and a square switch. Controls are rectangular with a strong border; focus is a 2px accent outline. The segmented control is also used to switch compare mode and units.

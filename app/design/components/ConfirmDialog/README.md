@@ -1,0 +1,1 @@
+Centred square panel over a dark scrim. States what is removed and that it cannot be undone. The destructive action is outlined in red; Cancel is the ghost button and gets focus first. Used for delete clip and delete everything.

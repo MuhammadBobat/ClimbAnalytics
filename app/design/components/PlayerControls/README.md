@@ -1,0 +1,1 @@
+Play button, a scrub line with a playhead, yellow ticks for contact events and a grey band for filled stretches, and the time in mono. Moving the playhead moves the marker on every chart and the timeline, and the other way round.
