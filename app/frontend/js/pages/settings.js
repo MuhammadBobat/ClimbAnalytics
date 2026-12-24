@@ -1,0 +1,58 @@
+// Settings: appearance, climber profile (sex is required), storage, delete everything.
+import { h } from '../dom.js';
+import { api } from '../api.js';
+import { pageHead, panel, label, data, seg, toggle, progress, btn, confirmDialog, banner, errorBanner } from '../ui.js';
+import { pill } from '../tags.js';
+import { getTheme, setTheme } from '../theme.js';
+import { fmtBytes, NA } from '../format.js';
+
+export async function render(el, _p, alive, notice) {
+  const status = h('div', { 'aria-live': 'polite' });
+  if (notice) status.append(notice);
+  const body = h('div', { class: 'cols' });
+  el.replaceChildren(pageHead('This machine', 'Settings and data'), status, body);
+
+  let settings, storage, loadErr = null;
+  try { [settings, storage] = await Promise.all([api.getSettings(), api.storage().catch(() => null)]); }
+  catch (e) { loadErr = e; }
+  if (!alive()) return;
+  if (loadErr) { status.replaceChildren(errorBanner(loadErr, () => render(el, _p, alive))); return; }
+
+  const sexSlot = h('div'), profileTag = h('span');
+  const drawSex = () => {
+    sexSlot.replaceChildren(seg([['male', 'Male'], ['female', 'Female']], settings.sex, async (v) => {
+      try { settings = await api.putSettings({ sex: v }); status.replaceChildren(); } catch (e) { status.replaceChildren(errorBanner(e)); }
+      drawSex();
+    }, { label: 'Sex' }));
+    profileTag.replaceChildren(settings.sex ? pill('Saved', 'ca-tag--ok') : pill('Required', 'ca-tag--warn'));
+  };
+  drawSex();
+
+  const dark = toggle('Dark theme', getTheme() === 'dark', (on) => setTheme(on ? 'dark' : 'light'), { showText: true });
+  const sync = () => { dark.querySelector('input').checked = getTheme() === 'dark'; };
+  window.addEventListener('ca-theme', sync);
+
+  const col = (...k) => h('div', { style: 'flex:1 1 420px;min-width:0;display:flex;flex-direction:column;gap:24px' }, ...k);
+  const row = (name, val, last) => h('div', { style: `display:flex;justify-content:space-between;padding:14px 0;${last ? '' : 'border-bottom:1px solid var(--line);'}` }, h('span', null, name), data(val));
+
+  const storagePanel = panel('Storage', data(storage ? fmtBytes(storage.used_bytes) + ' used' : NA, 'muted'),
+    storage ? progress(storage.used_bytes ? storage.videos_bytes / storage.used_bytes : 0) : null,
+    h('div', { style: 'height:8px' }),
+    row('Videos', storage ? fmtBytes(storage.videos_bytes) : NA),
+    row('Results and exports', storage ? fmtBytes(storage.results_bytes) : NA, true),
+    h('p', { class: 'ca-label', style: 'margin-top:12px' }, 'Bar: share of used space taken by videos'));
+
+  const del = btn('Delete everything', { kind: 'danger', testid: 'delete-all', onClick: async () => {
+    const ok = await confirmDialog({ kicker: 'Delete everything', title: 'Delete all clips and routes?', text: 'Every video, result and route is removed from this machine. This cannot be undone.', confirmText: 'Delete everything' });
+    if (!ok) return;
+    try { await api.deleteAll(); window.removeEventListener('ca-theme', sync); if (alive()) await render(el, _p, alive, banner('info', 'Deleted', 'All clips and routes were removed.')); }
+    catch (e) { status.replaceChildren(errorBanner(e)); }
+  } });
+
+  body.append(
+    col(panel('Appearance', null, dark, h('p', { class: 'ca-label', style: 'margin-top:12px' }, 'Also in the nav bar')),
+      panel('Climber profile', profileTag, h('div', { class: 'ca-field' }, label('Sex'), sexSlot),
+        h('p', { class: 'ca-label', style: 'margin-top:12px' }, 'Sets the body-mass model used for centre of mass'))),
+    col(storagePanel, panel('Data', null, h('p', { style: 'color:var(--ink-muted);margin-bottom:16px' }, 'Everything stays on this machine. Deleting cannot be undone.'), del)));
+  return () => window.removeEventListener('ca-theme', sync);
+}
