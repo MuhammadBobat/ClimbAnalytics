@@ -164,6 +164,7 @@ COMBOS.forEach(([width, height, theme], n) => {
     assert.ok(points > N / 2);
 
     // CSV download equals frames.csv
+    await page.locator('[data-tab=export]').click();   // the export buttons live in the Export tab (overnight phase 1)
     const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('[data-testid=export-csv]').click()]);
     const saved = path.join(WORK, `dl_${id}.csv`); await dl.saveAs(saved);
     assert.ok(Buffer.compare(fs.readFileSync(saved), fs.readFileSync(path.join(clipDir, 'frames.csv'))) === 0, 'the downloaded CSV equals frames.csv byte for byte');

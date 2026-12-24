@@ -119,7 +119,7 @@ export async function render(el, detail, alive, reload) {
         if (!(await confirmDialog({ kicker: 'Delete clip', title: 'Delete this clip?', text: 'The video and its results are removed from this machine. This cannot be undone.' }))) return;
         try { await api.deleteClip(id); location.hash = '#/clips'; } catch (e) { notices.append(errorBanner(e)); } } })));
 
-  // export: the three buttons live in the always-visible row; the tab says what each file is
+  // export: each button sits in the Export tab next to the sentence that says what the file is
   const exportMsg = h('div', { 'aria-live': 'polite' });
   const exportBtn = (text, kind) => {
     const b = btn(text, { kind: 'ghost', sm: true, testid: `export-${kind}`, onClick: async () => {
@@ -130,14 +130,17 @@ export async function render(el, detail, alive, reload) {
     } });
     return b;
   };
-  const actions = h('div', { class: 'ca-row rv-actions', 'data-testid': 'export-row', style: 'gap:8px' },
-    btn('CSV', { kind: 'ghost', sm: true, href: api.url(`/clips/${id}/export/csv`), download: `${id}_frames.csv`, testid: 'export-csv' }),
-    exportBtn('Overlay video', 'overlay'), exportBtn('PDF', 'pdf'));
-  const fileRow = (name, text) => h('div', { class: 'mrow' }, h('div', null, h('div', null, name), h('div', { class: 'ca-data muted' }, text)));
+  // PDF: off until the server builds it (shown disabled with the Not available tag, no click needed)
+  const pdfOff = () => { const b = btn('Download PDF', { kind: 'ghost', sm: true, testid: 'export-pdf', disabled: true }); b.append(' ', statusTag('not_available') || h('span', { class: 'ca-data faint' }, NA)); return b; };
+  const fileRow = (key, name, text, button) => h('div', { class: 'mrow', 'data-export-row': key },
+    h('div', null, h('div', null, name), h('div', { class: 'ca-data muted', id: `export-desc-${key}` }, text)), button);
+  const described = (b, key) => { b.setAttribute('aria-describedby', `export-desc-${key}`); return b; };
   const exportTab = h('div', null, h('div', { class: 'ca-panel__head' }, label('Export')),
-    fileRow('CSV', 'One row per frame, as the server wrote it.'),
-    fileRow('Overlay video', 'The clip with the skeleton drawn on it, made when you ask.'),
-    fileRow('PDF', 'Not available in this version.'));
+    fileRow('csv', 'CSV', 'One row per frame, as the server wrote it.',
+      described(btn('Download CSV', { kind: 'ghost', sm: true, href: api.url(`/clips/${id}/export/csv`), download: `${id}_frames.csv`, testid: 'export-csv' }), 'csv')),
+    fileRow('overlay', 'Overlay video', 'The clip with the skeleton drawn on it, made when you ask.', described(exportBtn('Download video', 'overlay'), 'overlay')),
+    fileRow('pdf', 'PDF', 'Not available in this version.', described(pdfOff(), 'pdf')),
+    exportMsg);
 
   const tabs = [['measures', 'Measures', measuresTab], ['layers', 'Layers', layersTab], ['about', 'About this clip', aboutTab], ['export', 'Export', exportTab]];
   const tablist = h('div', { class: 'rv-tabs', role: 'tablist', 'aria-label': 'Clip details' });
@@ -155,7 +158,7 @@ export async function render(el, detail, alive, reload) {
     tabBtns.push(tb); tabPanes.push(pane); tablist.append(tb); panes.append(pane);
   });
   select(0);
-  aside.append(h('div', { class: 'ca-panel rv-panel', 'data-testid': 'rv-panel' }, actions, exportMsg, tablist, panes));
+  aside.append(h('div', { class: 'ca-panel rv-panel', 'data-testid': 'rv-panel' }, tablist, panes));
 
   return () => cleanups.forEach((f) => f());
 }

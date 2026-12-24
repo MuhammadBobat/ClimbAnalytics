@@ -75,15 +75,16 @@ test('F5: measures with tags, only contract data, null shows Not available, bann
   await page.locator('[data-testid=saved]', { hasText: 'Saved' }).waitFor();
   const after = await (await fetch(mock.base + '/api/clips/c_aaaa0002')).json();
   assert.equal(after.clip.attempt.outcome, 'topped'); assert.equal(after.clip.attempt.note, 'Slipped at the top');
-  // CSV works, PDF and overlay show the 501 as unavailable
+  // CSV works, PDF is shown disabled as unavailable, overlay shows the mock's 501 as unavailable (Export tab)
+  await openTab(page, 'export');
   const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('[data-testid=export-csv]').click()]);
   assert.match(dl.suggestedFilename(), /frames\.csv$/);
-  await page.locator('[data-testid=export-pdf]').click();
   await page.locator('[data-testid=export-pdf][disabled]').waitFor();
   assert.match(await page.locator('[data-testid=export-pdf]').innerText(), /Not available/i);
   await page.locator('[data-testid=export-overlay]').click();
   await page.locator('[data-testid=export-overlay][disabled]').waitFor();
-  // delete asks first
+  // delete asks first (About this clip tab)
+  await openTab(page, 'about');
   await page.locator('[data-testid=delete-clip]').click();
   await page.locator('[data-testid=confirm-no]').click();
   assert.equal((await fetch(mock.base + '/api/clips/c_aaaa0002')).status, 200);

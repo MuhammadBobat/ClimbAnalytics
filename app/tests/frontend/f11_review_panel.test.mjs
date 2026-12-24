@@ -53,7 +53,7 @@ test('F11: layer switch knob is centred vertically and travels equally, on and o
   }
 });
 
-test('F11: four tabs, one visible at a time, export row always visible with CSV, Overlay video, PDF', async () => {
+test('F11: four tabs, one visible at a time; CSV, Overlay video and PDF buttons sit in the Export tab next to their descriptions', async () => {
   await mock.reset('seeded');
   const { page, errors, ctx } = await openPage(browser, { width: 1280, height: 900, base: mock.base, hash: '#/clips/c_aaaa0002', allow: ['status of 501'] });
   await page.locator('[data-measure]').first().waitFor();
@@ -63,16 +63,22 @@ test('F11: four tabs, one visible at a time, export row always visible with CSV,
     const vis = await page.locator('[role=tabpanel]').evaluateAll((a) => a.filter((e) => e.getBoundingClientRect().height > 0).map((e) => e.dataset.pane));
     assert.deepEqual(vis, [k], `only ${k} visible`);
     assert.equal(await page.locator(`[data-tab=${k}]`).getAttribute('aria-selected'), 'true');
-    // the three buttons are in view, in a row, inside the panel
-    const b = await page.evaluate(() => ['csv', 'overlay', 'pdf'].map((x) => { const r = document.querySelector(`[data-testid=export-${x}]`).getBoundingClientRect(); const p = document.querySelector('[data-testid=rv-panel]').getBoundingClientRect(); return { top: r.top, h: r.height, inside: r.top >= p.top && r.bottom <= p.bottom && r.left >= p.left && r.right <= p.right }; }));
-    assert.ok(b.every((x) => x.inside && x.h > 0) && b.every((x) => Math.abs(x.top - b[0].top) < 1), `${k}: buttons in one row inside the panel`);
-    // the tab row is below the buttons
   }
+  // no export row above the tabs any more
+  assert.equal(await page.locator('[data-testid=export-row]').count(), 0);
+  // each button is inside the Export pane, in the same row as its description, and named by it
+  await openTab(page, 'export');
+  const b = await page.evaluate(() => ['csv', 'overlay', 'pdf'].map((x) => {
+    const btn = document.querySelector(`[data-testid=export-${x}]`); const row = document.querySelector(`[data-export-row=${x}]`);
+    const desc = document.getElementById(`export-desc-${x}`); const r = btn.getBoundingClientRect(); const d = desc.getBoundingClientRect();
+    return { inPane: !!btn.closest('[data-pane=export]'), inRow: row.contains(btn) && row.contains(desc), side: r.left >= d.right - 1, describedBy: btn.getAttribute('aria-describedby') === desc.id, h: r.height };
+  }));
+  assert.ok(b.every((x) => x.inPane && x.inRow && x.side && x.describedBy && x.h > 0), JSON.stringify(b));
   // keyboard: arrow keys move between tabs
   await page.locator('[data-tab=measures]').focus(); await page.keyboard.press('ArrowRight');
   assert.equal(await page.locator('[data-tab=layers]').getAttribute('aria-selected'), 'true');
-  // PDF stays disabled with the 501 note; CSV and overlay unchanged
-  await page.locator('[data-testid=export-pdf]').click();
+  // PDF is disabled with the Not available note until the server builds it
+  await openTab(page, 'export');
   await page.locator('[data-testid=export-pdf][disabled]').waitFor();
   assert.match(await page.locator('[data-testid=export-pdf]').innerText(), /Not available/i);
   // content that moved is still there: checks and warnings in About, banners above
