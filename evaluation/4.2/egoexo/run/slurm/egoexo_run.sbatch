@@ -1,6 +1,6 @@
 #!/bin/bash --login
 #SBATCH -J egoexo_run
-#SBATCH -p gpuL
+#SBATCH -p UNSET_GPU_PARTITION   # UNCONFIRMED: set with `sbatch -p <name>` after RUNBOOK H
 #SBATCH -G 1
 #SBATCH -n 1
 #SBATCH -c 8

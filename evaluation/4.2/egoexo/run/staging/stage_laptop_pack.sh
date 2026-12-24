@@ -43,6 +43,17 @@ cp -p "$YOLO" "$OUT/weights/yolov8l-pose.pt"
 [ -d "$HFDIR" ] || { echo "STOP: ViTPose-L is not in the Hugging Face cache on this laptop"; exit 1; }
 rsync -a "$HFDIR" "$OUT/weights/hf/hub/"                       # symlinks kept (snapshots -> blobs)
 ( cd "$OUT/weights" && { shasum -a 256 yolov8l-pose.pt; find hf -type f -o -type l | sort | while read -r f; do shasum -a 256 "$f"; done; } > ../weights.sha256 )
+python3 -I - "$OUT" "$REPO/evaluation/4.2/egoexo/run/expected_hashes.json" <<'PY' || { echo "STOP: staged weights differ from expected_hashes.json (D-050 / D-061)"; exit 1; }
+import json, sys
+out, exp = sys.argv[1], json.load(open(sys.argv[2]))
+got = {}
+for l in open(out + "/weights.sha256"):
+    h, p = l.rstrip("\n").split("  ", 1)
+    if p == "yolov8l-pose.pt": got["yolo"] = h
+    if f"/snapshots/{exp['vitpose_revision']}/" in p: got[p.rsplit("/", 1)[1]] = h
+assert got.pop("yolo") == exp["yolov8l-pose.pt"] and got == exp["vitpose_files"]
+print("staged YOLO and ViTPose-L hashes equal expected_hashes.json")
+PY
 echo "weights.sha256 lines: $(wc -l < "$OUT/weights.sha256")  (the ViTPose-L hashes are RECORDED NOW; D-050 holds only the YOLO hash)"
 
 echo "== done. Copy with the commands in RUNBOOK.md step C2. Nothing was run on the CSF."

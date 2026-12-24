@@ -1,6 +1,6 @@
 #!/bin/bash --login
 #SBATCH -J egoexo_stage_check
-#SBATCH -p gpuL
+#SBATCH -p UNSET_GPU_PARTITION   # UNCONFIRMED: set with `sbatch -p <name>` after RUNBOOK H
 #SBATCH -G 1
 #SBATCH -n 1
 #SBATCH -c 4
@@ -9,7 +9,7 @@
 # One short GPU job that runs pipeline code on a SYNTHETIC image only (no Ego-Exo4D data): versions, the NumPy fault test
 # (D-038, on the CSF's Python), CUDA, and an offline load + one forward pass of YOLOv8l-pose and ViTPose-L.
 source "$HOME/scratch/egoexo_pilot/code/evaluation/4.2/egoexo/run/slurm/csf_env.sh"
-module purge; module load "$CONDA_MODULE"; source "$EGO/env/venv/bin/activate"
+load_conda; source "$EGO/env/venv/bin/activate"
 export HF_HOME="$EGO/weights/hf" HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 YOLO_OFFLINE=1 YOLO_CONFIG_DIR="$EGO/env/ultralytics" MPLCONFIGDIR="$EGO/env/mpl"
 cd "$EGO/code" || exit 1
 nvidia-smi --query-gpu=name,driver_version --format=csv,noheader

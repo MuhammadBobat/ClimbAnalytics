@@ -1,6 +1,6 @@
 #!/bin/bash --login
 #SBATCH -J egoexo_stage_verify
-#SBATCH -p serial
+#SBATCH -p UNSET_CPU_PARTITION   # UNCONFIRMED: set with `sbatch -p <name>` after RUNBOOK H
 #SBATCH -t 0-1
 #SBATCH -o logs/%x.%j.out
 # Checks the staged copy against the hash lists made on the laptop, and the YOLO weights against D-050. Hashing only; no pipeline code.

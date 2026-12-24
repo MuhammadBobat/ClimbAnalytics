@@ -37,6 +37,7 @@ def main(argv=None) -> int:
     ap.add_argument("--pose-root", required=True)
     ap.add_argument("--takes-meta", required=True)
     ap.add_argument("--names", default=None)
+    ap.add_argument("--pooled", action="store_true", help="no per-group lines (the trial: no group measure may be computed on trial takes)")
     a = ap.parse_args(argv)
     root = Path(a.pose_root).expanduser()
     names = {x for x in open(a.names).read().split()} if a.names else None
@@ -71,6 +72,8 @@ def main(argv=None) -> int:
             continue
         x = c[g]
         tot.update(x)
+        if a.pooled:
+            continue
         print(f"{g}: takes {x['in_list']}, done {x['done']}, not done {x['not_done']}, frames {x['frames']}, "
               f"detection share {x['frames_with_detection'] / x['frames']:.3f}, lock-accepted share {x['frames_lock_accepted'] / x['frames']:.3f}, "
               f"no detection at all {x['no_detection_at_all']}, lock accepted under half of the frames in {x['takes_lock_accepted_under_half_of_frames']} takes"

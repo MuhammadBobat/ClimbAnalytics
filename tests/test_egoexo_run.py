@@ -16,6 +16,7 @@ RUN = REPO / "evaluation" / "4.2" / "egoexo" / "run"
 sys.path.insert(0, str(RUN)); sys.path.insert(0, str(REPO))
 import build_manifest as bm  # noqa: E402
 import choose_trial as ct  # noqa: E402
+import trial_gate as tg  # noqa: E402
 import parse_dry_run as pdr  # noqa: E402
 import private  # noqa: E402
 import process_chunk as pc  # noqa: E402
@@ -192,6 +193,11 @@ class TestChunkRunnerWithStub(unittest.TestCase):
                 wr.write((np.random.default_rng(0).random((48, 64, 3)) * 255).astype("uint8"))      # noise: synthetic
             wr.release()
         (t / "list.txt").write_text("\n".join(self.names) + "\n")
+        exp = pc.load_expected()
+        (t / "weights.sha256").write_text("%s  yolov8l-pose.pt\n" % exp["yolov8l-pose.pt"] + "".join(
+            "%s  hf/hub/models--x/snapshots/%s/%s\n" % (h, exp["vitpose_revision"], f) for f, h in exp["vitpose_files"].items())
+            + "%s  hf/hub/models--x/blobs/abc\n" % ("0" * 64))
+        self.hashfile = t / "weights.sha256"
         self.env = {"HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1"}
         os.environ.update(self.env)
 
@@ -200,7 +206,7 @@ class TestChunkRunnerWithStub(unittest.TestCase):
 
     def run_chunk(self, nchunks=1, chunk=0, minibatch=4):
         return pc.main(["--repo", str(self.repo), "--data-dir", str(self.data), "--list", str(Path(self.tmp.name) / "list.txt"),
-                        "--pose-root", str(self.pose), "--chunk", str(chunk), "--nchunks", str(nchunks), "--minibatch", str(minibatch)])
+                        "--pose-root", str(self.pose), "--chunk", str(chunk), "--nchunks", str(nchunks), "--minibatch", str(minibatch), "--vitpose-hash-file", str(self.hashfile)])
 
     def test_failure_isolated_then_resume_skips_done(self):
         self.assertEqual(self.run_chunk(), 1)                                   # the poisoned take fails; the others finish
@@ -244,3 +250,69 @@ class TestChunkRunnerWithStub(unittest.TestCase):
         self.assertIn("done 3, not done 1", out)
         self.assertNotIn("tA", out)                                              # no take key is printed
         self.assertIn("run_info check", out)
+
+
+    def test_run_record_and_vitpose_hashes_in_meta(self):
+        self.run_chunk()
+        exp = pc.load_expected()
+        self.assertEqual(json.load(open(self.pose / "tA" / "meta.json"))["vitpose_files"], exp["vitpose_files"])
+        rec = next((self.pose / "_timing").glob("*.run_record.txt")).read_text()
+        self.assertIn(exp["vitpose_files"]["model.safetensors"], rec); self.assertIn(pc.D050_YOLO_SHA256, rec)
+
+    def test_wrong_vitpose_hash_stops(self):
+        self.hashfile.write_text(self.hashfile.read_text().replace(pc.load_expected()["vitpose_files"]["model.safetensors"], "1" * 64))
+        with self.assertRaises(SystemExit):
+            self.run_chunk()
+
+
+class TestTrialGate(unittest.TestCase):
+    """trial_gate.py on synthetic outputs made by the stub runner; the reference 'laptop' CSV is built from the same synthetic keypoints."""
+
+    def setUp(self):
+        self.t = TestChunkRunnerWithStub("test_failure_isolated_then_resume_skips_done"); self.t.setUp()
+        self.names = ["tA", "tB", "tD"]
+        self.t.names = self.names + ["tC_poison"]
+        self.t.run_chunk()
+        self.root = self.t.pose
+        exp = tg.json.load(open(RUN / "expected_hashes.json"))
+        self.sha = Path(self.t.tmp.name) / "trial.sha256"
+        self.sha.write_text("".join("%s  takes/%s/frame_aligned_videos/downscaled/448/cam03.mp4\n" % (
+            json.load(open(self.root / n / "meta.json"))["video_sha256"], n) for n in self.names))
+        # the 'laptop' csv: same keypoints as the CSF run (so b passes), 35 frames with a box then none
+        rows = list(csv.DictReader(open(self.root / "tA" / "keypoints.csv")))
+        by = {}
+        for r in rows:
+            by.setdefault(int(r["frame_idx"]), {})[int(r["keypoint_id"])] = r
+        self.ref = Path(self.t.tmp.name) / "ref.csv"
+        with open(self.ref, "w", newline="") as f:
+            w = csv.writer(f)
+            w.writerow(["frame", "bx", "by", "bw", "bh"] + [f"{a}{k}" for k in range(17) for a in "xyc"])
+            for t in range(40):
+                if t in by:
+                    r0 = by[t][0]
+                    w.writerow([t, r0["bbox_x"], r0["bbox_y"], r0["bbox_w"], r0["bbox_h"]] + [v for k in range(17) for v in (by[t][k]["x"], by[t][k]["y"], by[t][k]["confidence"])])
+                else:
+                    w.writerow([t, "", "", "", ""] + [""] * 51)
+        self.exp = exp
+
+    def tearDown(self):
+        self.t.tearDown()
+
+    def test_a_b_pass_and_d_reference_hash_is_the_real_gate(self):
+        self.assertTrue(tg.check_a(self.root, self.names)[0])
+        self.assertTrue(tg.check_b(self.root, "tA", self.ref)[0])
+        self.assertFalse(tg.check_a(self.root, self.names + ["tC_poison"])[0])           # a take without its files fails (a)
+        ok, txt = tg.check_d(self.root, self.names, "tA", self.sha, None)
+        self.assertFalse(ok)                                                             # the synthetic video is not the real reference video
+        self.assertIn("reference video hash equals the laptop file's: False", txt)
+
+    def test_b_fails_when_keypoints_move(self):
+        lines = open(self.ref).read().split("\n")
+        moved = [lines[0]] + [",".join(l.split(",")[:5] + [str(float(x) + 40) if (i % 3 != 2 and x != '') else x for i, x in enumerate(l.split(",")[5:])]) for l in lines[1:] if l]
+        self.ref.write_text("\n".join(moved) + "\n")
+        self.assertFalse(tg.check_b(self.root, "tA", self.ref)[0])
+
+    def test_c_numbers(self):
+        ok, txt = tg.check_c(self.root, self.names)
+        self.assertFalse(ok)                      # 5 of 40 frames untracked in the stub: share 0.125 > 0.020
+        self.assertIn("untracked share 0.1250", txt)

@@ -54,6 +54,22 @@ def check_run_info(text: str) -> None:
         raise SystemExit(3)
 
 
+def load_expected() -> dict:
+    return json.load(open(Path(__file__).resolve().parent / "expected_hashes.json"))
+
+
+def vitpose_hashes(hash_file: Path, expected: dict) -> dict:
+    """The ViTPose-L file hashes recorded at staging (weights.sha256, lines under hf/hub/.../snapshots/<revision>/); must equal expected_hashes.json."""
+    got = {}
+    for line in open(hash_file):
+        h, p = line.rstrip("\n").split("  ", 1)
+        if f"/snapshots/{expected['vitpose_revision']}/" in p and not p.endswith("/"):
+            got[p.rsplit("/", 1)[1]] = h
+    if got != expected["vitpose_files"]:
+        raise SystemExit(3)
+    return got
+
+
 def video_meta(path: Path) -> dict:
     import cv2
     cap = cv2.VideoCapture(str(path))
@@ -134,9 +150,18 @@ def main(argv=None) -> int:
     log(f"chunk {args.chunk}/{args.nchunks}: {len(mine)} takes, {len(mine) - len(todo)} already done, {len(todo)} to do")
     for t in todo:      # a take without DONE is partial: remove it before redoing
         shutil.rmtree(pose_root / t, ignore_errors=True)
-    extra = {"job_id": os.environ.get("SLURM_JOB_ID"), "array_job_id": os.environ.get("SLURM_ARRAY_JOB_ID"),
+    expected = load_expected()
+    vit = vitpose_hashes(Path(args.vitpose_hash_file), expected) if args.vitpose_hash_file else None
+    if vit is None:
+        print("stop: --vitpose-hash-file is required (the ViTPose-L hashes go into the run record)", file=sys.stderr)
+        return 3
+    extra = {"vitpose_files": vit, "vitpose_revision": expected["vitpose_revision"], "job_id": os.environ.get("SLURM_JOB_ID"), "array_job_id": os.environ.get("SLURM_ARRAY_JOB_ID"),
              "vitpose_snapshot_hashes_file_sha256": sha256_file(Path(args.vitpose_hash_file)) if args.vitpose_hash_file else None,
              "preset": D050_PRESET, "yolo_weights_sha256": D050_YOLO_SHA256}
+    record = pose_root / "_timing" / f"{tag}.run_record.txt"      # the run record: preset, weights hashes, versions
+    record.write_text("preset: %s\nyolov8l-pose.pt sha256: %s\nViTPose-L revision: %s\n%s\njob: %s array: %s node: %s\npython: %s\n" % (
+        D050_PRESET, D050_YOLO_SHA256, expected["vitpose_revision"], "".join(f"ViTPose-L {k} sha256: {v}\n" for k, v in vit.items()),
+        extra["job_id"], extra["array_job_id"], os.uname().nodename, sys.version.split()[0]))
     failed, done_now = [], 0
     timing = open(pose_root / "_timing" / f"{tag}.csv", "a", newline="")
     tw = csv.writer(timing)

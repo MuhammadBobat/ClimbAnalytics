@@ -1,12 +1,12 @@
 #!/bin/bash --login
 #SBATCH -J egoexo_stage_install
-#SBATCH -p serial
+#SBATCH -p UNSET_CPU_PARTITION   # UNCONFIRMED: set with `sbatch -p <name>` after RUNBOOK H
 #SBATCH -t 0-2
 #SBATCH -o logs/%x.%j.out
 # Builds the Python 3.14 venv from the staged wheelhouse (no network, no conda channel), unpacks the code, links the weights.
 # Run only after egoexo_stage_verify passed. Does not touch any other environment or the author's other CSF project.
 source "$HOME/scratch/egoexo_pilot/stage/csf_env.sh"
-module purge; module load "$CONDA_MODULE"
+load_conda
 PYV=$(python3 -c 'import sys; print("%d.%d" % sys.version_info[:2])'); echo "module python: $PYV ($(python3 -V))"
 [ "$PYV" = "3.14" ] || { echo "STOP: the wheelhouse is cp314; the module's python is $PYV"; exit 2; }
 cd "$EGO" || exit 1
