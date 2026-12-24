@@ -1,0 +1,28 @@
+{
+  "_comment": "Committed BEFORE any group result exists (D-004a, proposed; author's decision of 2026-12-24). known_groups_eval.py refuses to run unless this file is committed and unmodified and the primary cell is in the grid. Do not edit after a group result has been seen; a change then is 'not pre-registered'.",
+  "date": "2026-12-24",
+  "threshold_rule": {
+    "text": "THRESHOLD_Z = the smallest z in the grid whose noise-only label disagreement is at most the cap.",
+    "cap": 0.05,
+    "statistic": "median over the seven clips (five own, two Ego-Exo4D takes) of the share of frames whose state differs between the noisy and the noise-free version",
+    "conditions": "evaluation/4.1b_noise_flicker/flicker_by_cell.csv, setting m1_s2 (noise x1, smoother SD 2 frames), no minimum duration",
+    "check": "z=0.5: 0.0943; z=1.0: 0.0499; z=1.5: 0.0336 -> picks 1.0 (margin 0.0001; the mean over clips is 0.0522 and would pick 1.5; with a 0.2 s minimum duration the median is 0.0537 and would pick 1.5)"
+  },
+  "grid": {
+    "threshold_z": [0.5, 1.0, 1.5, 2.0, 2.5, 3.0],
+    "min_state_duration_s": [null, 0.1, 0.2, 0.3, 0.5]
+  },
+  "primary": {
+    "threshold_z": 1.0,
+    "min_state_duration_s": 0.2,
+    "min_state_duration_basis": "stated assumption: the noise test gives no basis for choosing within 0.1 to 0.5 s (D-004a)"
+  },
+  "plateau_grid": {
+    "_comment": "D-036 plateau cut-offs; no literature value adopted; fixed before the run, never chosen by group result",
+    "displacement_torso": [0.25, 0.5, 1.0],
+    "min_duration_s": [1.0, 2.0, 5.0],
+    "primary": {"displacement_torso": 0.5, "min_duration_s": 2.0, "basis": "stated assumption: the middle of the grid; no data and no literature basis"}
+  },
+  "unit": "climber (one value per climber: the median over that climber's takes)",
+  "tests": "Kruskal-Wallis across the four proficiency levels and Spearman rank correlation with the ordered level, both two-sided (the direction is a hypothesis, D-015 addendum); reported for every grid cell; no cell selected by result"
+}
