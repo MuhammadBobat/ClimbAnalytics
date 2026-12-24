@@ -208,3 +208,39 @@ Screens with no new prose (clips empty, upload, failed, routes) are left out of 
 - Phone-only: the layout works at 390 px. But the server listens on 127.0.0.1 only, so a phone cannot reach a laptop's app; a phone-only user cannot use it at all. High for that user, but it needs an author decision: serving on the local network is a privacy and scope choice. Needs me.
 
 **Checked:** front end 32/32 after the fixes (F8 now maps the design's "Pelvis speed" panel to "Hip speed" on purpose), back end 32/32.
+
+## Phase 9. Robustness
+
+**Setup:** real server (`app/start.sh`) on separate data folders in the session scratchpad (ports 8792 and 8793), never `app/data`. Apple M2, plugged in. One pose job at a time throughout. The test files were made with ffmpeg from the 12 s cut of IMG_2416, or are synthetic (a test pattern, random bytes, text). No other footage was used.
+
+| Case | File | Result before fixes | Now |
+|---|---|---|---|
+| Portrait, upright pixels | 6 s re-encode, 1080 x 1920, no rotation flag | done, 14/14 measures | same |
+| Rotation flag only (as the phone stores it) | 6 s stream copy, 1920 x 1080 + rotation −90 | done, read as 1080 x 1920 | same |
+| Sideways picture | 6 s, pixels turned 90°, no flag | done, 14/14 measures, **no warning that the climber is on their side** | same; Needs me |
+| No climber | synthetic test pattern, 5 s | done; warning "No climber was found in any frame."; 14 measures Not available; review page works, no console errors | same |
+| Corrupt (half the bytes) | first half of the cut | probe: "could not be read"; API upload: failed at checks, "The file could not be read." | same (documented API behaviour, pinned by existing tests) |
+| Corrupt (header zeroed) | | as above | same |
+| Corrupt in the middle | 2 MB of random bytes at 5 MB | **done with no warning, using 135 of 362 frames** | new warning check `frames_read`: "Only 135 of 362 frames could be read (37%). The file may be damaged. The results cover the first 4.5 s only." |
+| Not a video | text named .mov | probe: "Not a readable video"; front end refuses before upload | same |
+| Zero-length | empty .mov | probe: "Empty file"; refused in the browser | same |
+| Over the length limit | synthetic 181 s | probe and upload: 413 "This clip is 3 min 1 s long. The longest clip the app takes is 3 min." | same |
+| Over the size limit | 201 MB of random bytes | probe and upload: 413 "This file is 201 MB. The largest file the app takes is 200 MB." | same |
+| Server stopped (SIGTERM to the group) during pose | corrupt-middle clip | **failed "Pose estimation failed. See work/pose.log."**, which is wrong and not plain | "The app was stopped while this clip was processing. Retry to process it again." (a pose exit by signal is not a pose failure) |
+| Server killed hard (SIGKILL) during pose | same | n/a | orphan pose process (1) killed at the next start (0 left); clip failed with the message above |
+| Ctrl+C (SIGINT to the server) during pose | same | the pose process has its own session and **would run on after the server stopped** | the server stops the job's subprocesses on shut-down (0 left after 8 s); the clip is kept, marked interrupted |
+| Delete clip during processing | | 409, message mentioned `POST /clips/{id}/cancel` | 409 "This clip is being processed. Cancel it on its Processing page instead." |
+| Delete everything during processing | | 409 "Delete everything when it has finished." | 409 "...Cancel it on its Processing page, or wait until it has finished, then delete everything." |
+| Two uploads at once | portrait and sideways, sent at the same moment | both accepted (202), queued, run one after the other; 1 pose process at a time | same |
+| Low disk | | **no check**: a full disk would fail mid-job | upload and probe refuse with 507 `low_disk` when free space after the upload would fall below 2 GB plus twice the file (provisional, `limits.json`). Tested only by a back-end test with a faked disk size: I did not fill the disk (brief: stop below 10 GB) |
+| Fresh checkout via `app/start.sh` | `git clone --depth 1` of this branch into the scratchpad | starts, serves front end and API, warns about both missing weights. An upload without weights failed with **"Pose estimation failed"** (blames the video), and **ultralytics downloaded `yolov8n.pt` from the internet by itself** (the hash matches the author's copy) | missing pose weights: "The pose model file is missing (validation/weights/yolov8l-pose.pt)... Link it as app/README.md, Install, says, then retry." The empty-wall helper now refuses a missing `yolov8n.pt` (result Unknown) instead of downloading. After linking per the README: retry done, 14/14 measures, PDF 200 |
+
+**Pinned by tests (bugs fixed):** `test_low_disk_refuses_upload_and_probe_with_a_plain_message`, `test_partly_read_file_gets_a_warning_check_only_when_frames_are_missing`. Back end 34/34, front end 32/32.
+
+**My own error, logged:** one "delete everything while running" try returned 204 (deleted everything in the robustness scratch folder). This was correct behaviour: my retry call had been refused (the clip was already done, output discarded), so nothing was running. Repeated properly afterwards: 409.
+
+**Open:**
+- No warning for a sideways picture (needs a rule; Needs me).
+- Helpers other than pose that are killed by a signal at shut-down report a helper error, not the interrupted message. Rare; the clip can be retried.
+- Low disk tested by fake only.
+- An upload sent by curl past the browser check is buffered to disk once before it is refused (phase 3).
