@@ -1,0 +1,45 @@
+// Reads the /frames answer (CONTRACT section 4). Missing values (null, "", NaN) are "not there": never 0.
+export const JOINTS = ['nose', 'left_eye', 'right_eye', 'left_ear', 'right_ear', 'left_shoulder', 'right_shoulder', 'left_elbow', 'right_elbow',
+  'left_wrist', 'right_wrist', 'left_hip', 'right_hip', 'left_knee', 'right_knee', 'left_ankle', 'right_ankle'];
+// [from, to, side]: l = left limb (blue), r = right limb (orange), t = trunk and head (white)
+export const EDGES = [
+  ['left_shoulder', 'left_elbow', 'l'], ['left_elbow', 'left_wrist', 'l'], ['left_hip', 'left_knee', 'l'], ['left_knee', 'left_ankle', 'l'],
+  ['right_shoulder', 'right_elbow', 'r'], ['right_elbow', 'right_wrist', 'r'], ['right_hip', 'right_knee', 'r'], ['right_knee', 'right_ankle', 'r'],
+  ['left_shoulder', 'right_shoulder', 't'], ['left_hip', 'right_hip', 't'], ['left_shoulder', 'left_hip', 't'], ['right_shoulder', 'right_hip', 't'],
+  ['nose', 'left_eye', 't'], ['nose', 'right_eye', 't'], ['left_eye', 'left_ear', 't'], ['right_eye', 'right_ear', 't'],
+];
+export const STATE_LANES = [['immobility', 'Immobility'], ['postural_regulation', 'Postural regulation'], ['hold_interaction', 'Hold interaction'], ['traction', 'Traction'], ['unknown', 'Unknown']];
+
+const num = (v) => (v === null || v === undefined || v === '' ? null : (Number.isFinite(Number(v)) ? Number(v) : null));
+
+export function prepare(data) {
+  const cols = data.columns || {};
+  const n = data.n_frames ?? (cols.t_s ? cols.t_s.length : 0);
+  const fps = data.fps;
+  const col = (name) => cols[name];
+  const get = (name, i) => (cols[name] ? num(cols[name][i]) : null);
+  const idxAt = (t) => Math.max(0, Math.min(n - 1, Math.round(t * fps)));
+  const joint = (i, j) => {
+    const x = get(`${j}_x`, i), y = get(`${j}_y`, i);
+    if (x === null || y === null) return null;
+    const tier = cols[`${j}_tier`] ? cols[`${j}_tier`][i] : null;
+    // CONTRACT: tier 0 = observed. Any other tier that still has a position was filled across a gap.
+    return { x, y, filled: !(tier === 0 || tier === '0' || tier === 'observed') };
+  };
+  const series = (name) => Array.from({ length: n }, (_, i) => get(name, i));
+  const t = Array.from({ length: n }, (_, i) => (get('t_s', i) ?? i / fps));
+  const text = (name, i) => (cols[name] ? (cols[name][i] ?? '') : '');
+  // runs of one value of a text column: [{v, a, b}] frame ranges, b inclusive
+  const runs = (name) => {
+    const out = []; for (let i = 0; i < n; i++) { const v = text(name, i) || 'unknown'; const last = out[out.length - 1]; if (last && last.v === v) last.b = i; else out.push({ v, a: i, b: i }); }
+    return out;
+  };
+  return { n, fps, duration: n / fps, t, get, joint, series, idxAt, runs, text, has: (name) => !!cols[name] };
+}
+
+export function ranges(flags, minGap = 0) { // contiguous true runs -> [[a, b]]
+  const out = []; let a = null;
+  flags.forEach((f, i) => { if (f && a === null) a = i; if (!f && a !== null) { out.push([a, i - 1]); a = null; } });
+  if (a !== null) out.push([a, flags.length - 1]);
+  return out;
+}
