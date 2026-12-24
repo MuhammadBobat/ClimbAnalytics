@@ -1,0 +1,24 @@
+# Protocol: how much state flicker does keypoint noise alone produce? (step 4.1b, exploratory)
+
+Written 2026-12-24, **before the simulation was run**. No group labels, no ground truth, no threshold or duration is chosen or recommended. The author's message of 2026-12-24 was cut off in the middle of this task ("...across a grid of THRESHOLD_Z and"); it is read here as **THRESHOLD_Z and the minimum state duration (`MIN_STATE_DURATION_S`, D-004b)**, the two parameters D-004/D-015 say are chosen together. If the author meant another second axis, only the grid below changes.
+
+## Question
+The 4.1 sweep showed that the raw states flicker at every threshold (median run 1 to 3 frames). Real keypoints contain pose jitter, so part of that flicker is noise and part is real movement. How many state switches and short runs does synthetic noise at the measured jitter level produce, by itself, across a grid of THRESHOLD_Z and minimum duration?
+
+## Design (fixed now)
+1. **Data:** the seven clips of 4.1 (five own clips whole; two Ego-Exo4D cam03 takes on the E1 window, called take_1 and take_2; aggregates only), E1 keypoints (frozen pipeline: YOLOv8l-pose boxes at 640, gated lock 0.5, ViTPose-L), `evaluation/3.3_d030_artificial_gaps/clips.py`.
+2. **Noise-free baseline ("smooth tracks"):** for each of the 12 body joints and each axis, the observed positions are Gaussian-smoothed (SD 2 frames; gaps linearly interpolated for the smoothing only; `scipy.ndimage.gaussian_filter1d`, mode nearest); the smoothed value is kept only at frames that were observed in the real clip, so the gap pattern, confidences and flags are the real ones. This removes most of the jitter and also some real fast movement; it is a stand-in for "the same motion without jitter", not a truth.
+3. **Noisy version:** baseline + independent Gaussian noise per joint, axis and frame, SD = `sigma_clip` x clip torso (px). **`sigma_clip` = the clip's measured keypoint jitter**: pooled MAD-scaled SD of second differences divided by sqrt(6) (the white-noise SD per axis), over the slowest third of fully observed 1 s tiles of the 12 body joints, in torso lengths, **exactly as `joint_jitter` in `evaluation/6.2_stabiliser/evaluate_stabiliser.py`** (6.2 `stabiliser_before_after.csv`, mode off: 0.0026 to 0.0042 torso for the seven clips; the 5.1a values for the own clips, 0.0037 to 0.0062 torso, are a different estimator and are shown only as a cross-check). The E1 jitter columns (median and 95th percentile of the frame-to-frame step) measure a different quantity and are not used as an SD. Multiplier 1 is the primary setting; 0.5 and 2 are sensitivity settings (descriptive, not a proposal). Noise model limits: white, Gaussian, independent between joints; real jitter is probably correlated and heavier-tailed.
+4. **Pipeline:** production gap fill (`occlusion_handling.fill_gaps`, defaults as committed, trunk mirror off), then `state_classifier.classify_clip(threshold_z=T, min_state_duration_s=None)` and `smooth_states(states, timestamps, D)` for each D. The z-scores are recomputed within each version (that is part of what noise does).
+5. **Grid (fixed now):** THRESHOLD_Z = 0.0 to 4.0 in steps of 0.25 (17 values; negative thresholds are meaningless, 4.1); minimum duration D = none, 0.1, 0.2, 0.3, 0.5 and 1.0 s (values of the same kind as the run-length cut points of 4.1, not proposals).
+6. **Repeats:** 20 independent noise draws per (clip, setting); seeds `default_rng([20261224, clip index, setting index, draw])`.
+7. **Measures, per clip, setting, T and D, mean and SD over draws:**
+   (a) state switches per minute (adjacent frames, both known, different state) in the noisy and in the baseline version;
+   (b) **extra switches per minute = noisy minus baseline** (what noise alone adds);
+   (c) for D = none: runs shorter than 0.1 s and than 0.2 s (3 and 6 frames) per minute, noisy and baseline;
+   (d) **label disagreement:** share of frames with both labels known whose state differs between the noisy and the baseline version, after the same smoothing;
+   (e) for reference, the switches per minute of the **real, unperturbed** clip at the same T and D, and the ratio extra / real (what share of the real flicker the noise alone could produce).
+8. **Settings:** `m1_s2` (primary: noise x1, smoothing SD 2 frames), `m0.5_s2`, `m2_s2`, and `m1_s4` (smoothing SD 4 frames, baseline smoother).
+
+## Reading and limits
+The result is a simulation under a stated noise model, not a measurement of the true flicker. It cannot say which threshold or duration is right; it shows how large the flicker floor from jitter is. Not shown: correlated or heavy-tailed jitter, noise from wrong keypoints above confidence 0.5, camera motion (6.2; the own clips contain slow camera motion and shake), the real fast movement removed by the smoother, and any effect on group comparisons.
