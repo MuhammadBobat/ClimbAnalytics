@@ -1,0 +1,7 @@
+clip,mean_wrist_y_at_author_end_minus_at_rule_end_torsos,wrist_sep_at_author_end_torsos,wrist_sep_at_rule_end_torsos,min_wrist_y_between_frames
+IMG_2412,0.109,0.18,0.261,692-696
+IMG_2416,0.188,0.341,0.858,761-837
+IMG_2417,0.0,0.305,0.305,952-952
+IMG_2419,0.046,0.206,0.212,666-670
+take_2,0.056,0.14,0.426,598-608
+take_1,nan,nan,0.164,1454-1462

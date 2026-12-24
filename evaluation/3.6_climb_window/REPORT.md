@@ -102,3 +102,48 @@ Author checks for the own clips and the Minnesota start are **pending** (the aut
 > *END:* the first frame, after START, with the lowest mean wrist height in the image (highest wrists). Reported as uncertain when a tier-3 wrist gap lies within 20 frames of it. END (b), both wrists within D_PAIR of each other and in the clip's top 10% of wrist height for N_HOLD frames, is a check only; the clip end is never used. Rests on two takes (-8 and +10 frames); own clips pending.
 > *Cut-offs (torso lengths, frames; from six clips, tiny pool, N dominated by two runs):* H = 0.046, N = 184, D_PAIR = 0.371, N_HOLD = 12. Source: no literature source, engineering heuristic, validate empirically. Status: proposed.
 > *Known limit:* a gap over 20 frames inside the first N-frame run delays START by 90 to 334 frames in the tests.
+
+---
+
+# Round 3 (2026-12-24): scoring against the author's frames
+**Post hoc, exploratory, not pre-registered.** The rule, wording and cut-offs are frozen as in round 2, with one change the author asked for: the fallback run length is 20 frames (D-030's fill limit) instead of 184 (`rule.FALLBACK_N`). Code: `score.py`; output `scores.csv`, `diag_end.csv`, `diag_take2_start.csv`, `sensitivity_h_off_posthoc.csv`; `results2.csv`/`dropout2.csv` regenerated with the 20-frame fallback. The four numbered own-clip copies were made (in `~/lab22-data/exp/overlays/`, not in the repo).
+Gap = rule minus author; positive = rule late, negative = rule early; seconds at the clip's frame rate.
+
+| Clip | Rule START (status) | Author START | START gap | Rule END (highest wrists) | Author END | END gap |
+|---|---|---|---|---|---|---|
+| IMG_2412 | 88 (rule) | 0 | +88 f, +2.93 s, late | 692 | 696 | -4 f, -0.13 s, early |
+| IMG_2416 | 128 (rule) | 34 | +94 f, +3.13 s, late | 837 | 761 | +76 f, +2.53 s, late |
+| IMG_2417 | 198 (rule) | 177 | +21 f, +0.70 s, late | 952 | 952 | 0 f, exact |
+| IMG_2419 | 19 (rule) | 41 | -22 f, -0.73 s, early | 666 | 670 | -4 f, -0.13 s, early |
+| take_2 | 38 (rule) | 153 | -115 f, -3.83 s, early | 608 | 598 | +10 f, +0.33 s, late |
+| take_1 | 389 (fallback, 20 frames) | about 336 | +53 f, +1.77 s, late | 1454 (uncertain: wrist gap within 20 frames) | about 1462 | -8 f, -0.27 s, early |
+
+With the earlier 184-frame fallback take_1 START was 723 (+387 f); the 20-frame value equals the first frame in which both feet are in view. It is a **bound, not an estimate**: the climber left the floor before the feet came into view, so the true START is at or before it (the author's 336 is 53 frames before it). Own clips and take_2 START are scored with 5 own-clip and 1 Minnesota author frames; n is 4 + 2 for START, 6 for END.
+Summary: END absolute gap 0 to 76 frames (median 4); five of six within 10 frames (0.33 s). START absolute gap 21 to 115 frames (median 91).
+
+## 1. Which differences the definitions explain
+- **START, own clips (expected late):** the author's START is first contact with the wall, mine is feet off the floor; the hands are on the wall before the feet leave. IMG_2412 (+88) and IMG_2416 (+94) are late by about 3 s, and IMG_2417 (+21) by 0.7 s, consistent with that. The size cannot be checked from keypoints, since hand contact is not detected.
+- **START, not explained by the definitions:** IMG_2419 is 22 frames **early**: the rule says both feet are off the floor before the author's first contact. Its floor reference window is unstable (the lowest foot moves 0.97 torso in the first 30 frames, the largest of any clip, `cutoffs_log.csv`), so a poor floor reference is a candidate cause; not investigated further. Take_2 is 115 frames early (section 2).
+- **END (expected small differences):** "highest wrists" is the frame the wrists are highest; "both hands on the finish hold" can come before (second hand arrives, then a hand goes higher) or after. IMG_2412 is -4 (the author notes the head covers the hands, so its own frame is uncertain), IMG_2419 -4, IMG_2417 0, take_2 +10, take_1 -8: all within the range these definitions allow.
+- **END, not explained:** IMG_2416 is +76 frames (2.5 s) late. Between 761 and 837 the mean wrist height rises by 0.19 torso, and the wrists are far apart at the rule's END (0.86 torso, against 0.34 at the author's END): one hand goes higher after both were on the finish hold, so highest wrists is not the same event. Cause beyond that unknown without the video.
+
+## 2. Take_2 START: is walking being treated as "feet off the floor"?
+(`diag_take2_start.csv`; keypoints only, no frames viewed.)
+- **Yes, in effect.** The cut-off H_OFF is 0.046 torso, which is **1.74 px** for this take (torso 38 px). The lower ankle's own jitter on the floor is 0.27 px (std, frames 0-29), but the floor is a fixed value from the first 30 frames. Frame 38 is the first frame where the lower foot is 1.8 px above that value, and it never comes back under it for 184 frames.
+- The lower foot then rises slowly: 0.4 torso by frame 80, 0.9 by frame 140, while the pelvis moves sideways by 1.05 torso over frames 0 to 153 (28 px; 0.28 over the next 150) and its height stays within about 10 px. That pattern is a climber walking up to the wall: a stale floor reference (the floor line shifts with distance from the camera, and the first 30 frames are not at the wall) plus real steps. Both feet are not literally off the floor; the lower foot is higher than a stale floor line.
+- A clear step appears at the author's START: the lower foot goes 0.94 torso (frame 140) to 1.52 (frame 150) and stays above 1.7 from frame 160.
+- **Cause: (i) H_OFF is at the noise scale of a small image, and is the same in torso units for every clip; (ii) the floor is one fixed line, so a slow drift while walking crosses it.** Not caused by the "stay off" length.
+- Options, all **post hoc and not applied**:
+  1. Raise H_OFF. Sensitivity (`sensitivity_h_off_posthoc.csv`, not tuned): at 0.5 torso take_2 START is 147 (-6 f) but IMG_2412 moves to 344 (+344 f) and 1.0 leaves four clips with no START. No single value works for all, so this is not recommended on its own.
+  2. A walking guard: do not accept a START while the pelvis is still travelling sideways faster than some limit (needs a new cut-off from the distributions; D-008 makes lateral travel meaningful).
+  3. A moving floor: re-estimate the floor from the frames just before each candidate (as the draft's iteration does) but over a short window only, so slow drift is absorbed and a step is not. The iteration already tried drifted on take_1; needs a test.
+  4. Use hand contact with the wall (D-037's definition); out of scope until contact detection exists.
+
+## 3. Final draft wording for DECISIONS.md (text only; not added)
+> **D-0xx: Climb window from pose only (draft, step 3.6). Status: proposed. Exploratory, post hoc, not pre-registered.** *Camera:* D-008 (fixed, perpendicular); not valid on panning clips. *Positions:* observed and D-030 tier-2 only; tier-3 frames have no position and break a run; no bridging across unknown stretches (tested, no gain).
+> *START (rule):* the first frame of the first run of N consecutive frames in which both ankles have a position, the person box does not touch the bottom image edge, and the lower ankle is more than H torso lengths above the floor. Floor: median image-y of the lower ankle over the first 30 in-frame frames, re-estimated from the 30 in-frame frames before the found START until stable (at most 10 passes). Valid only if both feet are in frame from frame 0.
+> *START (fallback, post hoc):* if the feet are out of frame at the start, START is the first frame of the first run of 20 consecutive in-frame frames (D-030's fill limit). It is a bound, not an estimate: the true START is at or before it. Report the status (`rule` or `fallback`) with every START.
+> *END:* the first frame after START with the lowest mean wrist height in the image (highest wrists); uncertain when a tier-3 wrist gap lies within 20 frames. Both wrists together near the top for N_HOLD frames is a check only; the clip end is not used.
+> *Cut-offs (torso lengths, frames; from six clips): H = 0.046, N = 184, D_PAIR = 0.371, N_HOLD = 12.* No literature source: engineering heuristic, validate empirically.
+> *Evidence (6 clips, author's frames, exploratory):* END gap 0 to 76 frames, median 4, five of six within 10 frames. START gap 21 to 115 frames, median 91; late on three own clips (+88, +94, +21), early on IMG_2419 (-22) and take_2 (-115); fallback take_1 +53.
+> *Limits:* (1) the own-clip definition is first wall contact and both hands on the finish hold; the rule's START is a later event by construction, so it is not a replacement. (2) H is 1.7 px on take_2 and treats a walk-up with a stale floor as feet off the floor. (3) Gaps over 20 frames in the first N-frame run delay START by 90 to 334 frames. (4) Highest wrists is not "both hands on the finish hold" when one hand goes higher afterwards (IMG_2416, +76). (5) Cut-offs rest on six clips, with N dominated by two runs; the author's own frames were not used to set them but were known beforehand for the two takes. (6) END rests on six clips; the highest-wrist choice was made after seeing two takes.

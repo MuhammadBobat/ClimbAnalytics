@@ -119,7 +119,9 @@ def bridge(mask, known, max_gap=BRIDGE_MAX):
             m[s:e + 1] = True
     return m
 
-def find_start_v2(w, bridge_gap=0, fallback=True):   # bridging tested, no gain: default OFF
+FALLBACK_N = 20   # POST HOC (2026-12-24, author's instruction): fallback run length = D-030's 20-frame fill limit; the fallback START is a LOWER BOUND, not an estimate
+
+def find_start_v2(w, bridge_gap=0, fallback=True, fallback_n=FALLBACK_N):   # bridging tested, no gain: default OFF
     """Draft START (unchanged logic, optional bridging) + LABELLED FALLBACK when the feet are out of frame at the start.
     status: 'rule' (floor reference valid), 'fallback' (rule undetermined; start = first in-frame run of N_STAY frames), 'undetermined'."""
     c = cut(); h_off, n_stay = c["H_OFF"], int(c["N_STAY"])
@@ -140,7 +142,7 @@ def find_start_v2(w, bridge_gap=0, fallback=True):   # bridging tested, no gain:
         if abs(nf - floor) < 1e-6: start = s; floor = nf; break
         floor, start = nf, s
     fb_mask = bridge(ok, ok, bridge_gap) if False else ok
-    fb = first_stay(fb_mask, n_stay)                # fallback: both feet in frame (usable, box off the bottom edge) for n_stay frames
+    fb = first_stay(fb_mask, fallback_n)            # fallback: both feet in frame (usable, box off the bottom edge) for fallback_n frames (post hoc: 20, was n_stay = 184)
     if first == 0:
         return dict(start=start, status="rule" if start is not None else "undetermined", rule_start=start, fallback_start=fb, first_in_frame=first, floor=floor)
     # feet out of frame before first_in_frame: the rule's floor reference is invalid, the rule value is not trusted
