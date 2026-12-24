@@ -16,6 +16,11 @@ sys.path.insert(0, str(REPO))
 
 
 def main(video: str) -> dict:
+    # overnight phase 9: ultralytics downloads a missing yolov8n.pt from the internet by itself; the app must not, so a
+    # missing file gives the documented 'unknown' result instead (start.sh warns about it)
+    weights = REPO / "validation" / "weights" / "yolov8n.pt"
+    if not weights.exists():
+        return {"error": f"weights missing: {weights.relative_to(REPO)} (see app/README.md, Install)"}
     spec = importlib.util.spec_from_file_location("run_clip_057", REPO / "evaluation" / "0.5.7_0.5.9" / "run_clip.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)

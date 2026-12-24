@@ -246,6 +246,10 @@ POSE_FAILED = "The pose step could not finish on this video. Retry, or delete th
 
 def run_pose(video: Path, work: Path, n_frames: int, progress=None) -> Path:
     """validation/validate_vitpose.py, unedited, as a subprocess of the pipeline python. Returns the pose output folder."""
+    weights = REPO / "validation" / "weights" / "yolov8l-pose.pt"     # overnight phase 9: a setup problem, not the video
+    if not weights.exists():
+        raise StageError("pose", "The pose model file is missing (validation/weights/yolov8l-pose.pt), so no clip can be "
+                                 "processed. Link it as app/README.md, Install, says, then retry.")
     import os
     in_dir, out_dir = work / "pose_in", work / "pose"
     in_dir.mkdir(parents=True, exist_ok=True)
