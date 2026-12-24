@@ -19,9 +19,9 @@ Handling by gap length (lengths in frames; constant below; D-030):
       triples in the series, else the gap stays unavailable); at least min_each_side observed frames on each side, no
       extrapolation at a clip edge. Limb joints are clamped to the segment-length range seen in the same clip (a stand-in for
       the joint-limit clamp of ARCHITECTURE §3, no angular limits are sourced); the clamp is skipped at a frame where the
-      parent joint has no position. Trunk joints use the affine mirror of the other three trunk joints when all three are
-      observed on every frame of the gap (the mirror is left as D-028 item 7 has it; to be decided at the first real
-      trunk gap).
+      parent joint has no position. Trunk joints use the same filter (plain Kalman): the affine mirror of the other three trunk
+      joints is OFF by default since D-051 (it was worse than plain Kalman in the artificial-gap tests, D-029 and
+      evaluation/3.3_d030_artificial_gaps); it stays switchable with OcclusionParams(tier2_mirror=True).
   Over 20 frames ("tier3"), limb joints: NO position is given. The frames keep position None and carry the flag tier3
       ("gap over 20 frames, position unreliable, none given"); they are excluded from per-limb metrics by default (as every
       None is). Trunk joints are the root and are never tier3: a trunk gap over 20 frames is unavailable.
@@ -87,7 +87,7 @@ class OcclusionParams:
     tier2_context: int = 10           # observed frames on each side in the Kalman window
     tier2_causal: bool = False        # True: forward filter only (no backward pass)
     tier2_clamp: bool = True          # segment-length clamp for limb joints
-    tier2_mirror: bool = True         # affine mirror for trunk joints
+    tier2_mirror: bool = False        # affine mirror for trunk joints; OFF by default since D-051 (was True, D-028 item 7)
     min_acceleration_triples: int = 3  # observed consecutive triples needed to estimate the noise
     force_method: str | None = None   # EVALUATION ONLY (step 3.3, D-028 addendum): None = handling by gap length (D-030);
                                       # "spline", "kalman" or "trunk_offset" = use that method for every gap whatever its

@@ -240,7 +240,8 @@ class Tier2Tests(unittest.TestCase):
     def test_mirror_is_exact_for_an_affine_trunk_and_falls_back_to_kalman(self):
         pos = rigid_skeleton(80)
         joints = to_joints(pos, {"left_hip": [(30, 37)]})
-        f = fill_gaps(joints)["left_hip"]
+        MIRROR = OcclusionParams(tier2_mirror=True)         # the mirror is OFF by default since D-051; switched on here
+        f = fill_gaps(joints, MIRROR)["left_hip"]
         self.assertEqual(f.flags[30:38], [Flag.TIER2] * 8)
         self.assertEqual(set(f.methods[30:38]), {"mirror"})
         self.assertLess(maxerr(f.positions, pos["left_hip"], range(30, 38)), 1e-8)
@@ -248,7 +249,18 @@ class Tier2Tests(unittest.TestCase):
         self.assertEqual(set(f2.methods[30:38]), {"kalman"})
         # another trunk joint lost inside the same frames: no mirror
         j3 = to_joints(pos, {"left_hip": [(30, 37)], "right_shoulder": [(34, 35)]})
-        self.assertEqual(set(fill_gaps(j3)["left_hip"].methods[30:38]), {"kalman"})
+        self.assertEqual(set(fill_gaps(j3, MIRROR)["left_hip"].methods[30:38]), {"kalman"})
+
+    def test_trunk_mirror_is_off_by_default_d051(self):
+        self.assertFalse(OcclusionParams().tier2_mirror)
+        pos = rigid_skeleton(80)
+        joints = to_joints(pos, {"left_hip": [(30, 37)]})
+        default = fill_gaps(joints)["left_hip"]
+        self.assertEqual(set(default.methods[30:38]), {"kalman"})            # plain Kalman by default
+        self.assertEqual(default.flags[30:38], [Flag.TIER2] * 8)
+        on = fill_gaps(joints, OcclusionParams(tier2_mirror=True))["left_hip"]
+        self.assertEqual(set(on.methods[30:38]), {"mirror"})                  # still switchable
+        self.assertEqual(default.positions, fill_gaps(joints, OcclusionParams(tier2_mirror=False))["left_hip"].positions)
 
 
 class Tier3Tests(unittest.TestCase):
@@ -487,9 +499,9 @@ class ForceMethodTests(unittest.TestCase):
         self.assertTrue(all(f.positions[t] is None for t in range(40, 45)))
         self.assertTrue(all(fl == Flag.UNAVAILABLE for fl in f.flags[40:45]))
 
-    def test_forced_kalman_uses_the_trunk_mirror_unless_switched_off(self):
+    def test_forced_kalman_uses_the_trunk_mirror_only_when_switched_on(self):
         joints = to_joints(self.pos, {"left_hip": [(40, 44)]})
-        on = fill_gaps(joints, OcclusionParams(force_method="kalman"))["left_hip"]
+        on = fill_gaps(joints, OcclusionParams(force_method="kalman", tier2_mirror=True))["left_hip"]
         off = fill_gaps(joints, OcclusionParams(force_method="kalman", tier2_mirror=False))["left_hip"]
         self.assertEqual({on.methods[t] for t in range(40, 45)}, {"mirror"})
         self.assertEqual({off.methods[t] for t in range(40, 45)}, {"kalman"})
