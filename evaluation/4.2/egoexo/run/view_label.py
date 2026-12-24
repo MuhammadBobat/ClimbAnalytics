@@ -29,11 +29,12 @@ while True:
     cv2.rectangle(f, (0, 0), (300, 34), (0, 0, 0), -1)
     cv2.putText(f, txt, (6, 24), cv2.FONT_HERSHEY_SIMPLEX, 0.75, (255, 255, 255), 2, cv2.LINE_AA)
     cv2.rectangle(f, (0, h - 30), (w, h), (0, 0, 0), -1)
-    cv2.putText(f, f"box last accepted: frame {last}   first rejected: frame {first}", (6, h - 9), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (255, 255, 255), 1, cv2.LINE_AA)
-    if n >= first: cv2.rectangle(f, (0, 36), (w, 42), (0, 0, 255), -1)
-    if n == last:
+    same = last == first        # no rejected box in the take: nothing is marked, the whole clip is to be judged
+    cv2.putText(f, "no box was rejected in this take (green box = followed)" if same else f"box last accepted: frame {last}   first rejected: frame {first}", (6, h - 9), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (255, 255, 255), 1, cv2.LINE_AA)
+    if n >= first and not same: cv2.rectangle(f, (0, 36), (w, 42), (0, 0, 255), -1)
+    if n == last and not same:
         cv2.rectangle(f, (0, 0), (w - 1, h - 1), (0, 200, 0), 8); cv2.putText(f, "LAST ACCEPTED", (6, 70), cv2.FONT_HERSHEY_SIMPLEX, 0.9, (0, 200, 0), 2, cv2.LINE_AA)
-    if n == first:
+    if n == first and not same:
         cv2.rectangle(f, (0, 0), (w - 1, h - 1), (0, 0, 255), 8); cv2.putText(f, "FIRST REJECTED", (6, 70), cv2.FONT_HERSHEY_SIMPLEX, 0.9, (0, 0, 255), 2, cv2.LINE_AA)
     out.write(f); n += 1
 cap.release(); out.release()
