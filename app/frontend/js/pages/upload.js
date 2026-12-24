@@ -9,7 +9,7 @@ const GUIDE = ['Camera fixed, square-on', 'Whole climb in frame', '5 s of empty 
 // The four checks of CONTRACT section 6. They run after upload and never stop a clip.
 const CHECKS = ['Climber found', 'Second person', 'Empty wall at start', 'Camera motion'];
 const SEEN = 'ca.guideSeen';
-const PROBLEM_TITLE = { file_too_large: 'File too large', clip_too_long: 'Clip too long', unreadable: 'Not a readable video', empty_file: 'Empty file' };
+const PROBLEM_TITLE = { file_too_large: 'File too large', clip_too_long: 'Clip too long', unreadable: 'Not a readable video', empty_file: 'Empty file', low_disk: 'Not enough disk space' };
 
 const guideItems = (dark) => GUIDE.map((t, i) => h('div', { class: 'h2', style: 'padding:16px 0;border-bottom:1px solid var(--line)' }, t,
   h('sup', { class: 'ca-data', style: 'font-size:10px;color:var(--ink-faint);margin-left:4px' }, String(i + 1).padStart(2, '0'))));

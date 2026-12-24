@@ -8,7 +8,7 @@ import json
 import threading
 
 from conftest import upload, wait_state
-from app.backend import paths, run_clip, server
+from app.backend import jobs as jobs_mod, paths, run_clip, server
 
 
 def set_sex(client, sex="male"):
@@ -309,7 +309,7 @@ def test_one_job_at_a_time(data_dir, video_file, fake_stages):
 
 
 def test_job_survives_restart_as_failed(data_dir, video_file, fake_stages):
-    """A job left running when the server stops becomes failed 'Interrupted. Retry.' at the next start; a queued one is queued again."""
+    """A job left running when the server stops becomes failed with the interrupted message at the next start; a queued one is queued again."""
     from fastapi.testclient import TestClient
     gate, started = threading.Event(), threading.Event()
 
@@ -340,7 +340,7 @@ def test_job_survives_restart_as_failed(data_dir, video_file, fake_stages):
         app2 = server.create_app(data_dir=data_dir, source_label="synthetic", start_worker=False)
         with TestClient(app2) as c2:
             a = c2.get(f"/api/clips/{first}").json()["clip"]
-            assert a["state"] == "failed" and a["failure"] == {"stage": "pose", "message": "Interrupted. Retry."}
+            assert a["state"] == "failed" and a["failure"] == {"stage": "pose", "message": jobs_mod.INTERRUPTED}
             assert [s["status"] for s in a["stages"]] == ["done", "wait", "failed", "wait", "skipped"]
             assert c2.get(f"/api/clips/{second}").json()["clip"]["state"] == "queued"
             assert list(app2.state.jobs.queue) == [second]
@@ -641,3 +641,27 @@ def test_hold_stage_runs_through_hold_contact_when_all_five_are_set(client, vide
     contacts = client.get(f"/api/clips/{cid}/contacts").json()["contacts"]
     assert all(c["hold_id"] in (0, 1, 2) and c["limb"] in ("left_wrist", "right_wrist", "left_ankle", "right_ankle") for c in contacts)
     assert len(contacts) > 0, "the synthetic wrists start inside the stand-in squares"
+
+
+def test_low_disk_refuses_upload_and_probe_with_a_plain_message(client, video_file, monkeypatch):
+    """Overnight phase 9: pins the low-disk refusal (507 low_disk) added after the robustness run."""
+    import collections
+    import shutil as sh
+    set_sex(client)
+    du = collections.namedtuple("du", "total used free")
+    monkeypatch.setattr(sh, "disk_usage", lambda _p: du(10**12, 10**12 - 500 * 10**6, 500 * 10**6))   # 500 MB free
+    with open(video_file, "rb") as f:
+        pr = client.post("/api/clips/probe", files={"file": ("clip.mp4", f, "video/mp4")}).json()
+    assert [p["code"] for p in pr["problems"]] == ["low_disk"] and "2.0 GB" in pr["problems"][0]["message"]
+    r = upload(client, video_file)
+    assert r.status_code == 507 and r.json()["error"]["code"] == "low_disk"
+    assert client.get("/api/clips").json() == [] or all(c["state"] != "queued" for c in client.get("/api/clips").json())
+
+
+def test_partly_read_file_gets_a_warning_check_only_when_frames_are_missing():
+    """Overnight phase 9: pins the fix for a damaged clip that decoded 135 of 362 frames and finished with no warning."""
+    assert run_clip.frames_read_check(362, 362, 30.0) is None
+    assert run_clip.frames_read_check(362, 360, 30.0) is None           # within the 2% margin
+    assert run_clip.frames_read_check(None, 100, 30.0) is None
+    w = run_clip.frames_read_check(362, 135, 30.0)
+    assert w["id"] == "frames_read" and w["result"] == "warn" and "135 of 362" in w["detail"] and "4.5 s" in w["detail"]

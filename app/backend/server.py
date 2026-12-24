@@ -19,7 +19,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from . import holds_route, intake, overlay, paths, pdf_report, run_clip
+from . import cancel, holds_route, intake, overlay, paths, pdf_report, run_clip
 from .jobs import JobQueue
 from .store import CLIP_ID, OUTCOMES, ROUTE_ID, SEXES, Store
 
@@ -53,6 +53,7 @@ def create_app(data_dir: Path | None = None, run_fn=None, source_label: str = "u
             jobs.start()
         yield
         jobs.stop()
+        cancel.stop_all()          # Ctrl+C on start.sh: the pose process has its own session and would run on (phase 9)
 
     app = FastAPI(title="ClimbAnalytics local app", docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
     app.state.store, app.state.jobs = store, jobs
@@ -142,7 +143,7 @@ def create_app(data_dir: Path | None = None, run_fn=None, source_label: str = "u
                 n = save_limited(file, tmp)
             except ApiError as e:
                 return {"filename": name, "size_bytes": file.size, "video": None, "problems": [{"code": e.code, "message": e.message}], "estimate": None}
-            problems = [x for x in [intake.size_problem(n)] if x]
+            problems = [x for x in [intake.size_problem(n), intake.disk_problem(store.root, 3 * n) if n else None] if x]
             facts = intake.probe(tmp) if n else None
             if n and facts is None:
                 problems.append({"code": "unreadable", "message": "This file could not be read as a video. Choose an MP4 or MOV video file."})
@@ -170,7 +171,10 @@ def create_app(data_dir: Path | None = None, run_fn=None, source_label: str = "u
         t0 = time.time()
         dest = d / f"original.{ext or 'bin'}"
         try:
-            save_limited(file, dest)
+            n = save_limited(file, dest)
+            lp = intake.disk_problem(store.root, 2 * n)          # the original is on disk; processing needs about twice more
+            if lp:
+                raise err(507, lp["code"], lp["message"])
             facts = intake.probe(dest)
             dp = intake.duration_problem(facts and facts["duration_s"])
             if dp:
@@ -289,7 +293,7 @@ def create_app(data_dir: Path | None = None, run_fn=None, source_label: str = "u
     def delete_clip(cid: str):
         need_clip(cid)
         if jobs.is_active(cid):
-            raise err(409, "job_running", "This clip is being processed. Cancel it instead (POST /clips/{id}/cancel).")
+            raise err(409, "job_running", "This clip is being processed. Cancel it on its Processing page instead.")
         jobs.remove_queued(cid)
         store.delete_clip(cid)
 
@@ -298,7 +302,7 @@ def create_app(data_dir: Path | None = None, run_fn=None, source_label: str = "u
         if confirm != "delete-all":
             raise err(400, "confirm_required", "Add ?confirm=delete-all to delete every clip and route.")
         if jobs.busy():
-            raise err(409, "job_running", "A clip is being processed. Delete everything when it has finished.")
+            raise err(409, "job_running", "A clip is being processed. Cancel it on its Processing page, or wait until it has finished, then delete everything.")
         for cid in list(jobs.queue):
             jobs.remove_queued(cid)
         store.delete_all()

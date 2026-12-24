@@ -13,7 +13,7 @@ from collections import deque
 from . import cancel, run_clip
 from .store import Store
 
-INTERRUPTED = "Interrupted. Retry."
+INTERRUPTED = run_clip.INTERRUPTED
 
 
 class JobQueue:

@@ -23,6 +23,8 @@ def fmt_mb(n_bytes: int) -> str:
     mb = n_bytes / MB
     if mb < 1:
         return f"{n_bytes / 1000:.0f} kB"
+    if mb >= 1000:
+        return f"{mb / 1000:.1f} GB"
     return f"{mb:.0f} MB" if mb >= 10 else f"{mb:.1f} MB"
 
 
@@ -41,6 +43,17 @@ def size_problem(n_bytes: int) -> dict | None:
                 "message": f"This file is {fmt_mb(n_bytes)}. The largest file the app takes is {fmt_mb(lim)}."}
     if n_bytes == 0:
         return {"code": "empty_file", "message": "This file is empty (0 bytes). Choose a video file."}
+    return None
+
+
+def disk_problem(root, need_bytes: int) -> dict | None:
+    """Low disk (overnight phase 9): refuse when free space minus need_bytes would fall below min_free_disk_mb."""
+    import shutil
+    floor = limits().get("min_free_disk_mb", 2000) * MB
+    free = shutil.disk_usage(root).free
+    if free - need_bytes < floor:
+        return {"code": "low_disk", "message": f"There is not enough free disk space to process this clip ({fmt_mb(free)} free; the app keeps "
+                f"at least {fmt_mb(floor)} free). Delete clips in Settings or free space on this computer, then try again."}
     return None
 
 

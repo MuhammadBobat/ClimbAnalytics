@@ -1,6 +1,6 @@
 # CONTRACT.md: data contract and API for the ClimbAnalytics local app
 
-Version 0.2.0, status: proposed. This is the hand-off between the back end and the front end. Both sides build to this file. Change it only by editing this file and saying so in the commit message.
+Version 0.2.1, status: proposed. This is the hand-off between the back end and the front end. Both sides build to this file. Change it only by editing this file and saying so in the commit message.
 
 **Version note.** 0.1 was written 2026-12-24. 0.1.1 (join of the two branches, 2026-12-24) changes:
 1. `GET /api/routes/{id}/compare` has a fixed shape (section 8): `{"warning", "clips": [{"id", "label", "outcome", "measures": [{"id", "label", "value", "unit", "status"}]}]}`. The front end uses it for the compare view.
@@ -18,6 +18,8 @@ Version 0.2.0, status: proposed. This is the hand-off between the back end and t
 **0.1.4** (overnight build, phase 4): catalogue entries carry plain-language fields for a climber with no technical background: `label` (everyday words), `what_it_is`, `why_you_might_care` (neutral, never good or bad), `cannot_say`, `sentence_refs` (`{"what_it_is": [...], "why_you_might_care": [...], "cannot_say": [...]}`, the `DECISIONS.md` entries each sentence rests on) and `decision_refs` (their union). The former `shows`, `cannot_say` and `label` move under `technical`. The Method page and the review panel show the plain fields; the review panel takes each row's label from the catalogue. `measures.json` keeps the technical label from `measure_labels.json`, so the API's measure objects are unchanged.
 
 **0.1.5** (overnight build, phase 5): `GET /clips/{id}/export/pdf` is built (was 501). It returns `application/pdf`: clip name and dates, input checks (each result written as a word), the measure table (plain label, value, unit, status tag as text), what each measure means (the catalogue's plain fields), and the method and limits note. It has two labelled slots (main charts, written evaluation) that are left out until that content exists. It contains no video frames and no images. 409 `not_ready` until the clip is done.
+
+**0.2.1** (overnight build, phase 9, robustness): (a) a fifth check, `frames_read` ("Whole file read", `warn`), appears **only** when fewer than 98% of the frames the file declares could be decoded (a damaged file used to finish as done with no word that it was cut short); the four usual checks are unchanged. (b) Upload and probe refuse with 507 `low_disk` when free disk space after the upload would fall below `min_free_disk_mb` in `app/config/limits.json` (provisional, 2000) plus twice the file. (c) Plain failure messages: interrupted jobs and pose processes stopped by a signal say "The app was stopped while this clip was processing. Retry to process it again."; a pose failure says "The pose step could not finish on this video. Retry, or delete the clip." (d) Stopping the server stops the running job's subprocesses (the clip is kept and marked interrupted, not deleted).
 
 **0.2.0** (overnight build, phase 6): the hold layer of section 10, **switched off and exploratory**. New: `GET /hold-layer` (`{"enabled", "exploratory": true, "unset_params", "params"}`), `GET /clips/{id}/reference-frame` (JPEG), `GET /clips/{id}/holds`, `GET /clips/{id}/route`, `PUT /clips/{id}/route/correction` (`{"add": [ids], "remove": [ids], "start_holds": [ids] | null}`), `DELETE /clips/{id}/route/correction`, `GET /clips/{id}/contacts`. Each answers 409 `not_available` when the clip has no hold data. The `holds_route` stage runs only when all five parameters in `app/config/hold_layer.json` are set; they are unset, so it stays `skipped`. Section 10 below gives the file shapes. No hold or route accuracy is claimed.
 
@@ -162,6 +164,7 @@ One entry per measure id in `measure_labels.json`. `shows` and `cannot_say` are 
 [
   {"id": "climber_found", "label": "Climber found", "result": "ok" | "warn" | "info" | "unknown", "value": 0.98, "detail": "Climber found in 98% of frames."},
   {"id": "second_person", ...}, {"id": "empty_wall_start", ...}, {"id": "camera_motion", ...}
+  (+ {"id": "frames_read", ...} only when part of the file could not be read, 0.2.1)
 ]
 ```
 
@@ -180,7 +183,7 @@ routes.json    [{"id": "r_ab12cd34", "name": "[Route name]", "grade": null | 0..
 
 `sex` has no default. Uploading with `sex` unset is refused (409, code `sex_required`). `grade` is an optional integer from 0 to 15 (V0 to V15). It is a label only. The climber assigns clips to routes by hand.
 
-## 8. API (version 0.2.0)
+## 8. API (version 0.2.1)
 
 All paths start with `/api`. JSON in and out. Errors: `{"error": {"code": "...", "message": "..."}}` with an HTTP status. The server also serves the front end from `/`.
 
@@ -212,7 +215,7 @@ All paths start with `/api`. JSON in and out. Errors: `{"error": {"code": "...",
 
 The front end offers "Cancel and delete" on a queued or running clip, which asks for confirmation and then calls `POST /clips/{id}/cancel` (0.1.3).
 
-Jobs run one at a time in the background. They survive closing the browser. After a restart, a job left `running` is set to `failed` with the message "Interrupted. Retry."
+Jobs run one at a time in the background. They survive closing the browser. After a restart, a job left `running` is set to `failed` with the message "The app was stopped while this clip was processing. Retry to process it again." (0.2.1; was "Interrupted. Retry."). A pose process stopped by a signal while the server shuts down gets the same message.
 
 ## 9. Front-end drawing
 

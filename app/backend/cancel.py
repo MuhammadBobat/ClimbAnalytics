@@ -77,6 +77,16 @@ def _stop_group(p: subprocess.Popen) -> None:
             pass
 
 
+def stop_all() -> None:
+    """Server shut-down (overnight phase 9): stop every live subprocess group of every running job, without the cancel
+    flag, so the clip is not deleted. The job then records the interrupted message (a signal exit is not a pose failure),
+    or, if the server exits first, recover() does at the next start."""
+    with _lock:
+        procs = [p for ctl in _controls.values() for p in list(ctl.procs)]
+    for p in procs:
+        _stop_group(p)
+
+
 def popen(cmd, **kw) -> subprocess.Popen:
     ctl = current()
     p = subprocess.Popen(cmd, start_new_session=True, **kw)

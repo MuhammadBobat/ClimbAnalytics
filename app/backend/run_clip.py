@@ -240,6 +240,10 @@ def _helper(script: str, args: list[str]) -> dict:
 _FRAME_LINE = re.compile(r"frame (\d+) \(")
 
 
+INTERRUPTED = "The app was stopped while this clip was processing. Retry to process it again."   # overnight phase 9: plain words
+POSE_FAILED = "The pose step could not finish on this video. Retry, or delete the clip. (Details: work/pose.log in the clip folder.)"
+
+
 def run_pose(video: Path, work: Path, n_frames: int, progress=None) -> Path:
     """validation/validate_vitpose.py, unedited, as a subprocess of the pipeline python. Returns the pose output folder."""
     import os
@@ -267,8 +271,10 @@ def run_pose(video: Path, work: Path, n_frames: int, progress=None) -> Path:
         finally:
             cancel.forget(p)
     cancel.check()          # a stopped pose process is a cancel, not a pose failure
+    if code < 0:            # killed by a signal (the app or the computer stopped it): not a pose failure (overnight phase 9)
+        raise StageError("pose", INTERRUPTED)
     if code != 0 or not (out_dir / "summary.csv").exists():
-        raise StageError("pose", "Pose estimation failed. See work/pose.log.")
+        raise StageError("pose", POSE_FAILED)
     return out_dir
 
 
@@ -458,6 +464,18 @@ def check_row(cid, label, result, value, detail) -> dict:
     return {"id": cid, "label": label, "result": result, "value": value, "detail": detail}
 
 
+def frames_read_check(expected: int | None, n_read: int, fps: float) -> dict | None:
+    """Overnight phase 9: a damaged file can decode only partly (ffmpeg stops at the damage) and still finish as done.
+    Returns a warning row only when fewer than 98% of the frames the file declares were read; otherwise None, so the four
+    usual checks are unchanged. The 2% margin allows for container frame counts that are off by a frame or two
+    (no literature source, engineering heuristic)."""
+    if not expected or n_read >= 0.98 * expected:
+        return None
+    return check_row("frames_read", "Whole file read", "warn", round(n_read / expected, 4),
+                     f"Only {n_read} of {expected} frames could be read ({round(100 * n_read / expected)}%). The file may be damaged. "
+                     f"The results cover the first {n_read / fps:.1f} s only.")
+
+
 def climber_found_check(pose: dict) -> dict:
     n, k = pose["n_frames"], int(pose["found"].sum())
     if k == 0:
@@ -585,6 +603,7 @@ def process_clip(video_path, out_dir, sex, *, clip_id: str | None = None, origin
         rec.begin("measures")
         t0 = time.time()
         pose = read_pose(pose_dir)
+        declared_frames = facts["n_frames"]                 # from the file's header, before decoding
         facts["n_frames"] = pose["n_frames"]
         facts["duration_s"] = round(pose["n_frames"] / facts["fps"], 3)
         res = compute_and_write(out_dir, work, pose, facts["fps"], sex, log)
@@ -595,6 +614,9 @@ def process_clip(video_path, out_dir, sex, *, clip_id: str | None = None, origin
         cutoff = paths.load_json(paths.CONFIG_DIR / "checks.json").get("camera_motion_warn_net_drift_frac_of_height")
         checks = [climber_found_check(pose), second_person_check(pose), empty_wall_check(wall, facts["fps"]),
                   camera_motion_check(cam, cutoff, facts["height"])]
+        partial = frames_read_check(declared_frames, pose["n_frames"], facts["fps"])
+        if partial:
+            checks.append(partial)
         paths.write_json_atomic(out_dir / "checks.json", checks)
         measures = build_measures(res["cls"], res["speed"], res["plateau"], res["plateau_params"])
         paths.write_json_atomic(out_dir / "measures.json", {"schema_version": SCHEMA_VERSION, "measures": measures})
