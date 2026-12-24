@@ -36,7 +36,7 @@ PAT = re.compile(r"takes/([^/]+)/frame_aligned_videos/downscaled/448/([^/]+)\.mp
 def read_sizes(manifest: Path):
     op = gzip.open if str(manifest).endswith(".gz") else open
     with op(manifest, "rt", newline="") as f:
-        rd = csv.DictReader(f)
+        rd = csv.DictReader(l for l in f if not l.startswith('#'))   # the Lab22 manifest starts with a '# vizo-manifest ...' line
         cols = rd.fieldnames or []
         low = {c.lower(): c for c in cols}
         pc = next((low[c] for c in PATH_COLS if c in low), None)
@@ -46,7 +46,7 @@ def read_sizes(manifest: Path):
         sizes = defaultdict(dict)                  # take_name -> camera -> bytes
         for r in rd:
             m = PAT.search(r[pc])
-            if m:
+            if m and re.fullmatch(r'cam\d+', m.group(2)):          # exo cameras only (the manifest also lists the ego streams)
                 sizes[m.group(1)][m.group(2)] = int(float(r[sc]))
     return sizes
 
