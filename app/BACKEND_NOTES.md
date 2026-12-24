@@ -189,3 +189,54 @@ Each is a small engineering choice with no literature source; the author can ove
 - The front end was not available in this branch, so serving it from `/` was not tested.
 - Only one real clip went through the API (B8); the other four own clips were not run.
 - The pose subprocess loads both models for every clip (the time this takes was not measured separately; it is inside the pose seconds).
+
+## Follow-up 2026-12-24: camera numbers and real runs of the other four own clips
+
+No cut-off was set. All five clips: video height 1920 px (upright), HEVC phone clips, `footage/test`.
+
+### Camera-motion check on all five clips
+
+Step 1 was run without the full pipeline: `helpers/camera_motion.py` (existing 6.2 estimator, unedited) with the person boxes and the pelvis taken from the committed D-050 pipeline output (`validation/output_full_frozen_d050/*_keypoints.csv`). Step 2 then produced the same numbers inside the app, from the app's own pose run (identical to the digits shown, for all five clips; the median step and net drift in the API runs equal those of the stand-alone run).
+
+| Clip | Frames | Median step (px per frame) | Net drift (px) | Video height (px) |
+|---|---|---|---|---|
+| IMG_2412 | 718 | 0.674 | 14.6 | 1920 |
+| IMG_2416 | 917 | 0.587 | 39.2 | 1920 |
+| IMG_2417 | 980 | 0.454 | 56.8 | 1920 |
+| IMG_2419 | 850 | 0.382 | 49.6 | 1920 |
+| IMG_2420 | 2421 | 1.061 | 708.6 | 1920 |
+
+Frame pairs measured: all pairs in every clip. The net drift is the wrapper's own summary (see B3). Reference point: median pelvis position of the clip.
+
+### Real runs through the API (sex male, one clip at a time; IMG_2412 is B8 above)
+
+All four finished `done` on the first attempt. No failure, no retry.
+
+| Clip | Frames | uploaded | checks (play.mp4 / scan) | pose (frames per s) | measures (camera) | total s |
+|---|---|---|---|---|---|---|
+| IMG_2416 | 917 | 0.0 | 20.88 (7.59 / 13.15) | 223.54 (4.10) | 17.88 (17.51) | 262.3 |
+| IMG_2417 | 980 | 0.0 | 24.67 (10.75 / 13.76) | 270.69 (3.62) | 18.39 (17.67) | 313.8 |
+| IMG_2419 | 850 | 0.0 | 22.65 (9.03 / 13.46) | 276.47 (3.07) | 14.84 (14.44) | 314.0 |
+| IMG_2420 | 2421 | 0.0 | 40.78 (25.85 / 14.71) | 775.71 (3.12) | 43.5 (42.76) | 860.0 |
+
+Checks (result, value):
+
+| Clip | climber_found | second_person | empty_wall_start | camera_motion |
+|---|---|---|---|---|
+| IMG_2416 | info, 1.0 | warn, 0.0055 (5 of 917 frames) | warn, None | info, 0.5866 |
+| IMG_2417 | info, 1.0 | warn, 0.0051 (5 of 980 frames) | warn, None | info, 0.4544 |
+| IMG_2419 | info, 1.0 | warn, 0.9824 (835 of 850 frames) | warn, None | info, 0.3818 |
+| IMG_2420 | info, 1.0 | warn, 0.0244 (59 of 2421 frames) | warn, None | info, 1.0615 |
+
+Tier counts in `frames.csv` (all 17 joint columns; "empty" = face points with no position; tier 1 never occurred):
+
+| Clip | 0 observed | 2 | 3 | 4 unavailable | empty |
+|---|---|---|---|---|---|
+| IMG_2416 | 15345 | 51 | 0 | 3 | 190 |
+| IMG_2417 | 15871 | 84 | 61 | 0 | 644 |
+| IMG_2419 | 14102 | 54 | 0 | 0 | 294 |
+| IMG_2420 | 40666 | 118 | 0 | 0 | 373 |
+
+IMG_2417 (tier2 84, tier3 61) and IMG_2420 (tier2 118) equal the counts in the B1 table from the committed pipeline output.
+
+Per-clip measures are in each clip's `measures.json` (the data folder was deleted after the runs; `app/data/` is not committed). Disk free after the runs: 15 GB. The server was stopped. Nothing in `app/` needed a fix.
