@@ -301,6 +301,15 @@ def draw_detail(frame, frame_idx: int, chosen: PersonBox | None, candidates: lis
     return frame
 
 
+class _NullWriter:
+    """Stands in for cv2.VideoWriter when --no-overlay is given (D-061): writes nothing."""
+    def write(self, _frame):
+        pass
+
+    def release(self):
+        pass
+
+
 def process_video(
     video_path: Path,
     output_dir: Path,
@@ -324,7 +333,8 @@ def process_video(
     keypoints_csv_path = output_dir / f"{stem}_keypoints.csv"
     flags_csv_path = output_dir / f"{stem}_flags.csv"
 
-    writer = cv2.VideoWriter(str(overlay_path), cv2.VideoWriter_fourcc(*"mp4v"), fps, (width, height))
+    no_overlay = getattr(args, "no_overlay", False)   # D-061: no frame-bearing output on the cluster; all other outputs unchanged
+    writer = _NullWriter() if no_overlay else cv2.VideoWriter(str(overlay_path), cv2.VideoWriter_fourcc(*"mp4v"), fps, (width, height))
 
     kp_file = open(keypoints_csv_path, "w", newline="")
     kp_writer = csv.writer(kp_file)
@@ -397,10 +407,11 @@ def process_video(
         if box is None:
             n_missing += 1
             flag_writer.writerow([video_path.name, frame_idx, f"{timestamp_s:.3f}", "missing_detection", "", "", "", n_boxes])
-            out_frame = draw_overlay(frame, None, None, None)
-            if getattr(args, "overlay_detail", False):
-                draw_detail(out_frame, frame_idx, None, boxes, args.bbox_conf)
-            writer.write(out_frame)
+            if not no_overlay:
+                out_frame = draw_overlay(frame, None, None, None)
+                if getattr(args, "overlay_detail", False):
+                    draw_detail(out_frame, frame_idx, None, boxes, args.bbox_conf)
+                writer.write(out_frame)
             frame_idx += 1
             continue
 
@@ -435,10 +446,11 @@ def process_video(
                 f"{mean_conf:.4f}", f"{min_conf:.4f}", n_low_conf, n_boxes,
             ])
 
-        out_frame = draw_overlay(frame, box, keypoints, scores)
-        if getattr(args, "overlay_detail", False):
-            draw_detail(out_frame, frame_idx, box, boxes, args.bbox_conf)
-        writer.write(out_frame)
+        if not no_overlay:
+            out_frame = draw_overlay(frame, box, keypoints, scores)
+            if getattr(args, "overlay_detail", False):
+                draw_detail(out_frame, frame_idx, box, boxes, args.bbox_conf)
+            writer.write(out_frame)
 
         frame_idx += 1
         if frame_idx % 30 == 0:
@@ -461,7 +473,8 @@ def process_video(
         f"({n_missing} missing-detection, {n_flagged} flagged, "
         f"mean confidence {mean_overall_conf:.3f})"
     )
-    print(f"  -> {overlay_path}")
+    if not no_overlay:
+        print(f"  -> {overlay_path}")
     print(f"  -> {keypoints_csv_path}")
     print(f"  -> {flags_csv_path}")
 
@@ -491,6 +504,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--overlay-detail", action="store_true",
                          help="overlay extras: frame number, detector boxes that were not tracked (dotted: grey below the "
                               "main confidence, orange at or above it), a red banner when no box is tracked")
+    parser.add_argument("--no-overlay", action="store_true",
+                         help="write no overlay video (D-061: whole-take cluster runs write no frames); every other output is unchanged")
     parser.add_argument("--force", action="store_true",
                          help="allow writing into an output dir that already has a summary.csv")
     parser.add_argument("--max-frames", type=int, default=None,

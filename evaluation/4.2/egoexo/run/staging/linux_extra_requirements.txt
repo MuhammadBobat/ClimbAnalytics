@@ -1,0 +1,23 @@
+# Linux-only packages that torch 2.11.0 (manylinux wheel) requires and that the macOS lock file
+# (evaluation/env_numpy_fix/requirements.lock.txt) cannot contain. Read from the METADATA of torch 2.11.0, cuda-toolkit 13.0.2 and
+# cuda-bindings on PyPI on 2026-12-24 (pip, run on macOS, drops Linux-only dependencies, so they are listed explicitly).
+# All 18 resolve to Linux x86_64 cp314 / py3 wheels (checked with `pip install --dry-run --platform ...`, nothing downloaded).
+# The CSF's driver CUDA version is stated in CSF3_GUIDE.md as 13.0 (a note, not checked): cu13 wheels need a driver that supports 13.0.
+nvidia-cublas==13.1.0.3.*
+nvidia-cuda-runtime==13.0.96.*
+nvidia-cuda-cupti==13.0.85.*
+nvidia-cuda-nvrtc==13.0.88.*
+nvidia-cufft==12.0.0.61.*
+nvidia-cufile==1.15.1.6.*
+nvidia-curand==10.4.0.35.*
+nvidia-cusolver==12.0.4.66.*
+nvidia-cusparse==12.6.3.3.*
+nvidia-nvjitlink==13.0.88.*
+nvidia-nvtx==13.0.85.*
+cuda-toolkit==13.0.2
+cuda-bindings>=13.0.3,<14
+nvidia-cudnn-cu13==9.19.0.56
+nvidia-cusparselt-cu13==0.8.0
+nvidia-nccl-cu13==2.28.9
+nvidia-nvshmem-cu13==3.4.5
+triton==3.6.0
