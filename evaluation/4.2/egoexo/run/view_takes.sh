@@ -3,7 +3,7 @@
 # climber. Same safe pattern as run_laptop_driver.sh: dry run first, named part only (downscaled_takes/448, exo view), fetch, delete the other three
 # cameras at once, keep cam03. Start it once:  bash view_takes.sh      Delete everything afterwards:  bash view_cleanup.sh
 # The Lab22 key is read into one subshell only and never printed; no set -x; no environment dump. lab22 output goes to private log files.
-# Output: list numbers, lengths and times only (no take names or ids). Files: ~/lab22-data/view/take_<list no>_cam03.mp4 (folder mode 700).
+# Output: list numbers, lengths and times only (no take names or ids). Files: ~/lab22-data/view/take_<list no>_cam03.mp4 and take_<list no>_labelled.mp4 (frame number and time burned in) (folder mode 700).
 set +x; set -u -o pipefail; umask 077
 HERE="$(cd "$(dirname "$0")" && pwd)"
 P="$HOME/lab22-data/run"; VIEW="$HOME/lab22-data/view"; KEY="$HOME/.lab22-key"; LOGD="$P/view_logs"
@@ -36,11 +36,19 @@ for n in $NUMS; do
   ln -f "$f" "$VIEW/take_${n}_cam03.mp4" 2>/dev/null || cp -f "$f" "$VIEW/take_${n}_cam03.mp4"
 done
 rm -rf "$VIEW/takes"        # the nested folders carry the take names; the numbered files remain
+PY="$HOME/venvs/climbanalytics-np232/bin/python"
+# labelled copies: frame number and time burned in, the two frames of interest marked (view_label.py; needs ffmpeg)
+while IFS=, read -r no fps nfr len last first tl tf b10 tb; do
+  [ "$no" = list_no ] && continue
+  "$PY" "$HERE/view_label.py" "$VIEW/take_${no}_cam03.mp4" "$VIEW/take_${no}_labelled.mp4" "$last" "$first" < /dev/null > /dev/null 2>&1 \
+    && echo "take $no: labelled copy written" || echo "take $no: labelling failed (the unlabelled file is still there; times in the table below)"
+done < "$P/view_moments.csv"
 echo
 echo "Files in $VIEW:"; ls -1 "$VIEW" | grep -v '^\.' | sed 's/^/  /'
 echo
 echo "list no | length s | LAST frame where the box was accepted (frame, s) | FIRST frame after it where a box was rejected (frame, s) | 10 s before the last accepted (frame, s)"
 tail -n +2 "$P/view_moments.csv" | awk -F, '{printf "  take %s | %s s | %s, %s s | %s, %s s | %s, %s s\n", $1,$4,$5,$7,$6,$8,$9,$10}'
 echo
-echo "Open in QuickTime:  open -a 'QuickTime Player' $VIEW/take_22_cam03.mp4   (same for take_16, take_20, take_15)"
+echo "Open the LABELLED copies in QuickTime (frame number and time are on the picture; green border = last accepted frame, red border = first rejected frame, red bar from then on):"
+echo "  open -a 'QuickTime Player' $VIEW/take_22_labelled.mp4   (same for take_16, take_20, take_15)"
 echo "Delete when done:   bash $HERE/view_cleanup.sh"
