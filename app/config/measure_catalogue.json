@@ -181,7 +181,7 @@
    "status": "exploratory",
    "what_it_is": "The middle value of how fast the point between your hips moved, in torso lengths per second.",
    "why_you_might_care": "It puts the speed of your hips into one number that you can set beside another clip filmed the same way.",
-   "cannot_say": "It counts only movement across the picture, so moving towards or away from the wall is missed, and a camera that moves during the clip changes it.",
+   "cannot_say": "It counts only movement across the picture. Moving towards or away from the wall is missed. A camera that moves during the clip changes it.",
    "decision_refs": [
     "D-008",
     "D-035",
@@ -217,7 +217,7 @@
    "status": "exploratory",
    "what_it_is": "The average of how fast the point between your hips moved, in torso lengths per second.",
    "why_you_might_care": "It puts the speed of your hips into one number that you can set beside another clip filmed the same way.",
-   "cannot_say": "It counts only movement across the picture, so moving towards or away from the wall is missed, and a camera that moves during the clip changes it.",
+   "cannot_say": "It counts only movement across the picture. Moving towards or away from the wall is missed. A camera that moves during the clip changes it.",
    "decision_refs": [
     "D-008",
     "D-035",
@@ -253,7 +253,7 @@
    "status": "exploratory",
    "what_it_is": "A quarter of the measured moments had a slower hip speed than this.",
    "why_you_might_care": "Read beside the typical speed, it shows how spread out your hip speeds were.",
-   "cannot_say": "It counts only movement across the picture, so moving towards or away from the wall is missed, and a camera that moves during the clip changes it.",
+   "cannot_say": "It counts only movement across the picture. Moving towards or away from the wall is missed. A camera that moves during the clip changes it.",
    "decision_refs": [
     "D-008",
     "D-035",
@@ -289,7 +289,7 @@
    "status": "exploratory",
    "what_it_is": "A quarter of the measured moments had a faster hip speed than this.",
    "why_you_might_care": "Read beside the typical speed, it shows how spread out your hip speeds were.",
-   "cannot_say": "It counts only movement across the picture, so moving towards or away from the wall is missed, and a camera that moves during the clip changes it.",
+   "cannot_say": "It counts only movement across the picture. Moving towards or away from the wall is missed. A camera that moves during the clip changes it.",
    "decision_refs": [
     "D-008",
     "D-035",
@@ -325,7 +325,7 @@
    "status": "exploratory",
    "what_it_is": "One measured moment in ten had a faster hip speed than this.",
    "why_you_might_care": "Read beside the typical speed, it shows how fast the quickest parts of the clip were.",
-   "cannot_say": "It counts only movement across the picture, so moving towards or away from the wall is missed, and a camera that moves during the clip changes it.",
+   "cannot_say": "It counts only movement across the picture. Moving towards or away from the wall is missed. A camera that moves during the clip changes it.",
    "decision_refs": [
     "D-008",
     "D-035",
@@ -361,7 +361,7 @@
    "status": "exploratory",
    "what_it_is": "The total distance your hips travelled, divided by the time over which it was measured.",
    "why_you_might_care": "It counts every movement of the hips, small shifts included, as one rate.",
-   "cannot_say": "It counts only movement across the picture, so moving towards or away from the wall is missed, and a camera that moves during the clip changes it.",
+   "cannot_say": "It counts only movement across the picture. Moving towards or away from the wall is missed. A camera that moves during the clip changes it.",
    "decision_refs": [
     "D-008",
     "D-035",
@@ -397,7 +397,7 @@
    "status": "exploratory",
    "what_it_is": "How many times your hips stayed in one small area for at least 3 seconds.",
    "why_you_might_care": "Climbing studies look at how often and for how long climbers stop, and they do not agree on what more stopping means.",
-   "cannot_say": "A pause here means the hips stayed inside a small area for at least 3 seconds; both cut-offs are the author's assumption and have not been checked against real climbs.",
+   "cannot_say": "A pause here means the hips stayed inside a small area for at least 3 seconds. Both cut-offs are the author's assumption and have not been checked against real climbs.",
    "decision_refs": [
     "D-015",
     "D-036",
@@ -433,7 +433,7 @@
    "status": "exploratory",
    "what_it_is": "The time of all those pauses added together.",
    "why_you_might_care": "Climbing studies look at how often and for how long climbers stop, and they do not agree on what more stopping means.",
-   "cannot_say": "A pause here means the hips stayed inside a small area for at least 3 seconds; both cut-offs are the author's assumption and have not been checked against real climbs.",
+   "cannot_say": "A pause here means the hips stayed inside a small area for at least 3 seconds. Both cut-offs are the author's assumption and have not been checked against real climbs.",
    "decision_refs": [
     "D-015",
     "D-036",
@@ -469,7 +469,7 @@
    "status": "exploratory",
    "what_it_is": "The time in pauses as a share of the whole clip.",
    "why_you_might_care": "Climbing studies look at how often and for how long climbers stop, and they do not agree on what more stopping means.",
-   "cannot_say": "A pause here means the hips stayed inside a small area for at least 3 seconds; both cut-offs are the author's assumption and have not been checked against real climbs.",
+   "cannot_say": "A pause here means the hips stayed inside a small area for at least 3 seconds. Both cut-offs are the author's assumption and have not been checked against real climbs.",
    "decision_refs": [
     "D-015",
     "D-036",

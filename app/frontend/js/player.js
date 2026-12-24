@@ -104,7 +104,7 @@ export function createPlayer({ clip, F, layers, onTime, compact, holdData }) {
   const played = h('i', { class: 'ca-scrub__played', style: 'width:0%' }), head = h('i', { class: 'ca-scrub__head', style: 'left:0%' });
   const dur = clip.video.duration_s ?? F.duration;
   const bands = ranges(Array.from({ length: F.n }, (_, i) => F.text('state', i) === 'unknown')).map(([a, b]) => h('i', { class: 'ca-scrub__band', style: { left: `${(a / F.n) * 100}%`, width: `${((b - a + 1) / F.n) * 100}%` } }));
-  const scrub = h('div', { class: 'ca-scrub', role: 'slider', tabindex: '0', 'aria-label': 'Position', 'aria-valuemin': 0, 'aria-valuemax': dur.toFixed(2), 'aria-valuenow': 0, 'data-testid': 'scrub' }, bands, played, head);
+  const scrub = h('div', { class: 'ca-scrub', role: 'slider', tabindex: '0', 'aria-label': 'Position', 'aria-valuemin': 0, 'aria-valuemax': dur.toFixed(2), 'aria-valuenow': 0, 'aria-valuetext': `0.0 s of ${dur.toFixed(1)} s`, 'data-testid': 'scrub' }, bands, played, head);
   const time = h('span', { class: 'ca-data', 'data-testid': 'time' }, `0 / ${fmtNum(dur, 1)} s`);
   const controls = h('div', { class: 'ca-player' }, playBtn, scrub, time);
 
@@ -130,7 +130,7 @@ export function createPlayer({ clip, F, layers, onTime, compact, holdData }) {
     if (idx !== lastIdx || dirty) { drawFrame(idx); lastIdx = idx; dirty = false; }
     if (t !== lastT) {
       lastT = t; const pct = (t / dur) * 100;
-      played.style.width = pct + '%'; head.style.left = pct + '%'; scrub.setAttribute('aria-valuenow', t.toFixed(2));
+      played.style.width = pct + '%'; head.style.left = pct + '%'; scrub.setAttribute('aria-valuenow', t.toFixed(2)); scrub.setAttribute('aria-valuetext', `${t.toFixed(1)} s of ${dur.toFixed(1)} s`);
       time.textContent = `${fmtNum(t, 1)} / ${fmtNum(dur, 1)} s`; if (onTime) onTime(t, idx);
     }
     raf = requestAnimationFrame(tick);

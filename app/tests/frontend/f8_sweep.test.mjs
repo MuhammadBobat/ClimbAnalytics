@@ -80,7 +80,10 @@ test('F8: each screen has the structure of its design file', async () => {
       await page.locator('[data-section=tags]').click(); await page.locator('[data-tag-row]').first().waitFor();
       const c3 = await page.evaluate(probe); got = { ...got, classes: [...new Set([...got.classes, ...c3.classes])] };
     }
-    for (const head of want.heads) {
+    // renamed on purpose (overnight phase 8): the chart panels use the everyday measure words of phase 4
+    const RENAMED = { 'pelvis speed': 'hip speed' };
+    for (const head0 of want.heads) {
+      const head = RENAMED[head0] || head0;
       if (name === 'review' && head === 'time across the wall') continue; // heatmap: placeholder, not built (BRIEF)
       if (name === 'upload' && head === 'checks') assert.ok(got.heads.includes(head));
       assert.ok(got.heads.includes(head), `${name}: panel "${head}" missing; has ${got.heads}`);

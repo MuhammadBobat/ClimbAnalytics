@@ -8,10 +8,10 @@ import { NA, fmtSeconds } from '../format.js';
 const STAGE_LABEL = { done: 'Done', run: 'Running', wait: 'Queued', failed: 'Failed', skipped: NA };
 const STATE_TAG = { queued: ['Queued', 'ca-tag--off'], running: ['Running', 'ca-tag--off'], failed: ['Failed', ''] };
 
-function stageRow(s) {
+function stageRow(s, failed) {
   const li = h('li', { 'data-s': s.status === 'skipped' || s.status === 'failed' ? 'wait' : s.status, 'data-stage': s.id, 'data-status': s.status },
     h('span', null, s.label), s.status === 'done' && s.seconds !== null && s.seconds !== undefined ? h('span', { class: 'ca-data faint' }, fmtSeconds(s.seconds)) : null,
-    s.status === 'failed' ? h('span', { class: 'ca-tag' }, 'Failed') : h('span', { class: 'ca-label' }, STAGE_LABEL[s.status] || NA));
+    s.status === 'failed' ? h('span', { class: 'ca-tag' }, 'Failed') : h('span', { class: 'ca-label' }, failed && s.status === 'wait' ? 'Not run' : STAGE_LABEL[s.status] || NA));
   if (s.status === 'skipped') li.style.color = 'var(--ink-faint)';
   return li;
 }
@@ -38,10 +38,10 @@ export function draw(el, detail, { onRetry, onGone }) {
     h('div', { class: 'cols' },
       h('div', { style: 'flex:2 1 520px;min-width:0' },
         panel('Progress', data(failed ? NA : `${pct}%`, 'muted'), progress(failed ? 0 : clip.progress, 'Processing progress'),
-          h('ul', { class: 'ca-steps', style: 'margin-top:8px', 'data-testid': 'stages' }, clip.stages.map(stageRow)))),
+          h('ul', { class: 'ca-steps', style: 'margin-top:8px', 'data-testid': 'stages' }, clip.stages.map((s) => stageRow(s, failed))))),
       h('div', { style: 'flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:16px' },
         failed ? banner('error', 'Could not process', `${clip.failure && clip.failure.message ? clip.failure.message : 'The clip failed.'} Retry or delete the clip.`) : null,
-        banner('info', 'You can leave', 'Processing continues in the background. The clip shows as Processing in the list.'),
+        failed ? null : banner('info', 'You can leave', 'Processing continues in the background. The clip shows as Processing in the list.'),
         !failed && clip.estimate ? h('div', { class: 'mrow', 'data-testid': 'estimate' }, h('span', null, 'Processing time'), h('span', { class: 'ca-data' }, `About ${clip.estimate.text} in total (estimate, this laptop only)`)) : null,
         ...warns.map((w) => banner('warn', w.label, w.detail)),
         h('div', { class: 'ca-row' },

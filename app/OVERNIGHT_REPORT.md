@@ -146,3 +146,65 @@ All four were fixed; the second run found **0 violations in all 32 scans**. axe 
 **Checked after fixes:** front end 32/32, back end 32/32.
 
 **Open:** the PDF is untagged; no screen-reader run (VoiceOver) was done.
+
+## Phase 8. Usability review
+
+**This is an expert review by me (heuristics and cognitive walkthrough), not a user study.** No climber, coach or disabled user took part. Driven in the browser: the mock (all states) and the real app (scratch data, port 8791, Apple M2) for upload, cancel, review, PDF and route check. Screenshots of the interface only.
+
+**Readability (Flesch-Kincaid grade, `tests/frontend/a11y/readability.py`, after tonight's fixes).** Method: prose sentences only (4 or more words, ending in . ? !), each counted once on the first screen it appears on. The open "What is this?" and "Technical wording" sections are included. Syllables use a vowel-group rule, so the numbers are approximate.
+
+| Screen | Sentences | Words | FK grade |
+|---|---|---|---|
+| first run (no sex set, filming guide) | 3 | 24 | 4.7 |
+| clips | 2 | 11 | 1.6 |
+| processing (with cancel dialog) | 5 | 32 | 4.2 |
+| review (all tabs, explanations open) | 38 | 545 | 4.7 |
+| review with warnings | 2 | 14 | 4.8 |
+| route check, off | 2 | 26 | 2.2 |
+| route check, on | 1 | 15 | 8.4 |
+| route | 1 | 5 | 7.6 |
+| method (all sections, technical wording open) | 43 | 559 | 6.2 |
+| settings (with delete-all dialog) | 4 | 24 | 5.9 |
+| **all, each sentence once** | **101** | **1255** | **5.1** |
+
+Screens with no new prose (clips empty, upload, failed, routes) are left out of the table. The hardest sentences are in the Method page's "Technical wording" (FK 10 to 14 each); it is meant for the technical reader and is hidden by default. The hardest plain sentences were the two long "Cannot say" sentences (FK 12.4 and 11.6). I split each into shorter sentences in the catalogue (9 entries; wording only, same meaning and refs). Before the fixes, all text together was grade 5.4.
+
+**Cognitive walkthrough (first-time user):**
+
+| Task | What happens | Problem | Severity | Done |
+|---|---|---|---|---|
+| First upload | Filming guide on first visit to Upload, then drop or choose, "Ready to process" with facts and estimate, Start, Processing, Review | After phase 3 the checks note wrongly said only an unreadable file stops a clip | Medium | Fixed |
+| Set sex | Upload shows "Set sex first" with a link to Settings | The notice sat below the drop zone, under the fold at 1280 x 900, so a first-time user sees "Drop a clip here" first | High | Fixed: notice above the drop zone, says what it is for ("your balance point") |
+| Find a clip | Clips list: file name, route, date, length, tags | No search or filter; files are named by the camera (IMG_2412.MOV). Fine for 5 clips, hard for 50 | Medium | Needs me (design) |
+| Understand the review | Video with layers, hip speed chart, timeline, measures with "What is this?" | The chart said "Pelvis speed" and "Plateau stop" while the measures say "hip" and "pauses" | Medium | Fixed: "Hip speed", "Pause (3 s or more)" |
+| Compare two attempts | Routes, then a route, then "Compare two" | Only possible after both clips are put on the same route; nothing on the review screen says so | Medium | Needs me (design) |
+| Delete a clip | Review, "About this clip" tab, Delete, confirm | Delete sits in a tab a user may not open | Low | Open |
+| Delete everything | Settings, "Delete everything", confirm with clear text | none found | n/a | n/a |
+
+**States:**
+- First run: guide and sex notice, see above.
+- Empty: the clips list has an empty state with an upload button.
+- Error, failed clip: the page said "You can leave. Processing continues in the background" and listed later steps as "Queued", both false for a failed clip. **High. Fixed:** the banner is hidden when failed, and those steps read "Not run".
+- Errors on upload: each names the limit or the problem (phase 3).
+
+**Nielsen's ten heuristics (main findings):**
+1. Visibility of system status: stages with times, estimate, progress bar; the failed-clip banner was fixed (above).
+2. Match with the real world: plain measure labels (phase 4); "torso lengths per second" stays a hard unit for a beginner. Low; Needs me if the author wants a gloss.
+3. User control and freedom: cancel works for real (phase 3); "Choose another" before upload; deletes ask first.
+4. Consistency: pelvis vs hip wording fixed. The file name is shown in capitals inside tags (`IMG_2416_12S.MOV`; the design's tag style uppercases). Low; open.
+5. Error prevention: limits are checked before upload, there is a confirmation step, and sex is required.
+6. Recognition over recall: status tags explained on the Method page and in each "What is this?".
+7. Flexibility: keyboard works on every screen (phase 7); the scrubber now tells screen readers the time ("3.0 s of 12.0 s").
+8. Minimalist design: the review is dense (video, chart, timeline, four tabs). The tabs keep it in check. No change.
+9. Help users recover from errors: failure messages say Retry or Delete; field errors are tied to their field (phase 7).
+10. Help and documentation: Method page, filming guide, "What is this?".
+
+**Users:**
+- Beginner: plain labels and FK about 5 help, but "centre of mass", "torso lengths" and the four-state names on the timeline (Immobility, Postural regulation, Hold interaction, Traction) are still technical. The timeline lane names are not plain yet. Medium; Needs me, because the four state names come from the literature (D-003).
+- Experienced climber or coach: the technical wording is one click away; comparison needs routes (see above). A coach with many climbers has no notion of "who"; out of scope today.
+- Non-native English reader: short sentences, FK about 5, no idioms found; "arete" and other climbing words come from the user's own route names.
+- Low vision: 200% and 400% zoom pass; the overlay label "CoM" on the video is small (10 px) and not checked (video frame).
+- Keyboard-only: every control reachable; focus visible.
+- Phone-only: the layout works at 390 px. But the server listens on 127.0.0.1 only, so a phone cannot reach a laptop's app; a phone-only user cannot use it at all. High for that user, but it needs an author decision: serving on the local network is a privacy and scope choice. Needs me.
+
+**Checked:** front end 32/32 after the fixes (F8 now maps the design's "Pelvis speed" panel to "Hip speed" on purpose), back end 32/32.

@@ -31,9 +31,10 @@ export async function render(el, _p, alive) {
     h('div', { class: 'ca-drop__glyph' }), h('div', { class: 'h2', style: 'font-size:36px;line-height:40px' }, 'Drop a clip here'),
     h('span', { class: 'ca-label' }, 'MP4 \u00b7 MOV'), limitText ? h('span', { class: 'ca-label', 'data-testid': 'limits' }, limitText) : null, choose, input);
 
-  const refusal = () => banner('warn', 'Set sex first', 'The centre of mass needs it. Uploading is refused until it is set.',
+  const refusal = () => banner('warn', 'Set sex first', 'The app needs it to estimate your centre of mass (your balance point). Uploading is refused until it is set.',
     h('div', { class: 'ca-row', style: 'margin-top:8px' }, btn('Open Settings', { sm: true, href: '#/settings', testid: 'to-settings' })));
-  if (!sex) notice.append(refusal());
+  // overnight phase 8: with no sex set, the notice sits above the drop zone, where a first-time user looks first
+  const sexNotice = sex ? null : h('div', { style: 'margin-bottom:16px', 'data-testid': 'sex-notice' }, refusal());
 
   let busy = false;
   const problem = (title, text) => { notice.replaceChildren(banner('error', title, text)); };
@@ -82,6 +83,7 @@ export async function render(el, _p, alive) {
 
   el.replaceChildren(
     h('section', { style: 'padding:48px 0 48px' }, h('p', { class: 'ca-label', style: 'margin-bottom:24px' }, 'Fixed camera \u00b7 one climber'), h('h1', { class: 'xl', style: 'max-width:900px' }, 'Analyse a bouldering clip.')),
+    sexNotice,
     h('div', { class: 'cols', style: 'align-items:stretch' }, zone, h('div', { style: 'flex:1 1 320px;min-width:0' }, checks)),
     notice,
     h('section', { class: 'inv', 'data-testid': 'filming', style: 'margin-top:64px;padding:0 32px' }, h('div', { class: 'cols', style: 'padding:64px 0;gap:48px' },
