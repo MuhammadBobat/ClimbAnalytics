@@ -9,8 +9,21 @@
     "check": "z=0.5: 0.0943; z=1.0: 0.0499; z=1.5: 0.0336 -> picks 1.0 (margin 0.0001; the mean over clips is 0.0522 and would pick 1.5; with a 0.2 s minimum duration the median is 0.0537 and would pick 1.5)"
   },
   "grid": {
-    "threshold_z": [0.5, 1.0, 1.5, 2.0, 2.5, 3.0],
-    "min_state_duration_s": [null, 0.1, 0.2, 0.3, 0.5]
+    "threshold_z": [
+      0.5,
+      1.0,
+      1.5,
+      2.0,
+      2.5,
+      3.0
+    ],
+    "min_state_duration_s": [
+      null,
+      0.1,
+      0.2,
+      0.3,
+      0.5
+    ]
   },
   "primary": {
     "threshold_z": 1.0,
@@ -18,11 +31,32 @@
     "min_state_duration_basis": "stated assumption: the noise test gives no basis for choosing within 0.1 to 0.5 s (D-004a)"
   },
   "plateau_grid": {
-    "_comment": "D-036 plateau cut-offs; no literature value adopted; fixed before the run, never chosen by group result",
-    "displacement_torso": [0.25, 0.5, 1.0],
-    "min_duration_s": [1.0, 2.0, 5.0],
-    "primary": {"displacement_torso": 0.5, "min_duration_s": 2.0, "basis": "stated assumption: the middle of the grid; no data and no literature basis"}
+    "_comment": "D-036 plateau cut-offs; fixed before the run, never chosen by group result. The displacement bounds BOTH image axes (an axis-aligned box), not vertical movement only.",
+    "displacement_torso": [
+      0.25,
+      0.35,
+      0.5,
+      1.0
+    ],
+    "min_duration_s": [
+      1.0,
+      2.0,
+      3.0,
+      5.0
+    ],
+    "primary": {
+      "displacement_torso": 0.35,
+      "min_duration_s": 3.0,
+      "basis": "author's decision of 2026-12-24, before any group result: informed by the literature plateau definition (under 0.15 m for over 5 s, Seifert et al. 2013a as reported by Orth et al. 2017, originals unread; torso about 0.5 m assumed, so about 0.3 torso) and adjusted by the author's judgement; no data basis; an assumption. Replaces the earlier 'middle of the grid' primary (0.5 torso, 2 s)."
+    }
   },
   "unit": "climber (one value per climber: the median over that climber's takes)",
-  "tests": "Kruskal-Wallis across the four proficiency levels and Spearman rank correlation with the ordered level, both two-sided (the direction is a hypothesis, D-015 addendum); reported for every grid cell; no cell selected by result"
+  "tests": "Kruskal-Wallis across the four proficiency levels and Spearman rank correlation with the ordered level, both two-sided (the direction is a hypothesis, D-015 addendum); reported for every grid cell; no cell selected by result",
+  "usable_take": {
+    "_comment": "D-059: applied by validation/usable_takes.py before the measures; fixed before the run",
+    "order": "climb window, then crop frames where any trunk joint (shoulders, hips) has no usable position (observed or D-030 tier 2), then keep the longest continuous piece (no stitching), then require the piece to last at least min_piece_s",
+    "min_piece_s": 5.0,
+    "min_takes_per_climber": 1,
+    "climber_value": "median over the climber's usable takes"
+  }
 }
