@@ -8,7 +8,8 @@ fixed in validation/known_groups_config.json, which must be committed and unmodi
 
 Measures per take: share of known frames with the pelvis immobile (immobility + hold interaction), share in hold
 interaction (D-015, from the D-035 classifier at the cell's threshold and minimum duration); median pelvis speed in torso
-lengths per second and plateau share of the clip at the plateau cell (D-036).
+lengths per second and plateau share of the clip at the plateau cell (D-036). SECONDARY, exploratory block (D-062): lateral
+CoM sway in torso lengths (config "secondary_lateral_sway"), reported separately and counted among the tests.
 
 Usage (the manifest is a private CSV OUTSIDE the repo; its ids never enter the repo):
   python validation/known_groups_eval.py --manifest ~/private/manifest.csv --out ~/private/known_groups_result.csv --usage-out ~/private/usable_takes_usage.csv
@@ -36,6 +37,8 @@ import usable_takes as ut  # noqa: E402
 from metrics import JointSeries  # noqa: E402
 
 CONFIG = Path(__file__).resolve().parent / "known_groups_config.json"
+SWAY_DETREND = "linear_least_squares_on_time"   # the only detrending method implemented (D-062)
+SWAY_CELL = ("sway_secondary",)                  # cell key of the secondary block
 LEVELS = ["Novice", "Early Expert", "Intermediate Expert", "Late Expert"]   # ordered, D-037 label names
 
 
@@ -76,6 +79,10 @@ def check_config(config_path: Path = CONFIG, repo: Path = REPO, primary: dict | 
         raise NotPreregistered("config has no usable_take parameters (D-059)")
     if 1.0 in g["min_state_duration_s"]:
         raise NotPreregistered("1 s must not be in the duration grid (D-004a)")
+    sw = cfg.get("secondary_lateral_sway")
+    if not sw or sw.get("detrend", {}).get("method") != SWAY_DETREND or sw.get("sex_table_for_com") not in ("male", "female") \
+            or not sw.get("min_frames_with_com") or not sw.get("measure_name"):
+        raise NotPreregistered("config has no valid secondary_lateral_sway block (D-062)")
     return cfg
 
 
@@ -88,7 +95,24 @@ def slice_joints(joints: dict[str, JointSeries], a: int | None, b: int | None) -
     return out
 
 
-def take_measures(filled, grid: dict, plateau_grid: dict) -> dict:
+def lateral_sway(filled, sway_cfg: dict) -> float:
+    """Lateral CoM sway in torso lengths (D-062, proposed; secondary, exploratory; an adaptation of the idea in Zampagni et al. 2011,
+    not a replication). Working CoM x (px) over the piece, minus its least-squares straight line on time, RMS of the residual,
+    divided by the clip torso length (D-036). NaN where fewer than min_frames_with_com frames have a CoM or the torso is unknown."""
+    if sway_cfg["detrend"]["method"] != SWAY_DETREND:
+        raise ValueError("unknown detrending method")
+    com = metrics.compute_com_working(oh.as_joint_series(filled), sway_cfg["sex_table_for_com"])
+    pts = [(t, p[0]) for t, p in zip(com.timestamps, com.positions) if p is not None]
+    torso = ai.torso_length(filled)
+    if len(pts) < max(3, sway_cfg["min_frames_with_com"]) or torso.status != ai.TORSO_OK or not torso.median_px:
+        return float("nan")
+    t, x = np.array(pts, float).T
+    slope, icpt = np.polyfit(t - t[0], x, 1)
+    resid = x - (icpt + slope * (t - t[0]))
+    return float(np.sqrt(np.mean(resid ** 2)) / torso.median_px)
+
+
+def take_measures(filled, grid: dict, plateau_grid: dict, sway_cfg: dict | None = None) -> dict:
     """{('state', z, D): {'pelvis_immobile', 'hold_interaction'}, ('plateau', d, m): {'plateau_share'}, ('speed',): {...}}"""
     res = {}
     for z in grid["threshold_z"]:
@@ -107,6 +131,8 @@ def take_measures(filled, grid: dict, plateau_grid: dict) -> dict:
                                       "n_plateaus": float(len(pr.plateaus)) if ok else np.nan}
     s = ai.speed_summary(filled)
     res[("speed",)] = {"median_pelvis_speed": s["median"] if s["median"] is not None else np.nan}
+    if sway_cfg is not None:
+        res[SWAY_CELL] = {sway_cfg["measure_name"]: lateral_sway(filled, sway_cfg)}
     return res
 
 
@@ -175,10 +201,12 @@ def evaluate(takes: list[dict], cfg: dict, min_takes: int = 1) -> list[dict]:
     rows = []
     for (cell, mname), per in cv.items():
         vals = {c: (LEVELS.index(g) if isinstance(g, str) else g, v) for c, (g, v) in per.items()}
+        secondary = cell == SWAY_CELL
         primary = ((cell[0] == "state" and cell[1] == p["threshold_z"] and cell[2] == p["min_state_duration_s"]) or
-                   (cell[0] == "plateau" and cell[1] == pp["displacement_torso"] and cell[2] == pp["min_duration_s"]) or cell[0] == "speed")
+                   (cell[0] == "plateau" and cell[1] == pp["displacement_torso"] and cell[2] == pp["min_duration_s"]) or cell[0] == "speed") and not secondary
         w_, b_ = spread[(cell, mname)]
-        rows.append({"measure": mname, "cell": "/".join(str(c) for c in cell), "primary": primary, **group_tests(vals),
+        rows.append({"measure": mname, "cell": "/".join(str(c) for c in cell), "block": "secondary_exploratory" if secondary else "main",
+                     "primary": primary, **group_tests(vals),
                      "within_climber_range_median": w_, "between_climber_sd": b_})
     return rows
 
@@ -196,7 +224,7 @@ def load_takes(manifest: Path, cfg: dict) -> list[dict]:
             piece = ut.usable_piece(filled, (a if a is not None else 0, b if b is not None else len(next(iter(joints.values())).positions) - 1), ucfg["min_piece_s"])
             t = {"climber": r["climber"], "group": r["group"], "usage": piece}
             if piece["status"] == "ok":
-                t["measures"] = take_measures(ut.slice_filled(filled, piece["first"], piece["last"]), cfg["grid"], cfg["plateau_grid"])
+                t["measures"] = take_measures(ut.slice_filled(filled, piece["first"], piece["last"]), cfg["grid"], cfg["plateau_grid"], cfg.get("secondary_lateral_sway"))
             takes.append(t)
     return takes
 
@@ -238,7 +266,9 @@ def main(argv=None):
     rows = evaluate(takes, cfg, min_takes)
     with open(Path(a.out).expanduser(), "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
-    print(f"wrote {len(rows)} rows; primary rows flagged; no cell selected by result")
+    n_main = sum(r["block"] == "main" for r in rows); n_sec = len(rows) - n_main
+    print(f"wrote {len(rows)} rows; primary rows flagged; no cell selected by result; tests (2 per row): main {2 * n_main}, "
+          f"secondary exploratory {2 * n_sec}, all {2 * len(rows)} (the secondary block is counted among them)")
 
 
 if __name__ == "__main__":

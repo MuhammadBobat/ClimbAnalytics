@@ -50,6 +50,23 @@
       "basis": "author's decision of 2026-12-24, before any group result: informed by the literature plateau definition (under 0.15 m for over 5 s, Seifert et al. 2013a as reported by Orth et al. 2017, originals unread; torso about 0.5 m assumed, so about 0.3 torso) and adjusted by the author's judgement; no data basis; an assumption. Replaces the earlier 'middle of the grid' primary (0.5 torso, 2 s)."
     }
   },
+  "secondary_lateral_sway": {
+    "_comment": "D-062 (proposed). SECONDARY and EXPLORATORY: added to the committed config before any group result. Reported in its own block, never as the headline; counted among the tests (2 tests: Kruskal-Wallis and Spearman). An adaptation of the idea in Zampagni et al. 2011, NOT a replication (D-062 limits).",
+    "measure_name": "lateral_com_sway_torso",
+    "definition": "Per take, on the kept (usable) piece: x(t) = horizontal image coordinate (pixels) of the working CoM (metrics.compute_com_working on the gap-filled joints, i.e. observed and D-030 tier-2 positions only; D-026 addendum), at every frame of the piece that has a CoM position. Fit a straight line x_trend(t) = a + b*t by ordinary least squares on the frame timestamps t (seconds) and subtract it: r(t) = x(t) - x_trend(t). The take's sway = sqrt(mean(r(t)^2)) (root mean square of the residual = its standard deviation, because a least-squares line leaves a zero-mean residual), divided by the clip torso length (D-036 torso_length: median over frames with all four trunk joints observed, pixels), so the value is in torso lengths. The vertical image axis is not used.",
+    "detrend": {
+      "method": "linear_least_squares_on_time",
+      "what_it_removes": "overall left-right drift over the piece (a constant slope in x); it does NOT remove a curved or back-and-forth path, which stays in the residual",
+      "why_this_and_not_more": "the simplest detrending with no tuned parameter; a smoother 'own path' (moving average, spline, polynomial) needs a window or order that would have to be chosen"
+    },
+    "min_frames_with_com": 3,
+    "sex_table_for_com": "male",
+    "sex_table_basis": "the sex of the climbers is unknown; the male table is the D-005 primary and the D-037 smoke-test default; the x position of the CoM is little affected by the table, not measured",
+    "unit": "climber: median over that climber's usable takes (as the other measures)",
+    "tests": "Kruskal-Wallis across the four levels and Spearman rank correlation with the ordered level, both two-sided, one cell, no grid; 2 tests, counted among the tests of the known-groups report",
+    "direction_hypothesis": "lower sway with higher level (hypothesis only; the tests are two-sided and the direction is not a pass criterion)",
+    "report": "separate block ('secondary_exploratory') in the output; the 'primary' flag is false for it; labelled exploratory"
+  },
   "unit": "climber (one value per climber: the median over that climber's takes)",
   "tests": "Kruskal-Wallis across the four proficiency levels and Spearman rank correlation with the ordered level, both two-sided (the direction is a hypothesis, D-015 addendum); reported for every grid cell; no cell selected by result",
   "usable_take": {

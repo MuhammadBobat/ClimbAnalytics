@@ -84,6 +84,90 @@ class TestPipeline(unittest.TestCase):
         self.assertTrue(np.isnan(r["spearman_rho"]))
 
 
+SWAY = {"measure_name": "lateral_com_sway_torso", "detrend": {"method": kg.SWAY_DETREND}, "min_frames_with_com": 3, "sex_table_for_com": "male"}
+BASE_JOINTS = {"left_shoulder": (-40, -200), "right_shoulder": (40, -200), "left_hip": (-30, 0), "right_hip": (30, 0),
+               "left_elbow": (-60, -120), "right_elbow": (60, -120), "left_wrist": (-70, -50), "right_wrist": (70, -50),
+               "left_knee": (-30, 100), "right_knee": (30, 100), "left_ankle": (-30, 200), "right_ankle": (30, 200)}
+
+
+def body_joints(xs, scale=1.0, ys=None):
+    """The whole body rigidly follows the horizontal path xs (px per frame) (and optionally ys); torso length = 200 * scale px."""
+    n = len(xs); ys = np.zeros(n) if ys is None else ys
+    return {j: JointSeries(j, [(x0 * scale + x, y0 * scale + y) for x, y in zip(xs, ys)], [i / FPS for i in range(n)], [None] * n, [0.9] * n)
+            for j, (x0, y0) in BASE_JOINTS.items()}
+
+
+def sway_of(xs, **kw):
+    return kg.lateral_sway(oh.fill_gaps(body_joints(xs, **kw)), SWAY)
+
+
+class TestLateralSway(unittest.TestCase):
+    """D-062: lateral CoM sway about the climber's own straight-line path, torso lengths; synthetic data only."""
+    t = np.arange(600) / FPS                                    # 20 s, 10 whole periods of a 0.5 Hz sine
+
+    def test_known_amplitude_gives_known_value(self):
+        # sine of amplitude A px about a straight path: RMS = A / sqrt(2); torso = 200 px
+        self.assertAlmostEqual(sway_of(20 * np.sin(2 * np.pi * 0.5 * self.t)), 20 / np.sqrt(2) / 200, delta=0.002)
+
+    def test_overall_drift_is_removed(self):
+        s = 20 * np.sin(2 * np.pi * 0.5 * self.t)
+        self.assertAlmostEqual(sway_of(s + 300 * self.t), sway_of(s), delta=0.002)       # 300 px/s drift: same sway
+        self.assertLess(sway_of(300 * self.t + 50), 1e-6)                                # a pure straight drift: none
+
+    def test_a_curved_path_is_not_removed_stated_limit(self):
+        # a path out and back (a parabola) is NOT removed by a straight-line fit: it counts as sway (D-062 limit)
+        self.assertGreater(sway_of(100 * (self.t / 20 - 0.5) ** 2 * 4), 0.02)
+
+    def test_torso_normalised_so_image_scale_cancels(self):
+        s = 20 * np.sin(2 * np.pi * 0.5 * self.t)
+        self.assertAlmostEqual(sway_of(2 * s, scale=2.0), sway_of(s), delta=1e-6)
+
+    def test_vertical_movement_is_ignored(self):
+        s = 20 * np.sin(2 * np.pi * 0.5 * self.t)
+        self.assertAlmostEqual(sway_of(0 * s, scale=1.0), 0.0, delta=1e-9)
+        j = body_joints(0 * s, ys=40 * np.sin(2 * np.pi * 0.3 * self.t))
+        self.assertLess(kg.lateral_sway(oh.fill_gaps(j), SWAY), 1e-6)
+
+    def test_too_few_frames_or_unknown_torso_gives_nan(self):
+        self.assertTrue(np.isnan(sway_of(np.array([0.0, 1.0]))))
+        j = body_joints(np.zeros(50))
+        for n in ("left_shoulder", "right_shoulder"):
+            j[n] = JointSeries(n, [None] * 50, j[n].timestamps, ["lost"] * 50, [0.0] * 50)
+        self.assertTrue(np.isnan(kg.lateral_sway(oh.fill_gaps(j), SWAY)))
+
+    def test_unknown_detrend_method_is_refused(self):
+        with self.assertRaises(ValueError):
+            kg.lateral_sway(oh.fill_gaps(body_joints(self.t)), {**SWAY, "detrend": {"method": "spline"}})
+
+    def test_block_is_separate_secondary_never_primary_and_counted(self):
+        takes, k = [], 0
+        for gi, ng in enumerate((6, 8, 11, 6)):
+            for c in range(ng):
+                k += 1
+                amp = 40 - 8 * gi + (c % 3)                     # sway falls with level: built in
+                filled = oh.fill_gaps(body_joints(amp * np.sin(2 * np.pi * 0.5 * self.t)))
+                takes.append({"climber": f"c{gi}_{c}", "group": kg.LEVELS[gi], "measures": kg.take_measures(filled, GRID, PGRID, SWAY)})
+        rows = kg.evaluate(takes, {**CFG, "secondary_lateral_sway": SWAY})
+        sec = [r for r in rows if r["block"] == "secondary_exploratory"]
+        self.assertEqual(len(sec), 1)
+        self.assertEqual(sec[0]["measure"], "lateral_com_sway_torso")
+        self.assertFalse(sec[0]["primary"])
+        self.assertLess(sec[0]["spearman_rho"], -0.8); self.assertLess(sec[0]["spearman_p"], 0.001)
+        self.assertEqual(sec[0]["group_sizes"], [6, 8, 11, 6])
+        self.assertTrue(all(r["block"] == "main" for r in rows if r is not sec[0]))
+        self.assertEqual(sum(bool(r["primary"]) for r in rows), 5)       # unchanged: 2 state + 2 plateau + 1 speed; sway adds none
+
+    def test_no_trend_is_not_found(self):
+        rng = np.random.default_rng(3)
+        takes = []
+        for gi, ng in enumerate((6, 8, 11, 6)):
+            for c in range(ng):
+                filled = oh.fill_gaps(body_joints(rng.uniform(20, 40) * np.sin(2 * np.pi * 0.5 * self.t)))
+                takes.append({"climber": f"c{gi}_{c}", "group": kg.LEVELS[gi], "measures": kg.take_measures(filled, GRID, PGRID, SWAY)})
+        sec = [r for r in kg.evaluate(takes, CFG) if r["block"] == "secondary_exploratory"][0]
+        self.assertGreater(sec["kw_p"], 0.01)
+
+
 def git(repo, *a):
     return subprocess.run(["git", "-C", str(repo), *a], capture_output=True, text=True, check=True)
 
@@ -128,6 +212,20 @@ class TestGate(unittest.TestCase):
         self.commit()
         cfg = kg.check_config(self.cfg, self.d)
         self.assertEqual((cfg["primary"]["threshold_z"], cfg["primary"]["min_state_duration_s"]), (1.0, 0.2))
+
+    def test_refuses_without_a_valid_sway_block(self):
+        for bad in ({k: v for k, v in self.base.items() if k != "secondary_lateral_sway"},
+                    {**self.base, "secondary_lateral_sway": {**self.base["secondary_lateral_sway"], "detrend": {"method": "spline"}}}):
+            self.cfg.write_text(json.dumps(bad)); self.commit()
+            with self.assertRaises(kg.NotPreregistered):
+                kg.check_config(self.cfg, self.d)
+
+    def test_committed_sway_block_states_the_definition(self):
+        self.commit()
+        sw = kg.check_config(self.cfg, self.d)["secondary_lateral_sway"]
+        self.assertEqual(sw["detrend"]["method"], "linear_least_squares_on_time")
+        self.assertIn("hypothesis only", sw["direction_hypothesis"])
+        self.assertIn("2 tests", sw["tests"])
 
     def test_refuses_without_config_file(self):
         with self.assertRaises(kg.NotPreregistered):
