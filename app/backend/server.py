@@ -33,6 +33,15 @@ class ApiError(Exception):
         self.status, self.code, self.message = status, code, message
 
 
+class NoCacheStatic(StaticFiles):
+    """Front-end files with Cache-Control: no-cache, so the browser checks for a newer file each time (it still reuses an
+    unchanged one via ETag). Without it, a browser kept running old scripts after the app was updated."""
+    async def get_response(self, path, scope):
+        resp = await super().get_response(path, scope)
+        resp.headers["Cache-Control"] = "no-cache"
+        return resp
+
+
 def err(status, code, message):
     return ApiError(status, code, message)
 
@@ -458,7 +467,7 @@ def create_app(data_dir: Path | None = None, run_fn=None, source_label: str = "u
         raise err(404, "not_found", "No such endpoint.")
 
     if paths.FRONTEND_DIR.exists():
-        app.mount("/", StaticFiles(directory=paths.FRONTEND_DIR, html=True), name="frontend")
+        app.mount("/", NoCacheStatic(directory=paths.FRONTEND_DIR, html=True), name="frontend")
     return app
 
 
