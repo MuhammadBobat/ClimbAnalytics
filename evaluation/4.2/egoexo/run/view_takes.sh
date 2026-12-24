@@ -13,7 +13,7 @@ die() { echo "STOPPED: $*"; exit 1; }
 case "$VIEW" in "$HOME/lab22-data/view") ;; *) die "unexpected view folder";; esac
 [ -r "$KEY" ] || die "the Lab22 key file is not readable"
 [ -x "$HOME/lab22-venv/bin/lab22" ] || die "lab22 not found in ~/lab22-venv"
-[ -s "$P/view_moments.csv" ] && [ -s "$P/trial_run_uids.txt" ] && [ -s "$P/trial_names.txt" ] || die "missing private lists in $P"
+[ -s "$P/view_moments.csv" ] && [ -s "$P/view_boxes.csv" ] && [ -s "$P/trial_run_uids.txt" ] && [ -s "$P/trial_names.txt" ] || die "missing private lists in $P"
 mkdir -p "$VIEW" "$LOGD" "$P/transfer"; chmod 700 "$VIEW" "$LOGD"
 lab22q() { ( export LAB22_API_KEY="$(cat "$KEY")"; . "$HOME/lab22-venv/bin/activate"; exec lab22 "$@" ); }
 : > "$LOGD/uids.txt"; : > "$LOGD/names.txt"
@@ -40,7 +40,7 @@ PY="$HOME/venvs/climbanalytics-np232/bin/python"
 # labelled copies: frame number and time burned in, the two frames of interest marked (view_label.py; needs ffmpeg)
 while IFS=, read -r no fps nfr len last first tl tf b10 tb; do
   [ "$no" = list_no ] && continue
-  "$PY" "$HERE/view_label.py" "$VIEW/take_${no}_cam03.mp4" "$VIEW/take_${no}_labelled.mp4" "$last" "$first" < /dev/null > /dev/null 2>&1 \
+  "$PY" "$HERE/view_label.py" "$VIEW/take_${no}_cam03.mp4" "$VIEW/take_${no}_labelled.mp4" "$last" "$first" "$P/view_boxes.csv" "$no" < /dev/null > /dev/null 2>&1 \
     && echo "take $no: labelled copy written" || echo "take $no: labelling failed (the unlabelled file is still there; times in the table below)"
 done < "$P/view_moments.csv"
 echo

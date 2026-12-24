@@ -1,12 +1,18 @@
 """Burns the frame number and time into a copy of a cam03 clip so the author can see which frame is on screen (D-061, viewing aid).
-Usage: python view_label.py <in.mp4> <out.mp4> <last_accepted_frame> <first_rejected_frame>
+Usage: python view_label.py <in.mp4> <out.mp4> <last_accepted_frame> <first_rejected_frame> [<boxes.csv> <list_no>]
+With boxes.csv (list_no,frame,kind,x,y,w,h; made from the CSF outputs) the ACCEPTED box (the one the pipeline follows) is drawn in green and any REJECTED box in red.
 Top-left: 'frame N  t S s' on every frame. Bottom: the two frame numbers of interest. The frame where the box was last accepted gets a green
 border and the first rejected frame a red border (all frames from the first rejected frame on get a thin red top bar). Re-encoded to H.264 for
 QuickTime with ffmpeg. The assistant never runs this on Ego-Exo4D video; the author's script does."""
-import subprocess, sys, tempfile, os
+import csv, collections, subprocess, sys, tempfile, os
 import cv2
 
 src, dst, last, first = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4])
+boxes = collections.defaultdict(list)
+if len(sys.argv) > 6:
+    for r in csv.DictReader(open(sys.argv[5])):
+        if r["list_no"] == sys.argv[6] and r["x"] != "":
+            boxes[int(r["frame"])].append((r["kind"], [float(r[k]) for k in ("x", "y", "w", "h")]))
 cap = cv2.VideoCapture(src); fps = cap.get(cv2.CAP_PROP_FPS) or 30.0
 w, h = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)), int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
 tmp = tempfile.mktemp(suffix=".mp4", dir=os.path.dirname(dst))
@@ -15,6 +21,10 @@ n = 0
 while True:
     ok, f = cap.read()
     if not ok: break
+    for kind, (bx, by, bw, bh) in boxes.get(n, []):
+        col = (0, 200, 0) if kind == "acc" else (0, 0, 255)
+        cv2.rectangle(f, (int(bx), int(by)), (int(bx + bw), int(by + bh)), col, 2)
+        cv2.putText(f, "followed" if kind == "acc" else "rejected", (int(bx), max(12, int(by) - 4)), cv2.FONT_HERSHEY_SIMPLEX, 0.5, col, 1, cv2.LINE_AA)
     txt = f"frame {n}   t {n / fps:.2f} s"
     cv2.rectangle(f, (0, 0), (300, 34), (0, 0, 0), -1)
     cv2.putText(f, txt, (6, 24), cv2.FONT_HERSHEY_SIMPLEX, 0.75, (255, 255, 255), 2, cv2.LINE_AA)

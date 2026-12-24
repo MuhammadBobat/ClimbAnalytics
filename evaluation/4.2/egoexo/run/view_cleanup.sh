@@ -4,5 +4,5 @@
 set -u
 V="$HOME/lab22-data/view"; P="$HOME/lab22-data/run"
 [ -d "$V" ] && { echo "deleting $V ($(du -sh "$V" | cut -f1))"; rm -rf "$V"; }
-rm -rf "$P/view_logs" "$P/view_moments.csv" "$P/transfer/view.sha256" "$P/transfer/view.files"
+rm -rf "$P/view_logs" "$P/view_moments.csv" "$P/view_boxes.csv" "$P/transfer/view.sha256" "$P/transfer/view.files"
 echo "view files deleted."
