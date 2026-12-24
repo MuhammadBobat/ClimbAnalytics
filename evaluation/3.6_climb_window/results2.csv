@@ -1,0 +1,8 @@
+clip,fps,n,start,status,rule_start,fallback_start,first_in_frame,end_wrists,end_wrists_uncertain,end_b_check,end_pelvis_info,excluded,start_no_bridge_no_fallback,status_no_fallback,author_check,gap_start_frames,gap_start_s,gap_end_wrists_frames,gap_end_wrists_s
+IMG_2412,29.99,718,88,rule,88,0,0,692,False,688,699,False,88,rule,pending (author frames to follow),,,,
+IMG_2416,30.0,917,128,rule,128,0,0,837,False,,738,False,128,rule,pending (author frames to follow),,,,
+IMG_2417,29.94,980,198,rule,198,198,0,952,False,,928,False,198,rule,pending (author frames to follow),,,,
+IMG_2419,30.0,850,19,rule,19,0,0,666,False,651,667,False,19,rule,pending (author frames to follow),,,,
+take_1,30.0,1521,723,fallback,1197,723,389,1454,True,,1503,False,,undetermined,,387,12.9,-8,-0.27
+take_2,30.0,970,38,rule,38,0,0,608,False,588,596,False,38,rule,pending (author frames to follow),,,10,0.33
+IMG_2420,30.0,2421,56,fallback,208,56,56,2362,False,2145,2314,True,,undetermined,,,,,

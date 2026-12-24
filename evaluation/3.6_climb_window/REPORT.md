@@ -68,3 +68,37 @@ n = 2 takes for END and 1 for START: these are gaps, not accuracy.
 - No sweep of H_OFF, N_STAY, D_PAIR, N_HOLD (would be tuning); the cut-offs come from 6 clips and N_STAY is dominated by 2 runs.
 - No overlay videos (the Ego-Exo4D licence rules out viewing or storing frames; own-clip overlays were not needed for the numbers).
 - Post hoc items (labelled): V0 variant and floor-iteration history (`posthoc.csv`).
+
+---
+
+# Round 2 (2026-12-24): fallback START, END = highest wrists, bridging test
+**Everything in this section was chosen after seeing round 1: NOT pre-registered, exploratory.** Code: `rule.py` (added block at the end), `compare2.py`, `infeed.py`. Output: `results2.csv`, `dropout2.csv`, `take_1_in_frame_runs.csv`. Cut-offs unchanged (`cutoffs.json`, not re-derived).
+Author checks for the own clips and the Minnesota start are **pending** (the author will supply frames), not failed.
+
+## Results (START by the draft rule where the floor reference is valid, else the labelled fallback; END = highest wrists)
+| Clip | START (status) | END highest wrists | END (b) check | Gap to author |
+|---|---|---|---|---|
+| IMG_2412 | 88 (rule) | 692 | 688 | pending |
+| IMG_2416 | 128 (rule) | 837 | none | pending |
+| IMG_2417 | 198 (rule) | 952 | none | pending |
+| IMG_2419 | 19 (rule) | 666 | 651 | pending |
+| take_1 | 723 (**fallback**) | 1454, uncertain (wrist gap within 20 frames) | none | START +387 frames (+12.9 s); END -8 frames (-0.27 s) |
+| take_2 | 38 (rule) | 608 | 588 | START pending; END +10 frames (+0.33 s) |
+| IMG_2420 (EXCLUDED, panning) | 56 (fallback) | 2362 | 2145 | not used |
+
+- **Without the fallback, 1 of the 2 takes (take_1) is undetermined**; 1 of 6 clips. (IMG_2420, excluded, would also be undetermined.)
+- **The fallback is about 387 frames late on take_1, not the expected 52.** Reason: the fallback needs N_STAY = 184 consecutive in-frame frames, as instructed. take_1's in-frame runs of 30 or more frames are 389-487 (99 frames), 723-1046 (324) and 1078-1520 (443) (`take_1_in_frame_runs.csv`); the first run of 184 starts at 723. The first in-frame frame, 389, is +53 frames (+1.77 s) from 336; it is shown as a lower bound only ("not later than 389"), not as the fallback. Bridging unknown stretches of up to 20 frames does not change these runs. I did not shorten the run length to make it fit.
+- END (a) highest wrists rests on **two takes** (-8 and +10 frames) and is unverified on the own clips. END (b) agrees within 20 frames of it where it exists (IMG_2412: 4, IMG_2419: 15, take_2: 20 frames earlier).
+
+## Gap handling: one change tested (a stay-off run may be rebuilt across unknown stretches of at most 20 frames)
+- **It does not help; left OFF (default 0).** Real clips: START is identical with and without bridging on all six clips. Synthetic dropout (hips, ankles and wrists removed; `dropout2.csv`, gaps at START, 60 frames into the first run, and mid-window): 10 and 20 frame gaps are already filled by D-030 (positions given), so bridging adds nothing; 30-frame gaps are over the limit and are not bridged by design, so START moves the same with or without it.
+- **The limit that remains:** a gap over 20 frames inside the first 184-frame run restarts the run. START then moves later by +90 (IMG_2412, IMG_2419), +171 (IMG_2416), +334 (IMG_2417), +101 (take_2) and +101 (take_1 fallback). On take_1 the fallback also moves +84 for a 20-frame gap (the ankle context there is too thin for the filler, so the gap stays unfilled). Mid-window gaps no longer matter for START on any clip (the first run is complete before the gap) and do not move END (a) in these tests.
+- END (a): a gap over the top moves the highest-wrist frame in round 1 (17 to 44 frames); round 2 flags the END as uncertain when a wrist gap (tier 3) lies within 20 frames (take_1 is flagged).
+
+## Updated draft wording for DECISIONS.md (text only; not added; proposed; exploratory; not pre-registered; chosen after seeing results)
+> **D-0xx: Climb window from pose only (draft, 3.6).** *Camera:* D-008 (fixed, perpendicular); not valid on panning clips. *Positions:* observed and D-030 tier-2 only; tier-3 frames have no position and break runs; no bridging across unknown stretches (tested, no gain).
+> *START (rule):* the first frame of the first run of N consecutive frames in which both ankles have a position, the person box does not touch the bottom image edge (box bottom < 0.99 of image height), and the lower ankle is more than H torso lengths above the floor. Floor = median image-y of the lower ankle over the first 30 in-frame frames, re-estimated from the 30 in-frame frames before the found START until stable (max 10 passes). The rule applies only if both feet are in frame from frame 0; otherwise the floor reference is not trusted and START is **undetermined**.
+> *START (fallback, labelled, chosen after seeing results):* when the rule is undetermined, START is the first frame of the first run of N consecutive in-frame frames (same N). On the one take where it was needed it is later than the rule's target by 387 frames (12.9 s) because that take's in-frame runs are short; its lower bound (first in-frame frame) is 53 frames after the author's frame. Report the status (`rule` or `fallback`) with every START.
+> *END:* the first frame, after START, with the lowest mean wrist height in the image (highest wrists). Reported as uncertain when a tier-3 wrist gap lies within 20 frames of it. END (b), both wrists within D_PAIR of each other and in the clip's top 10% of wrist height for N_HOLD frames, is a check only; the clip end is never used. Rests on two takes (-8 and +10 frames); own clips pending.
+> *Cut-offs (torso lengths, frames; from six clips, tiny pool, N dominated by two runs):* H = 0.046, N = 184, D_PAIR = 0.371, N_HOLD = 12. Source: no literature source, engineering heuristic, validate empirically. Status: proposed.
+> *Known limit:* a gap over 20 frames inside the first N-frame run delays START by 90 to 334 frames in the tests.

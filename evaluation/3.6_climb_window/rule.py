@@ -102,3 +102,53 @@ def end_b(w, start, d_pair=None, q_top=None, n_hold=None):
         if e - s + 1 >= n_hold:
             return s, e, float(level)
     return None, None, float(level)
+
+
+# ---------------------------------------------------------------------------------------------------------------------------------
+# ADDED 2026-12-24 after the first results (compare.py): NOT pre-registered, chosen after seeing them. Existing functions above are unchanged.
+# (1) bridge: an unknown stretch of at most BRIDGE_MAX frames between two off-floor frames does not break a stay-off run (D-030's 20-frame limit).
+# (2) fallback START when the feet were out of frame at the start (floor reference invalid): first frame of the first run of N_STAY in-frame frames.
+# ---------------------------------------------------------------------------------------------------------------------------------
+BRIDGE_MAX = 20
+
+def bridge(mask, known, max_gap=BRIDGE_MAX):
+    """Set unknown (not `known`) stretches of <= max_gap frames to True when both neighbours are True (off-floor). Known on-floor frames never bridged."""
+    m = mask.copy(); n = len(m)
+    for s, e in runs(~known):
+        if e - s + 1 <= max_gap and s > 0 and e < n - 1 and mask[s - 1] and mask[e + 1]:
+            m[s:e + 1] = True
+    return m
+
+def find_start_v2(w, bridge_gap=BRIDGE_MAX, fallback=True):
+    """Draft START (unchanged logic, optional bridging) + LABELLED FALLBACK when the feet are out of frame at the start.
+    status: 'rule' (floor reference valid), 'fallback' (rule undetermined; start = first in-frame run of N_STAY frames), 'undetermined'."""
+    c = cut(); h_off, n_stay = c["H_OFF"], int(c["N_STAY"])
+    la, ra, ok = feet_state(w); low = lowest_foot_y(la, ra); idx = np.where(ok)[0]
+    if len(idx) < NREF:
+        return dict(start=None, status="undetermined", rule_start=None, fallback_start=None, first_in_frame=None, floor=None)
+    first = int(idx[0])
+    def stay(mask):
+        m = bridge(mask, ok, bridge_gap) if bridge_gap else mask
+        return first_stay(m, n_stay)
+    floor = float(np.median(low[idx[:NREF]])); start = None
+    for _ in range(MAX_ITER):                       # same fixed point as find_start
+        s = stay(off_mask(w, floor, h_off))
+        if s is None: break
+        pre = idx[idx < s][-NREF:]
+        if len(pre) < 5 or (start is not None and s == start): start = s; break
+        nf = float(np.median(low[pre]))
+        if abs(nf - floor) < 1e-6: start = s; floor = nf; break
+        floor, start = nf, s
+    fb_mask = bridge(ok, ok, bridge_gap) if False else ok
+    fb = first_stay(fb_mask, n_stay)                # fallback: both feet in frame (usable, box off the bottom edge) for n_stay frames
+    if first == 0:
+        return dict(start=start, status="rule" if start is not None else "undetermined", rule_start=start, fallback_start=fb, first_in_frame=first, floor=floor)
+    # feet out of frame before first_in_frame: the rule's floor reference is invalid, the rule value is not trusted
+    if fallback and fb is not None:
+        return dict(start=fb, status="fallback", rule_start=start, fallback_start=fb, first_in_frame=first, floor=floor)
+    return dict(start=None, status="undetermined", rule_start=start, fallback_start=fb, first_in_frame=first, floor=floor)
+
+def wrist_gap_near(w, t, margin=20):
+    """True if a tier3/unavailable wrist frame lies within `margin` frames of t (END (a) then reported as uncertain)."""
+    lo, hi = max(0, t - margin), min(w.n, t + margin + 1)
+    return bool(any((w.flag[j][lo:hi] == "tier3").any() or (w.flag[j][lo:hi] == "unavailable").any() for j in ("left_wrist", "right_wrist")))
