@@ -38,3 +38,6 @@ export async function openPage(browser, { width, height, theme = 'light', base, 
 // true if nothing sticks out sideways (page wider than the window)
 export const noHorizontalOverflow = (page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1 && document.body.scrollWidth <= window.innerWidth + 1);
 export const shot = (page, name) => page.screenshot({ path: path.join(SHOTS, name + '.png'), fullPage: true });
+
+// Clip review right panel: open one of its tabs (measures, layers, about, export).
+export const openTab = async (page, key) => { await page.locator(`[data-tab=${key}]`).click(); await page.locator(`[data-pane=${key}]`).waitFor({ state: 'visible' }); };

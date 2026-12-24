@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { startMock, launch, openPage, noHorizontalOverflow } from './lib.mjs';
+import { startMock, launch, openPage, noHorizontalOverflow, openTab } from './lib.mjs';
 
 let mock, browser;
 test.before(async () => { mock = await startMock(4605); browser = await launch(); });
@@ -13,6 +13,7 @@ test('F5: review draws skeleton and CoM from frames, layers toggle, charts are l
   assert.equal(await page.locator('[data-testid=overlay] line.v-limb:visible').count() > 8, true);
   assert.ok(await page.locator('[data-testid=com-mark]').isVisible());
   // layer switches
+  await openTab(page, 'layers');
   await page.locator('[data-layer-row=skeleton] label').click();
   await page.waitForFunction(() => getComputedStyle(document.querySelector('[data-layer=skeleton]')).display === 'none');
   await page.locator('[data-layer-row=com] label').click();
@@ -66,7 +67,8 @@ test('F5: measures with tags, only contract data, null shows Not available, bann
   // warnings from checks: banners, and review still opens
   const warnTitles = await page.locator('.ca-banner--warn .ca-banner__label').allInnerTexts();
   assert.ok(warnTitles.some((t) => /second person/i.test(t)) && warnTitles.some((t) => /empty wall/i.test(t)));
-  // outcome and note save through PATCH
+  // outcome and note save through PATCH (About this clip tab)
+  await openTab(page, 'about');
   await page.locator('.ca-seg button', { hasText: 'Topped' }).first().click();
   await page.locator('[data-testid=note]').fill('Slipped at the top');
   await page.locator('[data-testid=note]').blur();

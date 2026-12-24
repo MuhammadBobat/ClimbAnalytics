@@ -18,3 +18,7 @@ Implements CONTRACT section 8 and serves this front end. All clips are `"source"
     cd app/tests/frontend && npm install && npm test
 
 Needs Google Chrome (H.264 video). Screenshots are written to `$SHOTS_DIR` (default: the OS temp folder), never into the repo.
+
+## Clip review panel
+
+The right panel has the CSV, Overlay video and PDF buttons in a row at the top, then four tabs (Measures, Layers, About this clip, Export), one visible at a time. On a screen 1024 px or wider the panel is exactly as tall as the video-and-chart column and a long tab scrolls inside it; below that it sits under the charts at a fixed height of 560 px. Switching tabs never changes the page height. Styles: the `.rv-*` and `.ca-switch` rules at the end of `css/theme.css`.

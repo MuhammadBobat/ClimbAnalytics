@@ -185,6 +185,7 @@ COMBOS.forEach(([width, height, theme], n) => {
     // ---- Delete: asks first, then removes every file
     const before = walk(clipDir);
     assert.ok(before.length >= 8, `files before delete: ${before.map((f) => path.basename(f)).join(', ')}`);
+    await page.locator('[data-tab=about]').click();
     await page.locator('[data-testid=delete-clip]').click();
     await page.locator('[data-testid=confirm-no]').click();
     assert.ok(fs.existsSync(path.join(clipDir, 'clip.json')), 'cancelling the dialog deletes nothing');

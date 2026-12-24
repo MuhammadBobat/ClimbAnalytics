@@ -20,11 +20,10 @@ export const measureRow = (m) => {
     statusTag(m.status));
 };
 
-export function checksPanel(checks) {
-  return panel('Input checks', null, ...checks.map((c) => h('div', { class: 'mrow', 'data-check': c.id, 'data-result': c.result },
+export const checksRows = (checks) => checks.map((c) => h('div', { class: 'mrow', 'data-check': c.id, 'data-result': c.result },
     h('div', null, h('div', null, c.label), h('div', { class: 'ca-data muted' }, isMissing(c.detail) ? NA : c.detail)),
-    (() => { const [t, cls] = CHECK_TAG[c.result] || CHECK_TAG.unknown; return pill(t, cls); })())));
-}
+    (() => { const [t, cls] = CHECK_TAG[c.result] || CHECK_TAG.unknown; return pill(t, cls); })()));
+export const checksPanel = (checks) => panel('Input checks', null, ...checksRows(checks));
 
 export async function render(el, detail, alive, reload) {
   const { clip, checks, measures } = detail;
@@ -50,9 +49,9 @@ export async function render(el, detail, alive, reload) {
   for (const c of checks.filter((x) => x.result === 'warn')) notices.append(banner('warn', c.label, c.detail));
 
   const layers = { skeleton: true, com: true };
-  const left = h('div', { style: 'flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:24px' });
-  const aside = h('aside', { style: 'flex:1 1 340px;min-width:0;display:flex;flex-direction:column;gap:24px' });
-  el.append(h('div', { class: 'cols' }, left, aside));
+  const left = h('div', { class: 'rv-left' });
+  const aside = h('aside', { class: 'rv-aside' });
+  el.append(h('div', { class: 'rv-cols' }, left, aside));
 
   let player = null, speedChart = null, timeline = null, extraCharts = [];
   if (F && F.n) {
@@ -76,23 +75,24 @@ export async function render(el, detail, alive, reload) {
     left.append(panel('Timeline', data(`0 s \u2014 ${fmtNum(F.duration, 1)} s`, 'faint'), timeline.el));
   } else if (framesData) left.append(empty('No frames', 'The clip has no frame data'));
 
-  // layers
+  // right panel: export buttons always on top, then four tabs (one visible at a time); a long tab scrolls inside the panel
   const redraw = () => player && player.refresh();
   const layer = (name, key, avail = true) => h('div', { class: 'ca-layer', 'data-layer-row': key }, h('span', null, name),
     avail ? toggle(name, layers[key], (on) => { layers[key] = on; redraw(); }) : h('span', { class: 'ca-row', style: 'gap:12px' }, statusTag('not_available') || h('span', { class: 'ca-data faint' }, NA), toggle(name, false, () => {}, { disabled: true })));
-  aside.append(panel('Layers', null, layer('Skeleton', 'skeleton'), layer('Centre of mass', 'com'), layer('Holds', 'holds', false), layer('Route', 'route', false), layer('Contacts', 'contacts', false)));
+  const layersTab = h('div', null, h('div', { class: 'ca-panel__head' }, label('Layers')), layer('Skeleton', 'skeleton'), layer('Centre of mass', 'com'), layer('Holds', 'holds', false), layer('Route', 'route', false), layer('Contacts', 'contacts', false));
+
+  const section = (title, right, ...body) => h('div', { class: 'rv-sec' }, h('div', { class: 'ca-panel__head' }, label(title), right || null), ...body);
 
   // measures
-  if (!measures) aside.append(panel('Measures', null, empty('Not available', 'No measures were written for this clip')));
+  let measuresTab, linesSec = null;
+  if (!measures) measuresTab = h('div', null, empty('Not available', 'No measures were written for this clip'));
   else {
-    aside.append(panel('Measures', data(String(measures.length), 'faint'), ...measures.map(measureRow)));
+    measuresTab = h('div', null, h('div', { class: 'ca-panel__head' }, label('Measures'), data(String(measures.length), 'faint')), ...measures.map(measureRow));
     const lines = measures.filter((m) => !isMissing(m.value));
-    aside.append(panel('What the clip shows', null, h('div', { style: 'display:flex;flex-direction:column', 'data-testid': 'lines' },
+    linesSec = section('What the clip shows', null, h('div', { style: 'display:flex;flex-direction:column', 'data-testid': 'lines' },
       lines.length ? lines.map((m) => h('div', { class: 'mrow' }, h('span', null, m.label, ' ', h('span', { class: 'ca-data' }, fmtValue(m))), statusTag(m.status))) : h('p', { class: 'muted' }, NA)),
-      h('p', { class: 'ca-label', style: 'margin-top:12px' }, 'These lines are the measures above. No text is generated.')));
+      h('p', { class: 'ca-label', style: 'margin-top:12px' }, 'These lines are the measures. No text is generated.'));
   }
-
-  aside.append(checksPanel(checks));
 
   // attempt
   const note = h('input', { class: 'ca-input', placeholder: 'Optional note', value: clip.attempt.note || '', 'aria-label': 'Note', 'data-testid': 'note', maxlength: 2000 });
@@ -108,10 +108,18 @@ export async function render(el, detail, alive, reload) {
   drawOutcome();
   const routeSel = h('select', { class: 'ca-select', 'aria-label': 'Route', 'data-testid': 'route-select', onchange: () => patch({ route_id: routeSel.value || null }) },
     h('option', { value: '' }, 'No route'), ...routes.map((r) => h('option', { value: r.id, selected: r.id === clip.attempt.route_id }, r.name)));
-  aside.append(panel('This attempt', saved, h('div', { class: 'ca-stack' },
-    h('div', { class: 'ca-field' }, label('Outcome'), outcomeSlot), h('div', { class: 'ca-field' }, label('Route'), routeSel), h('div', { class: 'ca-field' }, label('Note'), note))));
+  const aboutTab = h('div', { class: 'ca-stack', style: 'gap:24px' },
+    linesSec,
+    section('Input checks', null, ...checksRows(checks)),
+    section('This attempt', saved, h('div', { class: 'ca-stack' },
+      h('div', { class: 'ca-field' }, label('Outcome'), outcomeSlot), h('div', { class: 'ca-field' }, label('Route'), routeSel), h('div', { class: 'ca-field' }, label('Note'), note))),
+    h('div', { class: 'ca-row' },
+      clip.attempt.route_id ? btn('See this route', { kind: 'ghost', href: `#/routes/${clip.attempt.route_id}`, testid: 'see-route' }) : null,
+      btn('Delete clip', { kind: 'danger', testid: 'delete-clip', onClick: async () => {
+        if (!(await confirmDialog({ kicker: 'Delete clip', title: 'Delete this clip?', text: 'The video and its results are removed from this machine. This cannot be undone.' }))) return;
+        try { await api.deleteClip(id); location.hash = '#/clips'; } catch (e) { notices.append(errorBanner(e)); } } })));
 
-  // export
+  // export: the three buttons live in the always-visible row; the tab says what each file is
   const exportMsg = h('div', { 'aria-live': 'polite' });
   const exportBtn = (text, kind) => {
     const b = btn(text, { kind: 'ghost', sm: true, testid: `export-${kind}`, onClick: async () => {
@@ -122,14 +130,32 @@ export async function render(el, detail, alive, reload) {
     } });
     return b;
   };
-  aside.append(panel('Export', null, h('div', { class: 'ca-row' }, exportBtn('PDF', 'pdf'),
-    btn('CSV', { kind: 'ghost', sm: true, href: api.url(`/clips/${id}/export/csv`), download: `${id}_frames.csv`, testid: 'export-csv' }), exportBtn('Overlay video', 'overlay')), exportMsg));
+  const actions = h('div', { class: 'ca-row rv-actions', 'data-testid': 'export-row', style: 'gap:8px' },
+    btn('CSV', { kind: 'ghost', sm: true, href: api.url(`/clips/${id}/export/csv`), download: `${id}_frames.csv`, testid: 'export-csv' }),
+    exportBtn('Overlay video', 'overlay'), exportBtn('PDF', 'pdf'));
+  const fileRow = (name, text) => h('div', { class: 'mrow' }, h('div', null, h('div', null, name), h('div', { class: 'ca-data muted' }, text)));
+  const exportTab = h('div', null, h('div', { class: 'ca-panel__head' }, label('Export')),
+    fileRow('CSV', 'One row per frame, as the server wrote it.'),
+    fileRow('Overlay video', 'The clip with the skeleton drawn on it, made when you ask.'),
+    fileRow('PDF', 'Not available in this version.'));
 
-  aside.append(h('div', { class: 'ca-row' },
-    clip.attempt.route_id ? btn('See this route', { kind: 'ghost', href: `#/routes/${clip.attempt.route_id}`, testid: 'see-route' }) : null,
-    btn('Delete clip', { kind: 'danger', testid: 'delete-clip', onClick: async () => {
-      if (!(await confirmDialog({ kicker: 'Delete clip', title: 'Delete this clip?', text: 'The video and its results are removed from this machine. This cannot be undone.' }))) return;
-      try { await api.deleteClip(id); location.hash = '#/clips'; } catch (e) { notices.append(errorBanner(e)); } } })));
+  const tabs = [['measures', 'Measures', measuresTab], ['layers', 'Layers', layersTab], ['about', 'About this clip', aboutTab], ['export', 'Export', exportTab]];
+  const tablist = h('div', { class: 'rv-tabs', role: 'tablist', 'aria-label': 'Clip details' });
+  const panes = h('div', { class: 'rv-body', 'data-testid': 'rv-body' });
+  const tabBtns = [], tabPanes = [];
+  const select = (i, focus) => tabs.forEach(([k], j) => {
+    tabBtns[j].setAttribute('aria-selected', String(i === j)); tabBtns[j].tabIndex = i === j ? 0 : -1; tabPanes[j].hidden = i !== j;
+    if (i === j && focus) tabBtns[j].focus();
+  });
+  tabs.forEach(([k, text, content], i) => {
+    const tb = h('button', { type: 'button', role: 'tab', id: `rv-tab-${k}`, 'aria-controls': `rv-pane-${k}`, 'data-tab': k,
+      onclick: () => select(i),
+      onkeydown: (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); select((i + d + tabs.length) % tabs.length, true); } else if (e.key === 'Home') { e.preventDefault(); select(0, true); } else if (e.key === 'End') { e.preventDefault(); select(tabs.length - 1, true); } } }, text);
+    const pane = h('div', { role: 'tabpanel', id: `rv-pane-${k}`, 'aria-labelledby': `rv-tab-${k}`, 'data-pane': k }, content);
+    tabBtns.push(tb); tabPanes.push(pane); tablist.append(tb); panes.append(pane);
+  });
+  select(0);
+  aside.append(h('div', { class: 'ca-panel rv-panel', 'data-testid': 'rv-panel' }, actions, exportMsg, tablist, panes));
 
   return () => cleanups.forEach((f) => f());
 }
