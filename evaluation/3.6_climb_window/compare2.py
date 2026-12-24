@@ -7,7 +7,7 @@ sys.path.insert(0, __import__("pathlib").Path(__file__).parent.as_posix())
 import numpy as np, wlib, rule
 HERE = __import__("pathlib").Path(__file__).parent
 AUTH = {"take_1": dict(start=336, end=1462), "take_2": dict(start=None, end=598)}
-def run(w, bridge_gap=rule.BRIDGE_MAX, fallback=True):
+def run(w, bridge_gap=0, fallback=True):
     s = rule.find_start_v2(w, bridge_gap, fallback)
     out = dict(clip=w.name, fps=round(w.fps, 2), n=w.n, start=s["start"], status=s["status"], rule_start=s["rule_start"], fallback_start=s["fallback_start"], first_in_frame=s["first_in_frame"])
     if s["start"] is not None:

@@ -106,7 +106,7 @@ def end_b(w, start, d_pair=None, q_top=None, n_hold=None):
 
 # ---------------------------------------------------------------------------------------------------------------------------------
 # ADDED 2026-12-24 after the first results (compare.py): NOT pre-registered, chosen after seeing them. Existing functions above are unchanged.
-# (1) bridge: an unknown stretch of at most BRIDGE_MAX frames between two off-floor frames does not break a stay-off run (D-030's 20-frame limit).
+# (1) bridge (tested, did not help, default OFF): an unknown stretch of at most BRIDGE_MAX frames between two off-floor frames does not break a stay-off run (D-030's 20-frame limit).
 # (2) fallback START when the feet were out of frame at the start (floor reference invalid): first frame of the first run of N_STAY in-frame frames.
 # ---------------------------------------------------------------------------------------------------------------------------------
 BRIDGE_MAX = 20
@@ -119,7 +119,7 @@ def bridge(mask, known, max_gap=BRIDGE_MAX):
             m[s:e + 1] = True
     return m
 
-def find_start_v2(w, bridge_gap=BRIDGE_MAX, fallback=True):
+def find_start_v2(w, bridge_gap=0, fallback=True):   # bridging tested, no gain: default OFF
     """Draft START (unchanged logic, optional bridging) + LABELLED FALLBACK when the feet are out of frame at the start.
     status: 'rule' (floor reference valid), 'fallback' (rule undetermined; start = first in-frame run of N_STAY frames), 'undetermined'."""
     c = cut(); h_off, n_stay = c["H_OFF"], int(c["N_STAY"])
