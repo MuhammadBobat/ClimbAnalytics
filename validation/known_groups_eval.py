@@ -11,7 +11,7 @@ interaction (D-015, from the D-035 classifier at the cell's threshold and minimu
 lengths per second and plateau share of the clip at the plateau cell (D-036).
 
 Usage (the manifest is a private CSV OUTSIDE the repo; its ids never enter the repo):
-  python validation/known_groups_eval.py --manifest ~/private/manifest.csv --out ~/private/known_groups_result.csv
+  python validation/known_groups_eval.py --manifest ~/private/manifest.csv --out ~/private/known_groups_result.csv --usage-out ~/private/usable_takes_usage.csv
 manifest columns: climber, group, keypoints_csv, first_frame, last_frame (window inclusive; blank = whole file).
 Tested on synthetic data only (tests/test_known_groups.py); never run on Ego-Exo4D by this repo's tooling.
 """
@@ -32,6 +32,7 @@ import absolute_immobility as ai  # noqa: E402
 import metrics  # noqa: E402
 import occlusion_handling as oh  # noqa: E402
 import state_classifier as sc  # noqa: E402
+import usable_takes as ut  # noqa: E402
 from metrics import JointSeries  # noqa: E402
 
 CONFIG = Path(__file__).resolve().parent / "known_groups_config.json"
@@ -70,6 +71,9 @@ def check_config(config_path: Path = CONFIG, repo: Path = REPO, primary: dict | 
     q = pp.get("primary")
     if not q or q["displacement_torso"] not in pp["displacement_torso"] or q["min_duration_s"] not in pp["min_duration_s"]:
         raise NotPreregistered("plateau primary cell missing or not in the plateau grid")
+    u = cfg.get("usable_take")
+    if not u or u.get("min_piece_s") is None or u.get("min_takes_per_climber") is None:
+        raise NotPreregistered("config has no usable_take parameters (D-059)")
     if 1.0 in g["min_state_duration_s"]:
         raise NotPreregistered("1 s must not be in the duration grid (D-004a)")
     return cfg
@@ -79,7 +83,7 @@ def slice_joints(joints: dict[str, JointSeries], a: int | None, b: int | None) -
     out = {}
     for n, j in joints.items():
         sl = slice(a, None if b is None else b + 1)
-        out[n] = JointSeries(j.name, j.positions[sl], j.timestamps[sl], j.gap_reasons[sl],
+        out[n] = JointSeries(j.joint_name, j.positions[sl], j.timestamps[sl], j.gap_reasons[sl],
                              None if j.confidences is None else j.confidences[sl])
     return out
 
@@ -98,7 +102,9 @@ def take_measures(filled, grid: dict, plateau_grid: dict) -> dict:
     for d in plateau_grid["displacement_torso"]:
         for m in plateau_grid["min_duration_s"]:
             pr = ai.plateau_stops(filled, d, m)
-            res[("plateau", d, m)] = {"plateau_share": pr.share_of_clip if pr.status == "ok" else np.nan}
+            ok = pr.status == "ok"
+            res[("plateau", d, m)] = {"plateau_share": pr.share_of_clip if ok else np.nan,
+                                      "n_plateaus": float(len(pr.plateaus)) if ok else np.nan}
     s = ai.speed_summary(filled)
     res[("speed",)] = {"median_pelvis_speed": s["median"] if s["median"] is not None else np.nan}
     return res
@@ -127,7 +133,8 @@ def group_tests(values: dict) -> dict:
     lv = np.array([v[0] for v in values.values()])
     x = np.array([v[1] for v in values.values()])
     groups = [x[lv == k] for k in sorted(set(lv))]
-    out = {"n_climbers": len(x), "group_sizes": [len(g) for g in groups]}
+    out = {"n_climbers": len(x), "group_sizes": [len(g) for g in groups], "median_over_climbers": float(np.median(x)) if len(x) else np.nan,
+           "share_climbers_zero": float(np.mean(x == 0)) if len(x) else np.nan}
     try:
         h, p = stats.kruskal(*groups)
         out.update(kw_H=float(h), kw_p=float(p), kw_epsilon2=float(h / (len(x) - 1)) if len(x) > 1 else np.nan)
@@ -141,43 +148,94 @@ def group_tests(values: dict) -> dict:
     return out
 
 
+def take_spread(takes: list[dict], min_takes: int = 1) -> dict:
+    """{(cell, measure): (median over climbers with 2+ takes of the range of their take values, SD of the climber medians)}: how much a climber's
+    takes differ from each other, against how much climbers differ."""
+    acc: dict = {}
+    for t in takes:
+        for cell, ms in t["measures"].items():
+            for mname, v in ms.items():
+                if v is not None and not np.isnan(v):
+                    acc.setdefault((cell, mname), {}).setdefault(t["climber"], []).append(v)
+    out = {}
+    for key, per in acc.items():
+        per = {c: v for c, v in per.items() if len(v) >= min_takes}
+        rng_ = [max(v) - min(v) for v in per.values() if len(v) >= 2]
+        meds = [float(np.median(v)) for v in per.values()]
+        out[key] = (float(np.median(rng_)) if rng_ else np.nan, float(np.std(meds, ddof=1)) if len(meds) > 1 else np.nan)
+    return out
+
+
 def evaluate(takes: list[dict], cfg: dict, min_takes: int = 1) -> list[dict]:
     """Every grid cell and measure; the primary cell is flagged. No cell is selected."""
+    takes = [t for t in takes if "measures" in t]
     cv = climber_values(takes, min_takes)
+    spread = take_spread(takes, min_takes)
     p, pp = cfg["primary"], cfg["plateau_grid"]["primary"]
     rows = []
     for (cell, mname), per in cv.items():
         vals = {c: (LEVELS.index(g) if isinstance(g, str) else g, v) for c, (g, v) in per.items()}
         primary = ((cell[0] == "state" and cell[1] == p["threshold_z"] and cell[2] == p["min_state_duration_s"]) or
                    (cell[0] == "plateau" and cell[1] == pp["displacement_torso"] and cell[2] == pp["min_duration_s"]) or cell[0] == "speed")
-        rows.append({"measure": mname, "cell": "/".join(str(c) for c in cell), "primary": primary, **group_tests(vals)})
+        w_, b_ = spread[(cell, mname)]
+        rows.append({"measure": mname, "cell": "/".join(str(c) for c in cell), "primary": primary, **group_tests(vals),
+                     "within_climber_range_median": w_, "between_climber_sd": b_})
     return rows
 
 
 def load_takes(manifest: Path, cfg: dict) -> list[dict]:
+    """Per take: climb window (manifest) -> D-030 fill -> usable piece (D-059) -> measures on the piece. A lost take keeps a 'usage' record only."""
+    ucfg = cfg["usable_take"]
     takes = []
     with open(manifest) as f:
         for r in csv.DictReader(f):
             a = int(r["first_frame"]) if r.get("first_frame") else None
             b = int(r["last_frame"]) if r.get("last_frame") else None
-            joints = slice_joints(metrics.load_keypoints_csv(Path(r["keypoints_csv"]).expanduser()), a, b)
+            joints = metrics.load_keypoints_csv(Path(r["keypoints_csv"]).expanduser())
             filled = oh.fill_gaps(joints)
-            takes.append({"climber": r["climber"], "group": r["group"],
-                          "measures": take_measures(filled, cfg["grid"], cfg["plateau_grid"])})
+            piece = ut.usable_piece(filled, (a if a is not None else 0, b if b is not None else len(next(iter(joints.values())).positions) - 1), ucfg["min_piece_s"])
+            t = {"climber": r["climber"], "group": r["group"], "usage": piece}
+            if piece["status"] == "ok":
+                t["measures"] = take_measures(ut.slice_filled(filled, piece["first"], piece["last"]), cfg["grid"], cfg["plateau_grid"])
+            takes.append(t)
     return takes
+
+
+def usage_report(takes: list[dict]) -> list[dict]:
+    """Per group, aggregates only: takes, takes lost (by reason), climbers, climbers lost, share of window frames cropped (mean over takes with a window)."""
+    rows = []
+    for g in sorted({t["group"] for t in takes}, key=lambda x: LEVELS.index(x) if x in LEVELS else 99):
+        ts = [t for t in takes if t["group"] == g]
+        climbers = {t["climber"] for t in ts}
+        kept = {t["climber"] for t in ts if t["usage"]["status"] == "ok"}
+        cr = [t["usage"]["share_cropped"] for t in ts if t["usage"]["n_window"] > 0]
+        rows.append({"group": g, "n_takes": len(ts), "n_takes_lost": sum(t["usage"]["status"] != "ok" for t in ts),
+                     "lost_too_short": sum(t["usage"]["status"] == "too_short" for t in ts),
+                     "lost_no_usable_or_empty": sum(t["usage"]["status"] in ("no_usable_frames", "empty_window") for t in ts),
+                     "n_climbers": len(climbers), "n_climbers_lost": len(climbers - kept),
+                     "mean_share_cropped": float(np.mean(cr)) if cr else np.nan,
+                     "median_share_cropped": float(np.median(cr)) if cr else np.nan})
+    return rows
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--manifest", required=True)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--min-takes", type=int, default=1, help="minimum takes per climber (D-037: still open; default 1 is a placeholder)")
+    ap.add_argument("--usage-out", required=True, help="per-group usable-take counts (aggregates only), outside the repo")
     a = ap.parse_args(argv)
     cfg = check_config()
     for pth in (a.manifest, a.out):
         if REPO in Path(pth).expanduser().resolve().parents:
             raise SystemExit("manifest and output must be outside the repo (no ids or per-climber values in the repo)")
-    rows = evaluate(load_takes(Path(a.manifest).expanduser(), cfg), cfg, a.min_takes)
+    takes = load_takes(Path(a.manifest).expanduser(), cfg)
+    min_takes = cfg["usable_take"]["min_takes_per_climber"]          # 1 (D-059): one usable take is enough
+    if REPO in Path(a.usage_out).expanduser().resolve().parents:
+        raise SystemExit("--usage-out must be outside the repo")
+    urows = usage_report(takes)
+    with open(Path(a.usage_out).expanduser(), "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(urows[0])); w.writeheader(); w.writerows(urows)
+    rows = evaluate(takes, cfg, min_takes)
     with open(Path(a.out).expanduser(), "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
     print(f"wrote {len(rows)} rows; primary rows flagged; no cell selected by result")
