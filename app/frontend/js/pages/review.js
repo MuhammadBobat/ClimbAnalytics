@@ -162,7 +162,7 @@ export async function render(el, detail, alive, reload) {
     fileRow('csv', 'CSV', 'One row per frame, as the server wrote it.',
       described(btn('Download CSV', { kind: 'ghost', sm: true, href: api.url(`/clips/${id}/export/csv`), download: `${id}_frames.csv`, testid: 'export-csv' }), 'csv')),
     fileRow('overlay', 'Overlay video', 'The clip with the skeleton drawn on it, made when you ask.', described(exportBtn('Download video', 'overlay'), 'overlay')),
-    fileRow('pdf', 'PDF report', 'A printable summary: input checks, measures with their tags, what each measure means, and the method and limits. No video frames.', described(exportBtn('Download PDF', 'pdf'), 'pdf')),
+    fileRow('pdf', 'PDF report', 'A printable report: a front page with warnings and headline numbers, two charts with their data tables, all measures, what each measure means, and the method and limits. No video frames.', described(exportBtn('Download PDF', 'pdf'), 'pdf')),
     exportMsg);
 
   const tabs = [['measures', 'Measures', measuresTab], ['layers', 'Layers', layersTab], ['about', 'About this clip', aboutTab], ['export', 'Export', exportTab]];

@@ -4,7 +4,8 @@ Simulation: Machado, Oliveira & Fernandes (2009), IEEE TVCG 15(6): 1291-1298, do
 (app/REFERENCES_VERIFIED.md, reference 2), severity 1.0 matrices, applied in linear sRGB. Protan and deutan only: the
 verified reference covers protanopia, deuteranopia and the anomalous types; tritan types are not claimed (second
 overnight run, 2026-12-25, the tritanopia matrix was removed). Distance: CIE76 delta E in CIELAB (D65).
-Usage: python cvd_sim.py <theme.css>
+Usage: python cvd_sim.py <theme.css>      (overlay colours)
+       python cvd_sim.py --pdf <pdf_charts.py>   (PDF chart colours, second overnight run, phase 2)
 """
 import itertools
 import re
@@ -45,7 +46,34 @@ def de(a, b):
     return sum((p - q) ** 2 for p, q in zip(a, b)) ** 0.5
 
 
+def pdf_main(path):
+    """PDF chart colours (app/backend/pdf_charts.py CHART_COLOURS): every pair of timeline lane colours, and the hip speed
+    line against the pause fill, under normal vision and protan and deutan simulation (severity 1.0)."""
+    src = open(path).read()
+    block = src[src.index("CHART_COLOURS = {"):src.index("}", src.index("CHART_COLOURS = {"))]
+    cols = dict(re.findall(r'"(\w+)":\s*"(#[0-9a-fA-F]{6})"', block))
+    lanes = ["immobility", "postural_regulation", "hold_interaction", "traction", "unknown"]
+    pairs = list(itertools.combinations(lanes, 2)) + [("line", "pause_fill"), ("line", "pause_hatch")]
+    print("colours:", cols)
+    print("pair".ljust(42) + "".join(k.rjust(14) for k in ["normal", *MACHADO]))
+    worst = {k: (999, None) for k in ["normal", *MACHADO]}
+    for a, b in pairs:
+        row = []
+        for kind in ["normal", *MACHADO]:
+            ra, rb = hex_rgb(cols[a]), hex_rgb(cols[b])
+            la = lab([lin(c) for c in ra]) if kind == "normal" else lab(sim(ra, MACHADO[kind]))
+            lb = lab([lin(c) for c in rb]) if kind == "normal" else lab(sim(rb, MACHADO[kind]))
+            d = round(de(la, lb), 1)
+            row.append(d)
+            if d < worst[kind][0]:
+                worst[kind] = (d, f"{a}/{b}")
+        print(f"{a}/{b}".ljust(42) + "".join(str(d).rjust(14) for d in row))
+    print("smallest:", worst)
+
+
 def main():
+    if sys.argv[1] == "--pdf":
+        return pdf_main(sys.argv[2])
     css = open(sys.argv[1]).read()
     # the overlay colours are drawn on the video (same in both themes): first value of each token in theme.css
     names = ["viz-left", "viz-right", "viz-trunk", "viz-hold", "viz-hold-route", "viz-contact"]

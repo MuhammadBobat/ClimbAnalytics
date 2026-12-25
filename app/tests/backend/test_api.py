@@ -410,13 +410,18 @@ def test_catalogue_endpoint(client):
     labels = json.loads((paths.CONFIG_DIR / "measure_labels.json").read_text())
     assert [m["id"] for m in c["measures"]] == [k for k in labels if not k.startswith("_")]      # one entry per measure
     for m in c["measures"]:
-        assert set(m) == {"id", "label", "unit", "status", "what_it_is", "why_you_might_care", "cannot_say", "decision_refs",
-                          "sentence_refs", "technical"}          # status: 0.1.2; plain fields: 0.1.4
+        assert set(m) - {"shown_with"} == {"id", "label", "unit", "status", "what_it_is", "why_you_might_care", "cannot_say", "decision_refs",
+                          "sentence_refs", "technical"}          # status: 0.1.2; plain fields: 0.1.4; shown_with: 0.3.0
         assert m["status"] in ("available", "exploratory", "reference", "not_available")
         for k in ("what_it_is", "why_you_might_care", "cannot_say"):
             assert m[k].strip() and m["sentence_refs"][k], (m["id"], k)        # every sentence rests on a decision entry
         assert m["decision_refs"] == sorted({r for v in m["sentence_refs"].values() for r in v})
-        assert m["technical"]["label"] == labels[m["id"]]["label"] and m["unit"] == labels[m["id"]]["unit"]
+        assert m["technical"]["label"] == labels[m["id"]]["label"] and m["unit"].strip()   # 0.3.0: the plain unit may differ
+    # 0.3.0: every measure sits in exactly one group, each sentence of a group's explanation has refs; glossary attached
+    grouped = [i for g in c["groups"] for i in g["measures"]]
+    assert sorted(grouped) == sorted(m["id"] for m in c["measures"])
+    assert all(e["text"].strip() and e["refs"] for g in c["groups"] for e in g["explanation"])
+    assert c["glossary"]["states"] and c["glossary"]["draft"] is True
 
 
 def test_measure_status_comes_from_the_catalogue(monkeypatch, tmp_path):
@@ -537,15 +542,22 @@ def test_pdf_export_contents_and_no_frames(client, video_file, fake_stages):
     cat = json.loads((paths.CONFIG_DIR / "measure_catalogue.json").read_text())
     measures = client.get(f"/api/clips/{cid}").json()["measures"]
     assert video_file.name in text and "Input checks" in text and "1 warning" in text and "Warning" in text
-    assert "Measures" in text and "What each measure means" in text and "Method and limits" in text and "Exploratory" in text
-    for m in cat["measures"]:
-        assert " ".join(m["label"].split()) in text, m["id"]
-        assert " ".join(m["cannot_say"].split())[:40] in text, m["id"]
+    assert "All measures" in text and "What each measure means" in text and "Method and limits" in text and "Exploratory" in text
+    # 0.3.0 (phase 2): front page, two vector charts with captions that point at the appendix page, appendix in 5 s bins
+    assert "Clip report" in text and "Warnings: 1" in text and "Headline numbers" in text
+    import re
+    pts = re.findall(r"Figure (\d)\..*?Data table: page (\d+)\.", text)
+    assert [p_[0] for p_ in pts] == ["1", "2"], pts
+    assert "Chart data" in text and "Table A1" in text and "Table A2" in text and "0 to 5.0 s" in text
+    for m in cat["measures"]:          # a measure shown with another appears in that row ("Same number as ...")
+        assert " ".join(m["label"].split()).lower() in text.lower(), m["id"]
+    for g in cat["groups"]:            # 0.3.0: one shared explanation per group, not one per measure
+        assert g["title"] in text and all(" ".join(e["text"].split())[:40] in text for e in g["explanation"]), g["id"]
     for m in measures:
         if m["value"] is not None:
-            assert m["unit"].split()[0] in text
-    # the two slots exist but are left out until their content exists
-    assert "Main charts" not in text and "Written evaluation" not in text
+            assert next(c for c in cat["measures"] if c["id"] == m["id"])["unit"].split()[0] in text
+    # the written-evaluation slot is left out until its content exists
+    assert "Written evaluation" not in text
     assert "ClimbAnalytics report" in (meta.title or "")
 
 
@@ -557,10 +569,9 @@ def test_pdf_slots_appear_only_with_content(client, video_file, tmp_path):
     cid = done_clip(client, video_file)
     st = getSampleStyleSheet()["BodyText"]
     out = pdf_report.build_for_clip(client.data_dir / "clips" / cid,
-                                    slots={"charts": [Paragraph("Stand-in chart (test only).", st)],
-                                           "evaluation": [Paragraph("Stand-in evaluation (test only).", st)]})
+                                    slots={"evaluation": [Paragraph("Stand-in evaluation (test only).", st)]})
     text, _, _ = _pdf_text_and_images(out.read_bytes())
-    assert "Main charts Stand-in chart (test only)." in text and "Written evaluation Stand-in evaluation (test only)." in text
+    assert "Written evaluation Stand-in evaluation (test only)." in text     # the charts are always drawn (0.3.0)
 
 
 # ---------------------------------------------------------------- hold layer plumbing (contract 0.2.0, overnight phase 6)

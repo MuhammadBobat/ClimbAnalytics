@@ -1,41 +1,37 @@
-"""PDF export of one clip (CONTRACT.md 0.1.5, GET /clips/{id}/export/pdf). Library: reportlab (platypus).
+"""PDF export of one clip (CONTRACT.md 0.1.5, rebuilt in 0.3.0; GET /clips/{id}/export/pdf). Library: reportlab.
 
-Contents, in order: clip name and dates, input-check warnings, the measure table (plain label, value, unit, status tag
-as text), the plain-language text of each measure (app/config/measure_catalogue.json, draft), and the method and limits
-note. Two labelled slots, SLOTS, are part of the shell but are left out of the document until their content exists:
-(a) the main charts, (b) the written evaluation. No video frame is ever put in the PDF.
-Nothing here computes a measure: every number comes from the clip's measures.json and checks.json.
+Order (second overnight run, phase 2): (1) a front page that reads at a glance: clip, length, warnings, a few headline
+numbers; (2) the two main charts, drawn as vector shapes from frames.csv (pdf_charts.py), each with a caption ending in a
+pointer to its data table and a one-sentence summary built from existing measures only; (3) the full measure table, in the
+catalogue's groups, and the input checks; (4) what each measure means, one shared explanation per group; (5) method and
+limits; (6) an appendix "Chart data" with each chart's data in 5 s bins. The written-evaluation slot (SLOTS) stays out
+until its content exists. No video frame or image is ever put in the PDF. Every page has a footer with the version facts.
+Not a tagged PDF: reportlab 5.2.0 has no structure-tree (tagging) support, so screen readers get untagged text.
+Nothing here computes a measure: every number comes from measures.json, checks.json or the plotted frames.csv values.
 """
 from __future__ import annotations
 
+import io
 from datetime import datetime, timezone
 from pathlib import Path
 from xml.sax.saxutils import escape
 
-from . import paths
+from . import measure_rows, paths, pdf_charts, version
 
 STATUS_TEXT = {"available": "Available", "exploratory": "Exploratory", "reference": "Reference", "not_available": "Not available"}
 CHECK_TEXT = {"ok": "Ok", "info": "Info", "warn": "Warning", "unknown": "Unknown"}
-# Labelled slots of the shell. A slot is drawn only when build() is given content for it.
+# Labelled slots of the shell. "charts" is now always drawn (phase 2); "evaluation" only when content is passed.
 SLOTS = [("charts", "Main charts"), ("evaluation", "Written evaluation")]
+HEADLINE = ["pelvis_speed_median", "plateau_count", "state_share_unknown"]      # front page (OD-19)
 METHOD_NOTE = [
     "Every speed and position measure assumes a fixed camera, square-on to the wall. Movement towards or away from the wall "
     "is not measured (DECISIONS.md D-008).",
     "Holds, route and contacts are not available in this version.",
     "Behaviour interpretation and written feedback are not built. This report shows measures only.",
     "Every measure carries a status tag. Exploratory means it rests on a decision that is still proposed, not validated.",
-    "The plain-language text is a draft. The author will edit it.",
+    "The plain-language text is a draft. The names of the timeline lanes are a draft too.",
+    "This PDF is not tagged for screen readers. The data of each chart is given as a table in the appendix.",
 ]
-
-
-def _fmt_value(v, unit) -> str:
-    if v is None:
-        return "Not available"
-    if isinstance(v, float):
-        s = f"{v:.3f}".rstrip("0").rstrip(".") if abs(v) < 1000 else f"{v:,.0f}"
-    else:
-        s = str(v)
-    return s
 
 
 def _fmt_date(iso: str | None) -> str:
@@ -48,95 +44,266 @@ def _fmt_date(iso: str | None) -> str:
     return d.strftime("%d %b %Y, %H:%M UTC")
 
 
+def _secs(s) -> str:
+    if s is None:
+        return "Not available"
+    m, r = divmod(float(s), 60)
+    return f"{int(m)} min {r:.1f} s" if m else f"{r:.1f} s"
+
+
+def _num(v, nd=3) -> str:
+    if v is None:
+        return "Not available"
+    if isinstance(v, (int, float)) and not isinstance(v, bool):
+        s = f"{float(v):.{nd}f}"
+        return s.rstrip("0").rstrip(".") if "." in s else s
+    return str(v)
+
+
+def _state_names(catalogue: dict) -> dict[str, str]:
+    g = catalogue.get("glossary") or {}
+    names = {s["id"]: s["name"] for s in g.get("states", [])}
+    return {s: names.get(s, s.replace("_", " ").capitalize()) for s in pdf_charts.STATE_ORDER}
+
+
+def _summary_speed(mv: dict, n_pauses: int) -> str:
+    med, p90, tot = mv.get("pelvis_speed_median"), mv.get("pelvis_speed_p90"), mv.get("plateau_total_s")
+    if med is None:
+        return "There are no hip speed values in this clip, so the chart is empty."
+    pause = ("there were no pauses of 3 s or more" if n_pauses == 0 else
+             f"there {'was' if n_pauses == 1 else 'were'} {n_pauses} pause{'s' if n_pauses != 1 else ''} of 3 s or more"
+             f"{f', {_num(tot, 1)} s in total' if tot is not None else ''}")
+    return (f"The typical hip speed was {_num(med)} torso lengths per second, one measured moment in ten was faster than "
+            f"{_num(p90)}, and {pause}.")
+
+
+def _summary_states(mv: dict, names: dict) -> str:
+    shares = {s: mv.get(f"state_share_{s}") for s in pdf_charts.STATE_ORDER[:4]}
+    known = {s: v for s, v in shares.items() if v is not None}
+    unk = mv.get("state_share_unknown")
+    if not known:
+        return "The app could not judge any part of this clip, so only the last lane has bars."
+    top = max(known, key=known.get)
+    return (f"Of the judged moments, the largest share was '{names[top]}' ({_pct(known[top])}); "
+            f"the app could not judge {_pct(unk or 0)} of the whole clip.")
+
+
+def _pct(x: float) -> str:
+    """A share as a whole percent; a share above 0 that would round to 0% is written "less than 1%"."""
+    return "less than 1%" if 0 < x < 0.005 else f"{round(x * 100)}%"
+
+
 def build(out: Path, clip: dict, checks: list[dict], measures: list[dict], catalogue: dict,
-          slots: dict | None = None) -> Path:
-    """Write the PDF to `out`. `slots` maps a SLOTS id to a list of reportlab flowables; missing or empty = not drawn."""
+          slots: dict | None = None, frames: dict | None = None) -> Path:
+    """Write the PDF to `out`. `frames` is pdf_charts.read_frames(frames.csv) (None: the charts say not available).
+    `slots` may carry flowables for "evaluation" (drawn only when given). Built twice, so that the captions can name the page
+    of the appendix tables."""
+    pages: dict[str, int] = {}
+    _build(io.BytesIO(), clip, checks, measures, catalogue, slots or {}, frames, pages, record=True)
+    final = Path(out)
+    tmp = final.with_name(final.name + ".tmp")
+    with tmp.open("wb") as f:
+        _build(f, clip, checks, measures, catalogue, slots or {}, frames, pages, record=False)
+    tmp.replace(final)
+    return final
+
+
+def _build(target, clip, checks, measures, catalogue, slots, frames, pages, record):
     from reportlab.lib import colors
     from reportlab.lib.pagesizes import A4
     from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
     from reportlab.lib.units import mm
-    from reportlab.platypus import CondPageBreak, KeepTogether, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+    from reportlab.platypus import (CondPageBreak, Flowable, KeepTogether, PageBreak, Paragraph, SimpleDocTemplate, Spacer,
+                                    Table, TableStyle)
 
-    slots = slots or {}
+    class Anchor(Flowable):
+        """Records the page it lands on (first pass) for the captions' page pointers."""
+        def __init__(self, key):
+            super().__init__()
+            self.key, self.width, self.height = key, 0, 0
+
+        def draw(self):
+            if record:
+                pages[self.key] = self.canv.getPageNumber()
+
     cat = {m["id"]: m for m in catalogue.get("measures", [])}
+    mv = {m["id"]: m.get("value") for m in measures}
+    names = _state_names(catalogue)
     ss = getSampleStyleSheet()
     body = ParagraphStyle("body", parent=ss["BodyText"], fontName="Helvetica", fontSize=10, leading=14)
     small = ParagraphStyle("small", parent=body, fontSize=8.5, leading=11, textColor=colors.HexColor("#444444"))
-    h1 = ParagraphStyle("h1", parent=ss["Title"], fontName="Helvetica-Bold", fontSize=18, leading=22, alignment=0)
+    caption = ParagraphStyle("caption", parent=body, fontSize=9, leading=12, spaceBefore=2)
+    h1 = ParagraphStyle("h1", parent=ss["Title"], fontName="Helvetica-Bold", fontSize=20, leading=24, alignment=0, spaceAfter=2)
     h2 = ParagraphStyle("h2", parent=ss["Heading2"], fontName="Helvetica-Bold", fontSize=13, leading=16, spaceBefore=10, keepWithNext=1)
     h3 = ParagraphStyle("h3", parent=ss["Heading3"], fontName="Helvetica-Bold", fontSize=10.5, leading=13, spaceBefore=6, keepWithNext=1)
+    big = ParagraphStyle("big", parent=body, fontName="Helvetica-Bold", fontSize=16, leading=19)
     P = lambda t, st=body: Paragraph(escape(str(t)), st)   # noqa: E731
-
+    R = lambda t, st=body: Paragraph(t, st)                # noqa: E731  (text with <b> markup, already safe)
+    line_style = [("FONT", (0, 0), (-1, 0), "Helvetica-Bold", 9), ("FONT", (0, 1), (-1, -1), "Helvetica", 9),
+                  ("VALIGN", (0, 0), (-1, -1), "TOP"), ("LINEBELOW", (0, 0), (-1, 0), 0.8, colors.black),
+                  ("LINEBELOW", (0, 1), (-1, -1), 0.3, colors.HexColor("#999999"))]
+    W = A4[0] - 40 * mm
     v = clip.get("video") or {}
-    story = [P("ClimbAnalytics clip report", h1), P(clip.get("original_filename") or clip.get("id"), h2),
-             P(f"Uploaded {_fmt_date(clip.get('created_at'))}. Report made {datetime.now(timezone.utc).strftime('%d %b %Y, %H:%M UTC')}."),
-             P(f"Length {v.get('duration_s', 'Not available')} s, {v.get('n_frames', 'Not available')} frames, "
-               f"{v.get('width', '?')} x {v.get('height', '?')} pixels. Clip id {clip.get('id')}."),
-             P("Status tags are temporary and the plain-language text is a draft.", small), Spacer(1, 4 * mm)]
+    fps = v.get("fps") or 30.0
+    duration = (len(frames["t"]) / fps) if frames and frames["t"] else (v.get("duration_s") or 0)
+    page_of = lambda k: pages.get(k) or "?"   # noqa: E731
+    used = clip.get("settings_used") or {}
 
-    # input checks: warnings first, then the rest; the result is written as a word, not shown by colour only
-    story.append(CondPageBreak(50 * mm)); story.append(P("Input checks", h2))   # no heading alone at a page foot
+    # ---------------------------------------------------------------- (1) front page
     warns = [c for c in checks if c.get("result") == "warn"]
-    story.append(P(f"{len(warns)} warning{'s' if len(warns) != 1 else ''}. None of the checks stops a clip."))
+    story = [P("Clip report", h1), P(clip.get("original_filename") or clip.get("id"), h2)]
+    facts = [["Length", _secs(v.get("duration_s"))],
+             ["Frames", f"{v.get('n_frames', 'Not available')} at {_num(v.get('fps'), 2)} per second"],
+             ["Picture size", f"{v.get('width', '?')} x {v.get('height', '?')} pixels (upright)"],
+             ["Uploaded", _fmt_date(clip.get("created_at"))],
+             ["Report made", datetime.now(timezone.utc).strftime("%d %b %Y, %H:%M UTC")]]
+    t = Table(facts, colWidths=[35 * mm, W - 35 * mm])
+    t.setStyle(TableStyle([("FONT", (0, 0), (0, -1), "Helvetica-Bold", 9.5), ("FONT", (1, 0), (1, -1), "Helvetica", 9.5),
+                           ("BOTTOMPADDING", (0, 0), (-1, -1), 3), ("TOPPADDING", (0, 0), (-1, -1), 3)]))
+    story += [t, Spacer(1, 5 * mm), P(f"Warnings: {len(warns)}" if warns else "Warnings: none", h2)]
+    if warns:
+        bold = ParagraphStyle("wb", parent=body, fontName="Helvetica-Bold")
+        wt = Table([[P(c.get("label", c.get("id")), bold), P(c.get("detail") or "", body)] for c in warns],
+                   colWidths=[45 * mm, W - 45 * mm])
+        wt.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("BOX", (0, 0), (-1, -1), 0.8, colors.black),
+                                ("LINEBELOW", (0, 0), (-1, -2), 0.3, colors.HexColor("#999999"))]))
+        story += [P("A warning never stops a clip. It says the results may be less reliable.", small), Spacer(1, 2 * mm), wt]
+    else:
+        story.append(P("None of the input checks found a problem. All checks are listed after the measures.", small))
+    story += [Spacer(1, 4 * mm), P("Headline numbers", h2)]
+    cells = []
+    for mid in HEADLINE:
+        m = next((x for x in measures if x["id"] == mid), None)
+        if not m:
+            continue
+        extra = f", {_num(mv['plateau_total_s'], 1)} s in total" if mid == "plateau_count" and mv.get("plateau_total_s") and m.get("value") else ""
+        note = measure_rows.zero_note(m, catalogue)
+        cells.append([P(measure_rows.label(m, cat)),
+                      [P(measure_rows.fmt_value(m.get("value")), big), P(f"{measure_rows.unit(m, cat)}{extra}", small)] + ([P(note, small)] if note else []),
+                      P(STATUS_TEXT.get(m.get("status"), "Not available"), small)])
+    if cells:
+        ht = Table(cells, colWidths=[70 * mm, 65 * mm, W - 135 * mm])
+        ht.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("LINEBELOW", (0, 0), (-1, -1), 0.3, colors.HexColor("#999999")),
+                                ("BOTTOMPADDING", (0, 0), (-1, -1), 6)]))
+        story.append(ht)
+    story += [Spacer(1, 3 * mm),
+              P(f"Charts: page {page_of('charts')}. All measures: page {page_of('table')}. The status tags (Available, Exploratory, "
+                f"Reference, Not available) are temporary, and the plain-language text is a draft.", small)]
+
+    # ---------------------------------------------------------------- (2) charts (the "charts" slot)
+    story += [PageBreak(), Anchor("charts"), P("Charts", h2)]
+    if frames and frames["t"]:
+        d1, pruns = pdf_charts.hip_speed_chart(frames, fps, duration, W, 72 * mm)
+        story += [KeepTogether([P("Hip speed over time", h3), d1, pdf_charts.hip_speed_legend(W),
+                                R(f"<b>Figure 1.</b> How fast the point between your hips moved, in torso lengths per second, over the "
+                                  f"clip. Hatched, numbered bands are pauses of 3 s or more. Data table: page {page_of('data')}.", caption),
+                                P(_summary_speed(mv, len(pruns)), body)]), Spacer(1, 8 * mm)]
+        d2 = pdf_charts.timeline_chart(frames, fps, duration, W, names)
+        story += [KeepTogether([P("Timeline", h3), d2,
+                                R(f"<b>Figure 2.</b> What the app judged your hips and your hands or feet were doing: one lane for each "
+                                  f"kind of moment, and a bar each time the clip was in it. Moving means moving more than usual for "
+                                  f"this clip. The lane names are a draft. Data table: page {page_of('data')}.", caption),
+                                P(_summary_states(mv, names), body)])]
+    else:
+        story.append(P("Charts not available: this clip has no saved frame data.", body))
+
+    # ---------------------------------------------------------------- (3) full table and checks
+    story += [PageBreak(), Anchor("table"), P("All measures", h2)]
+    rows, heads = [["Measure", "Value", "Unit", "Status"]], []
+    for g in measure_rows.grouped(measures, catalogue):
+        if g["group"]:
+            heads.append(len(rows))
+            rows.append([P(g["group"]["title"], h3), "", "", ""])
+        for r in g["rows"]:
+            m = r["m"]
+            notes = [n for n in [measure_rows.zero_note(m, catalogue), *measure_rows.also_lines(r, catalogue)] if n]
+            rows.append([[P(measure_rows.label(m, cat))] + [P(n, small) for n in notes], measure_rows.fmt_value(m.get("value")),
+                         P(measure_rows.unit(m, cat), small), STATUS_TEXT.get(m.get("status"), "Not available")])
+    t = Table(rows, colWidths=[72 * mm, 24 * mm, 46 * mm, W - 142 * mm], repeatRows=1)
+    t.setStyle(TableStyle(line_style + [("ALIGN", (1, 1), (1, -1), "RIGHT")] + [("SPAN", (0, i), (-1, i)) for i in heads]))
+    story += [t, Spacer(1, 4 * mm), CondPageBreak(50 * mm), P("Input checks", h2),
+              P(f"{len(warns)} warning{'s' if len(warns) != 1 else ''}. None of the checks stops a clip.")]
     rows = [["Check", "Result", "Detail"]] + [[P(c.get("label", c.get("id"))), CHECK_TEXT.get(c.get("result"), "Unknown"),
                                                P(c.get("detail") or "Not available", small)]
                                               for c in sorted(checks, key=lambda c: c.get("result") != "warn")]
-    t = Table(rows, colWidths=[38 * mm, 22 * mm, 110 * mm], repeatRows=1)
-    t.setStyle(TableStyle([("FONT", (0, 0), (-1, 0), "Helvetica-Bold", 9), ("FONT", (0, 1), (-1, -1), "Helvetica", 9),
-                           ("VALIGN", (0, 0), (-1, -1), "TOP"), ("LINEBELOW", (0, 0), (-1, 0), 0.8, colors.black),
-                           ("LINEBELOW", (0, 1), (-1, -1), 0.3, colors.HexColor("#999999"))]))
-    story += [t, Spacer(1, 4 * mm)]
+    t = Table(rows, colWidths=[38 * mm, 22 * mm, W - 60 * mm], repeatRows=1)
+    t.setStyle(TableStyle(line_style))
+    story.append(t)
 
-    # measure table
-    story.append(CondPageBreak(50 * mm)); story.append(P("Measures", h2))   # no heading alone at a page foot
-    rows = [["Measure", "Value", "Unit", "Status"]]
-    for m in measures:
-        c = cat.get(m["id"], {})
-        rows.append([P(c.get("label") or m.get("label")), _fmt_value(m.get("value"), m.get("unit")),
-                     P(m.get("unit") or "", small), STATUS_TEXT.get(m.get("status"), "Not available")])
-    t = Table(rows, colWidths=[72 * mm, 24 * mm, 46 * mm, 28 * mm], repeatRows=1)
-    t.setStyle(TableStyle([("FONT", (0, 0), (-1, 0), "Helvetica-Bold", 9), ("FONT", (0, 1), (-1, -1), "Helvetica", 9),
-                           ("VALIGN", (0, 0), (-1, -1), "TOP"), ("ALIGN", (1, 1), (1, -1), "RIGHT"),
-                           ("LINEBELOW", (0, 0), (-1, 0), 0.8, colors.black),
-                           ("LINEBELOW", (0, 1), (-1, -1), 0.3, colors.HexColor("#999999"))]))
-    story += [t, Spacer(1, 4 * mm)]
-
-    for sid, title in SLOTS[:1]:          # (a) main charts: only when given
-        if slots.get(sid):
-            story += [P(title, h2), *slots[sid]]
-
-    # plain-language text
-    story.append(CondPageBreak(50 * mm)); story.append(P("What each measure means", h2))   # no heading alone at a page foot
+    # ---------------------------------------------------------------- (4) what each measure means
+    story += [PageBreak(), P("What each measure means", h2)]
     if catalogue.get("draft"):
-        story.append(P("Draft text. The author will edit it.", ParagraphStyle("small_kwn", parent=small, keepWithNext=1)))
-    for m in measures:
-        c = cat.get(m["id"])
-        if not c:
-            continue
-        refs = ", ".join(c.get("decision_refs") or [])
-        story.append(KeepTogether([P(c["label"], h3), P(c.get("what_it_is", "")), P(c.get("why_you_might_care", "")),
-                                   P("Cannot say: " + c.get("cannot_say", "")),
-                                   P(f"Status: {STATUS_TEXT.get(m.get('status'), 'Not available')}. Decisions: {refs}.", small)]))
-
-    for sid, title in SLOTS[1:]:          # (b) written evaluation: only when given
+        story.append(P("This text is a draft.", ParagraphStyle("small_kwn", parent=small, keepWithNext=1)))
+    h4 = ParagraphStyle("h4", parent=body, fontName="Helvetica-Bold", keepWithNext=1, spaceBefore=4)
+    for g in measure_rows.grouped(measures, catalogue):
+        grp = g["group"]
+        if grp:
+            story.append(P(grp["title"], h3))
+            story += [P(f"{e['text']} ({', '.join(e['refs'])})") for e in grp["explanation"]]
+        for r in g["rows"]:
+            m = r["m"]
+            c = cat.get(m["id"])
+            if not c:
+                continue
+            refs = ", ".join(sorted(set((c.get("decision_refs") or []) + [x for a in r["also"] for x in (cat.get(a["id"], {}).get("decision_refs") or [])])))
+            parts = [P(c["label"], h4), P(c.get("what_it_is", ""))]
+            if not grp:
+                parts += [P(c.get("why_you_might_care", "")), P("Cannot say: " + c.get("cannot_say", ""))]
+            parts.append(P(f"Status: {STATUS_TEXT.get(m.get('status'), 'Not available')}. Decisions: {refs}.", small))
+            story.append(KeepTogether(parts))
+    for sid, title in SLOTS[1:]:          # written evaluation: only when given
         if slots.get(sid):
             story += [P(title, h2), *slots[sid]]
 
-    story.append(CondPageBreak(50 * mm)); story.append(P("Method and limits", h2))   # no heading alone at a page foot
-    story += [P(x) for x in METHOD_NOTE]
-    used = clip.get("settings_used") or {}
+    # ---------------------------------------------------------------- (5) method and limits
+    story += [CondPageBreak(60 * mm), P("Method and limits", h2)] + [P(x) for x in METHOD_NOTE]
     if used:
-        story.append(P(f"Settings used: sex {used.get('sex')}, pose preset {used.get('preset')}, threshold z {used.get('threshold_z')}, "
-                       f"minimum state duration {used.get('min_state_duration_s')} s. Decisions: {', '.join(used.get('decisions') or [])}.", small))
+        story.append(P(f"Settings used for this clip: sex {used.get('sex')}, pose settings {used.get('preset')}, moving cut-off "
+                       f"{used.get('threshold_z')}, shortest kind of moment {used.get('min_state_duration_s')} s. "
+                       f"Decisions: {', '.join(used.get('decisions') or [])}.", small))
 
-    out = Path(out)
-    tmp = out.with_name(out.name + ".tmp")
-    doc = SimpleDocTemplate(str(tmp), pagesize=A4, leftMargin=20 * mm, rightMargin=20 * mm, topMargin=18 * mm, bottomMargin=18 * mm,
+    # ---------------------------------------------------------------- (6) appendix: chart data
+    story += [PageBreak(), Anchor("data"), P("Chart data", h2),
+              P("The data behind each chart, in 5 s bins. Hip speed: the middle (median), lowest and highest value of the frames in "
+                "the bin that have a hip speed, in torso lengths per second, and the seconds of the bin inside a pause. Timeline: the "
+                "seconds of the bin in each kind of moment.", small)]
+    if frames and frames["t"]:
+        B = pdf_charts.bins(frames, fps, duration)
+        rows = [["Time", "Frames with a value", "Middle", "Lowest", "Highest", "In a pause (s)"]]
+        rows += [[f"{b['from']:g} to {b['to']:.1f} s", str(b["n_speed"]), _num(b["median"]), _num(b["low"]), _num(b["high"]),
+                  _num(b["pause_s"], 1)] for b in B]
+        t = Table(rows, colWidths=[30 * mm, 32 * mm, 25 * mm, 25 * mm, 25 * mm, W - 137 * mm], repeatRows=1)
+        t.setStyle(TableStyle(line_style + [("ALIGN", (1, 0), (-1, -1), "RIGHT")]))     # headers over numbers align right
+        story += [P("Table A1. Hip speed over time (Figure 1)", h3), t, Spacer(1, 6 * mm)]
+        th = ParagraphStyle("th", parent=small, fontName="Helvetica-Bold", textColor=colors.black, alignment=2)   # right, over numbers
+        rows = [["Time"] + [P(names[s], th) for s in pdf_charts.STATE_ORDER]]
+        rows += [[f"{b['from']:g} to {b['to']:.1f} s"] + [_num(b["state_s"][s], 1) for s in pdf_charts.STATE_ORDER] for b in B]
+        cw = (W - 30 * mm) / 5
+        t = Table(rows, colWidths=[30 * mm] + [cw] * 5, repeatRows=1)
+        t.setStyle(TableStyle(line_style + [("ALIGN", (1, 1), (-1, -1), "RIGHT"), ("VALIGN", (0, 0), (-1, 0), "BOTTOM")]))
+        story += [P("Table A2. Timeline: seconds in each kind of moment (Figure 2)", h3), t]
+    else:
+        story.append(P("Not available: this clip has no saved frame data.", body))
+
+    # ---------------------------------------------------------------- footer and build
+    ver = version.info()
+    made = ((clip.get("software") or {}).get("git_commit")) or "Not available"
+    foot = [f"ClimbAnalytics app {ver['app_version']}, code {ver['git_commit'] or 'Not available'}, data contract {ver['contract_version']}.",
+            f"This clip was processed with pose settings {used.get('preset') or 'Not available'}, code {made}."]
+
+    def footer(canvas, doc_):        # two lines at the left, the page number at the right: they never meet
+        canvas.saveState()
+        canvas.setFont("Helvetica", 7.5)
+        canvas.setFillColor(colors.HexColor("#444444"))
+        canvas.drawString(20 * mm, 11.5 * mm, foot[0])
+        canvas.drawString(20 * mm, 8 * mm, foot[1])
+        canvas.drawRightString(A4[0] - 20 * mm, 11.5 * mm, f"Page {doc_.page}")
+        canvas.restoreState()
+
+    doc = SimpleDocTemplate(target, pagesize=A4, leftMargin=20 * mm, rightMargin=20 * mm, topMargin=18 * mm, bottomMargin=18 * mm,
                             title=f"ClimbAnalytics report: {clip.get('original_filename') or clip.get('id')}",
                             author="ClimbAnalytics local app", subject="Clip report (draft text, exploratory measures)", lang="en-GB")
-    doc.build(story)
-    tmp.replace(out)
-    return out
+    doc.build(story, onFirstPage=footer, onLaterPages=footer)
 
 
 def build_for_clip(clip_dir: Path, slots: dict | None = None) -> Path:
@@ -145,5 +312,9 @@ def build_for_clip(clip_dir: Path, slots: dict | None = None) -> Path:
     checks = paths.load_json(clip_dir / "checks.json") if (clip_dir / "checks.json").exists() else []
     measures = paths.load_json(clip_dir / "measures.json")["measures"]
     catalogue = paths.load_json(paths.CONFIG_DIR / "measure_catalogue.json")
+    g = paths.CONFIG_DIR / "glossary.json"
+    if g.exists():
+        catalogue["glossary"] = paths.load_json(g)
+    frames = pdf_charts.read_frames(clip_dir / "frames.csv")
     (clip_dir / "exports").mkdir(exist_ok=True)
-    return build(clip_dir / "exports" / "report.pdf", clip, checks, measures, catalogue, slots)
+    return build(clip_dir / "exports" / "report.pdf", clip, checks, measures, catalogue, slots, frames)
