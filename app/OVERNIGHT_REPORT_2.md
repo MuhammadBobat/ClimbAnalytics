@@ -194,3 +194,17 @@ The damaged-file fix is pinned by a new back-end test. The rerun of every caused
 To run copies of the code on scratch ports I used `git archive` of the whole repo. That also copied the tracked `footage/` folder into two scratch exports (`frozen643`, and the phase 6 copy). **Both copies were deleted without being opened or listed.** No file in them was read. From now on, copies are limited to the code folders.
 
 **Checked after the fixes:** back end 37/37; front end 33/33 (with F13); wording lint clean. The rerun of the caused errors matched the "After" column. The export busy state and the damaged-clip delete were driven in the real app.
+
+## Phase 7. Old-clip compatibility
+
+**Done.** The author's data folder (ClimbAnalytics-app/app/data, 54 MB: settings, one route "Test Project", one clip c_4a851fbe = IMG_2416, processed by code d441d5d) was **copied** to scratch with `cp -Rp`, and only the copies were used. Three set-ups were driven in Chrome (Apple M2), each opening the Clips page; every clip's review with all four tabs and every chart's Data table; the clip's route-check page; the route page and its data table; Routes, Method (Measures, Words used, Version), Settings and Upload; and all three exports through their buttons. The script recorded failed requests, console errors, error banners and stray program text ("null", "undefined" and so on).
+
+| Set-up | What it stands for | Result |
+|---|---|---|
+| A. Current code (0.3.0) on the copy | the author after updating | 16 page states; **no failed request, no console error, no error banner, no stray text.** CSV, overlay video and PDF all downloaded. The PDF had 6 pages, 0 images and no layout problem. The old clip shows its five old checks (no input-warning rows, as documented). |
+| B. **Old back end (0.2.1, dcb7202) with tonight's front end and config** on a second copy | **the author's running server right now.** It serves the front-end files from this worktree on reload, while its Python stays at 0.2.1. | Same pages and exports: all work. The only failed request is the expected `404 /api/version`. Settings and Method show "Not available" for the version rows, and Words used says the server sends no glossary. The old server's own PDF (0.2.1 layout, 4 pages) built with the new catalogue file: 0 images, no layout problem. |
+| C. Current code on copies of three clips from the earlier overnight run | older outputs, processed by code 91451e8, db7d404 and 499859e | All pages open; no stray text. These copies never had play.mp4, so each shows "The video could not be played..." and the overlay export is refused with the new `file_missing` message. Both are correct. CSV and PDF work; the 3 PDFs pass the checker. |
+
+- **Nothing broke, so nothing needed fixing.** The front end's tolerance of a missing `/api/version` and glossary (written in phase 1) was confirmed against the real old back end.
+- **Not opened:** the processing and failed states of old clips (the copy has none); a retry of an old clip (that would run pose on the author's video and write to the copy; not needed for compatibility); clips processed before 0.2.1 (none exist).
+- **The original folder was never written to.** Its newest modification is 23:56 to 23:57 on 24 December (a report.pdf made by the author's own server), before tonight's copy. The copies and the overlay videos exported from them were deleted after the run.
