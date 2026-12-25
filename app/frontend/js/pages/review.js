@@ -80,7 +80,7 @@ export async function render(el, detail, alive, reload) {
     player = createPlayer({ clip, F, layers, holdData, onTime: (t) => { speedChart && speedChart.setCursor(t); timeline && timeline.setCursor(t); } });
     cleanups.push(() => player.destroy());
     const seek = (t) => player.seek(t);
-    player.failed.then(() => notices.append(banner('error', 'Video', 'The video could not be played. The charts and measures below still work.')));
+    player.failed.then(() => notices.append(banner('error', 'Video', 'The video could not be played. The charts and measures below still work. Reload the page; if the video still does not play, delete the clip and upload the video again.')));
     left.append(h('div', null, player.stage, player.controls),
       legend([['Left', 'border-color:var(--viz-left)'], ['Right', 'border-color:var(--viz-right)'], ['Filled across a gap (dotted)', 'border-color:var(--ink);border-top-style:dotted'], ['Centre of mass', 'border-color:var(--ink)']]));
 
@@ -147,10 +147,17 @@ export async function render(el, detail, alive, reload) {
   // export: each button sits in the Export tab next to the sentence that says what the file is
   const exportMsg = h('div', { 'aria-live': 'polite' });
   const exportBtn = (text, kind) => {
+    let busy = false;
     const b = btn(text, { kind: 'ghost', sm: true, testid: `export-${kind}`, onClick: async () => {
-      const r = await api.probeExport(id, kind);
+      if (busy) return;              // phase 6: the overlay takes seconds (12.8 s for an 80 s clip on an M2); say so, do not start twice
+      busy = true; b.setAttribute('aria-busy', 'true'); b.setAttribute('aria-disabled', 'true');
+      exportMsg.replaceChildren(banner('info', kind === 'overlay' ? 'Making the video' : 'Making the PDF',
+        kind === 'overlay' ? 'The video with the skeleton is being made. This can take up to a minute for a long clip. It downloads when it is ready.' : 'The report is being made. It downloads when it is ready.'));
+      let r;
+      try { r = await api.probeExport(id, kind); } finally { busy = false; b.removeAttribute('aria-busy'); b.removeAttribute('aria-disabled'); }
+      exportMsg.replaceChildren();
       if (r.unavailable) { b.disabled = true; b.append(' ', statusTag('not_available') || h('span', { class: 'ca-data faint' }, NA)); exportMsg.replaceChildren(); return; }
-      if (!r.ok) { exportMsg.replaceChildren(banner('error', 'Export failed', `The server answered ${r.status || 'with no reply'}.`)); return; }
+      if (!r.ok) { exportMsg.replaceChildren(banner('error', 'Export failed', r.message || (r.status ? `The server answered ${r.status}. Try again; if it fails again, restart the app.` : 'The server could not be reached. Check that the app is still running, then try again.'))); return; }
       const url = URL.createObjectURL(r.blob); const stem = (clip.original_filename || id).replace(/\.[^.]+$/, ''); const a = h('a', { href: url, download: `${stem}_${kind === 'overlay' ? 'overlay.mp4' : 'report.pdf'}` }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000);
     } });
     return b;

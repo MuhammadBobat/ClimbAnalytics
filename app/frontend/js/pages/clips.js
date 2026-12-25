@@ -1,7 +1,7 @@
 // Clips list: rows, empty state, failed and warning rows. Polls while something is processing.
 import { h } from '../dom.js';
 import { api } from '../api.js';
-import { pageHead, empty, btn, banner, errorBanner, confirmDialog } from '../ui.js';
+import { pageHead, empty, btn, banner, errorBanner, confirmDialog, failText } from '../ui.js';
 import { pill, outcomeTag } from '../tags.js';
 import { fmtDate, fmtSeconds, NA } from '../format.js';
 
@@ -41,7 +41,7 @@ export async function render(el, _p, alive) {
       if (c.state !== 'failed') return row;
       const f = failures[c.id];
       return h('div', { 'data-failed': c.id }, row,
-        banner('error', 'Could not process', `${f && f.message ? f.message : 'The clip failed.'} Retry or delete the clip.`),
+        banner('error', 'Could not process', `${failText(f)}`),
         h('div', { class: 'ca-row', style: 'margin:12px 0 16px' },
           btn('Retry', { sm: true, testid: 'retry', onClick: async () => { try { await api.retryClip(c.id); location.hash = `#/clips/${c.id}`; } catch (e) { list.prepend(errorBanner(e)); } } }),
           btn('Delete', { sm: true, kind: 'ghost', testid: 'delete-failed', onClick: async () => {

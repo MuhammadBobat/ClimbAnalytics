@@ -40,7 +40,8 @@ def size_problem(n_bytes: int) -> dict | None:
     lim = limits()["max_file_mb"] * MB
     if n_bytes > lim:
         return {"code": "file_too_large",
-                "message": f"This file is {fmt_mb(n_bytes)}. The largest file the app takes is {fmt_mb(lim)}."}
+                "message": f"This file is {fmt_mb(n_bytes)}. The largest file the app takes is {fmt_mb(lim)}. "
+                           f"Trim the clip, or save it at a lower quality, then choose it again."}
     if n_bytes == 0:
         return {"code": "empty_file", "message": "This file is empty (0 bytes). Choose a video file."}
     return None
@@ -61,7 +62,8 @@ def duration_problem(duration_s: float | None) -> dict | None:
     lim = limits()["max_duration_s"]
     if duration_s is not None and duration_s > lim:
         return {"code": "clip_too_long",
-                "message": f"This clip is {fmt_duration(duration_s)} long. The longest clip the app takes is {fmt_duration(lim)}."}
+                "message": f"This clip is {fmt_duration(duration_s)} long. The longest clip the app takes is {fmt_duration(lim)}. "
+                           f"Trim it to {fmt_duration(lim)} or less (for example in your phone's photo app), then choose it again."}
     return None
 
 

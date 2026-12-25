@@ -120,7 +120,7 @@ def test_unreadable_file_fails_cleanly(client, video_file):
     r = upload(client, video_file, filename="broken.mov", content=b"this is not a video at all")
     assert r.status_code == 202
     c = wait_state(client, r.json()["id"])
-    assert c["state"] == "failed" and c["failure"] == {"stage": "checks", "message": "The file could not be read."}
+    assert c["state"] == "failed" and c["failure"] == {"stage": "checks", "message": run_clip.UNREADABLE}
     assert [s["status"] for s in c["stages"]] == ["done", "failed", "wait", "wait", "skipped"]
     got = client.get(f"/api/clips/{c['id']}").json()
     assert got["measures"] is None
@@ -133,7 +133,7 @@ def test_unreadable_file_fails_cleanly(client, video_file):
 def test_empty_file_fails_cleanly(client, video_file):
     set_sex(client)
     c = wait_state(client, upload(client, video_file, filename="empty.mov", content=b"").json()["id"])
-    assert c["state"] == "failed" and c["failure"]["message"] == "The file could not be read."
+    assert c["state"] == "failed" and c["failure"]["message"] == run_clip.UNREADABLE
 
 
 def test_no_climber_finishes_with_warning(client, video_file, fake_stages):
@@ -684,3 +684,17 @@ def test_partly_read_file_gets_a_warning_check_only_when_frames_are_missing():
     assert run_clip.frames_read_check(None, 100, 30.0) is None
     w = run_clip.frames_read_check(362, 135, 30.0)
     assert w["id"] == "frames_read" and w["result"] == "warn" and "135 of 362" in w["detail"] and "4.5 s" in w["detail"]
+
+
+def test_damaged_results_file_gives_a_plain_json_error(client, video_file, fake_stages):
+    """Phase 6 error audit: a damaged measures.json used to give a bare 500 ("Request failed (500)" on screen)."""
+    set_sex(client)
+    cid = done_clip(client, video_file)
+    (client.data_dir / "clips" / cid / "measures.json").write_text('{"measures": [')
+    r = client.get(f"/api/clips/{cid}")
+    assert r.status_code == 500 and r.json()["error"]["code"] == "damaged_file"
+    assert "delete it and upload the video again" in r.json()["error"]["message"]
+    (client.data_dir / "clips" / cid / "play.mp4").unlink()
+    (client.data_dir / "clips" / cid / "measures.json").write_text('{"schema_version": "0.1", "measures": []}')
+    r = client.get(f"/api/clips/{cid}/export/overlay")
+    assert r.status_code == 409 and r.json()["error"]["code"] == "file_missing" and "play.mp4" in r.json()["error"]["message"]

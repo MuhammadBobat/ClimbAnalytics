@@ -123,3 +123,74 @@ Branch `app-overnight` (worktree `../ClimbAnalytics-app-overnight`). Machine for
 - The first review load of each batch was slower (355 ms against 236 ms on IMG_2420): it is the server's first read of that clip's frames.
 - **Result: nothing to fix.** No long tasks, scrubbing at the display's frame rate, every page under 0.25 s.
 - **What this cannot show:** a headless browser on a fast laptop. There is no CPU throttling and no slower machine or phone; the pointer drag is synthetic. The 60 Hz frame cap means smoothness above 60 fps is not measured.
+
+## Phase 6. Second UX evaluation
+
+**This is an expert review by the same agent that built the app, not a user study.** Nobody else used the app. The findings are what one reviewer saw while driving the real app as a first-time user, so they may miss what a climber would trip over. Tools: Nielsen's ten heuristics (reference 3), a cognitive walkthrough in the manner of Wharton et al. (1994, reference 7), axe-core, a keyboard walk, and the Kincaid grade (reference 4). Machine: Apple M2, Chrome 159, 1280 x 900.
+
+### Error-message audit (every error the interface can show, caused for real)
+
+Each error was caused through the interface of a real server, on scratch data, and the on-screen text recorded with Playwright. That server was a copy of the current code on port 8773 with no pose weight files, plus port 8774 with weights for the running-job cases. Rule: each message says what happened, why, and what to do next. Messages that only an API caller can get (`bad_request` field checks, `not_failed`, `not_running`, `confirm_required`) were read in the code but not judged; the interface does not send those requests.
+
+| Error | How it was caused | Before | Verdict before | After |
+|---|---|---|---|---|
+| Sex not set | upload page, fresh data | "Set sex first. The app needs it to estimate your centre of mass. Uploading is refused until it is set." + Open Settings | ok | unchanged |
+| Empty file | 0-byte .mp4 | "This file is empty (0 bytes). Choose a video file." | ok | unchanged |
+| Not a video | text file named .mp4 | "This file could not be read as a video. Choose an MP4 or MOV video file." | ok | unchanged |
+| Too long | 3 min 10 s test pattern | "...The longest clip the app takes is 3 min." | no next step | + "Trim it to 3 min or less (for example in your phone's photo app), then choose it again." |
+| Too large | 262 MB sparse file | "...The largest file the app takes is 200 MB." | no next step | + "Trim the clip, or save it at a lower quality, then choose it again." (browser and server) |
+| No such clip | `#/clips/c_00000000` | "Something went wrong. No such clip." | no why, no next step | "There is no clip with this address. It may have been deleted. Go back to Clips..." + Back to clips button |
+| Route without a name | Create route, empty or spaces | "Something went wrong. A route needs a name." | title wrong | "Name needed. A route needs a name. Type one, then press Create route." |
+| Damaged results file | broken measures.json in a copied clip | "Something went wrong. Request failed (500)." | **fails all three** | `damaged_file`: "A file this page needs could not be read; it may be damaged. If this is one clip, delete it and upload the video again..." + **Delete this clip** button (there was no way to delete it from that page) |
+| Video will not play | play.mp4 removed from a copied clip | "The video could not be played. The charts and measures below still work." | no next step | + "Reload the page; if the video still does not play, delete the clip and upload the video again." |
+| Export fails | overlay on that clip | "Export failed. The server answered 409." | **fails all three** | the server's own message, now "This clip's file play.mp4 is missing... Delete the clip and upload the video again." (was "play.mp4 does not exist (the clip is not done)", which was wrong for a done clip) |
+| Server unreachable | requests blocked in the browser | "Something went wrong. The server could not be reached." | no next step | "Server not reachable. ...Check that the app is still running (start it again with app/start.sh), then try again." |
+| Pose model missing | upload on the server without weights | "...Link it as app/README.md, Install, says, then retry. Retry or delete the clip." | wrong section, said twice | "...Link it as app/README.md says (section Needs), then press Retry." |
+| App stopped mid-clip | server stopped during pose, restarted | "The app was stopped while this clip was processing. Retry to process it again." | ok | unchanged (no longer followed by a second "Retry or delete") |
+| Delete everything while a clip runs | Settings during pose | "A clip is being processed. Cancel it on its Processing page, or wait until it has finished, then delete everything." | ok | unchanged |
+| Unreadable during processing | not caused (needs a file that passes the probe but fails to decode) | "The file could not be read." | no why, no next step | "The file could not be read as a video. It may be damaged, or saved in a format the app cannot open. Delete the clip, then upload an MP4 or MOV file." (text only, **not caused**) |
+| Pose step failed | not caused | "...Retry, or delete the clip. (Details: ...)" | ok | "Press Retry once; if it fails again, delete the clip." (text only, **not caused**) |
+| Not enough disk | not caused (would need the disk nearly full) | "There is not enough free disk space..." | read in code only | unchanged, **not caused** |
+| Any other server error | not caused | bare 500, "Request failed (500)." | fails | `unexpected`: "The server hit an unexpected problem (...). Try again. If it happens again, stop the app with Ctrl+C and start it again with app/start.sh." (**not caused**) |
+
+The damaged-file fix is pinned by a new back-end test. The rerun of every caused case after the fixes matched the "After" column.
+
+### Bug found while driving
+
+**The Upload page printed the word "null" under its heading whenever sex was already set**, which is the normal case. Native `replaceChildren` writes a null argument as text. Fixed. A new front-end test (`f13_no_stray_text.test.mjs`) checks 12 screens and the four review tabs for "null", "undefined", "NaN" or "[object"; it was confirmed to fail with the old line. The Upload page's list of checks also left out the five new input warnings; added.
+
+### Heuristics on the new parts (severity 3 = high, 2 = medium, 1 = low)
+
+| Part | Finding | Heuristic | Sev. | Action |
+|---|---|---|---|---|
+| Export tab | No feedback while the overlay video is made (12.8 s for IMG_2420); a second click starts it again | 1 visibility of system status | 3 | **fixed**: "Making the video" notice, `aria-busy`, second click ignored; checked in the real app (download after 13.6 s, one request) |
+| Error messages | Two say only a status code; several have no next step | 9 help users recover from errors | 3 | **fixed** (table above) |
+| Damaged clip | Told to delete the clip, with no way to do so on that page | 3 user control and freedom | 3 | **fixed**: Delete this clip button |
+| Upload page | "null" shown; new checks not listed | 8 aesthetic and minimalist design; 2 match with the real world | 3 | **fixed** |
+| Input warnings | Text is long (3 to 4 sentences); the upright one names pixels and a rotation tag | 8 | 1 | left: the detail is useful when someone asks why; the first sentence says what is wrong |
+| Cancel | After "Cancel and delete" the Clips list shows no "cancelled" message | 1 | 1 | left (Needs me if wanted) |
+| Errors from the API | Title is still "Something went wrong" for most | 2 | 1 | left: the body now carries the meaning |
+| Version display | "+changes" after the commit hash is jargon | 2 | 1 | left: the version panel is for the author |
+| PDF | Not tagged, so a screen reader gets reading order only | 4 consistency and standards (accessibility) | 2 | cannot fix with reportlab 5.2.0 (phase 2); the chart data is in tables |
+| Data table buttons | Small, low emphasis by design; a sighted user may not notice them | 6 recognition rather than recall | 1 | left on purpose (phase 3) |
+
+### Cognitive walkthrough (Wharton et al. 1994; the four questions: will the user try to do it, see the control, link the control to the goal, see that it worked)
+
+- **Download a PDF of a clip:** clip, then the Export tab, then Download PDF. The tab name and the sentence beside the button say what the file holds. The download arrives within about 0.1 s (phase 5), so there is no progress gap. **Pass.**
+- **Act on a sideways warning:** the banner sits above the video and names the problem. It says what to do (rotate, then upload again); it does not say how to delete the bad clip, but Delete is in About this clip. **Pass, minor:** a first-time user may not know where Delete is.
+- **Read a chart as numbers:** the "Data table" button under each chart opens a table; Enter and Space work and focus stays put (phase 3). **Pass** for keyboard and screen-reader users. **Partial** for a sighted user looking for it: it is meant to be quiet.
+- **Stop a clip that is processing:** "Cancel and delete" on the Processing page, a dialog whose focus starts on "Keep processing", then the Clips list. **Pass**; the end state is shown only by the clip being gone.
+- **Upload a file over the limit:** the limits are printed in the drop zone ("Up to 200 MB and 3 min"), and the refusal comes before any upload with the size and the fix. **Pass.**
+- **Find the app version:** Settings, then "About this app", or Method, then Version. The PDF footer has it too. **Pass.**
+
+### Scans
+
+- **axe-core** (WCAG 2.0 to 2.2 A and AA tags), 20 screens and states x light and dark: **0 violations.**
+- **Keyboard walk**, 13 screens: every stop has a visible focus ring and there are no traps. The only flags are the same as in the first run: 20 px checkboxes inside labels (they pass by the WCAG 2.5.8 spacing exception) and the measure boxes inside the closed "Choose measures" section (a false alarm).
+- **Kincaid grade** (reference 4). This is a US school-grade formula scaled on 531 Navy personnel and Navy material. It is a rough guide, **not a reading age**, and the "reading age of 9" target is not used because it comes only from secondary sources (reference 6). Results: all screens 5.4 (the first run gave 5.1; the new text is mainly the glossary and the group explanations); **error messages 3.2; input warnings 4.7.** The hardest error sentence (9.1) is the delete-everything refusal. The hardest sentences overall are on the Method page's technical wording, which is meant to be technical.
+
+### Incident to report
+
+To run copies of the code on scratch ports I used `git archive` of the whole repo. That also copied the tracked `footage/` folder into two scratch exports (`frozen643`, and the phase 6 copy). **Both copies were deleted without being opened or listed.** No file in them was read. From now on, copies are limited to the code folders.
+
+**Checked after the fixes:** back end 37/37; front end 33/33 (with F13); wording lint clean. The rerun of the caused errors matched the "After" column. The export busy state and the damaged-clip delete were driven in the real app.

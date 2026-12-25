@@ -80,18 +80,32 @@ def create_app(data_dir: Path | None = None, run_fn=None, source_label: str = "u
         code = {404: "not_found", 405: "method_not_allowed"}.get(e.status_code, "error")
         return _json_error(e.status_code, code, str(e.detail))
 
+    @app.exception_handler(ValueError)       # json.JSONDecodeError and csv/number errors: a damaged file in the data folder
+    async def _damaged(_req: Request, e: ValueError):
+        return _json_error(500, "damaged_file", "A file this page needs could not be read; it may be damaged. If this is one "
+                                                "clip, delete it and upload the video again. If it keeps happening, restore "
+                                                f"app/data from a backup (app/backup.sh). ({type(e).__name__})")
+
+    @app.exception_handler(Exception)
+    async def _unexpected(_req: Request, e: Exception):
+        return _json_error(500, "unexpected", f"The server hit an unexpected problem ({type(e).__name__}). Try again. If it "
+                                              "happens again, stop the app with Ctrl+C and start it again with app/start.sh.")
+
     # ----------------------------------------------------------------------------- helpers
     def need_clip(cid: str) -> dict:
         clip = store.read_clip(cid) if CLIP_ID.match(cid) else None
         if clip is None:
-            raise err(404, "not_found", "No such clip.")
+            raise err(404, "not_found", "There is no clip with this address. It may have been deleted. Go back to Clips to see the clips you have.")
         return clip
 
     def need_file(cid: str, name: str) -> Path:
         need_clip(cid)
         p = store.clip_dir(cid) / name
         if not p.exists():
-            raise err(409, "not_ready", f"{name} does not exist (the clip is not done).")
+            if (store.read_clip(cid) or {}).get("state") == "done":
+                raise err(409, "file_missing", f"This clip's file {name} is missing, so this cannot be made. It may have been "
+                                               f"moved or deleted outside the app. Delete the clip and upload the video again.")
+            raise err(409, "not_ready", f"The clip is not done yet ({name} does not exist). Wait until processing has finished.")
         return p
 
     def route_view(r: dict) -> dict:
@@ -130,7 +144,8 @@ def create_app(data_dir: Path | None = None, run_fn=None, source_label: str = "u
             dest.unlink(missing_ok=True)
             size = file.size if file.size and file.size > n else None
             raise err(413, "file_too_large", intake.size_problem(size or n)["message"] if size else
-                      f"This file is larger than {intake.fmt_mb(cap)}. The largest file the app takes is {intake.fmt_mb(cap)}.")
+                      f"This file is larger than {intake.fmt_mb(cap)}. The largest file the app takes is {intake.fmt_mb(cap)}. "
+                      f"Trim the clip, or save it at a lower quality, then choose it again.")
         return n
 
     @app.get("/api/limits")

@@ -128,3 +128,10 @@ They are shown on the timeline and on the Method page ("Timeline names", tagged 
 - Run on (Apple M2): the five own clips and 0/90/180/270° copies of a 12 s cut of IMG_2412 (made with ffmpeg in scratch, deleted after). Results in OVERNIGHT_REPORT_2.md, phase 4. Only the upright check was tried on positives from real footage; the other four never fired on the own clips, and only the synthetic test clip (10 fps, 160 px) shows that frame rate and size fire.
 - Wording says only what was tried ("The app was tried only on upright clips, so the results for this clip are less certain"); a first draft claimed body points are found less often on a sideways person, which the 90° copy did not show, and was removed.
 - Clips processed before 0.3.0 keep their old checks.json (no retry of done clips), so they show no new rows.
+
+## OD-22. Error messages and feedback (phase 6)
+- Rule used for every message: what happened, why (when known), and what to do next, in plain words (Nielsen heuristic 9, reference 3). Messages that lacked a next step were extended (upload limits, missing clip, server unreachable, video not playing, empty-wall warning, missing pose model, unreadable file, pose failure).
+- A damaged file in the data folder (unreadable JSON or CSV) now gives a JSON error `damaged_file` with a next step, not a bare 500, and the clip page then offers "Delete this clip". Any other unexpected server error gives `unexpected` with "Try again; restart the app if it happens again". A file missing from a done clip gives `file_missing`, not "the clip is not done".
+- A failed clip's message gets "Retry or delete the clip." added only when it does not already say what to do (it was said twice before).
+- Export buttons show a "Making the video / the PDF" notice and `aria-busy` while the server works, and ignore a second click (Nielsen heuristic 1). The 12.8 s overlay time is from IMG_2420 on an Apple M2.
+- No literature source for the wording rules beyond the heuristics page (reference 3); they are engineering choices for the author to review.

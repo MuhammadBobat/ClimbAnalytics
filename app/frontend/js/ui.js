@@ -106,6 +106,10 @@ export function fieldError(input, box, err) {
 }
 
 export function errorBanner(err, retry) {
-  return banner('error', 'Something went wrong', err && err.message ? err.message : 'The request failed.',
+  return banner('error', (err && err.title) || (err && err.status === 0 ? 'Server not reachable' : 'Something went wrong'), err && err.message ? err.message : 'The request failed. Try again.',
     retry ? h('div', { class: 'ca-row', style: 'margin-top:8px' }, btn('Try again', { sm: true, onClick: retry })) : null);
 }
+
+// A failed clip's message, with "Retry or delete the clip." added only when the message does not already say what to do
+// (phase 6 error audit: older messages repeated it).
+export const failText = (f) => { const m = f && f.message ? f.message : 'The clip failed.'; return /retry|delete/i.test(m) ? m : `${m} Retry or delete the clip.`; };

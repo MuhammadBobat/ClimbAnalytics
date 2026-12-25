@@ -7,7 +7,7 @@ import { fmtBytes, fmtSeconds, fmtNum } from '../format.js';
 
 const GUIDE = ['Camera fixed, square-on', 'Whole climb in frame', '5 s of empty wall first'];
 // The four checks of CONTRACT section 6. They run after upload and never stop a clip.
-const CHECKS = ['Climber found', 'Second person', 'Empty wall at start', 'Camera motion'];
+const CHECKS = ['Climber found', 'Second person', 'Empty wall at start', 'Camera motion', 'Picture upright', 'Frame rate', 'Picture size', 'Clip length', 'Climber size'];   // 0.3.0: input warnings
 const SEEN = 'ca.guideSeen';
 const PROBLEM_TITLE = { file_too_large: 'File too large', clip_too_long: 'Clip too long', unreadable: 'Not a readable video', empty_file: 'Empty file', low_disk: 'Not enough disk space' };
 
@@ -42,7 +42,7 @@ export async function render(el, _p, alive) {
   // 3. a confirmation with the facts and the time estimate; 4. upload on Start.
   async function pick(file) {
     if (busy) return;
-    if (lim && file.size > lim.max_file_bytes) { problem('File too large', `This file is ${fmtBytes(file.size)}. The largest file the app takes is ${lim.max_file_text}.`); return; }
+    if (lim && file.size > lim.max_file_bytes) { problem('File too large', `This file is ${fmtBytes(file.size)}. The largest file the app takes is ${lim.max_file_text}. Trim the clip, or save it at a lower quality, then choose it again.`); return; }
     if (file.size === 0) { problem('Empty file', 'This file is empty (0 bytes). Choose a video file.'); return; }
     busy = true; choose.disabled = true;
     notice.replaceChildren(h('div', { class: 'ca-stack' }, h('span', { class: 'ca-data' }, `Checking ${file.name}`), progress(0.1, 'Checking the file')));
@@ -83,7 +83,7 @@ export async function render(el, _p, alive) {
 
   el.replaceChildren(
     h('section', { style: 'padding:48px 0 48px' }, h('p', { class: 'ca-label', style: 'margin-bottom:24px' }, 'Fixed camera \u00b7 one climber'), h('h1', { class: 'xl', style: 'max-width:900px' }, 'Analyse a bouldering clip.')),
-    sexNotice,
+    sexNotice || '',          // native replaceChildren writes null as the text "null" (phase 6 audit)
     h('div', { class: 'cols', style: 'align-items:stretch' }, zone, h('div', { style: 'flex:1 1 320px;min-width:0' }, checks)),
     notice,
     h('section', { class: 'inv', 'data-testid': 'filming', style: 'margin-top:64px;padding:0 32px' }, h('div', { class: 'cols', style: 'padding:64px 0;gap:48px' },

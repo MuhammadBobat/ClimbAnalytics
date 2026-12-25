@@ -22,7 +22,7 @@ export async function render(el, _p, alive) {
 
     const name = h('input', { class: 'ca-input', placeholder: 'Route name', 'aria-label': 'Route name', 'data-testid': 'new-name', maxlength: 80 });
     const grade = gradeSelect(null, 'new-grade');
-    const create = async () => { if (!name.value.trim()) { fieldError(name, msg, { message: 'A route needs a name.' }); return; }
+    const create = async () => { if (!name.value.trim()) { fieldError(name, msg, { title: 'Name needed', message: 'A route needs a name. Type one, then press Create route.' }); return; }
       try { const r = await api.createRoute({ name: name.value.trim(), grade: gradeOf(grade) }); msg.replaceChildren(); location.hash = `#/routes/${r.id}`; } catch (e) { fieldError(name, msg, e); } };
     name.addEventListener('keydown', (e) => { if (e.key === 'Enter') create(); });
 

@@ -1,7 +1,7 @@
 // Processing: stages from clip.json, progress, leave-and-come-back note, cancel (delete) or retry.
 import { h } from '../dom.js';
 import { api } from '../api.js';
-import { pageHead, panel, label, data, progress, banner, btn, confirmDialog, errorBanner } from '../ui.js';
+import { pageHead, panel, label, data, progress, banner, btn, confirmDialog, errorBanner, failText } from '../ui.js';
 import { pill } from '../tags.js';
 import { NA, fmtSeconds } from '../format.js';
 
@@ -40,7 +40,7 @@ export function draw(el, detail, { onRetry, onGone }) {
         panel('Progress', data(failed ? NA : `${pct}%`, 'muted'), progress(failed ? 0 : clip.progress, 'Processing progress'),
           h('ul', { class: 'ca-steps', style: 'margin-top:8px', 'data-testid': 'stages' }, clip.stages.map((s) => stageRow(s, failed))))),
       h('div', { style: 'flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:16px' },
-        failed ? banner('error', 'Could not process', `${clip.failure && clip.failure.message ? clip.failure.message : 'The clip failed.'} Retry or delete the clip.`) : null,
+        failed ? banner('error', 'Could not process', `${failText(clip.failure)}`) : null,
         failed ? null : banner('info', 'You can leave', 'Processing continues in the background. The clip shows as Processing in the list.'),
         !failed && clip.estimate ? h('div', { class: 'mrow', 'data-testid': 'estimate' }, h('span', null, 'Processing time'), h('span', { class: 'ca-data' }, `About ${clip.estimate.text} in total (estimate, this laptop only)`)) : null,
         ...warns.map((w) => banner('warn', w.label, w.detail)),

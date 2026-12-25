@@ -165,7 +165,7 @@ def _run(cmd: list[str], **kw) -> subprocess.CompletedProcess:
 def probe_video(path: Path) -> dict:
     """Facts about the upright video. Raises StageError('checks', 'The file could not be read.') if it cannot be decoded."""
     import cv2
-    unreadable = StageError("checks", "The file could not be read.")
+    unreadable = StageError("checks", UNREADABLE)
     r = _run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
               "stream=codec_name,width,height:stream_side_data=rotation", "-of", "json", str(path)])
     if r.returncode != 0:
@@ -209,7 +209,7 @@ def make_play(src: Path, dst: Path) -> None:
               "scale=trunc(iw/2)*2:trunc(ih/2)*2", "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
               "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(tmp)])
     if r.returncode != 0 or not tmp.exists():
-        raise StageError("checks", "The file could not be read.")
+        raise StageError("checks", UNREADABLE)
     tmp.replace(dst)
 
 
@@ -241,7 +241,10 @@ _FRAME_LINE = re.compile(r"frame (\d+) \(")
 
 
 INTERRUPTED = "The app was stopped while this clip was processing. Retry to process it again."   # overnight phase 9: plain words
-POSE_FAILED = "The pose step could not finish on this video. Retry, or delete the clip. (Details: work/pose.log in the clip folder.)"
+UNREADABLE = ("The file could not be read as a video. It may be damaged, or saved in a format the app cannot open. "
+              "Delete the clip, then upload an MP4 or MOV file.")
+POSE_FAILED = ("The pose step could not finish on this video. Press Retry once; if it fails again, delete the clip. "
+               "(Details: work/pose.log in the clip folder.)")
 
 
 def run_pose(video: Path, work: Path, n_frames: int, progress=None) -> Path:
@@ -249,7 +252,7 @@ def run_pose(video: Path, work: Path, n_frames: int, progress=None) -> Path:
     weights = REPO / "validation" / "weights" / "yolov8l-pose.pt"     # overnight phase 9: a setup problem, not the video
     if not weights.exists():
         raise StageError("pose", "The pose model file is missing (validation/weights/yolov8l-pose.pt), so no clip can be "
-                                 "processed. Link it as app/README.md, Install, says, then retry.")
+                                 "processed. Link it as app/README.md says (section Needs), then press Retry.")
     import os
     in_dir, out_dir = work / "pose_in", work / "pose"
     in_dir.mkdir(parents=True, exist_ok=True)
@@ -289,7 +292,7 @@ def read_pose(pose_dir: Path) -> dict:
     with open(pose_dir / "summary.csv", newline="") as f:
         summ = next(csv.DictReader(f))
     if summ.get("error"):
-        raise StageError("pose", "The file could not be read.")
+        raise StageError("pose", UNREADABLE)
     n = int(summ["total_frames"])
     boxes = np.full((n, 4), np.nan)           # bx, by, bw, bh (top-left corner, size)
     n_boxes = np.zeros(n, int)
@@ -515,7 +518,8 @@ def empty_wall_check(res: dict, fps: float) -> dict:
         return check_row("empty_wall_start", label, "ok", round(i / fps, 3),
                          f"A frame with no person was found at {i / fps:.1f} s (frame {i}).")
     return check_row("empty_wall_start", label, "warn", None,
-                     f"No frame without a person in the first {res['frames_scanned']} frames.")
+                     f"No frame without a person in the first {res['frames_scanned']} frames. Next time, start filming about 5 s "
+                     f"before you step onto the wall, as the filming guide says.")
 
 
 def camera_motion_check(res: dict, cutoff_frac, height) -> dict:

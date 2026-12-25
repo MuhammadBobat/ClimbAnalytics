@@ -11,7 +11,7 @@ async function req(method, path, body, opts = {}) {
   else if (body !== undefined) { init.headers['Content-Type'] = 'application/json'; init.body = JSON.stringify(body); }
   let res;
   try { res = await fetch(base() + path, init); }
-  catch (e) { throw new ApiError(0, 'network', 'The server could not be reached.'); }
+  catch (e) { throw new ApiError(0, 'network', 'The server could not be reached. Check that the app is still running (start it again with app/start.sh), then try again.'); }
   if (res.status === 204) return null;
   const type = res.headers.get('content-type') || '';
   const data = type.includes('json') ? await res.json().catch(() => null) : await res.text();
@@ -60,7 +60,7 @@ export const api = {
     try {
       const res = await fetch(base() + `/clips/${id}/export/${kind}`, { method: 'GET' });
       if (res.status === 501) return { ok: false, unavailable: true };
-      if (!res.ok) return { ok: false, unavailable: false, status: res.status };
+      if (!res.ok) { const j = await res.json().catch(() => null); return { ok: false, unavailable: false, status: res.status, message: j && j.error && j.error.message }; }
       return { ok: true, blob: await res.blob(), type: res.headers.get('content-type') };
     } catch (e) { return { ok: false, unavailable: false, status: 0 }; }
   },
