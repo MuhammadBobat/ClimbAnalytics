@@ -183,7 +183,10 @@ COMBOS.forEach(([width, height, theme], n) => {
     for (const c of checks) assert.ok((await page.locator(`[data-check=${c.id}]`).textContent()).includes(c.detail), `${c.id}: detail shown`);
     // measures: the ids and tags in the page are measures.json's
     const ms = JSON.parse(fs.readFileSync(path.join(clipDir, 'measures.json'), 'utf8')).measures;
-    assert.deepEqual(await page.locator('aside [data-measure]').evaluateAll((a) => a.map((x) => x.dataset.measure)), ms.map((m) => m.id));
+    // 0.3.0: a measure with shown_with in the catalogue has no row of its own; it is named in its partner's data-also
+    const rows = await page.locator('aside [data-measure]').evaluateAll((a) => a.map((x) => [x.dataset.measure, (x.dataset.also || '').split(' ').filter(Boolean)]));
+    assert.deepEqual(rows.flatMap(([m, also]) => [m, ...also]).sort(), ms.map((m) => m.id).sort(), 'every measure is on the page once, in a row or as a shared row');
+    assert.deepEqual(rows.map((r) => r[0]), ms.map((m) => m.id).filter((m) => !rows.some((r) => r[1].includes(m))), 'rows in measures.json order');
     await shot('review');
 
     // ---- Delete: asks first, then removes every file

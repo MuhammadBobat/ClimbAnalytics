@@ -222,3 +222,32 @@ To run copies of the code on scratch ports I used `git archive` of the whole rep
 It was **not** run on the author's `app/data`: the brief keeps that folder untouched tonight. Running it there would only read it, but it is for the author to run before updating.
 
 **Figures** `app/tests/frontend/figures/make_figures.mjs` regenerates 12 interface screenshots in `app/tmp/figures/` (956 KB, gitignored: the repo's pre-commit hook refuses new images, so they are made on demand, not committed) from the **mock server only**: synthetic clips and charts, and an ffmpeg test-pattern video, so no real person appears. They cover the Clips list, Upload, review (Measures with warnings, Layers, About, Export, a data table open, dark theme), route compare, Method, Settings with the version panel, and first use. `app/tmp/figures/README.md` (written by the script) says how they were made and that their numbers are not results. Looked at: 03 (warnings above the review) and 12 (first use). The first draft of 12 opened the Clips list, where the first-use notice does not show; it now opens Upload.
+
+## Phase 9. Final
+
+- **Suites on the final code** (Apple M2): back end **37/37** (9.4 s); front end **33/33** (with the new F13); e2e **5/5** (7 min 26 s; real server, real pose model, 12 s cut of IMG_2412).
+- The first e2e run failed. One assertion still expected one row per measure, but since phase 1 the path-over-duration measure shares the average-speed row (`shown_with`). The test now checks that every measure appears once, in its own row or in a shared one. The run's second failure only followed from the first: the failed run had not deleted its clip. After the fix, a clean rerun passed 5/5. In that run the new input-warning rows and banners matched checks.json.
+- CONTRACT.md 0.3.0 note lists the input warnings and the new error codes. README updated: version, glossary, input-warning settings, backup, performance and PDF checks, figures.
+- app-build fast-forwarded to app-overnight (below).
+
+## Summary
+
+**Done**
+- Phases 0 to 3 (earlier tonight): 84468e8, 50ad0d7, 9ace268, 643c7b7.
+- Phase 4, 9f46002: input warnings, never blocking. The upright check reads the torso angle from the pose data. It flagged all three rotations (84.5°, 174.5°, −96.2°) and gave no false alarm on the five own clips (largest 22.6° against 45°). The other four warnings never fired on real footage.
+- Phase 5, ef21f18: performance. Review load 237 ms on IMG_2420; scrubbing at 16.7 ms a frame with no long tasks; tabs switch within the next paint; Clips page with 50 entries 56 ms; PDF 117 ms. Nothing to fix.
+- Phase 6, 297457e: expert review, not a user study. Every error the interface can show was caused for real. Two messages said only a status code; six more lacked a next step. All fixed, plus a damaged-clip delete, an export busy state, and the Upload page's stray "null". axe found 0 violations; Kincaid grade 3.2 for errors and 4.7 for warnings.
+- Phase 7, c6c530f: compatibility on copies of the author's data, including the old 0.2.1 back end with the new front end. Nothing broke.
+- Phase 8, c8fc01c: `app/backup.sh`; the figures script (mock only, output gitignored).
+- Phase 9: this commit; app-build fast-forwarded.
+
+**Decided and logged** (in `app/OVERNIGHT_DECISIONS_DRAFT.md`)
+- OD-21: the input-warning cut-offs (45°, 24 fps, 864 px, 5 s, 0.28), provisional, with no literature source.
+- OD-22: the error-message rules, the `damaged_file`, `unexpected` and `file_missing` errors, and the export busy state.
+- OD-23: the backup's 10 GB floor; figures are made on demand.
+- Also: the figures are not committed (the repo hook refuses new images); the copies of the tracked `footage/` folder made by `git archive` were deleted unopened (phase 6).
+
+**Needs me**
+1. **Restart the 8765 server after a backup.** Run `app/backup.sh`, then Ctrl+C and `app/start.sh`. Your browser already shows tonight's front end; the input warnings, error fixes and version endpoint need the restart. Old clips keep their old checks.
+2. **Review the provisional wording and cut-offs:** OD-17 (draft names for the timeline states), OD-21 (warning cut-offs, untested on real low-quality footage) and the glossary.
+3. **Branches:** approve merging app-build into main (the phase 0 dry run was clean), and removing the app-backend and app-frontend branches and worktrees (the app-backend worktree holds untracked checkpoints and weights).
