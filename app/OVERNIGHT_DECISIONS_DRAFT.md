@@ -135,3 +135,7 @@ They are shown on the timeline and on the Method page ("Timeline names", tagged 
 - A failed clip's message gets "Retry or delete the clip." added only when it does not already say what to do (it was said twice before).
 - Export buttons show a "Making the video / the PDF" notice and `aria-busy` while the server works, and ignore a second click (Nielsen heuristic 1). The 12.8 s overlay time is from IMG_2420 on an Apple M2.
 - No literature source for the wording rules beyond the heuristics page (reference 3); they are engineering choices for the author to review.
+
+## OD-23. Backup command and figures (phase 8)
+- `app/backup.sh` copies the data folder to `~/ClimbAnalytics-backups/app-data-<date-time>/` (or a folder given as the argument), refuses a target inside the repo or the data folder, and refuses when less than **10 GB** would stay free afterwards. 10 GB is the floor this project's overnight runs use (the brief's "stop below 10 GB"); provisional, no literature source. It copies everything (videos included) and verifies file count and bytes; it never deletes.
+- Interface figures are made from the mock only (`app/tests/frontend/figures/make_figures.mjs`) into `app/tmp/figures/` with a README written beside them; they are not committed, because the repo's pre-commit hook refuses new images, so the write-up can show the interface without any real person or footage. Their numbers are synthetic and are not results.

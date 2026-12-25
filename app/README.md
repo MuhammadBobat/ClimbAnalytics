@@ -1,6 +1,6 @@
 # ClimbAnalytics local app
 
-A local web app: upload a climbing clip, watch it process, review the skeleton, centre of mass, hip speed chart, four-state timeline and measures, and download CSV, overlay video or a PDF report. One climber per install, no accounts, nothing leaves the machine. The data contract is `CONTRACT.md` (version 0.2.1); the front-end design brief is `design/BRIEF.md`.
+A local web app: upload a climbing clip, watch it process, review the skeleton, centre of mass, hip speed chart, four-state timeline and measures, and download CSV, overlay video or a PDF report. One climber per install, no accounts, nothing leaves the machine. The data contract is `CONTRACT.md` (version 0.3.0; the app's version, code commit and contract version are shown in Settings, on the Method page and in the PDF footer, and by `GET /api/version`); the front-end design brief is `design/BRIEF.md`.
 
 ## Needs
 
@@ -41,7 +41,17 @@ Everything the app writes is under `app/data/` (gitignored): `settings.json`, `r
 - `estimate.json`: the upload time estimate, timed on an Apple M2 only;
 - `hold_layer.json`: the hold layer's five settings. All unset, so the layer is off.
 
+- `glossary.json`: the plain words the app uses and what each means (draft), shown on the Method page under "Words used".
+- `checks.json` also holds the input warnings' cut-offs (`input_warnings`, provisional): a sideways or upside-down picture, a low frame rate, a small picture, a very short clip, a small climber. They never stop a clip.
+
 To use a different data folder (tests, trials), set `CLIMB_APP_DATA`.
+
+## Back up before an update
+
+    app/backup.sh                       # copies app/data to ~/ClimbAnalytics-backups/app-data-<date-time>/
+    app/backup.sh /Volumes/Disk/backups # or to a folder you choose (outside the repo)
+
+It copies the whole data folder (or `$CLIMB_APP_DATA`) to a new dated folder **outside the repo**, checks that the copy has the same number of files and bytes, and never deletes or overwrites anything. It refuses when the target is inside the repo or the data folder, when the dated folder already exists, or when less than 10 GB would stay free on the target disk after the copy (`BACKUP_MIN_FREE_GB` to change; provisional). To restore: stop the app, move `app/data` aside, and copy the backup folder back to `app/data`. Clips processed by an older version keep their results; new checks (such as the 0.3.0 input warnings) appear only on clips processed after the update.
 
 ## Tests
 
@@ -50,6 +60,10 @@ To use a different data folder (tests, trials), set `CLIMB_APP_DATA`.
     cd app/tests/e2e && npm install && npm test                             # real server, real pose model, a 12 s own clip (see its README)
 
 Test output and screenshots go outside the repo or under `app/tmp/` (gitignored). No test uses Ego-Exo4D footage.
+
+Performance (not a test): `node perf/perf_run.mjs <base-url> <clip-id>[,<clip-id>] [runs]` in `app/tests/frontend`, against a running server (median review load, first chart, scrubbing frame times and long tasks, tab switch, heap, Clips page, PDF time). PDF layout check: `python app/tests/pdf_check.py <report.pdf> <pages-dir>` (renders with mutool; flags text at the edge or overlapping, and any image).
+
+Interface figures for the write-up: `node figures/make_figures.mjs` in `app/tests/frontend` regenerates `app/tmp/figures/` (gitignored; the repo's hook keeps images out of git) from the mock only (synthetic clips and a test-pattern video, so no real person appears); see the README there.
 
 Accessibility and readability scans (not tests; they print tables, see `OVERNIGHT_REPORT.md`): `node a11y/axe_run.mjs`, `node a11y/keyboard_walk.mjs` and `node a11y/zoom_check.mjs`, run in `app/tests/frontend`; `python a11y/token_contrast.py`, `python a11y/cvd_sim.py` and `python a11y/readability.py` in the same folder. The mock also has a `holds` scenario with hand-written stand-in hold data, for the switched-off hold layer.
 

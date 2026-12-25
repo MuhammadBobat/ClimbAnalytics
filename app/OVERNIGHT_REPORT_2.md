@@ -208,3 +208,17 @@ To run copies of the code on scratch ports I used `git archive` of the whole rep
 - **Nothing broke, so nothing needed fixing.** The front end's tolerance of a missing `/api/version` and glossary (written in phase 1) was confirmed against the real old back end.
 - **Not opened:** the processing and failed states of old clips (the copy has none); a retry of an old clip (that would run pose on the author's video and write to the copy; not needed for compatibility); clips processed before 0.2.1 (none exist).
 - **The original folder was never written to.** Its newest modification is 23:56 to 23:57 on 24 December (a report.pdf made by the author's own server), before tonight's copy. The copies and the overlay videos exported from them were deleted after the run.
+
+## Phase 8. Backup and figures
+
+**Backup command** `app/backup.sh` (documented in README, "Back up before an update"; OD-23). It copies `app/data`, or `$CLIMB_APP_DATA`, to a new dated folder outside the repo (default `~/ClimbAnalytics-backups/`), then checks that the copy has the same file count and byte total. It never deletes. Tested on a small scratch data folder (2 files):
+- a normal copy, including into a parent folder that did not exist yet: done and verified;
+- a relative target path, resolved from the caller's folder: done;
+- a target inside the repo: **refused, and nothing created**. The first version created the folder before refusing; fixed;
+- a free-space floor set above the free space: **refused** with the sizes and how to fix it;
+- a missing data folder: **refused**;
+- two runs in the same second: the second is refused, so nothing is overwritten.
+
+It was **not** run on the author's `app/data`: the brief keeps that folder untouched tonight. Running it there would only read it, but it is for the author to run before updating.
+
+**Figures** `app/tests/frontend/figures/make_figures.mjs` regenerates 12 interface screenshots in `app/tmp/figures/` (956 KB, gitignored: the repo's pre-commit hook refuses new images, so they are made on demand, not committed) from the **mock server only**: synthetic clips and charts, and an ffmpeg test-pattern video, so no real person appears. They cover the Clips list, Upload, review (Measures with warnings, Layers, About, Export, a data table open, dark theme), route compare, Method, Settings with the version panel, and first use. `app/tmp/figures/README.md` (written by the script) says how they were made and that their numbers are not results. Looked at: 03 (warnings above the review) and 12 (first use). The first draft of 12 opened the Clips list, where the first-use notice does not show; it now opens Upload.
