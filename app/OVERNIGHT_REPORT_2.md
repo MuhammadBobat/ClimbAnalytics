@@ -102,3 +102,24 @@ Branch `app-overnight` (worktree `../ClimbAnalytics-app-overnight`). Machine for
 - `pdf_check.py` on the five own clips' reports: **IMG_2417 and IMG_2420 failed** because pause number 1 overlapped the chart's unit label when a pause starts near 0 s. Fixed by moving the unit label up (`pdf_charts.py`). After the fix all six reports (five own clips and the 90° cut) had 6 or 7 pages, 0 images and no layout problem.
 - Also fixed: the PDF footer showed the clip's code version without "+changes" while the app's showed it. Both now use the same helper.
 - The rotated copies and their clips were deleted after the run and never committed.
+
+## Phase 5. Browser performance
+
+**Machine:** Apple M2 (8 cores), 8 GB RAM, macOS 25.6.0, on mains power (battery 80%, not charging), load average about 2. Chrome 159.0.8154.113, headless, 1280 x 900, through Playwright with the DevTools protocol. Server: the worktree code on port 8772, scratch data. Each run uses a fresh browser context, so the cache starts empty. The script is `app/tests/frontend/perf/perf_run.mjs`. It is not a test; it prints the medians, and the raw runs are in the session scratch folder. **5 runs per clip; the numbers below are medians of the second batch.** The first batch had the same medians, apart from the tab timing, which was then measured differently (below).
+
+| | IMG_2420 (80.7 s, 2421 frames) | IMG_2412 (23.9 s, 718 frames) |
+|---|---|---|
+| Review page load (navigation start to measure list on screen) | 237 ms | 120 ms |
+| First chart drawn | 250 ms | 131 ms |
+| Scrubbing, 3 s pointer drag: frame time median / 95th percentile | 16.7 / 16.8 ms | 16.7 / 16.8 ms |
+| Frames over 50 ms; long tasks (over 50 ms) during the drag | 0; 0 | 0; 0 |
+| Tab switch (click to the frame after the next paint) | 32.5 ms | 32.5 ms |
+| JS heap after the drag | 7.3 MB | 5.2 MB |
+| PDF made by the server (request to last byte) | 117 ms | 72 ms |
+
+- **Clips page with 50 entries:** 5 real clips plus 45 synthetic list entries (clip.json and thumbnail only, removed after). Navigation start to all 50 rows on screen: median **56 ms** (53 to 58).
+- **Memory over time:** 10 round trips between the Clips list and the IMG_2420 review, with the heap measured after forced garbage collection: 2.01, 2.17 and 2.24 MB after 0, 5 and 10 trips. DOM nodes stayed at 532. No clear leak.
+- **Tab timing note:** in the first batch, tab switches read about 50 ms. That figure included Playwright's own round trips. Measured inside the page it is 32.5 ms, which is two 60 Hz frames: the switch is done within the next paint.
+- The first review load of each batch was slower (355 ms against 236 ms on IMG_2420): it is the server's first read of that clip's frames.
+- **Result: nothing to fix.** No long tasks, scrubbing at the display's frame rate, every page under 0.25 s.
+- **What this cannot show:** a headless browser on a fast laptop. There is no CPU throttling and no slower machine or phone; the pointer drag is synthetic. The 60 Hz frame cap means smoothness above 60 fps is not measured.
