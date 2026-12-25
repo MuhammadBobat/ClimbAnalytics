@@ -15,7 +15,7 @@ test('F3: clips list shows ready, warning, processing and failed rows; failed ro
   await page.locator('.ca-clip').first().waitFor();
   assert.equal(await page.locator('.ca-clip').count(), 5);
   assert.equal(await page.locator('[data-clip=c_aaaa0001] .ca-tag:text-is("Ready")').count(), 1);
-  assert.match(await page.locator('[data-clip=c_aaaa0002]').innerText(), /2 warnings/i);
+  assert.match(await page.locator('[data-clip=c_aaaa0002]').innerText(), /3 warnings/i);
   assert.equal(await page.locator('[data-clip=c_aaaa0005] .ca-tag:text-is("Processing")').count(), 1);
   assert.equal(await page.locator('[data-failed=c_aaaa0004] .ca-tag:text-is("Failed")').count(), 1);
   assert.match(await page.locator('[data-failed=c_aaaa0004] .ca-banner').innerText(), /The file could not be read\./);

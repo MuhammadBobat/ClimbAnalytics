@@ -72,3 +72,33 @@ Branch `app-overnight` (worktree `../ClimbAnalytics-app-overnight`). Machine for
 - axe-core (WCAG 2.0 to 2.2 A and AA tags): **0 violations in 40 scans** (20 screens and states x light and dark), including the review with both tables open and the new Method sections (Measures, Words used, Version).
 - Front end 32/32. Interface screenshot looked at: the button sits under the chart's legend and does not draw the eye.
 
+
+## Phase 4. Input warnings
+
+**Done** (OD-21): five new input checks, never blocking, written after the pose step (`backend/input_warnings.py`, wired into `run_clip.process_clip`): **Picture upright** (from the torso's direction in the pose data, with the rotation tag and picture shape stated beside it), **Frame rate**, **Picture size**, **Clip length**, **Climber size**. Cut-offs are provisional, in `app/config/checks.json` under `input_warnings`: 45° from upright, 24 fps, 864 px short side, 5 s, 0.28 of the picture's long side. Each warning says what was found, why it matters and what to do. They show as banners in the review, in the About tab's check list, in the Clips list's warning count, on the PDF front page and in its checks table, and in CONTRACT.md section 6 (0.3.0). The mock has the new rows too (one sideways warning on its warning clip).
+
+**Run** (Apple M2, 8 GB, plugged in; real server on a scratch data folder, frozen export of 643c7b7, then the worktree code for the browser check). Upload to done: IMG_2412 227 s, IMG_2416 251 s, IMG_2417 278 s, IMG_2419 229 s, IMG_2420 575 s; each rotated 12 s cut 93 to 109 s. Raw results: `input_warnings_results.json` in the session scratch folder (not committed).
+
+| Clip | Picture | Torso from upright | Climber share | Result |
+|---|---|---|---|---|
+| IMG_2412 | 1080 x 1920, tag 90° | −8.0° | 0.383 | no warning |
+| IMG_2416 | 1080 x 1920, tag 90° | −6.3° | 0.348 | no warning |
+| IMG_2417 | 1080 x 1920, tag 90° | −13.5° | 0.410 | no warning |
+| IMG_2419 | 1080 x 1920, tag 90° | −0.6° | 0.381 | no warning |
+| IMG_2420 | 1080 x 1920, tag 90° | −22.6° | 0.487 | no warning |
+| 12 s cut, 0° (tag kept) | 1080 x 1920, tag 90° | −6.2° | 0.371 | no warning |
+| 12 s cut, 90° | 1920 x 1080, no tag | 84.5° | 0.368 | **sideways warning** |
+| 12 s cut, 180° | 1080 x 1920, no tag | 174.5° | 0.370 | **upside-down warning** |
+| 12 s cut, 270° | 1920 x 1080, no tag | −96.2° | 0.374 | **sideways warning** |
+
+- **All three rotations detected; no false alarm on the five own clips** (largest angle 22.6°, against 45°). The 180° copy is the one a shape or tag check would miss: same shape as the upright clip, no tag.
+- The pose model still found the climber in every frame of every rotated copy. The 180° copy had 33 frames the app could not judge, against 1 in the upright cut; the 90° and 270° copies had 1 each.
+- **Not shown by this run:** the frame-rate, picture-size, clip-length and climber-size cut-offs never fired on the own clips (all are about 30 fps, 1080 px, 12 s or longer, climber 0.35 or more), so they are untested on real low-quality footage. Only the synthetic back-end test clip (10 fps, 160 px) shows that two of them fire. One person, one wall, one phone.
+- **Wording fix during the phase:** the first text said "body points are found less often on a sideways person". The 90° copy did not show that, so all four warnings now say only "The app was tried only on ..., so the results for this clip are less certain".
+
+**Checked:**
+- Back end 36/36. Two tests updated for the new rows: the main-flow test now pins the five ids and results, and the PDF test counts warnings from the API. Front end 32/32; the F3 count of the warning clip went from 2 to 3. Wording lint: no hits.
+- Driven in Chrome on the worktree code (port 8772) after a fresh upload of the 90° cut: the Clips row says "1 warning"; one "Picture upright" banner above the video, with the full text; the About tab lists all nine checks; the PDF front page shows "Warnings: 1" with the text. No console errors.
+- `pdf_check.py` on the five own clips' reports: **IMG_2417 and IMG_2420 failed** because pause number 1 overlapped the chart's unit label when a pause starts near 0 s. Fixed by moving the unit label up (`pdf_charts.py`). After the fix all six reports (five own clips and the 90° cut) had 6 or 7 pages, 0 images and no layout problem.
+- Also fixed: the PDF footer showed the clip's code version without "+changes" while the app's showed it. Both now use the same helper.
+- The rotated copies and their clips were deleted after the run and never committed.

@@ -30,7 +30,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import cancel, holds_route, paths
+from . import cancel, holds_route, input_warnings, paths
 
 REPO = paths.REPO
 sys.path.insert(0, str(REPO))
@@ -138,8 +138,8 @@ def software_info() -> dict:
             return metadata.version(p)
         except metadata.PackageNotFoundError:
             return None
-    r = subprocess.run(["git", "-C", str(REPO), "rev-parse", "--short", "HEAD"], capture_output=True, text=True)
-    return {"git_commit": r.stdout.strip() or None, "python": sys.version.split()[0],
+    from .version import git_commit          # same text as GET /api/version: short hash, "+changes" if app/ is edited
+    return {"git_commit": git_commit(), "python": sys.version.split()[0],
             "packages": {p: ver(p) for p in ("numpy", "torch", "ultralytics", "transformers")}}
 
 
@@ -615,12 +615,15 @@ def process_clip(video_path, out_dir, sex, *, clip_id: str | None = None, origin
         t1 = time.time()
         cam = camera_motion(original, pose["boxes"], res["pelvis"], work)
         clip["timings_s"]["camera_motion"] = round(time.time() - t1, 2)
-        cutoff = paths.load_json(paths.CONFIG_DIR / "checks.json").get("camera_motion_warn_net_drift_frac_of_height")
+        checks_cfg = paths.load_json(paths.CONFIG_DIR / "checks.json")
+        cutoff = checks_cfg.get("camera_motion_warn_net_drift_frac_of_height")
         checks = [climber_found_check(pose), second_person_check(pose), empty_wall_check(wall, facts["fps"]),
                   camera_motion_check(cam, cutoff, facts["height"])]
         partial = frames_read_check(declared_frames, pose["n_frames"], facts["fps"])
         if partial:
             checks.append(partial)
+        if checks_cfg.get("input_warnings"):            # phase 4 (0.3.0): never blocks; provisional cut-offs
+            checks += input_warnings.checks(facts, out_dir / "frames.csv", checks_cfg["input_warnings"])
         paths.write_json_atomic(out_dir / "checks.json", checks)
         measures = build_measures(res["cls"], res["speed"], res["plateau"], res["plateau_params"])
         paths.write_json_atomic(out_dir / "measures.json", {"schema_version": SCHEMA_VERSION, "measures": measures})

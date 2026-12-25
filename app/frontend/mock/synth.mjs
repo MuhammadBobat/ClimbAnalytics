@@ -124,10 +124,21 @@ export const CHECKS_OK = () => [
   { id: 'second_person', label: 'Second person', result: 'ok', value: 0, detail: 'No other person box was rejected.' },
   { id: 'empty_wall_start', label: 'Empty wall at start', result: 'ok', value: null, detail: 'A person-free opening frame exists.' },
   { id: 'camera_motion', label: 'Camera motion', result: 'info', value: 0.4, detail: 'Median step 0.4 px per frame, net drift 3 px. No cut-off is set.' },
+  ...INPUT_OK(),
+];
+// input warnings (0.3.0, CONTRACT.md section 6); synthetic values, wording as the back end writes it
+const INPUT_OK = () => [
+  { id: 'upright', label: 'Picture upright', result: 'ok', value: -6.0, detail: 'The climber\'s body points up the picture (about 6° from upright, over 340 frames). The picture is 1080 x 1920 pixels (taller than wide); the file\'s rotation tag (90°) was applied.' },
+  { id: 'frame_rate', label: 'Frame rate', result: 'ok', value: 30, detail: '30 frames per second.' },
+  { id: 'picture_size', label: 'Picture size', result: 'ok', value: 1080, detail: '1080 pixels on the short side.' },
+  { id: 'clip_length', label: 'Clip length', result: 'ok', value: 12.0, detail: '12.0 s.' },
+  { id: 'climber_size', label: 'Climber size', result: 'ok', value: 0.38, detail: 'The climber takes up about 38% of the picture\'s long side (middle value over the clip).' },
 ];
 export const CHECKS_WARN = () => [
   { id: 'climber_found', label: 'Climber found', result: 'info', value: 0.9, detail: 'Climber found in 90% of frames.' },
   { id: 'second_person', label: 'Second person', result: 'warn', value: 14, detail: 'Another person box was rejected in 14 frames.' },
   { id: 'empty_wall_start', label: 'Empty wall at start', result: 'warn', value: null, detail: 'No person-free opening frame was found.' },
   { id: 'camera_motion', label: 'Camera motion', result: 'unknown', value: null, detail: 'The camera check could not run.' },
+  { id: 'upright', label: 'Picture upright', result: 'warn', value: 88.0, detail: 'The climber\'s body points sideways in the picture (about 88° from upright, over 260 frames). The picture is 1920 x 1080 pixels (wider than tall); the file has no rotation tag. The video may have been filmed or saved sideways. The app was tried only on upright clips, so the results for this clip are less certain. Rotate the video so the climber is upright (for example in your phone\'s photo app), then upload it again.' },
+  ...INPUT_OK().slice(1),
 ];

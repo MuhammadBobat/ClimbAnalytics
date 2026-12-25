@@ -115,7 +115,7 @@ def hip_speed_chart(fr: dict, fps: float, duration: float, width: float, height:
     from reportlab.lib import colors
     C = {k: colors.HexColor(v) for k, v in CHART_COLOURS.items()}
     d = Drawing(width, height)
-    left, right, bottom, top = 40, 8, 26, 16
+    left, right, bottom, top = 40, 8, 26, 27     # top: pause numbers (3 to 10 pt above the plot) below the unit label (18 pt up)
     pw, ph = width - left - right, height - bottom - top
     vals = [v for v in fr["speed"] if v is not None]
     ymax = _nice_max(max(vals) * 1.05) if vals else 1.0

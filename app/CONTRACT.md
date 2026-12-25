@@ -170,6 +170,8 @@ One entry per measure id in `measure_labels.json`. `shows` and `cannot_say` are 
   {"id": "climber_found", "label": "Climber found", "result": "ok" | "warn" | "info" | "unknown", "value": 0.98, "detail": "Climber found in 98% of frames."},
   {"id": "second_person", ...}, {"id": "empty_wall_start", ...}, {"id": "camera_motion", ...}
   (+ {"id": "frames_read", ...} only when part of the file could not be read, 0.2.1)
+  (+ {"id": "upright", ...}, {"id": "frame_rate", ...}, {"id": "picture_size", ...}, {"id": "clip_length", ...},
+     {"id": "climber_size", ...} when checks.json in app/config has "input_warnings", 0.3.0)
 ]
 ```
 
@@ -177,6 +179,13 @@ One entry per measure id in `measure_labels.json`. `shows` and `cannot_say` are 
 - `second_person`: `warn` only if the person-lock log (`<clip>_lock.csv`) has at least one row, meaning the lock refused a box it would otherwise have chosen. Otherwise, if any frame has an unused detection at confidence 0.25 or above, `info` with the share of frames in `value` and the sentence "Other people may be in frame. The climber was tracked without ambiguity." Otherwise `ok`. No new threshold.
 - `empty_wall_start`: `ok` if a person-free opening frame exists (existing scan), else `warn`. `unknown` if the scan cannot run.
 - `camera_motion`: measured values (median step in px per frame, net drift in px, both in upright pixels) using the existing 6.2 / 6.3 diagnostic, unedited. `warn` when the net drift is at least `camera_motion_warn_net_drift_frac_of_height` (0.10) times the video height. The cut-off is stored in `app/config/checks.json` with `"provisional": true` and the note "Set after seeing five own clips (only one with real camera movement). Not validated." Below the cut-off the result is `info` and shows the numbers. `value` is the net drift as a share of the video height. `unknown` if the estimate cannot run.
+- Input warnings (0.3.0, `backend/input_warnings.py`). Cut-offs in `app/config/checks.json` under `"input_warnings"`, `"provisional": true`, set from the five own clips and rotated copies of one of them (OVERNIGHT_REPORT_2.md, phase 4). No literature source. Each row is `ok`, `warn` or `unknown`:
+  - `upright`: circular mean of the torso direction (hip midpoint to shoulder midpoint, frames where all four trunk joints were observed). `warn` when it is more than `upright_max_deg` from straight up; the detail also states the picture shape and whether a rotation tag was applied. `unknown` below `upright_min_frames` such frames. `value` = mean angle in degrees (0 = upright, ±180 = upside down).
+  - `frame_rate`: `warn` below `min_fps`. `value` = fps.
+  - `picture_size`: `warn` when the upright picture's short side is below `min_short_side_px`. `value` = pixels.
+  - `clip_length`: `warn` below `min_duration_s`. `value` = seconds.
+  - `climber_size`: median, over frames with a climber, of the box's longer side as a share of the picture's longer side; `warn` below `min_climber_share`. `unknown` when no climber was found. `value` = the share.
+  - Clips processed before 0.3.0 keep their old checks.json; the new rows appear only on clips processed by 0.3.0 or later.
 - None of these stops a clip.
 
 ## 7. settings.json and routes.json

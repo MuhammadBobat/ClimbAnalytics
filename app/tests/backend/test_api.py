@@ -60,14 +60,20 @@ def test_full_path_and_files(client, video_file):
     assert c["settings_used"]["pelvis_plateau"] == {"displacement_torso": 0.35, "min_duration_s": 3.0}
     assert c["settings_used"]["tier2_mirror"] is False
     assert {"pose", "measures"} <= set(c["timings_s"])
-    assert [x["id"] for x in clip["checks"]] == ["climber_found", "second_person", "empty_wall_start", "camera_motion"]
+    assert [x["id"] for x in clip["checks"]] == ["climber_found", "second_person", "empty_wall_start", "camera_motion",
+                                                 "upright", "frame_rate", "picture_size", "clip_length", "climber_size"]
+    # input warnings (0.3.0): the synthetic clip is 10 fps and 160 px wide, so exactly those two warn; never blocking
+    iw = {x["id"]: x for x in clip["checks"][4:]}
+    assert {k: v["result"] for k, v in iw.items()} == {"upright": "ok", "frame_rate": "warn", "picture_size": "warn",
+                                                     "clip_length": "ok", "climber_size": "ok"}
+    assert iw["frame_rate"]["value"] == 10 and iw["picture_size"]["value"] == 160 and abs(iw["upright"]["value"]) < 1
     cam = clip["checks"][3]
     assert cam["result"] == "info" and cam["value"] == round(1.5 / 240, 4)   # net drift 1.5 px on a 240 px frame: below the cut-off
     assert clip["measures"] and all(m["status"] in ("exploratory", "not_available") for m in clip["measures"])
     assert all(m["status"] == "exploratory" for m in clip["measures"] if m["value"] is not None)
 
     lst = client.get("/api/clips").json()
-    assert len(lst) == 1 and lst[0]["id"] == cid and lst[0]["state"] == "done" and lst[0]["warnings_count"] == 0
+    assert len(lst) == 1 and lst[0]["id"] == cid and lst[0]["state"] == "done" and lst[0]["warnings_count"] == 2
     assert lst[0]["thumb_url"] == f"/api/clips/{cid}/thumb" and lst[0]["duration_s"] == 6.0
 
     fr = client.get(f"/api/clips/{cid}/frames").json()
@@ -156,7 +162,7 @@ def test_second_person_unused_boxes_without_a_lock_row_is_info(client, video_fil
     c = {c["id"]: c for c in client.get(f"/api/clips/{cid}").json()["checks"]}["second_person"]
     assert c["result"] == "info" and "Other people may be in frame. The climber was tracked without ambiguity." in c["detail"]
     assert c["value"] == round(10 / 60, 4)
-    assert client.get("/api/clips").json()[0]["warnings_count"] == 0
+    assert client.get("/api/clips").json()[0]["warnings_count"] == 2     # info is not a warning; the 2 are frame rate and size
 
 
 def test_second_person_check_unit():
@@ -541,10 +547,12 @@ def test_pdf_export_contents_and_no_frames(client, video_file, fake_stages):
     assert images == 0, "no video frame (or any image) in the PDF"
     cat = json.loads((paths.CONFIG_DIR / "measure_catalogue.json").read_text())
     measures = client.get(f"/api/clips/{cid}").json()["measures"]
-    assert video_file.name in text and "Input checks" in text and "1 warning" in text and "Warning" in text
+    n_warn = sum(c["result"] == "warn" for c in client.get(f"/api/clips/{cid}").json()["checks"])
+    assert n_warn == 3          # empty wall, plus the synthetic clip's frame rate and picture size (input warnings, 0.3.0)
+    assert video_file.name in text and "Input checks" in text and f"{n_warn} warnings" in text and "Warning" in text
     assert "All measures" in text and "What each measure means" in text and "Method and limits" in text and "Exploratory" in text
     # 0.3.0 (phase 2): front page, two vector charts with captions that point at the appendix page, appendix in 5 s bins
-    assert "Clip report" in text and "Warnings: 1" in text and "Headline numbers" in text
+    assert "Clip report" in text and f"Warnings: {n_warn}" in text and "Headline numbers" in text
     import re
     pts = re.findall(r"Figure (\d)\..*?Data table: page (\d+)\.", text)
     assert [p_[0] for p_ in pts] == ["1", "2"], pts
