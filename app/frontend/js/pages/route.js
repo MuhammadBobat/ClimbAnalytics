@@ -107,8 +107,8 @@ export async function render(el, { id }, alive) {
       try {
         const fr = await Promise.all(pickedChart.map(framesOf));
         const series = pickedChart.map((cid, k) => ({ t: fr[k].t, v: fr[k].series('pelvis_speed_torso_per_s'), cls: STYLES[k].cls, style: STYLES[k].style, name: `attempt ${num[cid]}` }));
-        const ch = lineChart({ series, tMax: Math.max(1, ...fr.map((f) => f.duration)), yUnit: 'torso lengths/s', label: 'Hip speed of the chosen attempts' });
-        chartBody = [ch.el, legend(pickedChart.map((cid, k) => [`Attempt ${num[cid]}`, STYLES[k].leg])), h('p', { class: 'ca-label', style: 'margin-top:8px' }, 'Each attempt runs on its own clock from its first frame. Attempts are not aligned.')];
+        const ch = lineChart({ series, tMax: Math.max(1, ...fr.map((f) => f.duration)), yUnit: 'torso lengths/s', label: 'Hip speed of the chosen attempts', legendEl: legend(pickedChart.map((cid, k) => [`Attempt ${num[cid]}`, STYLES[k].leg])) });
+        chartBody = [ch.el, h('p', { class: 'ca-label', style: 'margin-top:8px' }, 'Each attempt runs on its own clock from its first frame. Attempts are not aligned.')];
       } catch (e) { chartBody = [errorBanner(e)]; }
       const status = seriesStatus('pelvis_speed', mlist);
       return h('div', { class: 'cols' },
@@ -132,9 +132,10 @@ export async function render(el, { id }, alive) {
         return { box, F };
       };
       const a = await side(cmp[0], 0), b = await side(cmp[1], 1);
-      const ch = lineChart({ series: [{ t: a.F.t, v: a.F.series('pelvis_speed_torso_per_s'), cls: STYLES[0].cls, name: 'A' }, { t: b.F.t, v: b.F.series('pelvis_speed_torso_per_s'), cls: STYLES[1].cls, name: 'B' }], tMax: Math.max(a.F.duration, b.F.duration), yUnit: 'torso lengths/s', label: 'Hip speed of both attempts' });
+      const ch = lineChart({ series: [{ t: a.F.t, v: a.F.series('pelvis_speed_torso_per_s'), cls: STYLES[0].cls, name: 'A' }, { t: b.F.t, v: b.F.series('pelvis_speed_torso_per_s'), cls: STYLES[1].cls, name: 'B' }], tMax: Math.max(a.F.duration, b.F.duration), yUnit: 'torso lengths/s', label: 'Hip speed of both attempts',
+        legendEl: legend([[`Attempt ${num[cmp[0]]}`, STYLES[0].leg], [`Attempt ${num[cmp[1]]}`, STYLES[1].leg]]) });
       return h('div', { 'data-testid': 'compare' }, h('div', { class: 'cols', style: 'gap:16px' }, a.box, b.box),
-        h('div', { style: 'margin-top:24px' }, panel('Hip speed', statusTag(seriesStatus('pelvis_speed', mlist)), ch.el, legend([[`Attempt ${num[cmp[0]]}`, STYLES[0].leg.replace('trace-1', 'trace-1')], [`Attempt ${num[cmp[1]]}`, STYLES[1].leg]]))));
+        h('div', { style: 'margin-top:24px' }, panel('Hip speed', statusTag(seriesStatus('pelvis_speed', mlist)), ch.el)));
     }
   }
   await load();

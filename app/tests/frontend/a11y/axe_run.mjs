@@ -25,6 +25,11 @@ const SCREENS = [
   ['method', '#/method', '.ca-index'],
   ['settings', '#/settings', '.ca-seg'],
   ['nosex', '#/upload', 'main', 'nosex'],
+  // second overnight run: chart data tables open (phase 3), the new Method sections (phase 1)
+  ['review-tables-open', '#/clips/c_aaaa0001', '[data-testid=chart]', 'seeded', null, 'tables'],
+  ['method-words', '#/method', '.ca-index', 'seeded', null, 'section:words'],
+  ['method-version', '#/method', '.ca-index', 'seeded', null, 'section:version'],
+  ['method-measures', '#/method', '.ca-index', 'seeded', null, 'section:measures'],
 ];
 
 const mock = await startMock(4630);
@@ -32,11 +37,13 @@ const browser = await launch();
 const out = [];
 try {
   for (const theme of ['light', 'dark']) {
-    for (const [name, hash, ready, scenario = 'seeded', tab] of SCREENS) {
+    for (const [name, hash, ready, scenario = 'seeded', tab, act] of SCREENS) {
       await mock.reset(scenario);
       const { page, ctx } = await openPage(browser, { width: 1280, height: 900, theme, base: mock.base, hash, allow: ['status of 409', 'status of 4'] });
       await page.locator(ready).first().waitFor({ timeout: 15000 });
       if (tab) await openTab(page, tab);
+      if (act === 'tables') for (const b of await page.locator('[data-testid=chart-table-btn]').all()) await b.click();
+      if (act && act.startsWith('section:')) await page.locator(`[data-section=${act.slice(8)}] [role=button]`).click();
       await page.waitForTimeout(300);
       await page.addScriptTag({ content: AXE });
       const r = await page.evaluate(async () => {

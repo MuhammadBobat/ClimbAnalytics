@@ -6,7 +6,7 @@ const NS = 600, NH = 200, X0 = 60, X1 = 580, Y0 = 20, Y1 = 170;
 const f2 = (v) => (Math.round(v * 100) / 100).toString();
 
 // series: [{t: [..], v: [..|null], cls, style, name}], bands: [[t0, t1]], yUnit: text. onSeek(t) when the chart is clicked or dragged.
-export function lineChart({ series, tMax, yUnit, bands = [], onSeek, label }) {
+export function lineChart({ series, tMax, yUnit, bands = [], onSeek, label, legendEl = null }) {
   const all = series.flatMap((s) => s.v.filter((x) => x !== null));
   const max = all.length ? Math.max(...all) : 1;
   const yMax = max > 0 ? max * 1.05 : 1;
@@ -35,29 +35,59 @@ export function lineChart({ series, tMax, yUnit, bands = [], onSeek, label }) {
     svg.addEventListener('pointerup', () => { down = false; });
     svg.addEventListener('pointercancel', () => { down = false; });
   }
-  return { el: h('div', { class: 'ca-chartwrap' }, svg, dataTable(label || 'Chart', () => lineRows(series, tMax, yUnit))), setCursor };
+  // the legend (if given) sits right under the chart, then the small Data table button
+  return { el: h('div', { class: 'ca-chartwrap' }, svg, legendEl, dataTable(label || 'Chart', () => lineRows(series, tMax, yUnit, bands))), setCursor };
 }
 
-// Data-table alternative to a chart (overnight phase 7, WCAG 1.1.1): a closed "Show as a table" section, built when opened.
+// Data-table alternative to a chart (overnight phase 7, WCAG 1.1.1; reference 1 in app/REFERENCES_VERIFIED.md). Second
+// overnight run, phase 3: a small, low-emphasis "Data table" button under the chart opens the table below it and closes it
+// again. It is a real <button> (keyboard-reachable, focus ring, accessible name "Data table: <chart>", at least 24 x 24 px,
+// --ink-muted text at 4.5:1 or more) and is never display:none; only the table is hidden while closed. The table gives
+// the chart's data in 5 s bins, as the PDF appendix does (W3C WAI complex images, reference 5).
+let dtSeq = 0;
+const ICON = () => { const s = h('svg:svg', { viewBox: '0 0 12 12', width: 12, height: 12, 'aria-hidden': 'true', focusable: 'false' });
+  s.append(h('svg:path', { d: 'M1.5 1.5h9v9h-9zM1.5 4.5h9M1.5 7.5h9M5 1.5v9', fill: 'none', stroke: 'currentColor', 'stroke-width': 1 })); return s; };
 function dataTable(label, rows) {
-  const box = h('div', { 'data-testid': 'chart-table' });
-  const d = h('details', { class: 'ca-details', style: 'margin-top:8px' }, h('summary', { class: 'ca-label' }, 'Show as a table'), box);
-  d.addEventListener('toggle', () => {
-    if (!d.open || box.firstChild) return;
-    const { note, head, body } = rows();
-    box.append(h('p', { class: 'muted', style: 'margin:8px 0' }, note),
-      h('table', { class: 'ca-table' }, h('caption', { class: 'sr' }, label), h('thead', null, h('tr', null, head.map((x) => h('th', { scope: 'col' }, x)))),
-        h('tbody', null, body.map((r) => h('tr', null, r.map((x) => h('td', { class: 'ca-data' }, x)))))));
+  const id = `chart-data-${++dtSeq}`;
+  const box = h('div', { id, class: 'ca-dt', 'data-testid': 'chart-table', hidden: true });
+  const b = h('button', { type: 'button', class: 'ca-dtbtn', 'aria-expanded': 'false', 'aria-controls': id, 'aria-label': `Data table: ${label}`, 'data-testid': 'chart-table-btn' },
+    ICON(), h('span', null, 'Data table'));
+  b.addEventListener('click', () => {
+    const open = b.getAttribute('aria-expanded') !== 'true';
+    if (open && !box.firstChild) {
+      const { note, head, body } = rows();
+      box.append(h('p', { class: 'muted', style: 'margin:8px 0' }, note),
+        h('div', { class: 'tbl-wrap' }, h('table', { class: 'ca-table' }, h('caption', { class: 'sr' }, `${label}: data in 5 s bins`), h('thead', null, h('tr', null, head.map((x) => h('th', { scope: 'col' }, x)))),
+          h('tbody', null, body.map((r) => h('tr', null, r.map((x, i) => (i === 0 ? h('th', { scope: 'row', class: 'ca-data' }, x) : h('td', { class: 'ca-data' }, x)))))))));
+    }
+    box.hidden = !open;
+    b.setAttribute('aria-expanded', String(open));
   });
-  return d;
+  return h('div', { class: 'ca-dtwrap' }, b, box);
 }
-// one row per step (1 s, or 2 s for clips over 60 s): the value at the frame nearest that time, not an average
-function lineRows(series, tMax, yUnit) {
-  const step = tMax > 60 ? 2 : 1;
-  const near = (s, t) => { let best = -1, bd = Infinity; s.t.forEach((x, i) => { const dd = Math.abs(x - t); if (dd < bd) { bd = dd; best = i; } }); return best < 0 || s.v[best] === null ? 'No value' : f2(s.v[best]); };
-  const body = [];
-  for (let t = 0; t <= tMax + 1e-9; t += step) body.push([`${t} s`, ...series.map((s) => near(s, t))]);
-  return { note: `Value at the frame nearest each ${step} s mark (not an average), in ${yUnit}.`, head: ['Time', ...series.map((s, k) => s.name || `Series ${k + 1}`)], body };
+
+// 5 s bins: [from, to] with the last bin shorter; the same bins as the PDF appendix (pdf_charts.bins)
+const BIN = 5;
+const binsOf = (tMax) => { const n = Math.max(1, Math.ceil(tMax / BIN - 1e-9)); return Array.from({ length: n }, (_, k) => [k * BIN, Math.min(tMax, (k + 1) * BIN)]); };
+const binLabel = ([a, z]) => `${a} to ${z.toFixed(1)} s`;
+const median = (xs) => { const s = [...xs].sort((p, q) => p - q); const n = s.length; return n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2; };
+const inBin = (t, [a, z], last) => t >= a && (t < z || (last && t <= z + 1e-9));
+// Line chart table: one series -> frames with a value, middle (median), lowest, highest [, seconds in a pause];
+// several series -> the middle value of each. Describes the plotted values only; not a new measure.
+function lineRows(series, tMax, yUnit, bands = []) {
+  const B = binsOf(tMax);
+  const vals = (s, bin, k) => s.t.map((t, i) => (inBin(t, bin, k === B.length - 1) ? s.v[i] : null)).filter((v) => v !== null);
+  const cell = (v) => (v === null || v === undefined ? 'No value' : f2(v));
+  if (series.length === 1) {
+    const s = series[0];
+    const head = ['Time', 'Frames with a value', 'Middle', 'Lowest', 'Highest', ...(bands.length ? ['In a pause (s)'] : [])];
+    const body = B.map((bin, k) => { const v = vals(s, bin, k);
+      const pause = bands.reduce((acc, [a, z]) => acc + Math.max(0, Math.min(z, bin[1]) - Math.max(a, bin[0])), 0);
+      return [binLabel(bin), String(v.length), cell(v.length ? median(v) : null), cell(v.length ? Math.min(...v) : null), cell(v.length ? Math.max(...v) : null), ...(bands.length ? [(Math.round(pause * 10) / 10).toString()] : [])]; });
+    return { note: `In 5 s bins: the middle (median), lowest and highest value of the frames in each bin, in ${yUnit}${bands.length ? ', and the seconds of the bin inside a pause' : ''}.`, head, body };
+  }
+  return { note: `In 5 s bins: the middle (median) value of each series, in ${yUnit}.`, head: ['Time', ...series.map((s, k) => s.name || `Series ${k + 1}`)],
+    body: B.map((bin, k) => [binLabel(bin), ...series.map((s) => { const v = vals(s, bin, k); return cell(v.length ? median(v) : null); })]) };
 }
 
 // The four-state timeline: one lane per state, "unknown" hollow. Clicking a lane seeks the video.
@@ -77,7 +107,14 @@ export function stateTimeline({ runs, n, fps, onSeek }) {
     bar.addEventListener('pointerup', () => { down = false; });
     root.append(h('div', { class: 'lane' }, h('span', { class: 'ca-label' }, name), bar));
   }
-  const wrap = h('div', null, root, dataTable('Four-state timeline', () => ({ note: 'Each stretch of the clip and the state it was given.',
-    head: ['From', 'To', 'State'], body: runs.map((r) => [`${(r.a / fps).toFixed(1)} s`, `${((r.b + 1) / fps).toFixed(1)} s`, (STATE_LANES.find(([k]) => k === r.v) || [null, 'Could not judge'])[1]]) })));
+  // table: seconds of each 5 s bin in each kind of moment (as the PDF appendix, Table A2)
+  const tMax = n / fps;
+  const wrap = h('div', null, root, dataTable('Timeline', () => {
+    const B = binsOf(tMax);
+    const secs = (bin, key) => runs.reduce((acc, r) => { const v = STATE_LANES.some(([k]) => k === r.v) ? r.v : 'unknown'; if (v !== key) return acc;
+      return acc + Math.max(0, Math.min((r.b + 1) / fps, bin[1]) - Math.max(r.a / fps, bin[0])); }, 0);
+    return { note: 'In 5 s bins: the seconds of each bin in each kind of moment. Moving means moving more than usual for this clip.',
+      head: ['Time', ...STATE_LANES.map(([, name]) => name)], body: B.map((bin) => [binLabel(bin), ...STATE_LANES.map(([k]) => (Math.round(secs(bin, k) * 10) / 10).toString())]) };
+  }));
   return { el: wrap, setCursor: (t) => heads.forEach((hd) => { hd.style.left = `${Math.max(0, Math.min(1, t / (n / fps))) * 100}%`; }) };
 }

@@ -87,9 +87,9 @@ export async function render(el, detail, alive, reload) {
     // pelvis speed
     const speed = F.series('pelvis_speed_torso_per_s');
     const plateau = ranges(Array.from({ length: F.n }, (_, i) => F.get('plateau', i) === 1)).map(([a, b]) => [F.t[a], F.t[Math.min(b + 1, F.n - 1)]]);
-    speedChart = lineChart({ series: [{ t: F.t, v: speed, cls: 'v-s1', name: 'this clip' }], tMax: F.duration, yUnit: 'torso lengths/s', bands: plateau, onSeek: seek, label: 'Hip speed over time' });
-    left.append(panel('Hip speed', statusTag(seriesStatus('pelvis_speed', measures)), speedChart.el,
-      legend([['This clip', 'border-color:var(--viz-trace-1)'], ['Pause (3 s or more)', 'border-color:var(--viz-filled);border-top-width:8px']])));
+    speedChart = lineChart({ series: [{ t: F.t, v: speed, cls: 'v-s1', name: 'this clip' }], tMax: F.duration, yUnit: 'torso lengths/s', bands: plateau, onSeek: seek, label: 'Hip speed over time',
+      legendEl: legend([['This clip', 'border-color:var(--viz-trace-1)'], ['Pause (3 s or more)', 'border-color:var(--viz-filled);border-top-width:8px']]) });
+    left.append(panel('Hip speed', statusTag(seriesStatus('pelvis_speed', measures)), speedChart.el));
 
     // four-state timeline
     const runs = F.runs('state').map((r) => ({ ...r, reason: r.v === 'unknown' ? F.text('state_unknown_reason', r.a) : '' }));
