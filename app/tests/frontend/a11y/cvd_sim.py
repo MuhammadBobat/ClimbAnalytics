@@ -1,7 +1,9 @@
 """Colour-vision-deficiency check of the overlay colours (overnight phase 7). Not a test: prints a table.
 
-Simulation: Machado, Oliveira & Fernandes (2009), "A physiologically-based model for simulation of color vision
-deficiency", IEEE TVCG 15(6), severity 1.0 matrices, applied in linear sRGB. Distance: CIE76 delta E in CIELAB (D65).
+Simulation: Machado, Oliveira & Fernandes (2009), IEEE TVCG 15(6): 1291-1298, doi 10.1109/TVCG.2009.113
+(app/REFERENCES_VERIFIED.md, reference 2), severity 1.0 matrices, applied in linear sRGB. Protan and deutan only: the
+verified reference covers protanopia, deuteranopia and the anomalous types; tritan types are not claimed (second
+overnight run, 2026-12-25, the tritanopia matrix was removed). Distance: CIE76 delta E in CIELAB (D65).
 Usage: python cvd_sim.py <theme.css>
 """
 import itertools
@@ -11,7 +13,6 @@ import sys
 MACHADO = {
     "protanopia": [[0.152286, 1.052583, -0.204868], [0.114503, 0.786281, 0.099216], [-0.003882, -0.048116, 1.051998]],
     "deuteranopia": [[0.367322, 0.860646, -0.227968], [0.280085, 0.672501, 0.047413], [-0.011820, 0.042940, 0.968881]],
-    "tritanopia": [[1.255528, -0.076749, -0.178779], [-0.078411, 0.930809, 0.147602], [0.004733, 0.691367, 0.303900]],
 }
 
 

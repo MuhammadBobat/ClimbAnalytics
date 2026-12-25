@@ -1,6 +1,7 @@
 """Flesch-Kincaid grade level of the app's user-facing text (overnight phase 8). Not a test: prints a table.
 
-FK grade = 0.39 (words / sentences) + 11.8 (syllables / words) - 15.59 (Kincaid et al. 1975). Syllables are counted
+FK grade = 0.39 (words / sentences) + 11.8 (syllables / words) - 15.59 (Kincaid et al. 1975, app/REFERENCES_VERIFIED.md, reference 4;
+scaled on Navy personnel and material, a rough guide, not a reading age). Syllables are counted
 with a vowel-group rule (silent final e, -le), so the numbers are approximate. Only prose is counted: lines that end
 in . ? or ! and have at least 4 words; labels, numbers and headings are left out. Each sentence counts once, on the
 first screen it appears on.

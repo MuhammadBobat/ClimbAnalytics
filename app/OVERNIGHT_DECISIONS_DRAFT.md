@@ -51,18 +51,18 @@ Written for the author to move into `DECISIONS.md` (the overnight brief kept tha
 - The screen requests hold data only when the clip's `holds_route` stage is `done`, so a clip without it makes no failing request.
 
 ## OD-11. Accessibility fixes (phase 7)
-- Target: WCAG 2.2 AA, checked with axe-core 4.x (tags wcag2a, wcag2aa, wcag21a, wcag21aa, wcag22aa) plus scripted keyboard, zoom and contrast checks. No claim that the app is accessible.
+- Target: WCAG 2.2 AA (reference 1, `REFERENCES_VERIFIED.md`), checked with axe-core 4.x (tags wcag2a, wcag2aa, wcag21a, wcag21aa, wcag22aa) plus scripted keyboard, zoom and contrast checks. No claim that the app is accessible.
 - Tokens unchanged. `--line-strong` is below 3:1 on every background (2.1 to 3.3:1), so the edges of controls (text field, select, switch track, scrubber track) use `--ink-faint` (4.7:1 or more) in `theme.css`. Decorative lines keep `--line-strong`.
 - Chart alternative: every line chart and the four-state timeline gets a closed "Show as a table" section. The line chart table shows the value at the frame nearest each 1 s mark (2 s for clips over 60 s), not an average, and says so. No literature source, engineering heuristic.
 - Target size: native checkboxes 20 px with 2 px margin inside their label (24 px), switches and Method index buttons at least 24 px tall.
 - Form errors tied to the field (`fieldError` in `ui.js`): `aria-invalid`, `aria-describedby` and focus back to the field.
-- Overlay colours were not changed: the colour-vision simulation (Machado et al. 2009, severity 1.0) keeps left and right apart under all three types; the close pairs are told apart by shape (see the report).
+- Overlay colours were not changed: the colour-vision simulation (Machado et al. 2009, reference 2, severity 1.0) keeps left and right apart under protan and deutan types (tritan types withdrawn on 2026-12-25: not covered by the verified reference); the close pairs are told apart by shape (see the report).
 - Mock: the stand-in hold data now lives in its own scenario (`holds`), so the default mock matches the real app, where the hold layer is off.
 
 ## OD-12. Usability fixes (phase 8)
 - High-severity fixes made without asking: a failed clip no longer says "processing continues", and its unrun steps read "Not run"; the "Set sex first" notice moved above the drop zone.
 - Wording: the chart panels say "Hip speed" and "Pause (3 s or more)", matching the phase 4 labels; the design file's "Pelvis speed" panel is mapped in test F8 as a deliberate rename. Two long "Cannot say" sentences were split (9 catalogue entries, same meaning and refs).
-- Readability counted with my own Flesch-Kincaid script (vowel-group syllables, approximate), because no readability library was installed.
+- Readability counted with my own Flesch-Kincaid script (Kincaid et al. 1975, reference 4; a grade, not a reading age) (vowel-group syllables, approximate), because no readability library was installed.
 - Left for the author (design decisions): search or filter on Clips, comparing outside routes, plain names for the four timeline states (D-003), serving on the local network for phones.
 
 ## OD-13. Robustness fixes (phase 9)

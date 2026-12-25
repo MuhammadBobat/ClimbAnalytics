@@ -1,4 +1,4 @@
-// 200% zoom check (overnight phase 7, WCAG 1.4.4 and 1.4.10): a 1280 x 900 window at 200% zoom lays out as 640 x 450 CSS px,
+// 200% zoom check (overnight phase 7, WCAG 1.4.4, reference 1 in app/REFERENCES_VERIFIED.md; 1.4.10 is not in that file's list of checked criteria): a 1280 x 900 window at 200% zoom lays out as 640 x 450 CSS px,
 // and 400% as 320 x 225. Each screen is opened at those sizes (device scale 2 and 4) and checked for sideways scrolling and
 // for text cut off by its box. Not a test: prints one line per screen.
 import { startMock, launch, openPage, noHorizontalOverflow, shot } from '../lib.mjs';

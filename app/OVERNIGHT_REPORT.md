@@ -146,7 +146,7 @@ Resolution of all runs: 1080 x 1920 upright (stored 1920 x 1080, HEVC, rotated).
 
 ## Phase 7. Accessibility
 
-**Done (884b73f, plus fixes inside 23b2474).** Target WCAG 2.2 AA. **This is not a claim that the app is accessible:** a tool scan and a scripted walk find only part of the problems, and no disabled user has tried it.
+**Done (884b73f, plus fixes inside 23b2474).** Target WCAG 2.2 AA (reference 1 in `REFERENCES_VERIFIED.md`; correction of 2026-12-25). **This is not a claim that the app is accessible:** a tool scan and a scripted walk find only part of the problems, and no disabled user has tried it.
 
 **Found by tool (axe-core, 16 screens and states x light and dark = 32 scans, `tests/frontend/a11y/axe_run.mjs`).** First run:
 - `label`: the hidden file input had no name (upload, first-run screens).
@@ -165,16 +165,18 @@ All four were fixed; the second run found **0 violations in all 32 scans**. axe 
 - **Keyboard walk** (`keyboard_walk.mjs`, 13 screens, Tab until focus comes round). Every stop shows a focus indicator, no traps, and every visible control is reachable. Fixed: targets under 24 px (native checkboxes 13 px, switches and Method index buttons 22 px tall). Remaining "under 24 px": 20 px checkboxes with 2 px margin inside their labels, which pass by the 2.5.8 spacing exception. The walk also listed the measure checkboxes inside the closed "Choose measures" section as unreachable; they are not shown until it is opened, so this is a false alarm.
 - **Zoom** (`zoom_check.mjs`): 200% (640 x 450 CSS px) and 400% (320 x 225), 9 screens each. No sideways scrolling and no clipped text. The review screen at 200% was looked at.
 - **Reduced motion:** the design system already turns off all animation and transition; nothing autoplays.
-- **Colour-vision simulation** (`cvd_sim.py`, Machado, Oliveira & Fernandes 2009, severity 1.0; citation not re-checked against the paper tonight). Overlay colours, CIE76 ΔE:
+- **Colour-vision simulation** (`cvd_sim.py`, Machado, Oliveira & Fernandes 2009, reference 2 in `REFERENCES_VERIFIED.md`, severity 1.0). Overlay colours, CIE76 ΔE:
 
-| Pair | Normal | Protanopia | Deuteranopia | Tritanopia |
+**Correction (2026-12-25):** the verified reference covers protan and deutan types only. The tritanopia column below was computed with a matrix that is not confirmed by that reference, so it is withdrawn (shown struck as n/a); the script no longer computes it.
+
+| Pair | Normal | Protanopia | Deuteranopia | Tritanopia (withdrawn) |
 |---|---|---|---|---|
-| left / right | 105.3 | 96.5 | 107.0 | 83.5 |
-| hold / hold-route | 37.8 | 19.4 | 18.4 | 37.2 |
-| right / contact | 30.6 | 19.3 | 18.7 | 30.6 |
-| hold-route / contact | 49.7 | 33.1 | 40.5 | 49.6 |
+| left / right | 105.3 | 96.5 | 107.0 | n/a |
+| hold / hold-route | 37.8 | 19.4 | 18.4 | n/a |
+| right / contact | 30.6 | 19.3 | 18.7 | n/a |
+| hold-route / contact | 49.7 | 33.1 | 40.5 | n/a |
 
-  Left and right stay far apart. The closest pairs are about 18 to 19 under red-green types, and they differ in shape as well as colour (hold outline vs filled route, contact marker vs limb line). Trunk and hold are both near-white, told apart by shape only (line vs outline). Colours unchanged. **Open:** the ΔE level that counts as "safe" is not settled by a standard; this is a heuristic check.
+  Left and right stay far apart under protan and deutan simulation. The closest pairs are about 18 to 19 under red-green types, and they differ in shape as well as colour (hold outline vs filled route, contact marker vs limb line). Trunk and hold are both near-white, told apart by shape only (line vs outline). Colours unchanged. **Open:** the ΔE level that counts as "safe" is not settled by a standard; this is a heuristic check.
 
 **Found by manual-style walk** (reading the screens and code, and driving the real app):
 - No table alternative to the charts. Fixed: each line chart and the four-state timeline has a "Show as a table" section.
@@ -188,9 +190,9 @@ All four were fixed; the second run found **0 violations in all 32 scans**. axe 
 
 ## Phase 8. Usability review
 
-**This is an expert review by me (heuristics and cognitive walkthrough), not a user study.** No climber, coach or disabled user took part. Driven in the browser: the mock (all states) and the real app (scratch data, port 8791, Apple M2) for upload, cancel, review, PDF and route check. Screenshots of the interface only.
+**This is an expert review by me (heuristics and cognitive walkthrough; Wharton et al. 1994, reference 7, publisher details unverified), not a user study.** No climber, coach or disabled user took part. Driven in the browser: the mock (all states) and the real app (scratch data, port 8791, Apple M2) for upload, cancel, review, PDF and route check. Screenshots of the interface only.
 
-**Readability (Flesch-Kincaid grade, `tests/frontend/a11y/readability.py`, after tonight's fixes).** Method: prose sentences only (4 or more words, ending in . ? !), each counted once on the first screen it appears on. The open "What is this?" and "Technical wording" sections are included. Syllables use a vowel-group rule, so the numbers are approximate.
+**Readability (Flesch-Kincaid grade, Kincaid et al. 1975, reference 4 in `REFERENCES_VERIFIED.md`: a rough guide scaled on Navy personnel and material, not a reading age; `tests/frontend/a11y/readability.py`, after tonight's fixes).** Method: prose sentences only (4 or more words, ending in . ? !), each counted once on the first screen it appears on. The open "What is this?" and "Technical wording" sections are included. Syllables use a vowel-group rule, so the numbers are approximate.
 
 | Screen | Sentences | Words | FK grade |
 |---|---|---|---|
@@ -226,7 +228,7 @@ Screens with no new prose (clips empty, upload, failed, routes) are left out of 
 - Error, failed clip: the page said "You can leave. Processing continues in the background" and listed later steps as "Queued", both false for a failed clip. **High. Fixed:** the banner is hidden when failed, and those steps read "Not run".
 - Errors on upload: each names the limit or the problem (phase 3).
 
-**Nielsen's ten heuristics (main findings):**
+**Nielsen's ten heuristics (main findings; reference 3 in `REFERENCES_VERIFIED.md`, the current NN/g page):**
 1. Visibility of system status: stages with times, estimate, progress bar; the failed-clip banner was fixed (above).
 2. Match with the real world: plain measure labels (phase 4); "torso lengths per second" stays a hard unit for a beginner. Low; Needs me if the author wants a gloss.
 3. User control and freedom: cancel works for real (phase 3); "Choose another" before upload; deletes ask first.
