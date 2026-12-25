@@ -71,3 +71,39 @@ Written for the author to move into `DECISIONS.md` (the overnight brief kept tha
 - Shut-down: the server stops the running job's subprocesses (no cancel flag, so the clip is kept). A pose exit by signal is recorded as interrupted, not as a pose failure. One plain message for both cases.
 - Missing weights: pose names the missing file. The empty-wall helper refuses a missing `yolov8n.pt` rather than letting ultralytics download it (the app should make no network calls; the downloaded file's hash did match the author's copy).
 - API uploads of unreadable or empty files still return 202 and then fail at checks with "The file could not be read." This is the existing, tested behaviour. The front end refuses them before upload.
+
+# Second overnight run (2026-12-25 to 26)
+
+Same rules as above: drafts for the author, small product or engineering choices, none with a literature source unless stated, all **proposed**. References: only `app/REFERENCES_VERIFIED.md`.
+
+## OD-14. Reading of the second brief
+- Work happens in the existing `ClimbAnalytics-app-overnight` worktree (branch `app-overnight`), not in the main checkout the session opened in. No branch was created; the merge dry run used a detached throwaway worktree.
+- The author's 8765 server runs from this worktree's code, so front-end and config edits reach it on reload. Every front-end change therefore tolerates the older (0.2.1) back end it is running with: a missing endpoint or field shows "Not available", nothing breaks.
+
+## OD-15. Text fixes (phase 1)
+- "Time fully still" becomes **"Time with little movement"**, with the relative meaning in the main sentence ("moved little compared with the rest of this clip"). The other three shares follow the same pattern ("moved more than usual for this clip"). Units: "share of judged moments" (was "share of classified frames") and "share of the whole clip". These are catalogue units; `measures.json` keeps its technical units.
+- **Average hip speed and Hip distance per second share one row** (catalogue `shown_with`). They are almost exactly the same number because frames are evenly spaced; on earlier real outputs they agreed to three decimals and differed after that (timestamp rounding). The row shows the second value only when the two differ at the shown precision, otherwise "Hip distance per second: the same at this precision." Both stay in `measures.json`, the CSV and the API; on the route page the second is not offered as a column of its own.
+- **Zero note** "This did not happen in this clip." beside a value of exactly 0, for the five time shares and the three pause measures (the brief says shares; the pause count and total are included because a zero there means the same thing). The row is never hidden.
+- "The author" is gone from user-facing text: draft notes read "This text is a draft."; the Available tag reads "Computed and checked on footage filmed for this app."; pause cut-offs are "assumptions made for this app".
+- **Groups** (catalogue `groups`): Time shares, Hip speed, Pauses, each with one shared explanation of two or three sentences with their DECISIONS.md refs, shown once on the Method page and in the PDF; each measure keeps its own "what it is" sentence. The per-measure "why" and "cannot say" stay in the catalogue for the review panel's "What is this?".
+- The route page's attempt table and compare view now use the catalogue labels (they showed "Pelvis speed, median" from `measures.json`); the compare chart panel says "Hip speed".
+
+## OD-16. Glossary and wording lint (phase 1)
+- `app/config/glossary.json`: one word per idea. Choices: "moving" = more than usual for this clip; "little movement" (not "still" or "immobile"); "hips" (not "pelvis"); "judged moments" (not "classified frames"); "centre of mass" (not "CoM" or "balance point"; the video label "CoM" now reads "Centre of mass"); "pause" (not "plateau" or "stop"); "filled across a gap".
+- `test_wording_lint.py` scans every user-facing string (catalogue and glossary plain fields, front-end string literals, back-end message and PDF strings; 845 strings at the time of writing) for the jargon list (z-score, LDLJ, tier, pelvis, CoM), the evaluative words of D-010 and D-015 (good, bad, better, worse, best, worst, skill, efficient, improve and forms), and each glossary term's "avoid" words. Technical fields are exempt, since they are shown only behind "Technical wording". It is a heuristic scan (a string built from pieces is checked piece by piece).
+
+## OD-17. Draft names of the four timeline states (phase 1), DRAFT for the author
+From the definitions in D-003 and D-035 (pelvis moving or not; at least one limb moving or not; moving = within-clip z above the threshold):
+
+| State (D-003) | Draft plain name | Draft one-line meaning |
+|---|---|---|
+| Immobility | Little movement | Hips, hands and feet all moved little for this clip. |
+| Postural regulation | Only hips moving | The hips moved more than usual for this clip; the hands and feet moved little. |
+| Hold interaction | Only a hand or foot moving | At least one hand or foot moved more than usual for this clip; the hips moved little. |
+| Traction | Hips and a hand or foot moving | The hips and at least one hand or foot moved more than usual for this clip. |
+| unknown | Could not judge | The app could not tell whether the hips, or all of the hands and feet, were moving. |
+
+They are shown on the timeline and on the Method page ("Timeline names", tagged Draft). Not final: the author approves or replaces them; the literature names stay in the glossary's `technical` field.
+
+## OD-18. Version display (phase 1)
+- App version 0.3.0 and contract version 0.3.0 in `backend/version.py`; git commit of the running checkout (short hash, "+changes" if `app/` has uncommitted changes), read once per server start; pipeline preset = `run_clip.POSE_PRESET` (D-050). Shown in Settings ("About this app"), on the Method page ("Version") and in the PDF footer, which also gives the preset and commit the clip itself was processed with (from its `clip.json`).

@@ -19,7 +19,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from . import cancel, holds_route, intake, overlay, paths, pdf_report, run_clip
+from . import cancel, holds_route, intake, overlay, paths, pdf_report, run_clip, version
 from .jobs import JobQueue
 from .store import CLIP_ID, OUTCOMES, ROUTE_ID, SEXES, Store
 
@@ -423,7 +423,17 @@ def create_app(data_dir: Path | None = None, run_fn=None, source_label: str = "u
     # ----------------------------------------------------------------------------- catalogue
     @app.get("/api/catalogue")
     def catalogue():
-        return paths.load_json(paths.CONFIG_DIR / "measure_catalogue.json")
+        """The measure catalogue (section 5a) with the glossary added under "glossary" (0.3.0)."""
+        cat = paths.load_json(paths.CONFIG_DIR / "measure_catalogue.json")
+        g = paths.CONFIG_DIR / "glossary.json"
+        if g.exists():
+            cat["glossary"] = paths.load_json(g)
+        return cat
+
+    @app.get("/api/version")
+    def get_version():
+        """App version, contract version, git commit of the running code and the pipeline preset (0.3.0)."""
+        return version.info()
 
     # ----------------------------------------------------------------------------- storage and exports
     @app.get("/api/storage")

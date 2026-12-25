@@ -7,8 +7,9 @@ import { fmtDate, fmtValue, fmtNum, isMissing, NA } from '../format.js';
 import { prepare } from '../frames.js';
 import { lineChart } from '../charts.js';
 import { createPlayer } from '../player.js';
-import { measureRow } from './review.js';
-import { loadCatalogue } from '../catalogue.js';
+import { measureList } from './review.js';
+import { loadCatalogue, entry } from '../catalogue.js';
+import { label as mLabel, value as mValue } from '../measures.js';
 import { gradeSelect, gradeOf, gradeText } from './routes.js';
 
 const STYLES = [{ cls: 'v-s1', style: null, leg: 'border-color:var(--viz-trace-1)' }, { cls: 'v-s2', style: null, leg: 'border-color:var(--viz-trace-2);border-top-style:dashed' },
@@ -39,7 +40,7 @@ export async function render(el, { id }, alive) {
     if (!alive()) return;
 
     const msg = h('div', { 'aria-live': 'polite' }), fail = (e) => msg.replaceChildren(errorBanner(e));
-    const mlist = done.length ? (cache.detail[done[0].id].measures || []) : [];
+    const mlist = (done.length ? (cache.detail[done[0].id].measures || []) : []).filter((m) => !(entry(m.id) || {}).shown_with);   // a measure shown with another is not a column of its own
     pickedMeasures ||= mlist.slice(0, 2).map((m) => m.id);
     pickedChart ||= done.slice(0, 3).map((c) => c.id);
     pickedChart = pickedChart.filter((x) => done.some((c) => c.id === x));
@@ -86,15 +87,15 @@ export async function render(el, { id }, alive) {
       const cols = mlist.filter((m) => pickedMeasures.includes(m.id));
       const picker = h('details', { style: 'margin-bottom:16px', 'data-testid': 'measure-picker' }, h('summary', { class: 'ca-label', style: 'cursor:pointer' }, 'Choose measures'),
         h('div', { class: 'ca-stack', style: 'margin-top:12px' }, mlist.map((m) => h('label', { class: 'ca-row', style: 'gap:8px' },
-          h('input', { type: 'checkbox', checked: pickedMeasures.includes(m.id), 'data-measure-pick': m.id, onchange: (e) => { pickedMeasures = e.target.checked ? [...pickedMeasures, m.id] : pickedMeasures.filter((x) => x !== m.id); load(); } }), m.label))));
-      const cell = (c, m) => { const mm = (cache.detail[c.id].measures || []).find((x) => x.id === m.id); const v = mm ? fmtValue(mm) : null;
-        return h('td', { class: 'ca-data', 'data-label': m.label }, v === null ? h('span', { class: 'faint' }, NA) : v); };
+          h('input', { type: 'checkbox', checked: pickedMeasures.includes(m.id), 'data-measure-pick': m.id, onchange: (e) => { pickedMeasures = e.target.checked ? [...pickedMeasures, m.id] : pickedMeasures.filter((x) => x !== m.id); load(); } }), mLabel(m)))));
+      const cell = (c, m) => { const mm = (cache.detail[c.id].measures || []).find((x) => x.id === m.id); const v = mm ? mValue(mm) : null;
+        return h('td', { class: 'ca-data', 'data-label': mLabel(m) }, v === null ? h('span', { class: 'faint' }, NA) : v); };
       const table = h('table', { class: 'ca-table stack', 'data-testid': 'attempts' },
-        h('thead', null, h('tr', null, h('th', null, 'Attempt'), h('th', null, 'Outcome'), ...cols.map((m) => h('th', null, m.label, ' ', statusTag(m.status))), h('th'))),
+        h('thead', null, h('tr', null, h('th', null, 'Attempt'), h('th', null, 'Outcome'), ...cols.map((m) => h('th', null, mLabel(m), ' ', statusTag(m.status))), h('th'))),
         h('tbody', null, mine.slice().reverse().map((c) => h('tr', { 'data-attempt': c.id },
           h('td', { class: 'ca-data', 'data-label': 'Attempt' }, `${num[c.id]} \u00b7 ${fmtDate(c.created_at)}`),
           h('td', { 'data-label': 'Outcome' }, outcomeTag(c.outcome) || h('span', { class: 'ca-data faint' }, NA)),
-          ...cols.map((m) => (c.state === 'done' ? cell(c, m) : h('td', { class: 'ca-data faint', 'data-label': m.label }, NA))),
+          ...cols.map((m) => (c.state === 'done' ? cell(c, m) : h('td', { class: 'ca-data faint', 'data-label': mLabel(m) }, NA))),
           h('td', { style: 'text-align:right' }, h('div', { class: 'ca-row', style: 'justify-content:flex-end;gap:8px' },
             btn('Open', { sm: true, kind: 'ghost', href: `#/clips/${c.id}` }),
             btn('Remove', { sm: true, kind: 'ghost', testid: 'unassign', onClick: async () => { try { await api.patchClip(c.id, { route_id: null }); load(); } catch (e) { fail(e); } } })))))));
@@ -127,13 +128,13 @@ export async function render(el, { id }, alive) {
         const box = h('div', { style: 'flex:1 1 280px;min-width:0', 'data-side': k }, h('div', { style: 'margin-bottom:8px' }, pick(k)));
         const layers = { skeleton: true, com: true };
         const pl = createPlayer({ clip: d.clip, F, layers }); cleanups.push(() => pl.destroy());
-        box.append(h('div', { style: 'border:1px solid var(--line)' }, pl.stage), pl.controls, h('div', { style: 'margin-top:16px' }, panel('Measures', null, ...cm.map(measureRow))));
+        box.append(h('div', { style: 'border:1px solid var(--line)' }, pl.stage), pl.controls, h('div', { style: 'margin-top:16px' }, panel('Measures', null, ...measureList(cm))));
         return { box, F };
       };
       const a = await side(cmp[0], 0), b = await side(cmp[1], 1);
       const ch = lineChart({ series: [{ t: a.F.t, v: a.F.series('pelvis_speed_torso_per_s'), cls: STYLES[0].cls, name: 'A' }, { t: b.F.t, v: b.F.series('pelvis_speed_torso_per_s'), cls: STYLES[1].cls, name: 'B' }], tMax: Math.max(a.F.duration, b.F.duration), yUnit: 'torso lengths/s', label: 'Hip speed of both attempts' });
       return h('div', { 'data-testid': 'compare' }, h('div', { class: 'cols', style: 'gap:16px' }, a.box, b.box),
-        h('div', { style: 'margin-top:24px' }, panel('Pelvis speed', statusTag(seriesStatus('pelvis_speed', mlist)), ch.el, legend([[`Attempt ${num[cmp[0]]}`, STYLES[0].leg.replace('trace-1', 'trace-1')], [`Attempt ${num[cmp[1]]}`, STYLES[1].leg]]))));
+        h('div', { style: 'margin-top:24px' }, panel('Hip speed', statusTag(seriesStatus('pelvis_speed', mlist)), ch.el, legend([[`Attempt ${num[cmp[0]]}`, STYLES[0].leg.replace('trace-1', 'trace-1')], [`Attempt ${num[cmp[1]]}`, STYLES[1].leg]]))));
     }
   }
   await load();

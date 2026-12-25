@@ -5,8 +5,9 @@ import { api } from '../api.js';
 import { pageHead, panel, label, empty, btn, errorBanner } from '../ui.js';
 import { statusTag, STATUS_ORDER, STATUS_NAMES } from '../tags.js';
 import { NA, isMissing } from '../format.js';
+import { versionRows } from './settings.js';
 
-const SECTIONS = [['filming', 'Filming'], ['measures', 'Measures'], ['tags', 'Reliability tags'], ['limits', 'What it cannot say']];
+const SECTIONS = [['filming', 'Filming'], ['measures', 'Measures'], ['words', 'Words used'], ['tags', 'Reliability tags'], ['limits', 'What it cannot say'], ['version', 'Version']];
 
 export async function render(el, _p, alive) {
   const index = h('ul', { class: 'ca-index', style: 'flex:1 1 240px;min-width:0' });
@@ -16,8 +17,8 @@ export async function render(el, _p, alive) {
   const secs = {};
 
   // Measures and tag meanings come from GET /catalogue (CONTRACT v0.1.1, section 5a). The catalogue is a draft.
-  let cat = null, err = null;
-  try { cat = await api.catalogue(); } catch (e) { err = e; }
+  let cat = null, err = null, ver = null;
+  try { [cat, ver] = await Promise.all([api.catalogue(), api.version().catch(() => null)]); } catch (e) { err = e; }
   // Each catalogue entry carries its own status tag (measure_catalogue.json "status", overnight phase 2).
   const statusOf = {};
   ((cat && cat.measures) || []).forEach((m) => { if (m.status) statusOf[m.id] = m.status; });
@@ -36,10 +37,32 @@ export async function render(el, _p, alive) {
     h('li', { style: 'color:var(--ink)' }, h('span', null, '5 s of empty wall first')),
     h('li', { style: 'color:var(--ink)' }, h('span', null, 'One climber'))))];
 
-  const draftNote = () => h('p', { class: 'ca-label', 'data-testid': 'draft-note' }, 'Draft text. The author will edit it.');
+  const draftNote = () => h('p', { class: 'ca-label', 'data-testid': 'draft-note' }, 'This text is a draft.');
+  // second overnight run: measures in the catalogue's groups, one shared explanation per group (each sentence with its
+  // DECISIONS.md refs), then each measure's own sentence. An older catalogue without groups shows one plain list.
+  const byId = new Map(((cat && cat.measures) || []).map((m) => [m.id, m]));
+  const measurePanel = (m, inGroup) => panel(m.label, statusOf[m.id] ? statusTag(statusOf[m.id]) : null, h('div', { 'data-catalogue-measure': m.id },
+    inGroup ? h('p', { 'data-field': 'what_it_is' }, isMissing(m.what_it_is) ? NA : m.what_it_is) : three(m),
+    h('p', { class: 'ca-label', style: 'margin-top:12px' }, [m.unit ? `Unit: ${m.unit}.` : '', (m.decision_refs || []).length ? `Decisions: ${m.decision_refs.join(', ')}.` : ''].filter(Boolean).join(' ') || NA), technical(m)));
+  const groupBlock = (g) => h('section', { class: 'ca-stack', style: 'gap:16px', 'data-group': g.id },
+    h('h2', { style: 'font-family:var(--font-display);font-size:22px;font-weight:400;margin:8px 0 0' }, g.title),
+    h('div', { class: 'ca-stack', 'data-testid': 'group-explanation' }, g.explanation.map((e) => h('p', null, e.text, ' ', h('span', { class: 'ca-label' }, `(${e.refs.join(', ')})`)))),
+    ...g.measures.map((id) => byId.get(id)).filter(Boolean).map((m) => measurePanel(m, true)));
+  const groups = (cat && cat.groups) || [];
+  const inGroups = new Set(groups.flatMap((g) => g.measures));
   secs.measures = err ? [errorBanner(err)] : !cat || !(cat.measures || []).length ? [empty('No measures listed', 'The catalogue is empty')]
-    : [cat.draft ? draftNote() : null, ...cat.measures.map((m) => panel(m.label, statusOf[m.id] ? statusTag(statusOf[m.id]) : null, h('div', { 'data-catalogue-measure': m.id }, three(m),
-      h('p', { class: 'ca-label', style: 'margin-top:12px' }, [m.unit ? `Unit: ${m.unit}.` : '', (m.decision_refs || []).length ? `Decisions: ${m.decision_refs.join(', ')}.` : ''].filter(Boolean).join(' ') || NA), technical(m))))].filter(Boolean);
+    : [cat.draft ? draftNote() : null, ...groups.map(groupBlock), ...cat.measures.filter((m) => !inGroups.has(m.id)).map((m) => measurePanel(m, false))].filter(Boolean);
+
+  // glossary (0.3.0): one word per idea; the four state names are a draft for the author to approve
+  const gl = cat && cat.glossary;
+  secs.words = !gl ? [empty('Not available', 'This server sends no glossary')] : [
+    gl.draft ? draftNote() : null,
+    panel('Words used', null, h('dl', { class: 'ca-stack', 'data-testid': 'glossary' }, gl.terms.map((t) => h('div', null, h('dt', { style: 'font-weight:500' }, t.word), h('dd', { class: 'muted', style: 'margin:0' }, t.means))))),
+    panel('Timeline names', h('span', { class: 'ca-tag ca-tag--warn', 'data-testid': 'states-draft' }, 'Draft'), h('p', { class: 'muted', style: 'margin-bottom:12px' }, 'These names are a draft and may change.'),
+      h('dl', { class: 'ca-stack', 'data-testid': 'glossary-states' }, gl.states.map((t) => h('div', null, h('dt', { style: 'font-weight:500' }, t.name), h('dd', { class: 'muted', style: 'margin:0' }, t.means))))),
+  ].filter(Boolean);
+
+  secs.version = [panel('Version', null, ...versionRows(ver))];
 
   const meaning = (s) => ((cat && cat.tags) || []).find((t) => t.id === s)?.meaning;
   secs.tags = [panel('Reliability tags', null, h('div', { class: 'ca-stack' }, STATUS_ORDER.map((s) => h('div', { class: 'mrow', 'data-tag-row': s },

@@ -31,7 +31,7 @@ export async function render(el, _p, alive) {
     h('div', { class: 'ca-drop__glyph' }), h('div', { class: 'h2', style: 'font-size:36px;line-height:40px' }, 'Drop a clip here'),
     h('span', { class: 'ca-label' }, 'MP4 \u00b7 MOV'), limitText ? h('span', { class: 'ca-label', 'data-testid': 'limits' }, limitText) : null, choose, input);
 
-  const refusal = () => banner('warn', 'Set sex first', 'The app needs it to estimate your centre of mass (your balance point). Uploading is refused until it is set.',
+  const refusal = () => banner('warn', 'Set sex first', 'The app needs it to estimate your centre of mass. Uploading is refused until it is set.',
     h('div', { class: 'ca-row', style: 'margin-top:8px' }, btn('Open Settings', { sm: true, href: '#/settings', testid: 'to-settings' })));
   // overnight phase 8: with no sex set, the notice sits above the drop zone, where a first-time user looks first
   const sexNotice = sex ? null : h('div', { style: 'margin-bottom:16px', 'data-testid': 'sex-notice' }, refusal());

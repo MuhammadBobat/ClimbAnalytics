@@ -242,8 +242,12 @@ async function api(req, res, url) {
   if (p === '/catalogue' && m === 'GET') {
     const cat = JSON.parse(fs.readFileSync(path.resolve(here, '../../config/measure_catalogue.json'), 'utf8'));
     cat.measures.forEach((x) => { if (STATUS[x.id]) x.status = STATUS[x.id]; });
+    const g = path.resolve(here, '../../config/glossary.json');
+    if (fs.existsSync(g)) cat.glossary = JSON.parse(fs.readFileSync(g, 'utf8'));
     return send(res, 200, cat);
   }
+  // contract 0.3.0: version facts (mock values, labelled so)
+  if (p === '/version' && m === 'GET') return send(res, 200, { app_version: '0.3.0', contract_version: '0.3.0', git_commit: 'mock', pipeline_preset: 'yolov8l-pose-gate0.5' });
   if (p === '/storage' && m === 'GET') return send(res, 200, sizes());
   return err(res, 404, 'not_found', 'No such endpoint.');
 }

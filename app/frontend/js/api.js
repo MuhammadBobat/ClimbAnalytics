@@ -53,6 +53,7 @@ export const api = {
   deleteRoute: (id) => req('DELETE', `/routes/${id}`),
   compare: (id, clipIds) => req('GET', `/routes/${id}/compare?clips=${clipIds.join(',')}`),
   catalogue: () => req('GET', '/catalogue'),
+  version: () => req('GET', '/version'),        // 0.3.0; an older server answers 404
   storage: () => req('GET', '/storage'),
   // Export endpoints: fetch only to learn whether the server has built them (501 = not yet).
   probeExport: async (id, kind) => {

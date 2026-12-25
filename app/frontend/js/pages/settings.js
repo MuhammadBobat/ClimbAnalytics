@@ -6,14 +6,22 @@ import { pill } from '../tags.js';
 import { getTheme, setTheme } from '../theme.js';
 import { fmtBytes, NA } from '../format.js';
 
+// App version facts (GET /version, contract 0.3.0), shared with the Method page. An older server has no such endpoint:
+// then every row says Not available.
+export const versionRows = (v) => {
+  const row = (name, val, key) => h('div', { class: 'mrow', 'data-version': key }, h('span', null, name), data(val || NA));
+  return [row('App version', v && v.app_version, 'app_version'), row('Code version (git commit)', v && v.git_commit, 'git_commit'),
+    row('Data contract version', v && v.contract_version, 'contract_version'), row('Pose settings for new clips', v && v.pipeline_preset, 'pipeline_preset')];
+};
+
 export async function render(el, _p, alive, notice) {
   const status = h('div', { 'aria-live': 'polite' });
   if (notice) status.append(notice);
   const body = h('div', { class: 'cols' });
   el.replaceChildren(pageHead('This machine', 'Settings and data'), status, body);
 
-  let settings, storage, loadErr = null;
-  try { [settings, storage] = await Promise.all([api.getSettings(), api.storage().catch(() => null)]); }
+  let settings, storage, ver = null, loadErr = null;
+  try { [settings, storage, ver] = await Promise.all([api.getSettings(), api.storage().catch(() => null), api.version().catch(() => null)]); }
   catch (e) { loadErr = e; }
   if (!alive()) return;
   if (loadErr) { status.replaceChildren(errorBanner(loadErr, () => render(el, _p, alive))); return; }
@@ -53,6 +61,7 @@ export async function render(el, _p, alive, notice) {
     col(panel('Appearance', null, dark, h('p', { class: 'ca-label', style: 'margin-top:12px' }, 'Also in the nav bar')),
       panel('Climber profile', profileTag, h('div', { class: 'ca-field' }, label('Sex'), sexSlot),
         h('p', { class: 'ca-label', style: 'margin-top:12px' }, 'Sets the body-mass model used for centre of mass'))),
-    col(storagePanel, panel('Data', null, h('p', { style: 'color:var(--ink-muted);margin-bottom:16px' }, 'Everything stays on this machine. Deleting cannot be undone.'), del)));
+    col(storagePanel, panel('Data', null, h('p', { style: 'color:var(--ink-muted);margin-bottom:16px' }, 'Everything stays on this machine. Deleting cannot be undone.'), del),
+      panel('About this app', null, ...versionRows(ver))));
   return () => window.removeEventListener('ca-theme', sync);
 }

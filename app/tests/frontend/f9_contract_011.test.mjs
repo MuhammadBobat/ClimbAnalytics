@@ -45,10 +45,15 @@ test('v0.1.1: Method page shows the catalogue (draft) and the tag meanings from 
   const { page, errors, ctx } = await openPage(browser, { width: 1280, height: 900, base: mock.base, hash: '#/method' });
   await page.locator('[data-section=measures]').click();
   await page.locator('[data-catalogue-measure]').first().waitFor();
-  assert.deepEqual(await page.locator('[data-catalogue-measure]').evaluateAll((a) => a.map((x) => x.dataset.catalogueMeasure)), cat.measures.map((m) => m.id));
+  // 0.3.0: in the catalogue's groups, each group's shared explanation once, then each measure's own sentence
+  assert.deepEqual(await page.locator('[data-catalogue-measure]').evaluateAll((a) => a.map((x) => x.dataset.catalogueMeasure)), cat.groups.flatMap((g) => g.measures));
   assert.equal(await page.locator('[data-testid=draft-note]').count(), 1);
+  for (const g of cat.groups) {
+    const text = await page.locator(`[data-group=${g.id}] [data-testid=group-explanation]`).innerText();
+    for (const e of g.explanation) assert.ok(text.includes(e.text), `${g.id}: ${e.text}`);
+  }
   const first = page.locator(`[data-catalogue-measure=${cat.measures[0].id}]`);
-  for (const k of ['what_it_is', 'why_you_might_care', 'cannot_say']) assert.ok((await first.locator(`[data-field=${k}]`).innerText()).includes(cat.measures[0][k]), k);   // 0.1.4 plain fields
+  assert.ok((await first.locator('[data-field=what_it_is]').innerText()).includes(cat.measures[0].what_it_is));   // 0.1.4 plain field
   await page.locator('[data-section=tags]').click();
   assert.deepEqual(await page.locator('[data-testid=tag-meaning]').allInnerTexts(), cat.tags.map((t) => t.meaning));
   assert.deepEqual(errors, []);
@@ -63,7 +68,11 @@ test('v0.1.1: the compare view takes its measures from the compare endpoint', as
   await page.locator('[data-testid=compare]').waitFor();
   assert.ok(calls.some((u) => /clips=c_aaaa0001,c_aaaa0002|clips=c_aaaa0001%2Cc_aaaa0002/.test(u)), `compare called with the two chosen clips: ${calls.join(' ')}`);
   const cmp = await (await fetch(mock.base + '/api/routes/r_00000001/compare?clips=c_aaaa0001,c_aaaa0002')).json();
-  assert.equal(await page.locator('[data-side="0"] [data-measure]').count(), cmp.clips[0].measures.length);
+  // 0.3.0: a measure marked shown_with sits in its partner's row (data-also), not in a row of its own
+  const cat = await (await fetch(mock.base + '/api/catalogue')).json();
+  const shownWith = new Set(cat.measures.filter((m) => m.shown_with).map((m) => m.id));
+  assert.equal(await page.locator('[data-side="0"] [data-measure]').count(), cmp.clips[0].measures.filter((m) => !shownWith.has(m.id)).length);
+  for (const id of shownWith) assert.equal(await page.locator(`[data-side="0"] [data-also~="${id}"]`).count(), 1);
   assert.deepEqual(errors, []);
   await ctx.close();
 });

@@ -1,13 +1,15 @@
 // Plain-language catalogue (GET /catalogue, CONTRACT 0.1.4): label, what_it_is, why_you_might_care, cannot_say per measure.
 // Loaded once per page load; measure rows look entries up by id. If it cannot be loaded, rows fall back to the label in
-// the clip's measures.json and show no explanation.
+// the clip's measures.json and show no explanation. 0.3.0: the answer also carries groups, the zero note and the glossary
+// (catalogueMeta); an older server without them still works.
 import { api } from './api.js';
 
-let byId = null, pending = null;
+let byId = null, meta = null, pending = null;
 export function loadCatalogue() {
   if (byId) return Promise.resolve(byId);
-  if (!pending) pending = api.catalogue().then((c) => { byId = new Map((c.measures || []).map((m) => [m.id, m])); return byId; })
+  if (!pending) pending = api.catalogue().then((c) => { byId = new Map((c.measures || []).map((m) => [m.id, m])); meta = c; return byId; })
     .catch(() => { pending = null; return new Map(); });
   return pending;
 }
 export const entry = (id) => (byId && byId.get(id)) || null;
+export const catalogueMeta = () => meta;

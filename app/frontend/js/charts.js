@@ -78,6 +78,6 @@ export function stateTimeline({ runs, n, fps, onSeek }) {
     root.append(h('div', { class: 'lane' }, h('span', { class: 'ca-label' }, name), bar));
   }
   const wrap = h('div', null, root, dataTable('Four-state timeline', () => ({ note: 'Each stretch of the clip and the state it was given.',
-    head: ['From', 'To', 'State'], body: runs.map((r) => [`${(r.a / fps).toFixed(1)} s`, `${((r.b + 1) / fps).toFixed(1)} s`, (STATE_LANES.find(([k]) => k === r.v) || [null, 'Unknown'])[1]]) })));
+    head: ['From', 'To', 'State'], body: runs.map((r) => [`${(r.a / fps).toFixed(1)} s`, `${((r.b + 1) / fps).toFixed(1)} s`, (STATE_LANES.find(([k]) => k === r.v) || [null, 'Could not judge'])[1]]) })));
   return { el: wrap, setCursor: (t) => heads.forEach((hd) => { hd.style.left = `${Math.max(0, Math.min(1, t / (n / fps))) * 100}%`; }) };
 }

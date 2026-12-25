@@ -1,6 +1,6 @@
 # CONTRACT.md: data contract and API for the ClimbAnalytics local app
 
-Version 0.2.1, status: proposed. This is the hand-off between the back end and the front end. Both sides build to this file. Change it only by editing this file and saying so in the commit message.
+Version 0.3.0, status: proposed. This is the hand-off between the back end and the front end. Both sides build to this file. Change it only by editing this file and saying so in the commit message.
 
 **Version note.** 0.1 was written 2026-12-24. 0.1.1 (join of the two branches, 2026-12-24) changes:
 1. `GET /api/routes/{id}/compare` has a fixed shape (section 8): `{"warning", "clips": [{"id", "label", "outcome", "measures": [{"id", "label", "value", "unit", "status"}]}]}`. The front end uses it for the compare view.
@@ -20,6 +20,11 @@ Version 0.2.1, status: proposed. This is the hand-off between the back end and t
 **0.1.5** (overnight build, phase 5): `GET /clips/{id}/export/pdf` is built (was 501). It returns `application/pdf`: clip name and dates, input checks (each result written as a word), the measure table (plain label, value, unit, status tag as text), what each measure means (the catalogue's plain fields), and the method and limits note. It has two labelled slots (main charts, written evaluation) that are left out until that content exists. It contains no video frames and no images. 409 `not_ready` until the clip is done.
 
 **0.2.1** (overnight build, phase 9, robustness): (a) a fifth check, `frames_read` ("Whole file read", `warn`), appears **only** when fewer than 98% of the frames the file declares could be decoded (a damaged file used to finish as done with no word that it was cut short); the four usual checks are unchanged. (b) Upload and probe refuse with 507 `low_disk` when free disk space after the upload would fall below `min_free_disk_mb` in `app/config/limits.json` (provisional, 2000) plus twice the file. (c) Plain failure messages: interrupted jobs and pose processes stopped by a signal say "The app was stopped while this clip was processing. Retry to process it again."; a pose failure says "The pose step could not finish on this video. Retry, or delete the clip." (d) Stopping the server stops the running job's subprocesses (the clip is kept and marked interrupted, not deleted).
+
+**0.3.0** (second overnight run, 2026-12-25). Additive; an older front end still works with it, and the new front end works with a 0.2.1 server (it shows "Not available" where a field is missing).
+1. Catalogue (section 5a) gains `groups` (`[{"id", "title", "measures": [ids], "explanation": [{"text", "refs"}]}]`: one shared explanation per group of measures, each sentence with its DECISIONS.md refs; every measure is in exactly one group), `zero_note` ("This did not happen in this clip.") with `zero_note_measures` (the measures that get it when their value is exactly 0), and per entry an optional `shown_with` (the measure whose row it shares: `pelvis_speed_path_over_duration` is shown with `pelvis_speed_mean`, since the two are almost exactly the same number). The catalogue `unit` is now a plain unit (for example "share of judged moments") and may differ from the technical unit in `measures.json`, which is unchanged. `GET /api/catalogue` also carries the glossary under `glossary` (`app/config/glossary.json`: terms, the jargon and evaluative word lists, and the draft plain names of the four timeline states).
+2. New `GET /api/version`: `{"app_version", "contract_version", "git_commit", "pipeline_preset"}`. `git_commit` is the short commit of the running checkout, with "+changes" when `app/` has uncommitted changes. Shown in Settings, on the Method page and in the PDF footer.
+3. The PDF (section 8) groups the measures, puts the two hip-speed measures in one row, adds the zero note and a footer with the version facts.
 
 **0.2.0** (overnight build, phase 6): the hold layer of section 10, **switched off and exploratory**. New: `GET /hold-layer` (`{"enabled", "exploratory": true, "unset_params", "params"}`), `GET /clips/{id}/reference-frame` (JPEG), `GET /clips/{id}/holds`, `GET /clips/{id}/route`, `PUT /clips/{id}/route/correction` (`{"add": [ids], "remove": [ids], "start_holds": [ids] | null}`), `DELETE /clips/{id}/route/correction`, `GET /clips/{id}/contacts`. Each answers 409 `not_available` when the clip has no hold data. The `holds_route` stage runs only when all five parameters in `app/config/hold_layer.json` are set; they are unset, so it stays `skipped`. Section 10 below gives the file shapes. No hold or route accuracy is claimed.
 
@@ -183,7 +188,7 @@ routes.json    [{"id": "r_ab12cd34", "name": "[Route name]", "grade": null | 0..
 
 `sex` has no default. Uploading with `sex` unset is refused (409, code `sex_required`). `grade` is an optional integer from 0 to 15 (V0 to V15). It is a label only. The climber assigns clips to routes by hand.
 
-## 8. API (version 0.2.1)
+## 8. API (version 0.3.0)
 
 All paths start with `/api`. JSON in and out. Errors: `{"error": {"code": "...", "message": "..."}}` with an HTTP status. The server also serves the front end from `/`.
 
@@ -207,7 +212,8 @@ All paths start with `/api`. JSON in and out. Errors: `{"error": {"code": "...",
 | `PATCH /routes/{id}`, `DELETE /routes/{id}` | rename, set grade; delete (clips become unassigned) |
 | `GET /routes/{id}/compare?clips=a,b` | `{"warning": "Camera position was not checked. Compare with care.", "clips": [{"id", "label", "outcome", "measures": [{"id", "label", "value", "unit", "status"}]}]}`, in the order asked |
 | `GET /hold-layer`, `GET /clips/{id}/reference-frame`, `/holds`, `/route`, `/contacts`; `PUT`, `DELETE /clips/{id}/route/correction` | hold layer, switched off, exploratory (0.2.0, section 10) |
-| `GET /catalogue` | the measure catalogue and tag meanings (section 5a), draft |
+| `GET /catalogue` | the measure catalogue and tag meanings (section 5a), draft; with `groups`, `zero_note` and `glossary` (0.3.0) |
+| `GET /version` | app version, contract version, git commit, pipeline preset (0.3.0) |
 | `GET /storage` | `{"used_bytes", "videos_bytes", "results_bytes"}` |
 | `GET /clips/{id}/export/csv` | `frames.csv` as a download |
 | `GET /clips/{id}/export/overlay` | overlay video (skeleton), H.264, made on request; `501` until built |

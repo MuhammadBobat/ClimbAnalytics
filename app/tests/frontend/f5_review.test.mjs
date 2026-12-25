@@ -56,8 +56,12 @@ test('F5: measures with tags, only contract data, null shows Not available, bann
   const { page, errors, ctx } = await openPage(browser, { width: 1280, height: 900, base: mock.base, hash: '#/clips/c_aaaa0002', allow: ['status of 501'] });  // the export probe expects a 501
   await page.locator('[data-measure]').first().waitFor();
   const api = await (await fetch(mock.base + '/api/clips/c_aaaa0002')).json();
-  assert.equal(await page.locator('[data-measure]').count(), api.measures.length);
-  for (const m of api.measures) {
+  // 0.3.0: a measure marked shown_with sits in its partner's row (data-also), so it has no row of its own
+  const cat = await (await fetch(mock.base + '/api/catalogue')).json();
+  const shownWith = new Set(cat.measures.filter((m) => m.shown_with).map((m) => m.id));
+  assert.equal(await page.locator('[data-measure]').count(), api.measures.filter((m) => !shownWith.has(m.id)).length);
+  for (const id of shownWith) assert.equal(await page.locator(`[data-also~="${id}"]`).count(), 1);
+  for (const m of api.measures.filter((x) => !shownWith.has(x.id))) {
     const row = page.locator(`[data-measure=${m.id}]`);
     assert.equal(await row.locator('.ca-tag').count(), 1, `tag on ${m.id}`);
     const shown = await row.locator('[data-testid=value]').innerText();

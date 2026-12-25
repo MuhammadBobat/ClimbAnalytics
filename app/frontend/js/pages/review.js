@@ -9,24 +9,38 @@ import { prepare, ranges } from '../frames.js';
 import { lineChart, stateTimeline } from '../charts.js';
 import { createPlayer } from '../player.js';
 import { loadCatalogue, entry } from '../catalogue.js';
+import { groupedRows, zeroNote, alsoText, label as mLabel, value as mValue } from '../measures.js';
 
 const CHECK_TAG = { ok: ['Ok', 'ca-tag--ok'], info: ['Info', 'ca-tag--info'], warn: ['Warning', 'ca-tag--warn'], unknown: ['Unknown', 'ca-tag--off'] };
 
 // A measure row: the plain label from the catalogue (0.1.4), the value, and a "What is this?" disclosure with the three
 // plain sentences. Call loadCatalogue() before drawing rows; without it the row uses the clip's own label.
-export const measureRow = (m) => {
-  const v = fmtValue(m);
+// Second overnight run: a row can carry the measures shown with it (r.also, the same number), and a value of exactly 0
+// on a listed measure gets the zero note ("This did not happen in this clip.").
+export const measureRow = (m, also = []) => {
+  const v = mValue(m);
   const c = entry(m.id);
+  const r = { m, also };
+  const { differs, same } = alsoText(r);
+  const zero = zeroNote(m);
   const explain = c ? h('details', { class: 'ca-details', 'data-testid': 'explain' }, h('summary', { class: 'ca-label' }, 'What is this?'),
     h('p', { 'data-field': 'what_it_is' }, c.what_it_is), h('p', { 'data-field': 'why_you_might_care' }, c.why_you_might_care),
     h('p', { class: 'muted', 'data-field': 'cannot_say' }, h('strong', null, 'Cannot say: '), c.cannot_say)) : null;
-  return h('div', { class: 'mrow', 'data-measure': m.id },
-    h('div', { style: 'min-width:0' }, h('div', null, c ? c.label : m.label),
+  const refs = [...new Set([...(m.decision_refs || []), ...also.flatMap((x) => x.decision_refs || [])])];
+  return h('div', { class: 'mrow', 'data-measure': m.id, 'data-also': also.map((x) => x.id).join(' ') || null },
+    h('div', { style: 'min-width:0' }, h('div', null, mLabel(m)),
       h('div', { class: 'ca-data muted', 'data-testid': 'value' }, v === null ? NA : v),
+      zero ? h('div', { class: 'muted', 'data-testid': 'zero-note' }, zero) : null,
+      same.length ? h('div', { class: 'muted', 'data-testid': 'same-as' }, `${same.join(', ')}: the same at this precision.`) : null,
+      ...differs.map((t) => h('div', { class: 'ca-data muted', 'data-testid': 'also-value' }, t)),
       explain,
-      (m.decision_refs || []).length ? h('div', { class: 'ca-label', style: 'margin-top:4px' }, m.decision_refs.join(' \u00b7 ')) : null),
+      refs.length ? h('div', { class: 'ca-label', style: 'margin-top:4px' }, refs.join(' \u00b7 ')) : null),
     statusTag(m.status));
 };
+// The measure list in the catalogue's groups, a small heading per group
+export const measureList = (measures) => groupedRows(measures).flatMap(({ group, rows }) => [
+  group ? h('h3', { class: 'ca-label', style: 'margin:16px 0 4px', 'data-group': group.id }, group.title) : null,
+  ...rows.map((r) => measureRow(r.m, r.also))].filter(Boolean));
 
 export const checksRows = (checks) => checks.map((c) => h('div', { class: 'mrow', 'data-check': c.id, 'data-result': c.result },
     h('div', null, h('div', null, c.label), h('div', { class: 'ca-data muted' }, isMissing(c.detail) ? NA : c.detail)),
@@ -98,10 +112,10 @@ export async function render(el, detail, alive, reload) {
   let measuresTab, linesSec = null;
   if (!measures) measuresTab = h('div', null, empty('Not available', 'No measures were written for this clip'));
   else {
-    measuresTab = h('div', null, h('div', { class: 'ca-panel__head' }, label('Measures'), data(String(measures.length), 'faint')), ...measures.map(measureRow));
-    const lines = measures.filter((m) => !isMissing(m.value));
+    measuresTab = h('div', null, h('div', { class: 'ca-panel__head' }, label('Measures'), data(String(measures.length), 'faint')), ...measureList(measures));
+    const lines = groupedRows(measures).flatMap((g) => g.rows).filter((r) => !isMissing(r.m.value));
     linesSec = section('What the clip shows', null, h('div', { style: 'display:flex;flex-direction:column', 'data-testid': 'lines' },
-      lines.length ? lines.map((m) => h('div', { class: 'mrow' }, h('span', null, (entry(m.id) || m).label, ' ', h('span', { class: 'ca-data' }, fmtValue(m))), statusTag(m.status))) : h('p', { class: 'muted' }, NA)),
+      lines.length ? lines.map(({ m }) => h('div', { class: 'mrow' }, h('span', null, mLabel(m), ' ', h('span', { class: 'ca-data' }, mValue(m)), zeroNote(m) ? h('span', { class: 'muted' }, ' ', zeroNote(m)) : null), statusTag(m.status))) : h('p', { class: 'muted' }, NA)),
       h('p', { class: 'ca-label', style: 'margin-top:12px' }, 'These lines are the measures. No text is generated.'));
   }
 

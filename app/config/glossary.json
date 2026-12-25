@@ -1,0 +1,26 @@
+{
+ "_comment": "Glossary of the app's user-facing words (second overnight run, 2026-12-25). One word or phrase per idea: 'avoid' lists the other words for the same idea that user-facing text must not use; app/tests/backend/test_wording_lint.py checks this, plus the jargon list and the D-010 / D-015 evaluative words. 'technical' is the term used in DECISIONS.md and ARCHITECTURE.md, shown only behind 'Technical wording'. The state names are a DRAFT for the author to approve; until then the literature names stay in 'technical'.",
+ "draft": true,
+ "jargon": ["z-score", "LDLJ", "tier", "pelvis", "CoM"],
+ "evaluative": ["good", "bad", "better", "worse", "best", "worst", "skill", "skilled", "skills", "efficient", "efficiency", "inefficient", "improve", "improves", "improved", "improvement", "improving"],
+ "terms": [
+  {"word": "moving", "means": "Moving more than usual for this clip. Each moment is compared with the rest of the same clip, not with a fixed speed.", "technical": "moving: within-clip z-score of speed above THRESHOLD_Z (D-035)", "refs": ["D-035"], "avoid": []},
+  {"word": "little movement", "means": "Not moving more than usual for this clip. It does not mean that nothing moved at all.", "technical": "static (z-score at or below THRESHOLD_Z, D-035); immobility state (D-003)", "refs": ["D-003", "D-035"], "avoid": ["fully still", "immobile", "immobility"]},
+  {"word": "hips", "means": "The point halfway between your two hips.", "technical": "pelvis = hip midpoint (D-035, D-036)", "refs": ["D-035", "D-036"], "avoid": ["pelvis", "hip midpoint"]},
+  {"word": "hand or foot", "means": "The app follows your wrists for your hands and your ankles for your feet.", "technical": "limbs = left and right wrist and ankle (D-035)", "refs": ["D-035"], "avoid": []},
+  {"word": "judged moments", "means": "Moments in which the app could tell whether your hips, hands and feet were moving. The rest are left out, never guessed.", "technical": "classified (known-state) frames (D-035)", "refs": ["D-035"], "avoid": ["classified frames"]},
+  {"word": "could not judge", "means": "The app could not tell whether a body part was moving, for example because it was hidden for too long. It leaves these moments unjudged.", "technical": "state unknown (D-035 item 7)", "refs": ["D-035"], "avoid": []},
+  {"word": "centre of mass", "means": "The body's balancing point, worked out from where your body parts are and a body-mass table for the sex you set.", "technical": "working CoM, EdLfill_c0.5 (D-026)", "refs": ["D-026"], "avoid": ["CoM", "balance point"]},
+  {"word": "torso length", "means": "The distance from the middle of your shoulders to the middle of your hips in this clip. It is used as a ruler, so speeds do not depend on how far away the camera was.", "technical": "clip median hip-midpoint to shoulder-midpoint distance (D-036)", "refs": ["D-036"], "avoid": []},
+  {"word": "pause", "means": "A time of at least 3 seconds in which your hips stayed inside a small area, 0.35 torso lengths across.", "technical": "pelvis plateau (D-036, D-060)", "refs": ["D-036", "D-060"], "avoid": ["plateau"]},
+  {"word": "filled across a gap", "means": "A point the app could not see for a short time, so it drew a smooth estimate between the moments it could see it. Shown dotted.", "technical": "tier 2 smoothed Kalman fill (D-030)", "refs": ["D-030"], "avoid": ["interpolated"]},
+  {"word": "warning", "means": "A note that something about the video may make the results less reliable. A warning never stops a clip.", "technical": "input check with result warn (CONTRACT.md section 6)", "refs": [], "avoid": []}
+ ],
+ "states": [
+  {"id": "immobility", "name": "Little movement", "draft": true, "means": "Hips, hands and feet all moved little for this clip.", "technical": "Immobility: pelvis immobile, no limb moving (D-003, D-035)", "refs": ["D-003", "D-035"]},
+  {"id": "postural_regulation", "name": "Only hips moving", "draft": true, "means": "The hips moved more than usual for this clip; the hands and feet moved little.", "technical": "Postural regulation: pelvis moving, no limb moving (D-003, D-035)", "refs": ["D-003", "D-035"]},
+  {"id": "hold_interaction", "name": "Only a hand or foot moving", "draft": true, "means": "At least one hand or foot moved more than usual for this clip; the hips moved little.", "technical": "Hold interaction: pelvis immobile, at least one limb moving (D-003, D-035)", "refs": ["D-003", "D-035"]},
+  {"id": "traction", "name": "Hips and a hand or foot moving", "draft": true, "means": "The hips and at least one hand or foot moved more than usual for this clip.", "technical": "Traction: pelvis moving, at least one limb moving (D-003, D-035)", "refs": ["D-003", "D-035"]},
+  {"id": "unknown", "name": "Could not judge", "draft": true, "means": "The app could not tell whether the hips, or all of the hands and feet, were moving.", "technical": "unknown state, never guessed (D-035 items 6 and 7)", "refs": ["D-035"]}
+ ]
+}

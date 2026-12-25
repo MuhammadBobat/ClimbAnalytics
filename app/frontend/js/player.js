@@ -36,7 +36,7 @@ export function createPlayer({ clip, F, layers, onTime, compact, holdData }) {
   const lines = EDGES.map(([a, b, side]) => { const l = mk('line', { class: `v-limb v-${side}` }); l.style.display = 'none'; gSkel.append(l); return { a, b, l }; });
   const dots = JOINTS.map((j) => { const c = mk('circle', { class: 'v-joint', 'data-joint': j }); c.style.display = 'none'; gSkel.append(c); return { j, c }; });
   const comRing = mk('circle', { fill: 'none', stroke: 'var(--viz-joint)' }), comH = mk('line', { stroke: 'var(--viz-joint)' }), comV = mk('line', { stroke: 'var(--viz-joint)' });
-  const comTx = mk('text', { class: 'v-tx v-tx--w' }); comTx.textContent = 'CoM';
+  const comTx = mk('text', { class: 'v-tx v-tx--w' }); comTx.textContent = 'Centre of mass';   // glossary: one word per idea, no 'CoM'
   gCom.append(comRing, comH, comV, comTx); gCom.style.display = 'none'; gCom.setAttribute('data-testid', 'com-mark');
   const stage = h('div', { class: 'stage', 'data-testid': 'stage' }, video, svg);
 

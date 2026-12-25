@@ -8,7 +8,10 @@ export const EDGES = [
   ['left_shoulder', 'right_shoulder', 't'], ['left_hip', 'right_hip', 't'], ['left_shoulder', 'left_hip', 't'], ['right_shoulder', 'right_hip', 't'],
   ['nose', 'left_eye', 't'], ['nose', 'right_eye', 't'], ['left_eye', 'left_ear', 't'], ['right_eye', 'right_ear', 't'],
 ];
-export const STATE_LANES = [['immobility', 'Immobility'], ['postural_regulation', 'Postural regulation'], ['hold_interaction', 'Hold interaction'], ['traction', 'Traction'], ['unknown', 'Unknown']];
+// Lane names: the glossary's DRAFT plain names (app/config/glossary.json 'states', for the author to approve); the literature
+// names (immobility, postural regulation, hold interaction, traction; D-003, D-035) stay in the glossary's 'technical'.
+// test_wording_lint.py checks that these match the glossary.
+export const STATE_LANES = [['immobility', 'Little movement'], ['postural_regulation', 'Only hips moving'], ['hold_interaction', 'Only a hand or foot moving'], ['traction', 'Hips and a hand or foot moving'], ['unknown', 'Could not judge']];
 
 const num = (v) => (v === null || v === undefined || v === '' ? null : (Number.isFinite(Number(v)) ? Number(v) : null));
 
