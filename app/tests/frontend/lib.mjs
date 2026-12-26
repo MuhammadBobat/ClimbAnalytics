@@ -11,7 +11,9 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 export const SHOTS = process.env.SHOTS_DIR || path.join(os.tmpdir(), 'climbanalytics-frontend-shots');
 fs.mkdirSync(SHOTS, { recursive: true });
 
+// MOCK_PORT_OFFSET (optional) shifts every mock port, so a run can stay clear of ports other sessions use (tips job).
 export async function startMock(port) {
+  port = Number(port) + Number(process.env.MOCK_PORT_OFFSET || 0);
   const p = spawn('node', [path.join(here, '../../frontend/mock/server.mjs'), '--port', String(port)], { stdio: ['ignore', 'pipe', 'inherit'] });
   await new Promise((ok, bad) => { p.stdout.on('data', (d) => String(d).includes('mock API') && ok()); p.on('exit', () => bad(new Error('mock exited'))); setTimeout(() => bad(new Error('mock start timeout')), 20000); });
   const base = `http://127.0.0.1:${port}`;

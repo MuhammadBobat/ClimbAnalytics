@@ -56,10 +56,11 @@ export async function render(el, detail, alive, reload) {
   const notices = h('div', { class: 'ca-stack', style: 'margin-bottom:24px' });
   el.append(notices);
 
-  let framesData = null, routes = [], holdData = null, cw = null, rel = null, obs = null;
-  try { [framesData, routes, , holdData, cw, rel, obs] = await Promise.all([api.getFrames(id), api.listRoutes().catch(() => []), loadCatalogue(), api.hasHoldData(clip) ? api.holdData(id).catch(() => null) : null,
-    clip.state === 'done' ? api.climbWindow(id).catch(() => null) : null, clip.state === 'done' ? api.reliability(id).catch(() => null) : null,
-    clip.state === 'done' ? api.observations(id).catch(() => null) : null]); }
+  let framesData = null, routes = [], holdData = null, cw = null, rel = null, obs = null, pl = null, tips = null;
+  const done = clip.state === 'done';
+  try { [framesData, routes, , holdData, cw, rel, obs, pl, tips] = await Promise.all([api.getFrames(id), api.listRoutes().catch(() => []), loadCatalogue(), api.hasHoldData(clip) ? api.holdData(id).catch(() => null) : null,
+    done ? api.climbWindow(id).catch(() => null) : null, done ? api.reliability(id).catch(() => null) : null,
+    done ? api.observations(id).catch(() => null) : null, done ? api.pauses(id).catch(() => null) : null, done ? api.tips(id).catch(() => null) : null]); }
   catch (e) { notices.append(errorBanner(e, () => reload && reload())); }
   if (!alive()) return;
   const routeName = (rid) => (routes.find((r) => r.id === rid) || {}).name;
@@ -77,7 +78,8 @@ export async function render(el, detail, alive, reload) {
   const layers = { skeleton: true, com: true, holds: false, route: false, contacts: false };
   const left = h('div', { class: 'rv-left' });
   const aside = h('aside', { class: 'rv-aside' });
-  el.append(h('div', { class: 'rv-cols' }, left, aside));
+  const tipsSlot = h('div', { 'data-testid': 'tips-slot' });       // tips job, phase 5: "Things to try", above the charts
+  el.append(tipsSlot, h('div', { class: 'rv-cols' }, left, aside));
 
   let player = null, speedChart = null, timeline = null, extraCharts = [];
   if (F && F.n) {
@@ -90,7 +92,10 @@ export async function render(el, detail, alive, reload) {
 
     // pelvis speed
     const speed = F.series('pelvis_speed_torso_per_s');
-    const plateau = ranges(Array.from({ length: F.n }, (_, i) => F.get('plateau', i) === 1)).map(([a, b]) => [F.t[a], F.t[Math.min(b + 1, F.n - 1)]]);
+    // tips job, phase 1 (OD-34): one band per pause from the pause list, numbered as in the text; the old flag runs only
+    // when the server has no pause list (they merge two pauses that touch)
+    const plateau = pl && pl.status === 'ok' ? pl.pauses.map((p) => ({ a: p.start_s, b: p.end_s, n: p.n }))
+      : ranges(Array.from({ length: F.n }, (_, i) => F.get('plateau', i) === 1)).map(([a, b]) => [F.t[a], F.t[Math.min(b + 1, F.n - 1)]]);
     const marks = cw && cw.status === 'ok' ? [{ key: 'start', t: cw.start.t_s, text: 'Start', dash: '1 0' },
       ...['A', 'B', 'C'].filter((k) => cw.ends[k]).map((k) => ({ key: k, t: cw.ends[k].t_s, text: k, dash: { A: '6 3', B: '2 2', C: '8 2 2 2' }[k] }))] : [];
     speedChart = lineChart({ series: [{ t: F.t, v: speed, cls: 'v-s1', name: 'this clip' }], tMax: F.duration, yUnit: 'torso lengths/s', bands: plateau, onSeek: seek, label: 'Hip speed over time', markers: marks,
@@ -180,12 +185,17 @@ export async function render(el, detail, alive, reload) {
     dataTable('Body points seen', () => ({ caption: 'Body points seen: frames and seconds per body part', note: `Frames and seconds (of ${fmtNum(rel.duration_s, 1)} s) in which each body part was seen, filled across a gap, or not estimated.`,
       head: ['Body part', 'Seen (frames)', 'Seen (s)', 'Filled (frames)', 'Filled (s)', 'Not estimated (frames)', 'Not estimated (s)'],
       body: rel.groups.map((g) => [g.name, String(g.frames.seen), fmtNum(g.seconds.seen, 1), String(g.frames.filled), fmtNum(g.seconds.filled, 1), String(g.frames.not_estimated), fmtNum(g.seconds.not_estimated, 1)]) })));
-  // job 3, phase 5: written observations (template sentences that restate measures shown; OD-28). Hidden when switched off in Settings.
-  const obsSec = !obs || !obs.show || !obs.sentences.length ? null : section('Written observations', statusTag('exploratory'),
-    h('p', { class: 'muted', style: 'font-size:13px;margin:0 0 8px' }, 'Each sentence restates measures on this page, over the time it names. No advice and no judgement; the app does not know why a number is what it is. Switch these off in Settings.'),
-    h('ul', { class: 'ca-obs', 'data-testid': 'observations', style: 'margin:0;padding-left:18px' }, ...obs.sentences.map((o) => h('li', { 'data-obs': o.id, style: 'margin:0 0 8px' },
-      o.text, ' ', h('span', { class: 'muted', style: 'font-size:12px' }, `(${o.decision_refs.join(', ')})`), ' ',
-      o.jump_to_s != null ? btn(`Go to ${fmtNum(o.jump_to_s, 1)} s`, { kind: 'ghost', sm: true, testid: `obs-seek-${o.id}`, onClick: () => { if (player) { player.seek(o.jump_to_s); player.stage.scrollIntoView({ block: 'nearest' }); } } }) : null))));
+  // written observations (job 3, OD-28; tips job, phase 4, OD-31): the numbered pause line, each pause with its own Go-to
+  // button, and the "About this clip" line, shown only when something is wrong. Hidden when switched off in Settings.
+  const goTo = (t, text, testid) => btn(text || `Go to ${fmtNum(t, 1)} s`, { kind: 'ghost', sm: true, testid, onClick: () => { if (player) { player.seek(t); player.stage.scrollIntoView({ block: 'nearest' }); } } });
+  const obsAbout = obs && obs.about ? h('p', { style: 'margin:8px 0 0', 'data-testid': 'about-clip', 'data-obs': 'about_clip' }, obs.about.text, ' ', h('span', { class: 'muted', style: 'font-size:12px' }, `(${obs.about.decision_refs.join(', ')})`)) : null;
+  const obsSec = !obs || !obs.show || (!obs.sentences.length && !obsAbout) ? null : section('Written observations', statusTag('exploratory'),
+    h('p', { class: 'muted', style: 'font-size:13px;margin:0 0 8px' }, 'The pauses, timed from the start of the clip, and any problem with the input or the body points. Switch these off in Settings.'),
+    ...obs.sentences.map((o) => h('div', { 'data-obs': o.id, 'data-count': o.count ?? null },
+      h('p', { style: 'margin:0 0 6px' }, o.text, ' ', h('span', { class: 'muted', style: 'font-size:12px' }, `(${o.decision_refs.join(', ')})`)),
+      h('ul', { class: 'ca-obs', 'data-testid': 'observations', style: 'margin:0;padding-left:18px' }, ...(o.items || []).map((it) => h('li', { 'data-pause': it.n, style: 'margin:0 0 6px' },
+        it.text, ' ', goTo(it.jump_to_s, null, `obs-seek-pause-${it.n}`)))))),
+    obsAbout);
   const checksSec = section('Input checks', null, ...checksRows(checks));
   checksSec.id = 'rv-input-checks'; checksSec.tabIndex = -1;
   const aboutTab = h('div', { class: 'ca-stack', style: 'gap:24px' },
@@ -246,6 +256,29 @@ export async function render(el, detail, alive, reload) {
   });
   select(0);
   aside.append(h('div', { class: 'ca-panel rv-panel', 'data-testid': 'rv-panel' }, tablist, panes));
+
+  // tips job, phase 5 (OD-30): Things to try. At most 3 cards; the rest that fired in a small drop-down. Each card carries its
+  // rule id, decision ids and time range as data attributes. Hidden by the same Settings switch as the written observations.
+  if (tips && tips.show) {
+    const L = tips.labels;
+    const card = (c) => h('article', { class: 'ca-tip', 'data-rule': c.rule_id, 'data-card': c.card_id, 'data-evidence': c.evidence.id, 'data-about': c.about,
+      'data-decisions': c.decision_refs.join(' '), 'data-time': c.time_range_s.join('-'), 'aria-label': c.title,
+      style: 'border:1px solid var(--line);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-width:0' },
+      h('div', { class: 'ca-row', style: 'gap:8px;flex-wrap:wrap;align-items:center' }, h('h3', { style: 'margin:0;font-size:15px' }, c.title),
+        c.about === 'filming' ? h('span', { class: 'ca-tag ca-tag--info', 'data-testid': 'tip-filming' }, L.filming) : null),
+      h('div', null, label(L.saw), h('p', { style: 'margin:2px 0 4px', 'data-field': 'saw' }, c.saw.join(' ')),
+        player ? goTo(c.jump_to_s, c.go_to_label, `tip-seek-${c.card_id}`) : null),
+      h('div', null, label(L.try), h('p', { style: 'margin:2px 0 0', 'data-field': 'try' }, c.try)),
+      h('div', { class: 'ca-row', style: 'gap:8px;flex-wrap:wrap;align-items:center' }, h('span', { class: 'ca-tag', 'data-field': 'evidence' }, `${L.evidence}: ${c.evidence.text}`), statusTag('exploratory')),
+      h('p', { class: 'muted', style: 'margin:0;font-size:13px', 'data-field': 'limits' }, `${L.limits}: ${c.limits}`));
+    const grid = (cs) => h('div', { style: 'display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px' }, ...cs.map(card));
+    tipsSlot.append(h('section', { class: 'ca-panel', style: 'margin-bottom:24px', 'data-testid': 'tips', 'aria-labelledby': 'tips-h' },
+      h('div', { class: 'ca-panel__head' }, h('h2', { id: 'tips-h', class: 'ca-label', style: 'margin:0' }, tips.title), statusTag('exploratory')),
+      h('p', { class: 'muted', style: 'font-size:13px;margin:0 0 12px' }, tips.note),
+      tips.main.length ? h('div', { 'data-testid': 'tips-main' }, grid(tips.main)) : h('p', { 'data-testid': 'tips-empty', style: 'margin:0' }, tips.empty_text),
+      tips.more.length ? h('details', { class: 'ca-details', style: 'margin-top:12px', 'data-testid': 'tips-more' },
+        h('summary', { class: 'ca-label' }, `${tips.more_label} (${tips.more.length})`), h('div', { style: 'margin-top:8px' }, grid(tips.more))) : null));
+  }
 
   return () => cleanups.forEach((f) => f());
 }

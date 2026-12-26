@@ -1,7 +1,8 @@
 """Whole-attempt comparison of two clips on one route (job 3, phase 6; exploratory; OD-29).
 
 Works without hold alignment, so it uses only time-based and torso-scaled measures (time shares, hip speeds, pauses), each
-whole clip against the other. A difference no larger than the measure's "similar" band in app/config/noise_floor.json
+whole clip against the other. A measure whose band is 0 (the pause count) gets its two values and the raw difference only
+("raw", tips job, OD-36). A difference no larger than the measure's "similar" band in app/config/noise_floor.json
 (pose noise only, phase 3) is "similar"; otherwise "higher" or "lower". Never better or worse, never a cause. Every word is
 in app/config/comparison_wording.json. Warns when the camera-motion check or the picture size differs between the two.
 Per-move comparison (alignment by hold sequence, D-020) is a stretch goal and is not built.
@@ -70,6 +71,8 @@ def build(dir_a: Path, dir_b: Path) -> dict:
         fa, fb = _fmt(va) + unit, _fmt(vb) + unit
         if band is None:
             verdict, text = "no_floor", W["no_floor"].format(label=label, a=a, b=b, va=fa, vb=fb)
+        elif band <= 0:                                 # tips job, phase 3 (OD-36): a band of 0 is not usable (pause count)
+            verdict, text = "raw", W["raw"].format(label=label, a=a, b=b, va=fa, vb=fb, d=_fmt(round(abs(float(vb) - float(va)), 6)))
         elif abs(float(vb) - float(va)) <= band:
             verdict, text = "similar", W["similar"].format(label=label, a=a, b=b, va=fa, vb=fb)
         else:

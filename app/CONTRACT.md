@@ -1,6 +1,6 @@
 # CONTRACT.md: data contract and API for the ClimbAnalytics local app
 
-Version 0.4.0, status: proposed. This is the hand-off between the back end and the front end. Both sides build to this file. Change it only by editing this file and saying so in the commit message.
+Version 0.5.0, status: proposed. This is the hand-off between the back end and the front end. Both sides build to this file. Change it only by editing this file and saying so in the commit message.
 
 **Version note.** 0.1 was written 2026-12-24. 0.1.1 (join of the two branches, 2026-12-24) changes:
 1. `GET /api/routes/{id}/compare` has a fixed shape (section 8): `{"warning", "clips": [{"id", "label", "outcome", "measures": [{"id", "label", "value", "unit", "status"}]}]}`. The front end uses it for the compare view.
@@ -34,6 +34,14 @@ Version 0.4.0, status: proposed. This is the hand-off between the back end and t
 3. `GET /clips/{id}/observations`: written observations, feedback tier 1 (OD-28). `{"exploratory": true, "show": bool, "sentences": [{"id", "text", "measure_ids", "decision_refs", "time_range_s": [start, end], "jump_to_s", "status": "exploratory"}]}`, at most 6. `show` is the Settings switch; the front end hides the section when false.
 4. `PUT /settings` also accepts `{"show_observations": true | false}` (alone or with `sex`); `GET /settings` returns it once set. Absent means on.
 5. `GET /routes/{id}/compare` adds `comparison` when exactly two distinct clips are given: `{"exploratory", "a": {"id", "name"}, "b", "always": [str, str], "intro", "warnings": [str], "sentences": [{"measure_id", "verdict": "similar" | "higher" | "lower" | "no_floor" | "missing", "text", "band", "difference"}], "noise_floor": {"covers", "not_covered", "sigma_torso"} | null, "decision_refs"}` (OD-29). "similar" uses `app/config/noise_floor.json` (pose noise only, OD-26). All wording is in `app/config/comparison_wording.json`.
+
+**0.5.0** (tips job, 2026-12-26). Additive except item 3, whose old fields are replaced; a 0.4.0 server answers 404 to the new endpoints and the front end then shows nothing new.
+1. `GET /clips/{id}/pauses`: the single source of the pause list (`backend/pauses.py`, OD-34). The plateau stops (D-036, D-060) are found again from frames.csv with the clip's own settings, so two pauses that touch stay two. `{"status", "count", "pauses": [{"n", "first", "last", "start_s", "end_s", "duration_s"}], "total_s", "stored_count", "min_duration_s", "displacement_torso", "decision_refs"}`. `count` equals `measures.json` `plateau_count`. The review text, the chart bands, the PDF caption, the PDF table and the headline all read this list.
+2. `GET /clips/{id}/tips`: the "Things to try" section (`backend/tips.py`, rules in `app/config/tips.json`, OD-30). `{"exploratory": true, "show": bool, "title", "note", "labels", "empty_text", "more_label", "main": [card] (at most 3), "more": [card], "hidden_rules": [{"id", "status"}]}`. A card is `{"rule_id", "card_id", "title", "about": "climbing" | "filming", "saw": [str], "try", "limits", "evidence": {"id", "text", "note"}, "status": "exploratory", "decision_refs", "time_range_s": [a, b], "jump_to_s", "go_to_label", "measure_ids", "where", "beyond_floor" | null}`. Empty `main` means no card fired; the front end shows `empty_text`.
+3. `GET /clips/{id}/observations` now returns `{"exploratory", "show", "sentences": [...], "about": {...} | null}`. The four generic sentences are gone (OD-31). The only sentence is id `pauses`: `{"id", "text", "items": [{"n", "text", "time_range_s", "jump_to_s"}], "count", "measure_ids", "decision_refs", "time_range_s", "jump_to_s", "status"}`. `about` (the "About this clip" line) is present only when an input check warned or a body part passed the "worth mentioning" cut (OD-32): `{"id": "about_clip", "title", "text", "parts", "warnings", "cut", "decision_refs", "status"}`.
+4. `GET /routes/{id}/compare`: `comparison.sentences[].verdict` may be `"raw"` when the measure's noise band is 0 (the pause count, OD-36). The text gives the two counts and the raw difference and says the app does not say if it is real.
+5. `app/config/climb_window.json` keeps `n_stay_s`, `n_hold_s`, `n_ref_s` in seconds (OD-33); frames come from each clip's own frame rate. `climb-window.cutoffs` carries the `*_s` keys and the frame values used.
+6. The Settings switch `show_observations` now hides both Things to try and written observations; its label is "Show Things to try and written observations". The PDF puts Things to try on page 1 after the headline numbers.
 
 **0.2.0** (overnight build, phase 6): the hold layer of section 10, **switched off and exploratory**. New: `GET /hold-layer` (`{"enabled", "exploratory": true, "unset_params", "params"}`), `GET /clips/{id}/reference-frame` (JPEG), `GET /clips/{id}/holds`, `GET /clips/{id}/route`, `PUT /clips/{id}/route/correction` (`{"add": [ids], "remove": [ids], "start_holds": [ids] | null}`), `DELETE /clips/{id}/route/correction`, `GET /clips/{id}/contacts`. Each answers 409 `not_available` when the clip has no hold data. The `holds_route` stage runs only when all five parameters in `app/config/hold_layer.json` are set; they are unset, so it stays `skipped`. Section 10 below gives the file shapes. No hold or route accuracy is claimed.
 
@@ -206,7 +214,7 @@ routes.json    [{"id": "r_ab12cd34", "name": "[Route name]", "grade": null | 0..
 
 `sex` has no default. Uploading with `sex` unset is refused (409, code `sex_required`). `grade` is an optional integer from 0 to 15 (V0 to V15). It is a label only. The climber assigns clips to routes by hand.
 
-## 8. API (version 0.4.0)
+## 8. API (version 0.5.0)
 
 All paths start with `/api`. JSON in and out. Errors: `{"error": {"code": "...", "message": "..."}}` with an HTTP status. The server also serves the front end from `/`.
 
@@ -234,7 +242,9 @@ All paths start with `/api`. JSON in and out. Errors: `{"error": {"code": "...",
 | `GET /version` | app version, contract version, git commit, pipeline preset (0.3.0) |
 | `GET /clips/{id}/climb-window` | draft climb window and windowed measures (0.4.0, exploratory) |
 | `GET /clips/{id}/reliability` | seconds and frames each body group was seen, filled, not estimated (0.4.0) |
-| `GET /clips/{id}/observations` | written observations, at most 6 (0.4.0, exploratory) |
+| `GET /clips/{id}/observations` | written observations: the numbered pause list and the About this clip line (0.4.0; shape changed in 0.5.0, exploratory) |
+| `GET /clips/{id}/pauses` | the pause list, single source of the pause count (0.5.0) |
+| `GET /clips/{id}/tips` | Things to try cards, at most 3 main plus a drop-down (0.5.0, exploratory) |
 | `GET /storage` | `{"used_bytes", "videos_bytes", "results_bytes"}` |
 | `GET /clips/{id}/export/csv` | `frames.csv` as a download |
 | `GET /clips/{id}/export/overlay` | overlay video (skeleton), H.264, made on request; `501` until built |

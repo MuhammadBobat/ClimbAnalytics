@@ -40,8 +40,8 @@ export async function render(el, _p, alive, notice) {
   const sync = () => { dark.querySelector('input').checked = getTheme() === 'dark'; };
   window.addEventListener('ca-theme', sync);
 
-  // job 3 phase 5: written observations (exploratory sentences on the Review page and in the PDF); ON unless switched off
-  const obs = toggle('Show written observations', settings.show_observations !== false, async (on) => {
+  // job 3 phase 5: written observations; tips job phase 5: the same switch also hides Things to try (renamed); ON unless off
+  const obs = toggle('Show Things to try and written observations', settings.show_observations !== false, async (on) => {
     try { settings = await api.putSettings({ show_observations: on }); status.replaceChildren(); } catch (e) { status.replaceChildren(errorBanner(e)); }
   }, { showText: true, testid: 'obs-toggle' });
 
@@ -66,8 +66,8 @@ export async function render(el, _p, alive, notice) {
     col(panel('Appearance', null, dark, h('p', { class: 'ca-label', style: 'margin-top:12px' }, 'Also in the nav bar')),
       panel('Climber profile', profileTag, h('div', { class: 'ca-field' }, label('Sex'), sexSlot),
         h('p', { class: 'ca-label', style: 'margin-top:12px' }, 'Sets the body-mass model used for centre of mass')),
-      panel('Written observations', statusTag('exploratory'), obs,
-        h('p', { class: 'ca-label', style: 'margin-top:12px' }, 'Short sentences that restate measures already shown, on the Review page and in the PDF. No advice and no judgement.'))),
+      panel('Things to try and written observations', statusTag('exploratory'), obs,
+        h('p', { class: 'ca-label', style: 'margin-top:12px' }, 'Ideas to test on your next go, and the list of pauses, on the Review page and in the PDF. None of them has been checked for this app.'))),
     col(storagePanel, panel('Data', null, h('p', { style: 'color:var(--ink-muted);margin-bottom:16px' }, 'Everything stays on this machine. Deleting cannot be undone.'), del),
       panel('About this app', null, ...versionRows(ver))));
   return () => window.removeEventListener('ca-theme', sync);

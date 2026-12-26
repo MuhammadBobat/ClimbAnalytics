@@ -16,8 +16,8 @@ test('F14a: written observations show on the About tab with a seek button, and h
   const { page, errors, ctx } = await openPage(browser, { width: 1280, height: 900, theme: 'light', base: mock.base, hash: '#/clips/c_aaaa0001' });
   await openTab(page, 'about');
   const items = page.locator('[data-testid=observations] li');
-  assert.ok((await items.count()) >= 1 && (await items.count()) <= 6, 'one to six sentences');
-  assert.match(await items.first().innerText(), /D-\d{3}/, 'each sentence names its decision ids');
+  assert.ok((await items.count()) >= 1, 'one item per pause (tips job, phase 4)');
+  assert.match(await page.locator('[data-obs=pauses]').innerText(), /D-\d{3}/, 'the pause line names its decision ids');
   await page.locator('[data-testid^=obs-seek-]').nth(1).click();
   await page.goto(mock.base + '/#/settings');
   const sw = page.locator('[data-testid=obs-toggle]');

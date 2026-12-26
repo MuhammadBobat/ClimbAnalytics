@@ -35,7 +35,13 @@ const SCREENS = [
   ['review-cw-layer', '#/clips/c_aaaa0001', '[data-testid=chart]', 'seeded', 'layers', 'click:[data-layer-row=climb_window] .ca-switch'],
   ['review-end-rule', '#/clips/c_aaaa0001', '[data-testid=cw-control]', 'seeded', null, 'click:[data-testid=cw-control] button:has-text("End A")'],
   ['route-compare', '#/routes/r_00000001', '[data-testid=attempts]', 'seeded', null, 'click:text=Compare two'],
+  // tips job: Things to try at the top of the review page, its drop-down open, and the empty state
+  ['review-tips', '#/clips/c_aaaa0002', '[data-testid=tips] .ca-tip'],
+  ['review-tips-more-open', '#/clips/c_aaaa0002', '[data-testid=tips-more]', 'seeded', null, 'click:[data-testid=tips-more] summary'],
+  ['review-tips-empty', '#/clips/c_aaaa0001', '[data-testid=tips-empty]', 'notips'],
 ];
+// AXE_ONLY=<regex> scans only the screens whose name matches (tips job: to scan the new section without the whole set)
+const ONLY = process.env.AXE_ONLY ? new RegExp(process.env.AXE_ONLY) : null;
 
 const mock = await startMock(4630);
 const browser = await launch();
@@ -43,6 +49,7 @@ const out = [];
 try {
   for (const theme of ['light', 'dark']) {
     for (const [name, hash, ready, scenario = 'seeded', tab, act] of SCREENS) {
+      if (ONLY && !ONLY.test(name)) continue;
       await mock.reset(scenario);
       const { page, ctx } = await openPage(browser, { width: 1280, height: 900, theme, base: mock.base, hash, allow: ['status of 409', 'status of 4'] });
       await page.locator(ready).first().waitFor({ timeout: 15000 });

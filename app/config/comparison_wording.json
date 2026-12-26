@@ -5,17 +5,26 @@
   "Repeating a route changes these numbers on its own, so a difference does not show that anything was done differently or better.",
   "The noise floor used for 'similar' covers pose noise only. It does not cover the practice effect, camera movement or differences between routes."
  ],
- "allowed_judgement_words_in": ["always.0"],
+ "allowed_judgement_words_in": [
+  "always.0"
+ ],
  "attempt_name": "{name} ({date})",
  "similar": "{label}: similar in {a} and {b} ({va} and {vb}; the difference is inside what pose noise alone can make).",
  "higher": "{label}: higher in {b} than in {a} ({vb} against {va}).",
  "lower": "{label}: lower in {b} than in {a} ({vb} against {va}).",
  "no_floor": "{label}: {va} in {a} and {vb} in {b}. No noise floor is set for this measure, so the app does not say whether they are similar.",
+ "raw": "{label}: {va} in {a} and {vb} in {b}, a raw difference of {d}. The app does not say if this difference is real. Its noise band for this measure is 0, and that band measures only pose noise.",
  "missing": "{label}: not available in both attempts, so it is not compared.",
  "warn_camera": "The camera-motion check differs between these attempts ({a}: {ra}; {b}: {rb}). Comparing needs the same camera position, so these differences may come from the camera.",
  "warn_camera_moved": "The camera may have moved in {which}. Comparing needs the same camera position, so these differences may come from the camera.",
  "warn_size": "The picture size differs between these attempts ({a}: {sa}; {b}: {sb}). Comparing needs the same camera position, so these differences may come from the camera.",
  "intro": "Each line compares {a} with {b}, the whole of each clip. Each attempt runs on its own clock from its first frame; the attempts are not aligned move by move.",
- "check_result": {"ok": "ok", "info": "no warning", "warn": "warning", "unknown": "could not run"},
- "per_move": null
+ "check_result": {
+  "ok": "ok",
+  "info": "no warning",
+  "warn": "warning",
+  "unknown": "could not run"
+ },
+ "per_move": null,
+ "_comment_raw": "Tips job, phase 3 (OD-36): a measure whose band is 0 (the pause count: pose noise never changed it in 1000 re-runs) has no usable 'similar' band, so it gets 'raw': both values and the raw difference, with no 'similar' label and no claim that the difference is real."
 }

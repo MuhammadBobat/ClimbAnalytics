@@ -24,9 +24,9 @@ def _load(clip_dir: Path) -> tuple[dict, dict, dict]:
 
 
 def climb_window_view(clip_dir: Path) -> dict:
-    cut = paths.load_json(CW_CONFIG)
     clip, fr, filled = _load(clip_dir)
     fps = clip["video"]["fps"]
+    cut = cw.frame_cutoffs(paths.load_json(CW_CONFIG), fps)        # seconds -> this clip's frames (OD-33)
     torso = ai.torso_length(filled).median_px
     w = cw.window(fr, clip["video"]["height"], torso, cut)
     t = lambda f: None if f is None else round(f / fps, 3)  # noqa: E731
@@ -35,7 +35,8 @@ def climb_window_view(clip_dir: Path) -> dict:
            "ends": {k: (None if f is None else {"frame": f, "t_s": t(f)}) for k, f in w["ends"].items()},
            "end_text": END_TEXT, "message": cw.REASON_TEXT.get(w["reason"]) if w["status"] != "ok" else None,
            "note": None, "windowed": {},
-           "cutoffs": {k: cut[k] for k in ("h_off", "n_stay", "d_pair", "n_hold", "q_top", "n_ref", "edge_frac")},
+           "cutoffs": {**{k: cut[k] for k in ("h_off", "n_stay", "d_pair", "n_hold", "q_top", "n_ref", "edge_frac")},
+                       **{ks: cut.get(ks) for ks in cw.SECONDS_KEYS.values()}},
            "decision_refs": ["D-008", "D-058"]}
     if w["status"] == "ok" and w.get("feet_out_of_frame_at_start"):
         out["note"] = "The feet were out of the picture at the start of the clip, so the start may be late."

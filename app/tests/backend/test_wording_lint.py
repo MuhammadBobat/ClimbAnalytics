@@ -79,8 +79,32 @@ def _is_text(s: str) -> bool:
     return s[0].isupper() or " " in s
 
 
+# Tips job (phase 6): the user-facing strings of the two new wording files. Internal fields (ids, triggers, measure ids,
+# decision ids, evidence notes, cut-off records, hidden-rule notes) are not shown to the user and are not scanned.
+TIPS = json.loads((APP / "config/tips.json").read_text())
+OBS = json.loads((APP / "config/observations.json").read_text())
+TIP_FIELDS = ("title", "saw", "try", "limits", "label")
+
+
+def _tips_strings() -> list[tuple[str, str]]:
+    out = [(f"tips.json {k}", TIPS[k]) for k in ("section_title", "section_note", "empty_text", "more_label")]
+    out += [(f"tips.json labels.{k}", v) for k, v in TIPS["labels"].items()]
+    out += [(f"tips.json evidence_labels.{k}", v["text"]) for k, v in TIPS["evidence_labels"].items()]
+    for r in TIPS["rules"]:
+        out += [(f"tips.json {r['id']}.{k}", r[k]) for k in TIP_FIELDS if isinstance(r.get(k), str)]
+        out += [(f"tips.json {r['id']}.compare.{k}", v) for k, v in (r.get("compare") or {}).items() if k != "practice_from"]
+        for item, it in (r.get("items") or {}).items():
+            out += [(f"tips.json {r['id']}.items.{item}.{k}", it[k]) for k in TIP_FIELDS if isinstance(it.get(k), str)]
+    return out
+
+
+def _obs_strings() -> list[tuple[str, str]]:
+    out = [(f"observations.json {k}", v) for k, v in OBS.items() if not k.startswith("_") and isinstance(v, str)]
+    return out + [(f"observations.json part_names.{k}", v) for k, v in OBS["part_names"].items()]
+
+
 def _user_strings() -> list[tuple[str, str]]:
-    out: list[tuple[str, str]] = []
+    out: list[tuple[str, str]] = _tips_strings() + _obs_strings()
     for m in CATALOGUE["measures"]:
         for k in ("label", "unit", "what_it_is", "why_you_might_care", "cannot_say"):
             out.append((f"catalogue {m['id']}.{k}", m.get(k) or ""))
@@ -132,7 +156,12 @@ def test_timeline_state_names_match_the_glossary():
 # says that a difference does NOT show 'better'.
 JUDGEMENT = ["better", "worse", "improve", "improves", "improved", "improvement", "improving", "should", "try", "good", "bad",
              "too fast", "too slow", "great", "poor"]
-ALLOWED_PHRASES = [re.compile(r"\btry again\b", re.I)]
+ALLOWED_PHRASES = [re.compile(r"\btry again\b", re.I),
+                   # tips job (phase 6, OD-30): the section's own name, given in the brief, wherever the app names the section
+                   re.compile(r"\bThings to try\b")]
+# tips job (phase 6, OD-30): logged exceptions limited to the Things to try section, that is to strings of tips.json only:
+# the experiment line "You could try ..." and the coach-tip line "A common tip ...". Anywhere else they are hits.
+TIPS_ONLY_PHRASES = [re.compile(r"\bYou could try\b"), re.compile(r"\bA common tip\b")]
 
 
 def _json_strings(obj, path=""):
@@ -157,17 +186,25 @@ def test_no_judgement_words_in_user_text_or_comparison_wording():
     hits = []
     for where, text in strings:
         t = text
-        for a in ALLOWED_PHRASES:
+        for a in ALLOWED_PHRASES + (TIPS_ONLY_PHRASES if where.startswith("tips.json ") else []):
             t = a.sub("", t)
         hits += [f"{where}: '{w}': {text!r}" for w, p in pats if p.search(t)]
     assert not hits, "\n".join(hits)
 
 
+def test_tips_only_phrases_appear_only_in_the_tips_section():
+    """'You could try' and 'A common tip' are allowed in tips.json and nowhere else (front end, back end, other configs)."""
+    hits = [f"{w}: {t!r}" for w, t in _user_strings() if not w.startswith("tips.json ") for p in TIPS_ONLY_PHRASES if p.search(t)]
+    assert not hits, "\n".join(hits)
+    assert any(p.search(t) for w, t in _tips_strings() for p in TIPS_ONLY_PHRASES), "the scan reads tips.json"
+
+
 def test_observation_and_comparison_wording_has_no_banned_topics():
-    """Never depth, wall distance, grip or force; LDLJ and SPARC are not named (job 3 brief, phase 5)."""
-    from app.backend import observations
+    """Never depth, wall distance, grip, force, toes or hip rotation; LDLJ and SPARC are not named (job 3 brief, phase 5;
+    tips job brief). Scans the observation, Things to try and comparison wording files."""
     wording = json.loads((APP / "config/comparison_wording.json").read_text())
-    texts = list(observations.TEMPLATES.values()) + list(observations.STATE_PHRASE.values()) + [s for _, s in _json_strings(wording)]
-    bad = re.compile(r"\b(depth|distance to the wall|wall distance|grip|force|LDLJ|SPARC|jerk|because|caused?)\b", re.I)
+    texts = [s for _, s in _obs_strings()] + [s for _, s in _tips_strings()] + [s for _, s in _json_strings(wording)]
+    # tips job: also toes and hip rotation (the brief's wording rules for all new text)
+    bad = re.compile(r"\b(depth|distance to the wall|wall distance|grip|force|toes?|hip rotation|LDLJ|SPARC|jerk|because|caused?)\b", re.I)
     hits = [t for t in texts if bad.search(t)]
     assert not hits, hits

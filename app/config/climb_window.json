@@ -3,27 +3,34 @@
  "draft": true,
  "exploratory": true,
  "h_off": 0.1274,
- "n_stay": 120,
+ "n_stay_s": 4.0,
  "d_pair": 0.4276,
- "n_hold": 12,
+ "n_hold_s": 0.4,
  "q_top": 0.1,
- "n_ref": 30,
+ "n_ref_s": 1.0,
  "edge_frac": 0.99,
  "units": {
   "h_off": "torso lengths",
   "d_pair": "torso lengths",
-  "n_stay": "frames",
-  "n_hold": "frames",
-  "n_ref": "frames",
+  "n_stay_s": "seconds",
+  "n_hold_s": "seconds",
+  "n_ref_s": "seconds",
   "edge_frac": "share of the picture height",
   "q_top": "share of the clip's wrist heights after START"
  },
  "derivation": {
-  "h_off": "per clip: p95 of the lower ankle's height above the floor (torso lengths) over the first n_ref frames with both feet in frame, floor = their median; then the median over clips",
-  "n_stay": "p95 of the lengths of every off-floor run except each clip's longest (initial floor, h_off), pooled, rounded up",
+  "h_off": "per clip: p95 of the lower ankle's height above the floor (torso lengths) over the first n_ref_s of frames with both feet in frame, floor = their median; then the median over clips",
+  "n_stay_s": "p95 of the lengths (seconds, each clip's frames over its own frame rate) of every off-floor run except each clip's longest (initial floor, h_off), pooled, rounded up to 0.1 s",
   "d_pair": "p10 of the wrist-to-wrist distance (torso lengths) over each clip's longest off-floor run, pooled",
-  "n_hold": "p75 of the lengths of runs with wrist distance <= d_pair inside each clip's longest off-floor run, pooled, rounded up",
-  "conventions": "n_ref 30 frames (about 1 s), edge_frac 0.99 and q_top 0.10 are conventions taken from cutoffs.py, not derived"
+  "n_hold_s": "p75 of the lengths (seconds) of runs with wrist distance <= d_pair inside each clip's longest off-floor run, pooled, rounded up to 0.1 s",
+  "conventions": "n_ref_s 1.0 s (was 30 frames), edge_frac 0.99 and q_top 0.10 are conventions taken from cutoffs.py, not derived",
+  "frames": "the app turns each time into frames with the clip's own frame rate: nearest frame, half up, at least 1 (backend/climb_window.py to_frames)"
+ },
+ "frames_before_seconds": {
+  "n_stay": 120,
+  "n_hold": 12,
+  "n_ref": 30,
+  "note": "the frame counts used until the tips job (job 3, OD-25), derived from clips at about 30 fps"
  },
  "clips_used": [
   "IMG_2412.MOV",
@@ -37,6 +44,7 @@
  "per_clip": {
   "IMG_2412.MOV": {
    "frames": 718,
+   "fps": 29.9875,
    "torso_px": 224.54,
    "first_feet_in_frame": 0,
    "floor_y_px": 1588.8,
@@ -64,6 +72,7 @@
   },
   "IMG_2417.MOV": {
    "frames": 980,
+   "fps": 29.945,
    "torso_px": 262.74,
    "first_feet_in_frame": 0,
    "floor_y_px": 1752.5,
@@ -89,6 +98,7 @@
   },
   "IMG_2419.MOV": {
    "frames": 850,
+   "fps": 29.9965,
    "torso_px": 203.32,
    "first_feet_in_frame": 0,
    "floor_y_px": 1796.1,
@@ -108,6 +118,7 @@
   },
   "IMG_2416.MOV": {
    "frames": 917,
+   "fps": 29.9967,
    "torso_px": 183.96,
    "first_feet_in_frame": 0,
    "floor_y_px": 1754.0,
@@ -134,12 +145,14 @@
  "pools": {
   "n_off_floor_runs_not_longest": 3,
   "n_wrist_sep_frames": 2982,
-  "n_together_runs": 24
+  "n_together_runs": 24,
+  "n_stay_s_before_rounding": 3.9971,
+  "n_hold_s_before_rounding": 0.3839
  },
  "made": {
-  "date": "2026-12-26 16:05 UTC",
-  "code": "82e9e98",
+  "date": "2026-12-26 20:51 UTC",
+  "code": "aaa4c64",
   "machine": "Apple M2, 8 GB, macOS (Darwin 25.6.0)",
-  "frames_from": "the app's own processing (D-050 preset) on a scratch data folder"
+  "frames_from": "the app's measures stage (run_clip.compute_and_write, D-050 preset) on the frozen pose output validation/output_full_frozen_d050, in a scratch data folder; IMG_2416's frames.csv is byte-identical to the author's processed copy"
  }
 }

@@ -19,7 +19,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from . import cancel, clip_extras, comparison, holds_route, intake, observations, overlay, paths, pdf_report, run_clip, version
+from . import cancel, clip_extras, comparison, holds_route, intake, observations, overlay, paths, pauses, pdf_report, run_clip, tips, version
 from .jobs import JobQueue
 from .store import CLIP_ID, OUTCOMES, ROUTE_ID, SEXES, Store
 
@@ -467,8 +467,21 @@ def create_app(data_dir: Path | None = None, run_fn=None, source_label: str = "u
         `show` is the Settings switch (default on)."""
         d = need_done(cid)
         need_file(cid, "measures.json")
+        obs = observations.build(d)            # tips job, phase 4: the pause line and the "About this clip" line (OD-31, OD-32)
         return {"exploratory": True, "show": store.get_settings().get("show_observations", True),
-                "sentences": observations.for_clip(d)}
+                "sentences": obs["sentences"], "about": obs["about"]}
+
+    @app.get("/api/clips/{cid}/pauses")
+    def get_pauses(cid: str):
+        """The numbered pause list (tips job, phase 1; OD-34): the one source of every pause count and band shown."""
+        return pauses.pause_list(need_done(cid))
+
+    @app.get("/api/clips/{cid}/tips")
+    def get_tips(cid: str):
+        """Things to try (tips job, phase 5; OD-30): rule-based cards, exploratory. `show` is the same Settings switch as the
+        written observations (default on)."""
+        d = need_done(cid)
+        return {**tips.build(d, tips.others_for(d)), "show": store.get_settings().get("show_observations", True)}
 
     @app.get("/api/clips/{cid}/reliability")
     def reliability(cid: str):

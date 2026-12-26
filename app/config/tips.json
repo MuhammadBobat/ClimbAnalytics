@@ -1,0 +1,386 @@
+{
+ "_comment": "Things to try (tips job, phase 5; OD-30). One record per rule. Single-clip rules only, plus the R1 comparison form when another attempt is on the same route. Each card: what the app saw (with a Go-to time), one 'You could try' line, an evidence label, the Exploratory tag and a one-line limits note; internally the rule id, decision ids and time range. Ranking: evidence rank first (own attempt and mechanical argument above common tips), then the size of a difference beyond the noise floor where a usable band exists, then the order of this file. At most max_main cards in the main list; every other card that fired goes in the drop-down. 'You could try' and 'A common tip' are allowed only in this file (wording lint, logged exception). The cut-offs under 'cutoffs' are written by app/tools/derive_tip_cutoffs.py from the five own clips: no literature source, provisional, not validated. The hold-based rules are records only, hidden until the contact timeline passes its check.",
+ "exploratory": true,
+ "section_title": "Things to try",
+ "section_note": "Ideas to test on your next go. The app does not know why a number is what it is, and none of these has been checked for this app.",
+ "empty_text": "Nothing stood out in this clip.",
+ "more_label": "More things that showed up",
+ "max_main": 3,
+ "labels": {
+  "saw": "What the app saw",
+  "try": "You could try",
+  "limits": "Limits",
+  "evidence": "Evidence",
+  "go_to": "Go to {t} s",
+  "filming": "About filming, not climbing"
+ },
+ "evidence_labels": {
+  "own_attempt": {
+   "text": "Your own attempt",
+   "rank": 0
+  },
+  "mechanical": {
+   "text": "Mechanical argument",
+   "rank": 0
+  },
+  "common_tip": {
+   "text": "A common tip, unverified",
+   "rank": 1
+  }
+ },
+ "cutoffs": {
+  "R6_min_s": {
+   "value": 1.143,
+   "unit": "seconds",
+   "fires": "below the value",
+   "level": "p25 over the clips used (numpy linear quantile)",
+   "measure": "tips.measure_r6: first frame with a climber to the draft climb-window start, over the clip's frame rate",
+   "distribution": {
+    "IMG_2412.MOV": 3.035,
+    "IMG_2416.MOV": 4.3,
+    "IMG_2417.MOV": 1.302,
+    "IMG_2419.MOV": 0.667,
+    "IMG_2420.MOV": 7.934
+   },
+   "clips_used": [
+    "IMG_2412.MOV",
+    "IMG_2416.MOV",
+    "IMG_2417.MOV",
+    "IMG_2419.MOV"
+   ],
+   "clips_excluded": {
+    "IMG_2420.MOV": "camera pans, heights are not heights (D-008, D-052)"
+   },
+   "provisional": true,
+   "validated": false,
+   "source": "no literature source, provisional (OD-35); the start rule itself is unchecked (OD-25)",
+   "made": {
+    "date": "2026-12-26 21:23 UTC",
+    "code": "aaa4c64",
+    "tool": "app/tools/derive_tip_cutoffs.py",
+    "frames_from": "the app's measures stage on the frozen pose output validation/output_full_frozen_d050, scratch data folder (IMG_2416 frames.csv byte-identical to the author's processed copy)",
+    "clip_fps": {
+     "IMG_2412.MOV": 29.9875,
+     "IMG_2416.MOV": 29.9967,
+     "IMG_2417.MOV": 29.945,
+     "IMG_2419.MOV": 29.9965,
+     "IMG_2420.MOV": 29.9969
+    }
+   }
+  },
+  "R7_cut": {
+   "value": 0.1871,
+   "unit": "torso lengths per second",
+   "fires": "above the value",
+   "level": "p75 over the clips used (numpy linear quantile)",
+   "measure": "tips.measure_r7: largest difference between the median hip speeds of the three thirds of the whole clip",
+   "distribution": {
+    "IMG_2412.MOV": {
+     "thirds_median": [
+      0.387,
+      0.3838,
+      0.4474
+     ],
+     "range": 0.0636
+    },
+    "IMG_2416.MOV": {
+     "thirds_median": [
+      0.3709,
+      0.4244,
+      0.4191
+     ],
+     "range": 0.0535
+    },
+    "IMG_2417.MOV": {
+     "thirds_median": [
+      0.4288,
+      0.2425,
+      0.2891
+     ],
+     "range": 0.1863
+    },
+    "IMG_2419.MOV": {
+     "thirds_median": [
+      0.4296,
+      0.3555,
+      0.545
+     ],
+     "range": 0.1895
+    },
+    "IMG_2420.MOV": {
+     "thirds_median": [
+      0.244,
+      0.2746,
+      0.3184
+     ],
+     "range": 0.0745
+    }
+   },
+   "clips_used": [
+    "IMG_2412.MOV",
+    "IMG_2416.MOV",
+    "IMG_2417.MOV",
+    "IMG_2419.MOV"
+   ],
+   "clips_excluded": {
+    "IMG_2420.MOV": "camera pans, speeds are not valid (D-052)"
+   },
+   "provisional": true,
+   "validated": false,
+   "source": "no literature source, provisional (OD-35)",
+   "made": {
+    "date": "2026-12-26 21:23 UTC",
+    "code": "aaa4c64",
+    "tool": "app/tools/derive_tip_cutoffs.py",
+    "frames_from": "the app's measures stage on the frozen pose output validation/output_full_frozen_d050, scratch data folder (IMG_2416 frames.csv byte-identical to the author's processed copy)",
+    "clip_fps": {
+     "IMG_2412.MOV": 29.9875,
+     "IMG_2416.MOV": 29.9967,
+     "IMG_2417.MOV": 29.945,
+     "IMG_2419.MOV": 29.9965,
+     "IMG_2420.MOV": 29.9969
+    }
+   }
+  }
+ },
+ "rules": [
+  {
+   "id": "R1",
+   "name": "Pauses",
+   "status": "active",
+   "where": "main",
+   "about": "climbing",
+   "trigger": "the clip has at least one pause of 3 s or more (D-060); the card features the longest",
+   "measures": [
+    "plateau_count",
+    "plateau_total_s"
+   ],
+   "decision_refs": [
+    "D-010",
+    "D-036",
+    "D-060"
+   ],
+   "evidence": "common_tip",
+   "evidence_note": "plus a route-preview study on other climbers (S5, not checked for this app)",
+   "title": "Your longest pause",
+   "saw": "You paused for {dur} s at {t} s.",
+   "try": "A common tip is to plan the next move before you reach it. You could try that at this spot and see if the pause changes.",
+   "limits": "The app does not know why you paused. The tip comes from coaching and one study on other climbers, and neither was checked for this app.",
+   "compare": {
+    "saw": "Your other attempt on this route, {other}, had {b} {noun_b} of 3 s or more. This clip had {a}, a raw difference of {d}.",
+    "no_band": "The app does not say if this difference is real. Its noise band for the pause count measures only pose noise, and it is 0.",
+    "practice_from": "comparison_wording.json always.0"
+   }
+  },
+  {
+   "id": "R6",
+   "name": "Time before leaving the floor",
+   "status": "active",
+   "where": "main",
+   "about": "climbing",
+   "trigger": "the draft climb window found a start, the camera-motion check did not warn, and the time from the first frame the climber was found to the start is below cutoffs.R6_min_s",
+   "measures": [
+    "climb_window.start",
+    "frames.climber_found"
+   ],
+   "decision_refs": [
+    "D-008",
+    "D-058"
+   ],
+   "evidence": "common_tip",
+   "evidence_note": "plus one study on other climbers (not checked for this app)",
+   "title": "Time before you left the floor",
+   "saw": "You left the floor {s} s after the app first found you, at {t} s.",
+   "try": "You could try reading the problem a little longer before you pull on and see how the first moves feel.",
+   "limits": "The start comes from a draft rule that has not been checked. The video may have begun after you looked at the problem. The tip comes from coaching and one study on other climbers."
+  },
+  {
+   "id": "R7",
+   "name": "Pacing",
+   "status": "active",
+   "where": "dropdown",
+   "about": "climbing",
+   "trigger": "the camera-motion check did not warn, and the largest difference between the median hip speeds of the three thirds of the whole clip is above cutoffs.R7_cut",
+   "measures": [
+    "frames.pelvis_speed_torso_per_s"
+   ],
+   "decision_refs": [
+    "D-036",
+    "D-052"
+   ],
+   "evidence": "common_tip",
+   "evidence_note": "coach advice only",
+   "dropdown_reason": "coach advice only, and the pose-noise band for the typical hip speed (0.015 torso lengths per second) is too tight to separate real changes in pace",
+   "title": "Pace across the clip",
+   "saw": "Your typical hip speed was {a}, {b} and {c} torso lengths per second in the first, middle and last third of the clip.",
+   "try": "A common tip is to keep a steady pace. You could try one even pace on your next go and see how it feels.",
+   "limits": "This tip is coach advice only. The thirds cover the whole clip, with time on the floor. The app's noise band is too tight to say which changes in pace are real."
+  },
+  {
+   "id": "R15",
+   "name": "Film guidance",
+   "status": "active",
+   "where": "main",
+   "about": "filming",
+   "trigger": "an input check warned, or a body part was not estimated and is named in the 'About this clip' line (observations.json worth_mentioning cut)",
+   "measures": [
+    "checks"
+   ],
+   "decision_refs": [
+    "D-008",
+    "D-055"
+   ],
+   "evidence": "mechanical",
+   "evidence_note": "how the app measures",
+   "title": "About filming: {label}",
+   "items": {
+    "empty_wall_start": {
+     "saw": "The app found no frame without a person near the start of the clip.",
+     "try": "Start recording with about 5 s of empty wall so the app can find the holds.",
+     "limits": "This is about filming, not climbing. The holds are not used yet in this version.",
+     "decision_refs": [
+      "D-033"
+     ]
+    },
+    "camera_motion": {
+     "saw": "The camera seemed to move by {pct}% of the picture height during the clip.",
+     "try": "Fix the phone on a stand and leave it still for the whole climb.",
+     "limits": "This is about filming, not climbing. When the camera moves, the speeds and heights the app measures can be off.",
+     "decision_refs": [
+      "D-052",
+      "D-055"
+     ]
+    },
+    "upright": {
+     "saw": "The picture looked turned. Your body leaned {deg} degrees from upright on average.",
+     "try": "Hold the phone so that you stand upright in the picture.",
+     "limits": "This is about filming, not climbing. The app reads heights from the picture, so a turned picture changes them.",
+     "decision_refs": [
+      "D-008"
+     ]
+    },
+    "frame_rate": {
+     "saw": "The video has {fps} frames per second.",
+     "try": "Film at 30 frames per second or more.",
+     "limits": "This is about filming, not climbing. With fewer frames, short moves can be missed.",
+     "decision_refs": [
+      "D-008"
+     ]
+    },
+    "picture_size": {
+     "saw": "The short side of the picture is {px} pixels.",
+     "try": "Film at 1080p or more.",
+     "limits": "This is about filming, not climbing. In a small picture the body points are less sure.",
+     "decision_refs": [
+      "D-008"
+     ]
+    },
+    "clip_length": {
+     "saw": "The clip is {s} s long.",
+     "try": "Film the whole climb, from before you start until you are back down.",
+     "limits": "This is about filming, not climbing. A short clip gives the app little to measure.",
+     "decision_refs": [
+      "D-008"
+     ]
+    },
+    "climber_size": {
+     "saw": "You fill about {pct}% of the long side of the picture.",
+     "try": "Move the camera closer, but keep the whole problem in the picture.",
+     "limits": "This is about filming, not climbing. When you are small in the picture, the body points are less sure.",
+     "decision_refs": [
+      "D-008"
+     ]
+    },
+    "second_person": {
+     "saw": "The app saw another person and had to pick who to follow.",
+     "try": "Film when no one else is near the camera, so the app follows you.",
+     "limits": "This is about filming, not climbing. Check the skeleton stays on you.",
+     "decision_refs": [
+      "D-027",
+      "D-050"
+     ]
+    },
+    "climber_found": {
+     "saw": "The app did not find a climber in any frame.",
+     "try": "Check that you are in the picture for the whole clip.",
+     "limits": "This is about filming, not climbing.",
+     "decision_refs": [
+      "D-050"
+     ]
+    },
+    "frames_read": {
+     "saw": "The app could read only part of the video file.",
+     "try": "Copy the video again from the phone, then upload the new copy.",
+     "limits": "This is about the video file, not climbing.",
+     "decision_refs": []
+    },
+    "body_part": {
+     "label": "body points",
+     "saw": "The app could not place your {part} for {s} s, starting at {t} s.",
+     "try": "Film from straight in front, far enough back that your hands and feet stay in the picture.",
+     "limits": "This is about filming, not climbing. A hand or foot can also hide behind your body, and filming cannot always fix that.",
+     "decision_refs": [
+      "D-030",
+      "D-035"
+     ]
+    }
+   }
+  },
+  {
+   "id": "R2",
+   "status": "hidden until contacts pass the check",
+   "where": null,
+   "about": "climbing",
+   "needs": "the contact timeline (D-018, D-046)",
+   "note": "Hold-based rule. Not built in this job: trigger, wording and evidence are not written yet."
+  },
+  {
+   "id": "R3",
+   "status": "hidden until contacts pass the check",
+   "where": null,
+   "about": "climbing",
+   "needs": "the contact timeline (D-018, D-046)",
+   "note": "Hold-based rule. Not built in this job: trigger, wording and evidence are not written yet."
+  },
+  {
+   "id": "R4",
+   "status": "hidden until contacts pass the check",
+   "where": null,
+   "about": "climbing",
+   "needs": "the contact timeline (D-018, D-046)",
+   "note": "Hold-based rule. Not built in this job: trigger, wording and evidence are not written yet."
+  },
+  {
+   "id": "R5",
+   "status": "hidden until contacts pass the check",
+   "where": null,
+   "about": "climbing",
+   "needs": "the contact timeline (D-018, D-046)",
+   "note": "Hold-based rule. Not built in this job: trigger, wording and evidence are not written yet."
+  },
+  {
+   "id": "R8",
+   "status": "hidden until contacts pass the check",
+   "where": null,
+   "about": "climbing",
+   "needs": "the contact timeline (D-018, D-046)",
+   "note": "Hold-based rule. Not built in this job: trigger, wording and evidence are not written yet."
+  },
+  {
+   "id": "R11",
+   "status": "hidden until contacts pass the check",
+   "where": null,
+   "about": "climbing",
+   "needs": "the contact timeline (D-018, D-046)",
+   "note": "Hold-based rule. Not built in this job: trigger, wording and evidence are not written yet."
+  },
+  {
+   "id": "R13",
+   "status": "hidden until contacts pass the check",
+   "where": null,
+   "about": "climbing",
+   "needs": "the contact timeline (D-018, D-046)",
+   "note": "Hold-based rule. Not built in this job: trigger, wording and evidence are not written yet."
+  }
+ ]
+}

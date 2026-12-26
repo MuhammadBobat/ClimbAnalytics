@@ -175,13 +175,71 @@ export function makeReliability(frames, checks) {
       'Not estimated: the point was hidden for too long, or the climber was not found, so the app gave no position. Moments that need such a point are left unjudged.'], decision_refs: ['D-030', 'D-035'] };
 }
 
-// job 3 phase 5: synthetic written observations, same shape as the real /observations (two sentences; synthetic, no meaning)
-export function makeObservations(frames) {
-  const d = Math.round(frames.n_frames / frames.fps * 10) / 10;
-  return [
-    { id: 'judged', text: `Over the whole clip (0 to ${d} s), the app could judge 97% of the moments and could not judge 3%.`, measure_ids: ['state_share_unknown'], decision_refs: ['D-035'], time_range_s: [0, d], jump_to_s: 0, status: 'exploratory' },
-    { id: 'pauses', text: `In the whole clip there were 2 pauses of 3 s or more, 7.0 s in total; the first began at 2.0 s.`, measure_ids: ['plateau_count'], decision_refs: ['D-036', 'D-060'], time_range_s: [2, d], jump_to_s: 2, status: 'exploratory' },
-  ];
+// Tips job (contract 0.5.0): the numbered pause list (the real one: app/backend/pauses.py), from the synthetic plateau column.
+// The mock's pauses never touch, so its runs are its pauses (in the real app two pauses can touch; see pauses.py).
+export function makePauses(frames) {
+  const p = frames.columns.plateau, fps = frames.fps, out = [];
+  for (let i = 0; i < p.length; i++) if (p[i] && (i === 0 || !p[i - 1])) { let j = i; while (j + 1 < p.length && p[j + 1]) j++;
+    out.push({ n: out.length + 1, first: i, last: j, start_s: +(i / fps).toFixed(3), end_s: +((j + 1) / fps).toFixed(3), duration_s: +((j + 1 - i) / fps).toFixed(3) }); }
+  return { status: 'ok', count: out.length, pauses: out, total_s: +out.reduce((a, x) => a + x.duration_s, 0).toFixed(3), stored_count: out.length,
+    min_duration_s: 3, displacement_torso: 0.35, decision_refs: ['D-036', 'D-060'] };
+}
+
+// Written observations after the tips job (the real one: app/backend/observations.py; wording from the real config file):
+// the numbered pause line and the "About this clip" line (only when something is wrong). Synthetic data.
+const OBSW = JSON.parse(fs.readFileSync(new URL('../../config/observations.json', import.meta.url), 'utf8'));
+const TIPS = JSON.parse(fs.readFileSync(new URL('../../config/tips.json', import.meta.url), 'utf8'));
+const s1 = (v) => Number(v).toFixed(1);
+const fill = (str, o) => str.replace(/\{(\w+)\}/g, (_, k) => (k in o ? o[k] : `{${k}}`));
+export function makeObservations(frames, rel, checks) {
+  const pl = makePauses(frames), ps = pl.pauses;
+  const sentences = ps.length ? [{ id: 'pauses', text: ps.length === 1 ? OBSW.pauses_lead_one : fill(OBSW.pauses_lead_many, { n: ps.length }), count: ps.length,
+    items: ps.map((x) => ({ n: x.n, text: fill(OBSW.pause_item, { k: x.n, start: s1(x.start_s), end: s1(x.end_s), dur: s1(x.duration_s) }), time_range_s: [x.start_s, x.end_s], jump_to_s: +x.start_s.toFixed(2) })),
+    measure_ids: ['plateau_count', 'plateau_total_s'], decision_refs: ['D-036', 'D-060'], time_range_s: [ps[0].start_s, ps[ps.length - 1].end_s], jump_to_s: +ps[0].start_s.toFixed(2), status: 'exploratory' }] : [];
+  const cut = OBSW.worth_mentioning.cut, n = rel.n_frames || 1;
+  const parts = rel.groups.filter((g) => cut !== null && (g.frames.filled + g.frames.not_estimated) / n > cut);
+  const warns = checks.filter((c) => c.result === 'warn');
+  let about = null;
+  if (parts.length || warns.length) {
+    const bits = parts.map((g) => fill(g.frames.filled && g.frames.not_estimated ? OBSW.about_part_both : g.frames.filled ? OBSW.about_part_filled : OBSW.about_part_none,
+      { part: OBSW.part_names[g.id], filled: s1(g.seconds.filled), none: s1(g.seconds.not_estimated) }));
+    if (warns.length) bits.push(fill(warns.length === 1 ? OBSW.about_warnings_one : OBSW.about_warnings_many, { labels: warns.map((c) => c.label).join(', ') }));
+    const end = parts.length ? ' ' + (parts.length === 1 ? OBSW.about_end : OBSW.about_end_many) : '';
+    about = { id: 'about_clip', title: OBSW.about_title, text: `${OBSW.about_lead} ${bits.join('; ')}.${end}`, parts: parts.map((g) => g.id), warnings: warns.map((c) => c.id), cut, decision_refs: ['D-030', 'D-035'], status: 'exploratory' };
+  }
+  return { sentences, about };
+}
+
+// Things to try (the real one: app/backend/tips.py), synthetic: R1 (longest pause, with the comparison form when `other` is
+// given), R15 for each input check that warned. `empty` gives no card (scenario 'notips', for the empty state).
+export function makeTips(frames, checks, other, empty = false) {
+  const R = Object.fromEntries(TIPS.rules.map((r) => [r.id, r])), EV = TIPS.evidence_labels, L = TIPS.labels;
+  const d = frames.n_frames / frames.fps;
+  const card = (rule, cardId, title, saw, tryText, limits, refs, tr, jump, ids) => ({ rule_id: rule.id, card_id: cardId, title, about: rule.about, saw, try: tryText, limits,
+    evidence: { id: rule.evidence, text: EV[rule.evidence].text, note: rule.evidence_note }, status: 'exploratory', decision_refs: [...new Set(refs)].sort(),
+    time_range_s: tr.map((x) => +x.toFixed(2)), jump_to_s: +jump.toFixed(2), go_to_label: fill(L.go_to, { t: s1(jump) }), measure_ids: ids, where: rule.where, beyond_floor: null, _rank: EV[rule.evidence].rank });
+  const cards = [];
+  if (!empty) {
+    const pl = makePauses(frames);
+    if (pl.count) {
+      const p = pl.pauses.reduce((a, x) => (x.duration_s > a.duration_s ? x : a));
+      const saw = [fill(R.R1.saw, { dur: s1(p.duration_s), t: s1(p.start_s) })];
+      if (other) saw.push(fill(R.R1.compare.saw, { other: other.name, b: other.count, noun_b: other.count === 1 ? 'pause' : 'pauses', a: pl.count, d: Math.abs(pl.count - other.count) }), R.R1.compare.no_band, WORD.always[0]);
+      cards.push(card(R.R1, 'R1', R.R1.title, saw, R.R1.try, R.R1.limits, R.R1.decision_refs.concat(other ? ['D-020'] : []), [p.start_s, p.end_s], p.start_s, R.R1.measures));
+    }
+    for (const c of checks.filter((x) => x.result === 'warn' && R.R15.items[x.id])) {
+      const it = R.R15.items[c.id], v = c.value;
+      const saw = fill(it.saw, { pct: Math.round(100 * v), deg: Math.round(Math.abs(v)), fps: Math.round(v), px: v, s: s1(v) });
+      cards.push(card(R.R15, `R15.${c.id}`, fill(R.R15.title, { label: c.label.toLowerCase() }), [saw], it.try, it.limits, R.R15.decision_refs.concat(it.decision_refs), [0, d], 0, [`checks.${c.id}`]));
+    }
+  }
+  const order = Object.fromEntries(TIPS.rules.map((r, i) => [r.id, i]));
+  const sorted = (cs) => cs.slice().sort((a, b) => a._rank - b._rank || order[a.rule_id] - order[b.rule_id] || (a.card_id < b.card_id ? -1 : 1));
+  const main = sorted(cards.filter((c) => c.where === 'main'));
+  const strip = (c) => { const { _rank, ...rest } = c; return rest; };
+  return { exploratory: true, title: TIPS.section_title, note: TIPS.section_note, labels: L, empty_text: TIPS.empty_text, more_label: TIPS.more_label,
+    main: main.slice(0, TIPS.max_main).map(strip), more: [...main.slice(TIPS.max_main), ...sorted(cards.filter((c) => c.where !== 'main'))].map(strip),
+    hidden_rules: TIPS.rules.filter((r) => r.status !== 'active').map((r) => r.id) };
 }
 
 // job 3 phase 6: a synthetic whole-clip comparison in the real shape; wording read from the real config file. No noise floor in

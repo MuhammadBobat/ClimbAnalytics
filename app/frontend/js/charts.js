@@ -5,9 +5,13 @@ import { STATE_LANES } from './frames.js';
 const NS = 600, NH = 200, X0 = 60, X1 = 580, Y0 = 20, Y1 = 170;
 const f2 = (v) => (Math.round(v * 100) / 100).toString();
 
-// series: [{t: [..], v: [..|null], cls, style, name}], bands: [[t0, t1]], yUnit: text. onSeek(t) when the chart is clicked or dragged.
+// series: [{t: [..], v: [..|null], cls, style, name}], bands: [[t0, t1]] or [{a, b, n}], yUnit: text. onSeek(t) when the chart is clicked or dragged.
+// Tips job, phase 1: a band given as {a, b, n} is a numbered pause from GET /clips/{id}/pauses; it gets its number above the
+// plot and an outline, so two pauses that touch stay two bands (one band per pause, the same count as the text).
 // markers (job 3, phase 2): [{t, text, dash}] vertical lines with a short label, drawn hidden; showMarkers(on) shows them.
-export function lineChart({ series, tMax, yUnit, bands = [], onSeek, label, legendEl = null, markers = [] }) {
+export function lineChart({ series, tMax, yUnit, bands: bandsIn = [], onSeek, label, legendEl = null, markers = [] }) {
+  const nb = bandsIn.map((x) => (Array.isArray(x) ? { a: x[0], b: x[1], n: null } : x));
+  const bands = nb.map((x) => [x.a, x.b]);
   const all = series.flatMap((s) => s.v.filter((x) => x !== null));
   const max = all.length ? Math.max(...all) : 1;
   const yMax = max > 0 ? max * 1.05 : 1;
@@ -19,7 +23,10 @@ export function lineChart({ series, tMax, yUnit, bands = [], onSeek, label, lege
   el('text', { class: 'v-axt', x: X0, y: 11 }, yUnit);
   const step = tMax > 40 ? 10 : tMax > 16 ? 5 : tMax > 8 ? 2 : 1;
   for (let t = 0; t <= tMax + 1e-9; t += step) el('text', { class: 'v-axt', x: sx(t), y: 190, 'text-anchor': 'middle' }, `${t} s`);
-  for (const [a, b] of bands) el('rect', { class: 'v-band', x: sx(a), y: Y0, width: Math.max(1, sx(b) - sx(a)), height: Y1 - Y0 });
+  for (const x of nb) {
+    el('rect', { class: 'v-band', x: sx(x.a), y: Y0, width: Math.max(1, sx(x.b) - sx(x.a)), height: Y1 - Y0, 'data-band': x.n ?? '', ...(x.n ? { stroke: 'var(--ink-muted)', 'stroke-width': 0.75 } : {}) });
+    if (x.n) el('text', { class: 'v-axt', x: (sx(x.a) + sx(x.b)) / 2, y: Y1 - 6, 'text-anchor': 'middle', 'data-band-label': x.n }, String(x.n));
+  }
   series.forEach((s, k) => {
     let d = '', pen = false;
     s.t.forEach((t, i) => { const v = s.v[i]; if (v === null) { pen = false; return; } d += `${pen ? 'L' : 'M'}${sx(t).toFixed(1)} ${sy(v).toFixed(1)}`; pen = true; });

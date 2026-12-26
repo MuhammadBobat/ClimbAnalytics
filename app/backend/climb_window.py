@@ -21,9 +21,29 @@ is then the whole clip and the reason is given in plain words.
 """
 from __future__ import annotations
 
+import math
+
 import numpy as np
 
 MAX_PASSES = 10
+# Tips job, phase 2 (OD-33): the three run lengths are stored in seconds in app/config/climb_window.json and turned into
+# frames with each clip's own frame rate, so a 10 fps clip waits as long as a 30 fps clip. The other cut-offs are not times.
+SECONDS_KEYS = {"n_stay": "n_stay_s", "n_hold": "n_hold_s", "n_ref": "n_ref_s"}
+
+
+def to_frames(seconds: float, fps: float) -> int:
+    """Seconds to a whole number of frames at this clip's frame rate: nearest frame, half up, at least 1."""
+    return max(1, int(math.floor(float(seconds) * float(fps) + 0.5)))
+
+
+def frame_cutoffs(cut: dict, fps: float) -> dict:
+    """The config with n_stay, n_hold and n_ref in frames for this clip, from their seconds (n_stay_s, n_hold_s, n_ref_s).
+    A config written before the change (frame counts only) is read as it is."""
+    out = dict(cut)
+    for k, ks in SECONDS_KEYS.items():
+        if cut.get(ks) is not None:
+            out[k] = to_frames(cut[ks], fps)
+    return out
 
 
 def _runs(mask: np.ndarray) -> list[tuple[int, int]]:

@@ -170,3 +170,38 @@ They are shown on the timeline and on the Method page ("Timeline names", tagged 
 ## OD-29. Whole-attempt comparison on the Route page (job 3, phase 6), exploratory
 - Two attempts on one route, whole clip against whole clip, time-based and torso-scaled measures only (no hold alignment; per-move comparison is D-020, stretch, not built). Each sentence names both attempts by clip name and upload date (the only date the app holds; not the filming date), says "similar" inside the OD-26 band, otherwise "higher" or "lower"; never better or worse, never a cause. A measure with no band says the app does not say whether they are similar.
 - Always shown: the brief's sentence on repeating a route, and that the noise floor covers pose noise only. Warns when the camera-motion check result or the picture size differs (or both warn). Hip speed overlay on a shared time axis with a data table. All wording in `app/config/comparison_wording.json`. No literature source, provisional.
+
+## OD-30. "Things to try" section (tips job, phase 5), exploratory, not pre-registered
+- A new section at the top of the review page (above the charts) and on page 1 of the PDF (after the headline numbers). At most 3 cards; any further card that fired goes in a drop-down "More things that showed up (N)". No card fired: "Nothing stood out in this clip." Each card: What the app saw (with a Go-to button), You could try (one short experiment), an evidence label (your own attempt, mechanical argument, or "A common tip, unverified"), the Exploratory tag, and one limits line. Each card carries its rule id, decision ids and time range in the API and as data attributes; the PDF prints them in small type.
+- Rules are records in `app/config/tips.json` (`backend/tips.py`). Built: R1 longest pause of 3 s or more (D-036, D-060), with a comparison form when the route has another done attempt (raw counts, no band, practice-effect line); R6 time from the first frame with a climber to the draft climb-window start (OD-25, unchecked; silent when there is no start or the camera-motion check warned); R7 pacing, drop-down only (median hip speed per third of the whole clip; coach advice only; the 0.015 pose-noise band is too tight to say which changes are real); R15 filming (input checks that warned, and body parts named in the About line). R2, R3, R4, R5, R8, R11, R13 are records only, status "hidden until contacts pass the check".
+- Ranking: evidence rank first (own attempt and mechanical argument 0, common tip 1), then cards with a usable noise band by how far the difference is beyond it, then file order.
+- The R1 and R6 tips name their study only as "one study on other climbers". The study (S5 for R1) was not looked up or checked in this job. No literature source checked for any rule, trigger or wording; provisional.
+- The existing Settings switch (`show_observations`) now hides this section too, renamed "Show Things to try and written observations".
+- Wording lint: "You could try" and "A common tip" are allowed only in strings from `tips.json`; a test checks they appear nowhere else. "Things to try" is allowed as the section title.
+
+## OD-31. Written observations cut down (tips job, phase 4), supersedes part of OD-28
+- The judged-share, calmer-moments-share, typical-hip-speed and fastest-hip-speed sentences are deleted: they only restated numbers shown next to them. The pause line stays as a numbered list, each pause with its start and end time and its own Go-to button.
+- Data-quality notes move to one short "About this clip" line, shown only when an input check warned or a body part passes the OD-32 cut. Wording in `app/config/observations.json`. No literature source, provisional.
+
+## OD-32. "Worth mentioning" cut for the About line (tips job, phase 4), provisional, chosen post hoc
+- Measure: per body part (hips, shoulders, each hand, each foot), the share of frames filled across a gap or not estimated (frames.csv tiers, D-030, D-035). Pooled over 30 part-clip values from the five own clips.
+- p90 was tried first (0.03211); it named the left hand in 3 of 5 clips. **p95 (0.04788) was then chosen after seeing that**, so it names the left hand in IMG_2412 (0.0585) and IMG_2417 (0.0765) only. Not pre-registered. The distribution is in `app/config/observations.json` `worth_mentioning`, made by `app/tools/derive_tip_cutoffs.py`. No literature source, provisional; needs the author's approval.
+
+## OD-33. Climb-window cut-offs in seconds (tips job, phase 2)
+- `n_stay`, `n_hold`, `n_ref` are stored as `n_stay_s`, `n_hold_s`, `n_ref_s` in `app/config/climb_window.json` and turned into frames with each clip's own frame rate (floor(s x fps + 0.5), at least 1; `climb_window.frame_cutoffs`). The derivation tool converts each run to seconds with its clip's frame rate and rounds up to 0.1 s: n_stay_s 4.0 (3.9971 unrounded), n_hold_s 0.4 (0.3839), n_ref_s 1.0 (convention). An old frame-count config still works unchanged.
+- The five clips run at 29.945 to 29.9969 fps; all convert to 120, 12 and 30 frames, and every start and end candidate is unchanged. No clip below 30 fps was tested. Rounding rule: no literature source, provisional.
+
+## OD-34. One pause list as the single source of the pause count (tips job, phase 1)
+- Cause of the mismatch: frames.csv keeps only a 0/1 `plateau` column. `plateau_stops` restarts on the frame after a pause, so two pauses can touch (IMG_2416 frames 634-724 and 725-852); both the PDF chart and the review chart drew one band per run of 1s, giving 3 bands against the stored count of 4.
+- Fix: `backend/pauses.py` finds the plateau stops again from frames.csv with the clip's own settings (no pose re-run). The text, the caption, the table, the headline and the chart bands (numbered) all read it; its count matches `plateau_count` on all five clips. A test checks they agree. Engineering fix, no literature source needed.
+
+## OD-35. R6 and R7 cut-offs (tips job, phase 5), provisional, not validated
+- R6 fires when the time from the first frame with a climber to the draft start is below 1.143 s (p25 over IMG_2412, 2416, 2417, 2419: 3.035, 4.3, 1.302, 0.667 s). IMG_2420 excluded (camera pans, D-008, D-052). Fires on IMG_2419 only. The start rule is unchecked (OD-25), and the limits line says so.
+- R7 fires when the largest difference between the median hip speeds of the three thirds is above 0.1871 torso lengths per second (p75 over the same four: 0.0636, 0.0535, 0.1863, 0.1895). Fires on IMG_2419 only. IMG_2417 (0.1863) sits 0.0008 below the cut, so the cut is fragile.
+- Levels chosen so each rule fires on a minority of clips, as the brief asked. Four clips only. No literature source, provisional, not validated. Values and distributions in `app/config/tips.json` `cutoffs`.
+
+## OD-36. Pause count compared as a raw difference (tips job, phase 3)
+- `noise_floor.json` gives the pause count a band of 0 (pose noise never moves it), so "similar" could never be said and any difference would read as real. The Route comparison now gives verdict `raw`: the two counts and the raw difference, "The app does not say if this difference is real", and that the band measures only pose noise. No literature source, provisional.
+
+## OD-37. Test port offset (tips job, phase 0), engineering
+- `app/tests/frontend/lib.mjs` adds `MOCK_PORT_OFFSET` to each mock port so the suite can run beside another session's servers. Default 0, so nothing changes unless it is set. No literature source needed.

@@ -109,8 +109,10 @@ def _hatch(group, x0, y0, x1, y1, step, colour, width=0.5):
         c += step
 
 
-def hip_speed_chart(fr: dict, fps: float, duration: float, width: float, height: float):
-    """Drawing of hip speed over time with numbered, hatched pause bands. Returns (drawing, pause_runs)."""
+def hip_speed_chart(fr: dict, fps: float, duration: float, width: float, height: float, pause_list: list[dict] | None = None):
+    """Drawing of hip speed over time with numbered, hatched pause bands. Returns (drawing, pause_runs).
+    Tips job, phase 1 (OD-34): the bands come from `pause_list` (backend/pauses.py, one band per pause, so two pauses that
+    touch stay two numbered bands). Without it the old runs of the 0/1 plateau column are drawn (they can merge pauses)."""
     from reportlab.graphics.shapes import Drawing, Group, Line, PolyLine, Rect, String
     from reportlab.lib import colors
     C = {k: colors.HexColor(v) for k, v in CHART_COLOURS.items()}
@@ -122,11 +124,15 @@ def hip_speed_chart(fr: dict, fps: float, duration: float, width: float, height:
     sx = lambda t: left + pw * (t / duration if duration else 0)   # noqa: E731
     sy = lambda v: bottom + ph * (v / ymax)                        # noqa: E731
     # pauses: light fill, diagonal hatch, number above (not colour alone)
-    pruns = [(a, b) for a, b, v in runs(fr["plateau"]) if v]
+    if pause_list is not None:
+        spans = [(p["start_s"], p["end_s"]) for p in pause_list]
+        pruns = [(p["first"], p["last"]) for p in pause_list]
+    else:
+        pruns = [(a, b) for a, b, v in runs(fr["plateau"]) if v]
+        spans = [(fr["t"][a] or a / fps, fr["t"][b + 1] if b + 1 < len(fr["t"]) and fr["t"][b + 1] is not None else (b + 1) / fps)
+                 for a, b in pruns]
     g = Group()
-    for k, (a, b) in enumerate(pruns, 1):
-        t0 = fr["t"][a] or a / fps
-        t1 = (fr["t"][b + 1] if b + 1 < len(fr["t"]) and fr["t"][b + 1] is not None else (b + 1) / fps)
+    for k, (t0, t1) in enumerate(spans, 1):
         x0, x1 = sx(t0), max(sx(t1), sx(t0) + 1)
         g.add(Rect(x0, bottom, x1 - x0, ph, fillColor=C["pause_fill"], strokeColor=C["pause_hatch"], strokeWidth=0.5))
         _hatch(g, x0, bottom, x1, bottom + ph, 4, C["pause_hatch"])

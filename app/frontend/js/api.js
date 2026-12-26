@@ -56,6 +56,9 @@ export const api = {
   climbWindow: (id) => req('GET', `/clips/${id}/climb-window`),
   reliability: (id) => req('GET', `/clips/${id}/reliability`),
   observations: (id) => req('GET', `/clips/${id}/observations`),
+  // tips job (contract 0.5.0): the numbered pause list (the one source of pause counts and bands) and Things to try
+  pauses: (id) => req('GET', `/clips/${id}/pauses`),
+  tips: (id) => req('GET', `/clips/${id}/tips`),
   catalogue: () => req('GET', '/catalogue'),
   version: () => req('GET', '/version'),        // 0.3.0; an older server answers 404
   storage: () => req('GET', '/storage'),
