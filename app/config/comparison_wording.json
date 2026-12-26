@@ -1,0 +1,21 @@
+{
+ "_comment": "All wording of the attempt comparison on the Route page (job 3, phase 6; OD-29), in one file so that per-move sentences can be added later (per-move alignment by hold sequence is D-020, a stretch goal, not built). Whole-attempt values only: time shares, hip speeds and pauses (time-based or torso-scaled, so they need no hold alignment). A difference inside the noise floor (app/config/noise_floor.json, pose noise only) is 'similar'; otherwise 'higher' or 'lower'. Never better or worse, never a cause. {a} and {b} are 'clip name (date)'. The wording lint (app/tests/backend/test_job3.py) scans every string here; the 'always' sentence is given in the brief and is the one string allowed to contain 'better', because it says a difference does not show it.",
+ "exploratory": true,
+ "always": [
+  "Repeating a route changes these numbers on its own, so a difference does not show that anything was done differently or better.",
+  "The noise floor used for 'similar' covers pose noise only. It does not cover the practice effect, camera movement or differences between routes."
+ ],
+ "allowed_judgement_words_in": ["always.0"],
+ "attempt_name": "{name} ({date})",
+ "similar": "{label}: similar in {a} and {b} ({va} and {vb}; the difference is inside what pose noise alone can make).",
+ "higher": "{label}: higher in {b} than in {a} ({vb} against {va}).",
+ "lower": "{label}: lower in {b} than in {a} ({vb} against {va}).",
+ "no_floor": "{label}: {va} in {a} and {vb} in {b}. No noise floor is set for this measure, so the app does not say whether they are similar.",
+ "missing": "{label}: not available in both attempts, so it is not compared.",
+ "warn_camera": "The camera-motion check differs between these attempts ({a}: {ra}; {b}: {rb}). Comparing needs the same camera position, so these differences may come from the camera.",
+ "warn_camera_moved": "The camera may have moved in {which}. Comparing needs the same camera position, so these differences may come from the camera.",
+ "warn_size": "The picture size differs between these attempts ({a}: {sa}; {b}: {sb}). Comparing needs the same camera position, so these differences may come from the camera.",
+ "intro": "Each line compares {a} with {b}, the whole of each clip. Each attempt runs on its own clock from its first frame; the attempts are not aligned move by move.",
+ "check_result": {"ok": "ok", "info": "no warning", "warn": "warning", "unknown": "could not run"},
+ "per_move": null
+}

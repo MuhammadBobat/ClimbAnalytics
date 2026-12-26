@@ -43,7 +43,7 @@ export function seg(options, value, onChange, o = {}) {
 export function toggle(labelText, checked, onChange, o = {}) {
   const input = h('input', { type: 'checkbox', checked: !!checked, disabled: o.disabled, 'aria-label': labelText,
     onchange: (e) => onChange(e.target.checked) });
-  return h('label', { class: 'ca-switch' }, input, h('i'), o.showText ? h('span', null, labelText) : null);
+  return h('label', { class: 'ca-switch', 'data-testid': o.testid }, input, h('i'), o.showText ? h('span', null, labelText) : null);
 }
 
 export function progress(frac, label) {

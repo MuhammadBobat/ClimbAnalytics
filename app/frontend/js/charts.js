@@ -6,7 +6,8 @@ const NS = 600, NH = 200, X0 = 60, X1 = 580, Y0 = 20, Y1 = 170;
 const f2 = (v) => (Math.round(v * 100) / 100).toString();
 
 // series: [{t: [..], v: [..|null], cls, style, name}], bands: [[t0, t1]], yUnit: text. onSeek(t) when the chart is clicked or dragged.
-export function lineChart({ series, tMax, yUnit, bands = [], onSeek, label, legendEl = null }) {
+// markers (job 3, phase 2): [{t, text, dash}] vertical lines with a short label, drawn hidden; showMarkers(on) shows them.
+export function lineChart({ series, tMax, yUnit, bands = [], onSeek, label, legendEl = null, markers = [] }) {
   const all = series.flatMap((s) => s.v.filter((x) => x !== null));
   const max = all.length ? Math.max(...all) : 1;
   const yMax = max > 0 ? max * 1.05 : 1;
@@ -24,6 +25,12 @@ export function lineChart({ series, tMax, yUnit, bands = [], onSeek, label, lege
     s.t.forEach((t, i) => { const v = s.v[i]; if (v === null) { pen = false; return; } d += `${pen ? 'L' : 'M'}${sx(t).toFixed(1)} ${sy(v).toFixed(1)}`; pen = true; });
     el('path', { class: s.cls || 'v-s1', style: s.style || null, d, 'data-series': s.name || String(k) });
   });
+  const mk = h('svg:g', { 'data-testid': 'chart-markers', visibility: 'hidden' });
+  markers.forEach((m, k) => { const x = sx(Math.max(0, Math.min(tMax, m.t)));
+    mk.append(h('svg:path', { d: `M${x.toFixed(1)} ${Y0}V${Y1}`, stroke: 'var(--ink)', 'stroke-width': 1.25, 'stroke-dasharray': m.dash || '4 3', fill: 'none', 'data-marker': m.key }));
+    const right = x > X1 - 30;                // near the right edge: label on the left of its line
+    const tx = h('svg:text', { class: 'v-axt', x: right ? x - 3 : x + 3, y: Y0 + 10 + (k % 4) * 11, 'text-anchor': right ? 'end' : 'start', 'data-marker-label': m.key }); tx.textContent = m.text; mk.append(tx); });
+  svg.append(mk);
   const cursor = el('path', { d: `M${X0} ${Y0}V${Y1}`, stroke: 'var(--ink)', 'stroke-width': 1, fill: 'none', 'data-testid': 'chart-cursor' });
   const setCursor = (t) => { const x = sx(Math.max(0, Math.min(tMax, t))); cursor.setAttribute('d', `M${x.toFixed(1)} ${Y0}V${Y1}`); };
   setCursor(0);
@@ -36,7 +43,8 @@ export function lineChart({ series, tMax, yUnit, bands = [], onSeek, label, lege
     svg.addEventListener('pointercancel', () => { down = false; });
   }
   // the legend (if given) sits right under the chart, then the small Data table button
-  return { el: h('div', { class: 'ca-chartwrap' }, svg, legendEl, dataTable(label || 'Chart', () => lineRows(series, tMax, yUnit, bands))), setCursor };
+  return { el: h('div', { class: 'ca-chartwrap' }, svg, legendEl, dataTable(label || 'Chart', () => lineRows(series, tMax, yUnit, bands))), setCursor,
+    showMarkers: (on) => mk.setAttribute('visibility', on ? 'visible' : 'hidden') };
 }
 
 // Data-table alternative to a chart (overnight phase 7, WCAG 1.1.1; reference 1 in app/REFERENCES_VERIFIED.md). Second
@@ -47,7 +55,7 @@ export function lineChart({ series, tMax, yUnit, bands = [], onSeek, label, lege
 let dtSeq = 0;
 const ICON = () => { const s = h('svg:svg', { viewBox: '0 0 12 12', width: 12, height: 12, 'aria-hidden': 'true', focusable: 'false' });
   s.append(h('svg:path', { d: 'M1.5 1.5h9v9h-9zM1.5 4.5h9M1.5 7.5h9M5 1.5v9', fill: 'none', stroke: 'currentColor', 'stroke-width': 1 })); return s; };
-function dataTable(label, rows) {
+export function dataTable(label, rows) {   // exported for the reliability section (job 3, phase 4)
   const id = `chart-data-${++dtSeq}`;
   const box = h('div', { id, class: 'ca-dt', 'data-testid': 'chart-table', hidden: true });
   const b = h('button', { type: 'button', class: 'ca-dtbtn', 'aria-expanded': 'false', 'aria-controls': id, 'aria-label': `Data table: ${label}`, 'data-testid': 'chart-table-btn' },
@@ -55,9 +63,9 @@ function dataTable(label, rows) {
   b.addEventListener('click', () => {
     const open = b.getAttribute('aria-expanded') !== 'true';
     if (open && !box.firstChild) {
-      const { note, head, body } = rows();
+      const { note, head, body, caption } = rows();
       box.append(h('p', { class: 'muted', style: 'margin:8px 0' }, note),
-        h('div', { class: 'tbl-wrap' }, h('table', { class: 'ca-table' }, h('caption', { class: 'sr' }, `${label}: data in 5 s bins`), h('thead', null, h('tr', null, head.map((x) => h('th', { scope: 'col' }, x)))),
+        h('div', { class: 'tbl-wrap' }, h('table', { class: 'ca-table' }, h('caption', { class: 'sr' }, caption || `${label}: data in 5 s bins`), h('thead', null, h('tr', null, head.map((x) => h('th', { scope: 'col' }, x)))),
           h('tbody', null, body.map((r) => h('tr', null, r.map((x, i) => (i === 0 ? h('th', { scope: 'row', class: 'ca-data' }, x) : h('td', { class: 'ca-data' }, x)))))))));
     }
     box.hidden = !open;

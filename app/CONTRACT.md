@@ -1,6 +1,6 @@
 # CONTRACT.md: data contract and API for the ClimbAnalytics local app
 
-Version 0.3.0, status: proposed. This is the hand-off between the back end and the front end. Both sides build to this file. Change it only by editing this file and saying so in the commit message.
+Version 0.4.0, status: proposed. This is the hand-off between the back end and the front end. Both sides build to this file. Change it only by editing this file and saying so in the commit message.
 
 **Version note.** 0.1 was written 2026-12-24. 0.1.1 (join of the two branches, 2026-12-24) changes:
 1. `GET /api/routes/{id}/compare` has a fixed shape (section 8): `{"warning", "clips": [{"id", "label", "outcome", "measures": [{"id", "label", "value", "unit", "status"}]}]}`. The front end uses it for the compare view.
@@ -27,6 +27,13 @@ Version 0.3.0, status: proposed. This is the hand-off between the back end and t
 3. The PDF (section 8) groups the measures, puts the two hip-speed measures in one row, adds the zero note and a footer with the version facts.
 4. checks.json (section 6) gains five input-warning rows (`upright`, `frame_rate`, `picture_size`, `clip_length`, `climber_size`), never blocking, on clips processed by 0.3.0 or later. The PDF front page lists every warning; the review shows each as a banner; `warnings_count` counts them.
 5. New error codes (section 8): `damaged_file` (500, a file in the data folder could not be read), `unexpected` (500, any other server error, with a next step), `file_missing` (409, a done clip lacks a file such as play.mp4). Stage failure messages and upload refusals now end with what to do next. `clip.software.git_commit` uses the same text as `GET /api/version`.
+
+**0.4.0** (third overnight run, 2026-12-26). Additive; every new endpoint is read-only and computed on request from a done clip's saved files (no pose re-run, no stored file changed). A 0.3.0 server answers 404 to them and the front end then shows nothing new.
+1. `GET /clips/{id}/climb-window`: the DRAFT climb window from pose only (`backend/climb_window.py`, cut-offs in `app/config/climb_window.json`, derived from the own clips, OD-25; same rule shape as D-058). `{"draft": true, "exploratory": true, "status": "ok" | "no_start", "start": {"frame", "t_s"} | null, "ends": {"A", "B", "C": {"frame", "t_s"} | null}, "end_text", "message" (plain words when there is no start; the measures then use the whole clip), "note", "cutoffs", "windowed": {"A" | "B" | "C": {"available", "first", "last", "seconds", "measures": [{"id", "value"}]} | {"available": false, "reason"}}, "decision_refs"}`. The windowed measures are the frozen chain re-run on frames START..END (`backend/rechain.py`). Whole-clip measures stay the headline. 409 `not_ready` until done; 409 `not_available` when the config file is missing.
+2. `GET /clips/{id}/reliability`: per body group (hips, shoulders, each hand, each foot) the frames and seconds seen, filled across a gap and not estimated, from frames.csv tiers (OD-27). `{"n_frames", "fps", "duration_s", "groups": [{"id", "name", "joints", "frames": {"seen", "filled", "not_estimated"}, "seconds": {...}, "text"}], "warnings": [{"id", "label"}], "explanation": [str], "decision_refs"}`. Counts only; no labels, no thresholds.
+3. `GET /clips/{id}/observations`: written observations, feedback tier 1 (OD-28). `{"exploratory": true, "show": bool, "sentences": [{"id", "text", "measure_ids", "decision_refs", "time_range_s": [start, end], "jump_to_s", "status": "exploratory"}]}`, at most 6. `show` is the Settings switch; the front end hides the section when false.
+4. `PUT /settings` also accepts `{"show_observations": true | false}` (alone or with `sex`); `GET /settings` returns it once set. Absent means on.
+5. `GET /routes/{id}/compare` adds `comparison` when exactly two distinct clips are given: `{"exploratory", "a": {"id", "name"}, "b", "always": [str, str], "intro", "warnings": [str], "sentences": [{"measure_id", "verdict": "similar" | "higher" | "lower" | "no_floor" | "missing", "text", "band", "difference"}], "noise_floor": {"covers", "not_covered", "sigma_torso"} | null, "decision_refs"}` (OD-29). "similar" uses `app/config/noise_floor.json` (pose noise only, OD-26). All wording is in `app/config/comparison_wording.json`.
 
 **0.2.0** (overnight build, phase 6): the hold layer of section 10, **switched off and exploratory**. New: `GET /hold-layer` (`{"enabled", "exploratory": true, "unset_params", "params"}`), `GET /clips/{id}/reference-frame` (JPEG), `GET /clips/{id}/holds`, `GET /clips/{id}/route`, `PUT /clips/{id}/route/correction` (`{"add": [ids], "remove": [ids], "start_holds": [ids] | null}`), `DELETE /clips/{id}/route/correction`, `GET /clips/{id}/contacts`. Each answers 409 `not_available` when the clip has no hold data. The `holds_route` stage runs only when all five parameters in `app/config/hold_layer.json` are set; they are unset, so it stays `skipped`. Section 10 below gives the file shapes. No hold or route accuracy is claimed.
 
@@ -199,7 +206,7 @@ routes.json    [{"id": "r_ab12cd34", "name": "[Route name]", "grade": null | 0..
 
 `sex` has no default. Uploading with `sex` unset is refused (409, code `sex_required`). `grade` is an optional integer from 0 to 15 (V0 to V15). It is a label only. The climber assigns clips to routes by hand.
 
-## 8. API (version 0.3.0)
+## 8. API (version 0.4.0)
 
 All paths start with `/api`. JSON in and out. Errors: `{"error": {"code": "...", "message": "..."}}` with an HTTP status. The server also serves the front end from `/`.
 
@@ -225,6 +232,9 @@ All paths start with `/api`. JSON in and out. Errors: `{"error": {"code": "...",
 | `GET /hold-layer`, `GET /clips/{id}/reference-frame`, `/holds`, `/route`, `/contacts`; `PUT`, `DELETE /clips/{id}/route/correction` | hold layer, switched off, exploratory (0.2.0, section 10) |
 | `GET /catalogue` | the measure catalogue and tag meanings (section 5a), draft; with `groups`, `zero_note` and `glossary` (0.3.0) |
 | `GET /version` | app version, contract version, git commit, pipeline preset (0.3.0) |
+| `GET /clips/{id}/climb-window` | draft climb window and windowed measures (0.4.0, exploratory) |
+| `GET /clips/{id}/reliability` | seconds and frames each body group was seen, filled, not estimated (0.4.0) |
+| `GET /clips/{id}/observations` | written observations, at most 6 (0.4.0, exploratory) |
 | `GET /storage` | `{"used_bytes", "videos_bytes", "results_bytes"}` |
 | `GET /clips/{id}/export/csv` | `frames.csv` as a download |
 | `GET /clips/{id}/export/overlay` | overlay video (skeleton), H.264, made on request; `501` until built |

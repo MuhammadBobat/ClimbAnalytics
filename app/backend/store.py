@@ -36,6 +36,14 @@ class Store:
             paths.write_json_atomic(self.root / "settings.json", s)
             return s
 
+    def set_flag(self, key: str, value: bool) -> dict:
+        """A boolean display setting (job 3: show_observations). Absent means the default, so older settings files still work."""
+        with self.lock:
+            s = self.get_settings()
+            s[key] = bool(value)
+            paths.write_json_atomic(self.root / "settings.json", s)
+            return s
+
     # clips
     def clip_dir(self, cid: str) -> Path:
         return self.root / "clips" / cid

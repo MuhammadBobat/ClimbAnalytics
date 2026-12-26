@@ -1,4 +1,5 @@
 // Synthetic clip data for the mock API. Everything here is made up by a script (clip.json says "source": "synthetic").
+import fs from 'node:fs';   // job 3: reads the real comparison wording and catalogue
 // No real footage and no Ego-Exo4D material is used or needed.
 export const JOINTS = ['nose', 'left_eye', 'right_eye', 'left_ear', 'right_ear', 'left_shoulder', 'right_shoulder', 'left_elbow', 'right_elbow',
   'left_wrist', 'right_wrist', 'left_hip', 'right_hip', 'left_knee', 'right_knee', 'left_ankle', 'right_ankle'];
@@ -142,3 +143,63 @@ export const CHECKS_WARN = () => [
   { id: 'upright', label: 'Picture upright', result: 'warn', value: 88.0, detail: 'The climber\'s body points sideways in the picture (about 88° from upright, over 260 frames). The picture is 1920 x 1080 pixels (wider than tall); the file has no rotation tag. The video may have been filmed or saved sideways. The app was tried only on upright clips, so the results for this clip are less certain. Rotate the video so the climber is upright (for example in your phone\'s photo app), then upload it again.' },
   ...INPUT_OK().slice(1),
 ];
+
+// Draft climb window (job 3, phase 2; the real one: app/backend/climb_window.py). Synthetic frame numbers: variant 2 has
+// "no start" so the fallback wording can be seen; the windowed values are makeMeasures on the sliced synthetic frames.
+export function makeClimbWindow(frames, variant) {
+  const n = frames.n_frames, fps = frames.fps, t = (f) => (f === null ? null : +(f / fps).toFixed(3));
+  const base = { draft: true, exploratory: true, n_frames: n, fps, end_text: { A: 'Highest point the hips reach', B: 'Both wrists close together near the top, held', C: 'End of the clip' },
+    cutoffs: { h_off: 0.1, n_stay: 30, d_pair: 0.2, n_hold: 7, q_top: 0.1, n_ref: 30, edge_frac: 0.99 }, decision_refs: ['D-008', 'D-058'], note: null, windowed: {} };
+  if (variant === 2) return { ...base, status: 'no_start', start: null, ends: { A: null, B: null, C: { frame: n - 1, t_s: t(n - 1) } }, message: 'No start was found: both feet were not in the picture long enough to find the floor. The measures use the whole clip.' };
+  const s = Math.round(1.0 * fps), ends = { A: Math.round(11.2 * fps), B: Math.round(10.6 * fps), C: n - 1 };
+  const slice = (a, b) => ({ ...frames, n_frames: b - a + 1, columns: Object.fromEntries(Object.entries(frames.columns).map(([k, v]) => [k, v.slice(a, b + 1)])) });
+  const windowed = Object.fromEntries(Object.entries(ends).map(([k, e]) => [k, { available: true, first: s, last: e, seconds: +((e - s + 1) / fps).toFixed(2),
+    measures: makeMeasures(slice(s, e)).map(({ id, value }) => ({ id, value })) }]));
+  return { ...base, status: 'ok', start: { frame: s, t_s: t(s) }, ends: Object.fromEntries(Object.entries(ends).map(([k, f]) => [k, { frame: f, t_s: t(f) }])), message: null, windowed };
+}
+
+// Body points seen (job 3, phase 4; the real one: app/backend/clip_extras.reliability_view), from the synthetic tiers.
+const GROUPS = [['hips', 'Hips', ['left_hip', 'right_hip']], ['shoulders', 'Shoulders', ['left_shoulder', 'right_shoulder']], ['left_hand', 'Left hand', ['left_wrist']],
+  ['right_hand', 'Right hand', ['right_wrist']], ['left_foot', 'Left foot', ['left_ankle']], ['right_foot', 'Right foot', ['right_ankle']]];
+export function makeReliability(frames, checks) {
+  const n = frames.n_frames, fps = frames.fps, c = frames.columns, r1 = (x) => Math.round(x * 10) / 10;
+  const groups = GROUPS.map(([id, name, joints]) => {
+    let seen = 0, filled = 0, none = 0;
+    for (let t = 0; t < n; t++) { const ts = joints.map((j) => c[`${j}_tier`][t]); if (ts.some((k) => ![0, 1, 2].includes(k))) none++; else if (ts.every((k) => k === 0)) seen++; else filled++; }
+    const s = { seen: r1(seen / fps), filled: r1(filled / fps), not_estimated: r1(none / fps) };
+    return { id, name, joints, frames: { seen, filled, not_estimated: none }, seconds: s,
+      text: `${name}: seen ${s.seen.toFixed(1)} s (${seen} frames), filled across a gap ${s.filled.toFixed(1)} s (${filled} frames), not estimated ${s.not_estimated.toFixed(1)} s (${none} frames).` };
+  });
+  return { n_frames: n, fps, duration_s: r1(n / fps), groups, warnings: checks.filter((x) => x.result === 'warn').map(({ id, label }) => ({ id, label })),
+    explanation: ['Seen: the pose model found the point in that frame.', 'Filled across a gap: the point was hidden for a short time, so the app drew a smooth estimate between the frames where it was seen. These frames are estimates.',
+      'Not estimated: the point was hidden for too long, or the climber was not found, so the app gave no position. Moments that need such a point are left unjudged.'], decision_refs: ['D-030', 'D-035'] };
+}
+
+// job 3 phase 5: synthetic written observations, same shape as the real /observations (two sentences; synthetic, no meaning)
+export function makeObservations(frames) {
+  const d = Math.round(frames.n_frames / frames.fps * 10) / 10;
+  return [
+    { id: 'judged', text: `Over the whole clip (0 to ${d} s), the app could judge 97% of the moments and could not judge 3%.`, measure_ids: ['state_share_unknown'], decision_refs: ['D-035'], time_range_s: [0, d], jump_to_s: 0, status: 'exploratory' },
+    { id: 'pauses', text: `In the whole clip there were 2 pauses of 3 s or more, 7.0 s in total; the first began at 2.0 s.`, measure_ids: ['plateau_count'], decision_refs: ['D-036', 'D-060'], time_range_s: [2, d], jump_to_s: 2, status: 'exploratory' },
+  ];
+}
+
+// job 3 phase 6: a synthetic whole-clip comparison in the real shape; wording read from the real config file. No noise floor in
+// the mock, so every sentence is 'no_floor' (the app does not say similar, higher or lower without one).
+const WORD = JSON.parse(fs.readFileSync(new URL('../../config/comparison_wording.json', import.meta.url), 'utf8'));
+const CAT = JSON.parse(fs.readFileSync(new URL('../../config/measure_catalogue.json', import.meta.url), 'utf8'));
+export function makeComparison(cs, clips) {
+  const nm = (c) => WORD.attempt_name.replace('{name}', c.original_filename).replace('{date}', c.created_at.slice(0, 10));
+  const a = nm(cs[0]), b = nm(cs[1]);
+  const f = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k]);
+  const val = (k, id) => (clips[k].measures.find((m) => m.id === id) || {}).value;
+  const fmt = (v) => (Number.isInteger(v) ? String(v) : String(Number(v.toFixed(3))));
+  const sentences = CAT.measures.filter((m) => !m.shown_with).map((m) => {
+    const va = val(0, m.id), vb = val(1, m.id), u = m.unit && m.unit !== 'count' ? ' ' + m.unit : '';
+    if (va == null || vb == null) return { measure_id: m.id, verdict: 'missing', text: f(WORD.missing, { label: m.label }) };
+    return { measure_id: m.id, verdict: 'no_floor', text: f(WORD.no_floor, { label: m.label, a, b, va: fmt(va) + u, vb: fmt(vb) + u }) };
+  });
+  const warnings = cs.some((c) => c.variant === 1) ? [f(WORD.warn_camera_moved, { which: 'at least one attempt' })] : [];
+  return { exploratory: true, a: { id: cs[0].id, name: a }, b: { id: cs[1].id, name: b }, always: WORD.always, intro: f(WORD.intro, { a, b }), warnings, sentences,
+    noise_floor: null, decision_refs: ['D-008', 'D-020', 'D-052', 'D-054'] };
+}

@@ -52,6 +52,10 @@ export const api = {
   patchRoute: (id, patch) => req('PATCH', `/routes/${id}`, patch),
   deleteRoute: (id) => req('DELETE', `/routes/${id}`),
   compare: (id, clipIds) => req('GET', `/routes/${id}/compare?clips=${clipIds.join(',')}`),
+  // job 3 (contract 0.4.0): read-only extras of a done clip; an older server answers 404, the caller then shows nothing
+  climbWindow: (id) => req('GET', `/clips/${id}/climb-window`),
+  reliability: (id) => req('GET', `/clips/${id}/reliability`),
+  observations: (id) => req('GET', `/clips/${id}/observations`),
   catalogue: () => req('GET', '/catalogue'),
   version: () => req('GET', '/version'),        // 0.3.0; an older server answers 404
   storage: () => req('GET', '/storage'),

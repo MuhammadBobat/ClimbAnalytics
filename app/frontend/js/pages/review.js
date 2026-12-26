@@ -6,7 +6,7 @@ import { pageHead, panel, label, data, banner, errorBanner, seg, toggle, btn, le
 import { statusTag, seriesStatus, pill } from '../tags.js';
 import { fmtNum, fmtValue, fmtSeconds, isMissing, NA } from '../format.js';
 import { prepare, ranges } from '../frames.js';
-import { lineChart, stateTimeline } from '../charts.js';
+import { lineChart, stateTimeline, dataTable } from '../charts.js';
 import { createPlayer } from '../player.js';
 import { loadCatalogue, entry, stateMeaning } from '../catalogue.js';
 import { groupedRows, zeroNote, alsoText, label as mLabel, value as mValue } from '../measures.js';
@@ -17,7 +17,8 @@ const CHECK_TAG = { ok: ['Ok', 'ca-tag--ok'], info: ['Info', 'ca-tag--info'], wa
 // plain sentences. Call loadCatalogue() before drawing rows; without it the row uses the clip's own label.
 // Second overnight run: a row can carry the measures shown with it (r.also, the same number), and a value of exactly 0
 // on a listed measure gets the zero note ("This did not happen in this clip.").
-export const measureRow = (m, also = []) => {
+// Job 3, phase 2: `win` = { label, text } adds the value inside the chosen draft climb window under the whole-clip value.
+export const measureRow = (m, also = [], win = null) => {
   const v = mValue(m);
   const c = entry(m.id);
   const r = { m, also };
@@ -29,7 +30,8 @@ export const measureRow = (m, also = []) => {
   const refs = [...new Set([...(m.decision_refs || []), ...also.flatMap((x) => x.decision_refs || [])])];
   return h('div', { class: 'mrow', 'data-measure': m.id, 'data-also': also.map((x) => x.id).join(' ') || null },
     h('div', { style: 'min-width:0' }, h('div', null, mLabel(m)),
-      h('div', { class: 'ca-data muted', 'data-testid': 'value' }, v === null ? NA : v),
+      h('div', { class: 'ca-data muted', 'data-testid': 'value' }, win ? 'Whole clip: ' : null, v === null ? NA : v),
+      win ? h('div', { class: 'ca-data muted', 'data-testid': 'window-value' }, `${win.label}: ${win.text}`) : null,
       zero ? h('div', { class: 'muted', 'data-testid': 'zero-note' }, zero) : null,
       same.length ? h('div', { class: 'muted', 'data-testid': 'same-as' }, `${same.join(', ')}: the same at this precision.`) : null,
       ...differs.map((t) => h('div', { class: 'ca-data muted', 'data-testid': 'also-value' }, t)),
@@ -38,9 +40,9 @@ export const measureRow = (m, also = []) => {
     statusTag(m.status));
 };
 // The measure list in the catalogue's groups, a small heading per group
-export const measureList = (measures) => groupedRows(measures).flatMap(({ group, rows }) => [
+export const measureList = (measures, winFor = () => null) => groupedRows(measures).flatMap(({ group, rows }) => [
   group ? h('h3', { class: 'ca-label', style: 'margin:16px 0 4px', 'data-group': group.id }, group.title) : null,
-  ...rows.map((r) => measureRow(r.m, r.also))].filter(Boolean));
+  ...rows.map((r) => measureRow(r.m, r.also, winFor(r.m)))].filter(Boolean));
 
 export const checksRows = (checks) => checks.map((c) => h('div', { class: 'mrow', 'data-check': c.id, 'data-result': c.result },
     h('div', null, h('div', null, c.label), h('div', { class: 'ca-data muted' }, isMissing(c.detail) ? NA : c.detail)),
@@ -54,8 +56,10 @@ export async function render(el, detail, alive, reload) {
   const notices = h('div', { class: 'ca-stack', style: 'margin-bottom:24px' });
   el.append(notices);
 
-  let framesData = null, routes = [], holdData = null;
-  try { [framesData, routes, , holdData] = await Promise.all([api.getFrames(id), api.listRoutes().catch(() => []), loadCatalogue(), api.hasHoldData(clip) ? api.holdData(id).catch(() => null) : null]); }
+  let framesData = null, routes = [], holdData = null, cw = null, rel = null, obs = null;
+  try { [framesData, routes, , holdData, cw, rel, obs] = await Promise.all([api.getFrames(id), api.listRoutes().catch(() => []), loadCatalogue(), api.hasHoldData(clip) ? api.holdData(id).catch(() => null) : null,
+    clip.state === 'done' ? api.climbWindow(id).catch(() => null) : null, clip.state === 'done' ? api.reliability(id).catch(() => null) : null,
+    clip.state === 'done' ? api.observations(id).catch(() => null) : null]); }
   catch (e) { notices.append(errorBanner(e, () => reload && reload())); }
   if (!alive()) return;
   const routeName = (rid) => (routes.find((r) => r.id === rid) || {}).name;
@@ -87,7 +91,9 @@ export async function render(el, detail, alive, reload) {
     // pelvis speed
     const speed = F.series('pelvis_speed_torso_per_s');
     const plateau = ranges(Array.from({ length: F.n }, (_, i) => F.get('plateau', i) === 1)).map(([a, b]) => [F.t[a], F.t[Math.min(b + 1, F.n - 1)]]);
-    speedChart = lineChart({ series: [{ t: F.t, v: speed, cls: 'v-s1', name: 'this clip' }], tMax: F.duration, yUnit: 'torso lengths/s', bands: plateau, onSeek: seek, label: 'Hip speed over time',
+    const marks = cw && cw.status === 'ok' ? [{ key: 'start', t: cw.start.t_s, text: 'Start', dash: '1 0' },
+      ...['A', 'B', 'C'].filter((k) => cw.ends[k]).map((k) => ({ key: k, t: cw.ends[k].t_s, text: k, dash: { A: '6 3', B: '2 2', C: '8 2 2 2' }[k] }))] : [];
+    speedChart = lineChart({ series: [{ t: F.t, v: speed, cls: 'v-s1', name: 'this clip' }], tMax: F.duration, yUnit: 'torso lengths/s', bands: plateau, onSeek: seek, label: 'Hip speed over time', markers: marks,
       legendEl: legend([['This clip', 'border-color:var(--viz-trace-1)'], ['Pause (3 s or more)', 'border-color:var(--viz-filled);border-top-width:8px']]) });
     left.append(panel('Hip speed', statusTag(seriesStatus('pelvis_speed', measures)), speedChart.el));
 
@@ -105,7 +111,13 @@ export async function render(el, detail, alive, reload) {
     avail ? toggle(name, layers[key], (on) => { layers[key] = on; redraw(); }) : h('span', { class: 'ca-row', style: 'gap:12px' }, statusTag('not_available') || h('span', { class: 'ca-data faint' }, NA), toggle(name, false, () => {}, { disabled: true })));
   // hold layers (contract 0.2.0): on only when the clip has hold data; exploratory whenever shown
   const holdLayer = (name, key) => holdData ? h('div', { class: 'ca-layer', 'data-layer-row': key }, h('span', null, name, ' ', statusTag('exploratory')), toggle(name, layers[key], (on) => { layers[key] = on; redraw(); })) : layer(name, key, false);
-  const layersTab = h('div', null, h('div', { class: 'ca-panel__head' }, label('Layers')), layer('Skeleton', 'skeleton'), layer('Centre of mass', 'com'), holdLayer('Holds', 'holds'), holdLayer('Route', 'route'), holdLayer('Contacts', 'contacts'),
+  // job 3, phase 2: the draft climb window as marked lines on the hip-speed chart (off by default)
+  const cwText = !cw ? null : cw.status !== 'ok' ? cw.message
+    : `Start ${fmtNum(cw.start.t_s, 1)} s. ${['A', 'B', 'C'].map((k) => `End ${k} (${cw.end_text[k].toLowerCase()}): ${cw.ends[k] ? fmtNum(cw.ends[k].t_s, 1) + ' s' : 'not found'}`).join('. ')}.`;
+  const cwLayer = !cw ? null : h('div', { 'data-layer-row': 'climb_window' }, h('div', { class: 'ca-layer' }, h('span', null, 'Climb window (draft) ', h('span', { class: 'ca-tag ca-tag--warn' }, 'Draft')),
+      toggle('Climb window (draft)', false, (on) => speedChart && speedChart.showMarkers(on), { disabled: cw.status !== 'ok' })),
+    h('p', { class: 'muted', style: 'font-size:13px;margin:4px 0 8px', 'data-testid': 'cw-layer-text' }, cwText, cw.status === 'ok' ? ' Shown as lines on the hip speed chart, marked Start, A, B and C.' : null, cw.note ? ` ${cw.note}` : null));
+  const layersTab = h('div', null, h('div', { class: 'ca-panel__head' }, label('Layers')), layer('Skeleton', 'skeleton'), layer('Centre of mass', 'com'), cwLayer, holdLayer('Holds', 'holds'), holdLayer('Route', 'route'), holdLayer('Contacts', 'contacts'),
     h('div', { style: 'margin-top:16px' }, btn(holdData ? 'Check the route' : 'Route check (not available)', { kind: 'ghost', sm: true, href: `#/clips/${id}/route`, testid: 'route-check' })));
 
   const section = (title, right, ...body) => h('div', { class: 'rv-sec' }, h('div', { class: 'ca-panel__head' }, label(title), right || null), ...body);
@@ -114,11 +126,34 @@ export async function render(el, detail, alive, reload) {
   let measuresTab, linesSec = null;
   if (!measures) measuresTab = h('div', null, empty('Not available', 'No measures were written for this clip'));
   else {
-    measuresTab = h('div', null, h('div', { class: 'ca-panel__head' }, label('Measures'), data(String(measures.length), 'faint')), ...measureList(measures));
+    const listBox = h('div', { 'data-testid': 'measure-list' });
+    const cwNote = h('p', { class: 'muted', style: 'font-size:13px;margin:4px 0 0', 'aria-live': 'polite', 'data-testid': 'cw-note' });
+    let rule = null;
+    const winFor = (m) => {
+      if (!rule || !cw || !cw.windowed[rule] || !cw.windowed[rule].available) return null;
+      const w = cw.windowed[rule].measures.find((x) => x.id === m.id);
+      const val = w && !isMissing(w.value) ? mValue({ ...m, value: w.value }) : null;
+      // a share of the whole clip becomes a share of the window
+      return { label: `Climb window, draft end ${rule}`, text: val === null ? NA : val.replace(/share of (the whole clip|the clip)$/, 'share of the window') };
+    };
+    const drawList = () => {
+      listBox.replaceChildren(...measureList(measures, winFor));
+      const wv = rule && cw && cw.windowed[rule];
+      cwNote.textContent = !rule ? 'None: every value is for the whole clip.'
+        : cw.status !== 'ok' ? cw.message
+        : !wv || !wv.available ? `${wv ? wv.reason : 'Not available.'} Every value is for the whole clip.`
+        : `Draft window: ${fmtNum(cw.start.t_s, 1)} s to ${fmtNum(cw.ends[rule].t_s, 1)} s (${fmtNum(wv.seconds, 1)} s; end ${rule}: ${cw.end_text[rule].toLowerCase()}). The whole-clip values stay the main result.`;
+    };
+    const ruleSlot = h('div');
+    const drawRule = () => ruleSlot.replaceChildren(seg([[null, 'None'], ['A', 'End A'], ['B', 'End B'], ['C', 'End C']], rule, (v) => { rule = v; drawRule(); drawList(); }, { label: 'Draft end rule' }));
+    drawRule(); drawList();
+    const ruleBox = cw ? h('div', { class: 'rv-sec', 'data-testid': 'cw-control', style: 'margin-bottom:8px' },
+      h('div', { class: 'ca-row', style: 'gap:8px;align-items:center;flex-wrap:wrap' }, label('Draft end rule'), h('span', { class: 'ca-tag ca-tag--warn' }, 'Draft'), ruleSlot), cwNote) : null;
+    measuresTab = h('div', null, h('div', { class: 'ca-panel__head' }, label('Measures'), data(String(measures.length), 'faint')), ruleBox, listBox);
     const lines = groupedRows(measures).flatMap((g) => g.rows).filter((r) => !isMissing(r.m.value));
     linesSec = section('What the clip shows', null, h('div', { style: 'display:flex;flex-direction:column', 'data-testid': 'lines' },
       lines.length ? lines.map(({ m }) => h('div', { class: 'mrow' }, h('span', null, mLabel(m), ' ', h('span', { class: 'ca-data' }, mValue(m)), zeroNote(m) ? h('span', { class: 'muted' }, ' ', zeroNote(m)) : null), statusTag(m.status))) : h('p', { class: 'muted' }, NA)),
-      h('p', { class: 'ca-label', style: 'margin-top:12px' }, 'These lines are the measures. No text is generated.'));
+      h('p', { class: 'ca-label', style: 'margin-top:12px' }, 'These lines are the measures.'));
   }
 
   // attempt
@@ -135,9 +170,29 @@ export async function render(el, detail, alive, reload) {
   drawOutcome();
   const routeSel = h('select', { class: 'ca-select', 'aria-label': 'Route', 'data-testid': 'route-select', onchange: () => patch({ route_id: routeSel.value || null }) },
     h('option', { value: '' }, 'No route'), ...routes.map((r) => h('option', { value: r.id, selected: r.id === clip.attempt.route_id }, r.name)));
+  // job 3, phase 4: how much of each body part the app could see (counts and seconds only; OD-27)
+  const relSec = !rel ? null : section('Body points seen', null,
+    h('div', { 'data-testid': 'reliability' }, ...rel.groups.map((g) => h('p', { style: 'margin:0 0 6px', 'data-group': g.id }, g.text))),
+    h('details', { class: 'ca-details' }, h('summary', { class: 'ca-label' }, 'What do these words mean?'), ...rel.explanation.map((t) => h('p', null, t))),
+    h('p', { class: 'muted', style: 'font-size:13px;margin-top:8px', 'data-testid': 'reliability-warnings' },
+      rel.warnings.length ? `Warnings for this clip: ${rel.warnings.map((w) => w.label).join(', ')}. ` : 'No warnings for this clip. ',
+      h('a', { href: '#rv-input-checks', onclick: (e) => { e.preventDefault(); const t = document.getElementById('rv-input-checks'); if (t) { t.scrollIntoView({ block: 'start' }); t.focus(); } } }, 'See the input checks')),
+    dataTable('Body points seen', () => ({ caption: 'Body points seen: frames and seconds per body part', note: `Frames and seconds (of ${fmtNum(rel.duration_s, 1)} s) in which each body part was seen, filled across a gap, or not estimated.`,
+      head: ['Body part', 'Seen (frames)', 'Seen (s)', 'Filled (frames)', 'Filled (s)', 'Not estimated (frames)', 'Not estimated (s)'],
+      body: rel.groups.map((g) => [g.name, String(g.frames.seen), fmtNum(g.seconds.seen, 1), String(g.frames.filled), fmtNum(g.seconds.filled, 1), String(g.frames.not_estimated), fmtNum(g.seconds.not_estimated, 1)]) })));
+  // job 3, phase 5: written observations (template sentences that restate measures shown; OD-28). Hidden when switched off in Settings.
+  const obsSec = !obs || !obs.show || !obs.sentences.length ? null : section('Written observations', statusTag('exploratory'),
+    h('p', { class: 'muted', style: 'font-size:13px;margin:0 0 8px' }, 'Each sentence restates measures on this page, over the time it names. No advice and no judgement; the app does not know why a number is what it is. Switch these off in Settings.'),
+    h('ul', { class: 'ca-obs', 'data-testid': 'observations', style: 'margin:0;padding-left:18px' }, ...obs.sentences.map((o) => h('li', { 'data-obs': o.id, style: 'margin:0 0 8px' },
+      o.text, ' ', h('span', { class: 'muted', style: 'font-size:12px' }, `(${o.decision_refs.join(', ')})`), ' ',
+      o.jump_to_s != null ? btn(`Go to ${fmtNum(o.jump_to_s, 1)} s`, { kind: 'ghost', sm: true, testid: `obs-seek-${o.id}`, onClick: () => { if (player) { player.seek(o.jump_to_s); player.stage.scrollIntoView({ block: 'nearest' }); } } }) : null))));
+  const checksSec = section('Input checks', null, ...checksRows(checks));
+  checksSec.id = 'rv-input-checks'; checksSec.tabIndex = -1;
   const aboutTab = h('div', { class: 'ca-stack', style: 'gap:24px' },
     linesSec,
-    section('Input checks', null, ...checksRows(checks)),
+    obsSec,
+    relSec,
+    checksSec,
     section('This attempt', saved, h('div', { class: 'ca-stack' },
       h('div', { class: 'ca-field' }, label('Outcome'), outcomeSlot), h('div', { class: 'ca-field' }, label('Route'), routeSel), h('div', { class: 'ca-field' }, label('Note'), note))),
     h('div', { class: 'ca-row' },

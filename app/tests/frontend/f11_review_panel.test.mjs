@@ -13,8 +13,9 @@ const SIZES = [[1280, 900], [390, 844]];
 const THEMES = ['light', 'dark'];
 const TOL = 0.51; // half a pixel of rounding
 
+// The job 3 draft climb-window switch is left out: it starts off, and its knob is the same component.
 // Knob box inside its track box. Padding box = border box minus the 1 px border (the knob is positioned in the padding box).
-const knobGeometry = (page) => page.evaluate(() => [...document.querySelectorAll('.ca-switch')].filter((s) => !s.querySelector('input').disabled).map((sw) => {
+const knobGeometry = (page) => page.evaluate(() => [...document.querySelectorAll('.ca-switch')].filter((s) => !s.querySelector('input').disabled && !s.closest('[data-layer-row=climb_window]')).map((sw) => {
   const input = sw.querySelector('input'), track = sw.querySelector('i');
   const t = track.getBoundingClientRect();
   const cs = getComputedStyle(track);

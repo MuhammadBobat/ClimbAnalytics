@@ -19,7 +19,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from . import cancel, holds_route, intake, overlay, paths, pdf_report, run_clip, version
+from . import cancel, clip_extras, comparison, holds_route, intake, observations, overlay, paths, pdf_report, run_clip, version
 from .jobs import JobQueue
 from .store import CLIP_ID, OUTCOMES, ROUTE_ID, SEXES, Store
 
@@ -125,6 +125,12 @@ def create_app(data_dir: Path | None = None, run_fn=None, source_label: str = "u
     @app.put("/api/settings")
     async def put_settings(request: Request):
         body = await _body(request)
+        if "show_observations" in body:              # job 3 (0.4.0): written observations on or off; default on when absent
+            if not isinstance(body["show_observations"], bool):
+                raise err(400, "bad_request", "show_observations must be true or false.")
+            if "sex" not in body:
+                return store.set_flag("show_observations", body["show_observations"])
+            store.set_flag("show_observations", body["show_observations"])
         if "sex" not in body or body["sex"] not in (*SEXES, None):
             raise err(400, "bad_request", "sex must be 'male', 'female' or null.")
         return store.set_sex(body["sex"])
@@ -379,7 +385,10 @@ def create_app(data_dir: Path | None = None, run_fn=None, source_label: str = "u
                 raise err(409, "not_ready", f"Clip {cid} has no measures yet.")
             out.append({"id": cid, "label": clip["original_filename"], "outcome": clip["attempt"]["outcome"],
                         "measures": [{k: x.get(k) for k in ("id", "label", "value", "unit", "status")} for x in m["measures"]]})
-        return {"warning": COMPARE_WARNING, "clips": out}
+        res = {"warning": COMPARE_WARNING, "clips": out}
+        if len(ids) == 2 and ids[0] != ids[1]:          # job 3, phase 6 (contract 0.4.0): whole-attempt comparison sentences
+            res["comparison"] = comparison.build(store.clip_dir(ids[0]), store.clip_dir(ids[1]))
+        return res
 
     # ----------------------------------------------------------------------------- hold layer (0.2.0, exploratory, off)
     NO_HOLDS = "Holds and route were not found for this clip. The hold layer is switched off until its five settings are set."
@@ -434,6 +443,37 @@ def create_app(data_dir: Path | None = None, run_fn=None, source_label: str = "u
     def get_contacts(cid: str):
         need_hold_file(cid, "contacts.csv")
         return {"exploratory": True, "contacts": holds_route.read_contacts(store.clip_dir(cid))}
+
+    # ----------------------------------------------------------------------------- job 3: read-only extras (exploratory)
+    def need_done(cid: str) -> Path:
+        clip = need_clip(cid)
+        need_file(cid, "frames.csv")
+        if clip["state"] != "done":
+            raise err(409, "not_ready", "The clip is not done yet. Wait until processing has finished.")
+        return store.clip_dir(cid)
+
+    @app.get("/api/clips/{cid}/climb-window")
+    def climb_window(cid: str):
+        """Draft climb window from pose only (OD-25): START, END candidates A, B, C and the measures inside each window.
+        Exploratory; whole-clip measures stay the headline."""
+        d = need_done(cid)
+        if not clip_extras.CW_CONFIG.exists():
+            raise err(409, "not_available", "The climb window is not set up in this version.")
+        return clip_extras.climb_window_view(d)
+
+    @app.get("/api/clips/{cid}/observations")
+    def get_observations(cid: str):
+        """Written observations, feedback tier 1 (phase 5, OD-28): template sentences that restate shown measures. Exploratory.
+        `show` is the Settings switch (default on)."""
+        d = need_done(cid)
+        need_file(cid, "measures.json")
+        return {"exploratory": True, "show": store.get_settings().get("show_observations", True),
+                "sentences": observations.for_clip(d)}
+
+    @app.get("/api/clips/{cid}/reliability")
+    def reliability(cid: str):
+        """Seconds and frames each body part was seen, filled across a gap, or not estimated (phase 4, OD-27). Counts only."""
+        return clip_extras.reliability_view(need_done(cid))
 
     # ----------------------------------------------------------------------------- catalogue
     @app.get("/api/catalogue")

@@ -8,7 +8,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { makeFrames, makeMeasures, csvOf, CHECKS_OK, CHECKS_WARN } from './synth.mjs';
+import { makeFrames, makeMeasures, csvOf, CHECKS_OK, CHECKS_WARN, makeClimbWindow, makeReliability, makeObservations, makeComparison } from './synth.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const FRONT = path.resolve(here, '..');
@@ -149,8 +149,11 @@ async function api(req, res, url) {
   let g;
   if (LATENCY) await sleep(LATENCY);
   if (p === '/settings') {
-    if (m === 'GET') return send(res, 200, { schema_version: '0.1', sex: S.sex });
-    if (m === 'PUT') { const b = await jsonBody(req); if (!b || !['male', 'female', null].includes(b.sex)) return err(res, 400, 'bad_request', 'Sex must be male or female.'); S.sex = b.sex; return send(res, 200, { schema_version: '0.1', sex: S.sex }); }
+    const out = () => ({ schema_version: '0.1', sex: S.sex, ...(S.obs === false ? { show_observations: false } : {}) });
+    if (m === 'GET') return send(res, 200, out());
+    if (m === 'PUT') { const b = await jsonBody(req);
+      if (b && 'show_observations' in b) { if (typeof b.show_observations !== 'boolean') return err(res, 400, 'bad_request', 'show_observations must be true or false.'); S.obs = b.show_observations; if (!('sex' in b)) return send(res, 200, out()); }
+      if (!b || !['male', 'female', null].includes(b.sex)) return err(res, 400, 'bad_request', 'Sex must be male or female.'); S.sex = b.sex; return send(res, 200, out()); }
   }
   if (p === '/hold-layer' && m === 'GET') return send(res, 200, { enabled: false, exploratory: true, unset_params: ['contact_margin_sqrt_area', 'min_contact_duration_s', 'second_start_window_s', 'colour_cutoff_delta_e', 'cluster_radius_k'], params: {} });
   if (p === '/limits' && m === 'GET') {
@@ -211,6 +214,9 @@ async function api(req, res, url) {
       if (url.searchParams.get('format') === 'csv') return send(res, 200, csvOf(f), { 'Content-Type': 'text/csv' });
       return send(res, 200, { fps: f.fps, n_frames: f.n_frames, columns: f.columns });
     }
+    if (sub === 'climb-window' && m === 'GET') { if (v.state !== 'done') return err(res, 409, 'not_ready', 'The clip is not done yet. Wait until processing has finished.'); return send(res, 200, makeClimbWindow(framesFor(c.variant), c.variant)); }
+    if (sub === 'observations' && m === 'GET') { if (v.state !== 'done') return err(res, 409, 'not_ready', 'The clip is not done yet. Wait until processing has finished.'); return send(res, 200, { exploratory: true, show: S.obs !== false, sentences: makeObservations(framesFor(c.variant)) }); }
+    if (sub === 'reliability' && m === 'GET') { if (v.state !== 'done') return err(res, 409, 'not_ready', 'The clip is not done yet. Wait until processing has finished.'); return send(res, 200, makeReliability(framesFor(c.variant), checksOf(c))); }
     if (sub === 'video' && m === 'GET') return serveFile(req, res, media.mp4, 'video/mp4');
     if (sub === 'thumb' && m === 'GET') return serveFile(req, res, media.jpg, 'image/jpeg');
     if (sub === 'export/csv' && m === 'GET') return send(res, 200, csvOf(framesFor(c.variant)), { 'Content-Type': 'text/csv', 'Content-Disposition': `attachment; filename="${c.id}_frames.csv"` });
@@ -229,7 +235,11 @@ async function api(req, res, url) {
     if (g[2] === 'compare' && m === 'GET') {
       const ids = (url.searchParams.get('clips') || '').split(',').filter(Boolean), cl = ids.map(find);
       if (cl.some((c) => !c)) return err(res, 404, 'not_found', 'No such clip.');
-      return send(res, 200, { warning: 'Camera position was not checked. Compare with care.', clips: cl.map((c) => ({ id: c.id, label: c.name, outcome: c.outcome, measures: view(c).state === 'done' ? makeMeasures(framesFor(c.variant), STATUS).map(({ id, label, value, unit, status }) => ({ id, label, value, unit, status })) : [] })) });
+      const out = { warning: 'Camera position was not checked. Compare with care.', clips: cl.map((c) => ({ id: c.id, label: c.name, outcome: c.outcome, measures: view(c).state === 'done' ? makeMeasures(framesFor(c.variant), STATUS).map(({ id, label, value, unit, status }) => ({ id, label, value, unit, status })) : [] })) };
+      const uniq = [...new Set(ids)];   // job 3 (0.4.0): a whole-clip comparison when exactly two distinct done clips are asked for
+      if (uniq.length === 2 && ids.length === 2 && cl.every((c) => view(c).state === 'done'))
+        out.comparison = makeComparison(cl.map((c) => ({ ...c, original_filename: c.name, created_at: iso(c.created) })), out.clips);
+      return send(res, 200, out);
     }
     if (m === 'PATCH') {
       const b = await jsonBody(req); if (!b) return err(res, 400, 'bad_request', 'Invalid JSON.');
@@ -247,7 +257,7 @@ async function api(req, res, url) {
     return send(res, 200, cat);
   }
   // contract 0.3.0: version facts (mock values, labelled so)
-  if (p === '/version' && m === 'GET') return send(res, 200, { app_version: '0.3.0', contract_version: '0.3.0', git_commit: 'mock', pipeline_preset: 'yolov8l-pose-gate0.5' });
+  if (p === '/version' && m === 'GET') return send(res, 200, { app_version: '0.4.0', contract_version: '0.4.0', git_commit: 'mock', pipeline_preset: 'yolov8l-pose-gate0.5' });
   if (p === '/storage' && m === 'GET') return send(res, 200, sizes());
   return err(res, 404, 'not_found', 'No such endpoint.');
 }

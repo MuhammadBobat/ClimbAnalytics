@@ -103,7 +103,7 @@ test('F8: each screen has the structure of its design file', async () => {
   // design: the tag set and the layer list
   const { page, ctx } = await openPage(browser, { width: 1280, height: 900, base: mock.base, hash: '#/clips/c_aaaa0001' });
   await page.locator('[data-measure]').first().waitFor();
-  assert.deepEqual(await page.locator('[data-layer-row]').evaluateAll((a) => a.map((x) => x.dataset.layerRow)), ['skeleton', 'com', 'holds', 'route', 'contacts']);
+  assert.deepEqual(await page.locator('[data-layer-row]').evaluateAll((a) => a.map((x) => x.dataset.layerRow)), ['skeleton', 'com', 'climb_window', 'holds', 'route', 'contacts']);   // climb_window: job 3 draft layer, not in the design file
   await ctx.close(); await design.close();
 });
 
