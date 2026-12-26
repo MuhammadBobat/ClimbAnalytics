@@ -66,6 +66,13 @@ def _state_names(catalogue: dict) -> dict[str, str]:
     return {s: names.get(s, s.replace("_", " ").capitalize()) for s in pdf_charts.STATE_ORDER}
 
 
+def _calmer_line(catalogue: dict) -> str:
+    """The glossary's one plain line for the 'Calmer moments' lane (job 3, phase 1), followed by a space; '' if absent."""
+    g = catalogue.get("glossary") or {}
+    line = next((s.get("means") for s in g.get("states", []) if s.get("id") == "immobility"), None)
+    return f"{line} " if line else ""
+
+
 def _summary_speed(mv: dict, n_pauses: int) -> str:
     med, p90, tot = mv.get("pelvis_speed_median"), mv.get("pelvis_speed_p90"), mv.get("plateau_total_s")
     if med is None:
@@ -202,7 +209,7 @@ def _build(target, clip, checks, measures, catalogue, slots, frames, pages, reco
         story += [KeepTogether([P("Timeline", h3), d2,
                                 R(f"<b>Figure 2.</b> What the app judged your hips and your hands or feet were doing: one lane for each "
                                   f"kind of moment, and a bar each time the clip was in it. Moving means moving more than usual for "
-                                  f"this clip. The lane names are a draft. Data table: page {page_of('data')}.", caption),
+                                  f"this clip. {_calmer_line(catalogue)}The lane names are a draft. Data table: page {page_of('data')}.", caption),
                                 P(_summary_states(mv, names), body)])]
     else:
         story.append(P("Charts not available: this clip has no saved frame data.", body))

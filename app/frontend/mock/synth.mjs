@@ -102,7 +102,7 @@ export function makeMeasures(frames, status = {}) {
   const S = 'state_classifier.ClassificationResult.summary', P = 'absolute_immobility.speed_summary', Q = 'absolute_immobility.plateau_stops';
   const q = (p) => pct(sp, p), n = c.plateau.length, nPl = c.plateau.filter((v) => v).length;
   return [
-    mk('state_share_immobility', 'Time in immobility', share('immobility'), 'share of classified frames', S, ['D-035']),
+    mk('state_share_immobility', 'Time in calmer moments', share('immobility'), 'share of classified frames', S, ['D-035']),
     mk('state_share_postural_regulation', 'Time in postural regulation', share('postural_regulation'), 'share of classified frames', S, ['D-035']),
     mk('state_share_hold_interaction', 'Time in hold interaction', share('hold_interaction'), 'share of classified frames', S, ['D-035']),
     mk('state_share_traction', 'Time in traction', share('traction'), 'share of classified frames', S, ['D-035']),

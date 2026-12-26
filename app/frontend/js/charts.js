@@ -91,7 +91,7 @@ function lineRows(series, tMax, yUnit, bands = []) {
 }
 
 // The four-state timeline: one lane per state, "unknown" hollow. Clicking a lane seeks the video.
-export function stateTimeline({ runs, n, fps, onSeek }) {
+export function stateTimeline({ runs, n, fps, onSeek, calmerLine = '' }) {
   const root = h('div', { 'data-testid': 'timeline', role: 'group', 'aria-label': 'Four-state timeline' });
   const heads = [];
   for (const [key, name] of STATE_LANES) {
@@ -113,7 +113,7 @@ export function stateTimeline({ runs, n, fps, onSeek }) {
     const B = binsOf(tMax);
     const secs = (bin, key) => runs.reduce((acc, r) => { const v = STATE_LANES.some(([k]) => k === r.v) ? r.v : 'unknown'; if (v !== key) return acc;
       return acc + Math.max(0, Math.min((r.b + 1) / fps, bin[1]) - Math.max(r.a / fps, bin[0])); }, 0);
-    return { note: 'In 5 s bins: the seconds of each bin in each kind of moment. Moving means moving more than usual for this clip.',
+    return { note: `In 5 s bins: the seconds of each bin in each kind of moment. Moving means moving more than usual for this clip.${calmerLine ? ' ' + calmerLine : ''}`,
       head: ['Time', ...STATE_LANES.map(([, name]) => name)], body: B.map((bin) => [binLabel(bin), ...STATE_LANES.map(([k]) => (Math.round(secs(bin, k) * 10) / 10).toString())]) };
   }));
   return { el: wrap, setCursor: (t) => heads.forEach((hd) => { hd.style.left = `${Math.max(0, Math.min(1, t / (n / fps))) * 100}%`; }) };

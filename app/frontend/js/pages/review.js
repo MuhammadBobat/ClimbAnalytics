@@ -8,7 +8,7 @@ import { fmtNum, fmtValue, fmtSeconds, isMissing, NA } from '../format.js';
 import { prepare, ranges } from '../frames.js';
 import { lineChart, stateTimeline } from '../charts.js';
 import { createPlayer } from '../player.js';
-import { loadCatalogue, entry } from '../catalogue.js';
+import { loadCatalogue, entry, stateMeaning } from '../catalogue.js';
 import { groupedRows, zeroNote, alsoText, label as mLabel, value as mValue } from '../measures.js';
 
 const CHECK_TAG = { ok: ['Ok', 'ca-tag--ok'], info: ['Info', 'ca-tag--info'], warn: ['Warning', 'ca-tag--warn'], unknown: ['Unknown', 'ca-tag--off'] };
@@ -93,8 +93,10 @@ export async function render(el, detail, alive, reload) {
 
     // four-state timeline
     const runs = F.runs('state').map((r) => ({ ...r, reason: r.v === 'unknown' ? F.text('state_unknown_reason', r.a) : '' }));
-    timeline = stateTimeline({ runs, n: F.n, fps: F.fps, onSeek: seek });
-    left.append(panel('Timeline', data(`0 s \u2014 ${fmtNum(F.duration, 1)} s`, 'faint'), timeline.el));
+    const calmer = stateMeaning('immobility');
+    timeline = stateTimeline({ runs, n: F.n, fps: F.fps, onSeek: seek, calmerLine: calmer });
+    left.append(panel('Timeline', data(`0 s \u2014 ${fmtNum(F.duration, 1)} s`, 'faint'), timeline.el,
+      calmer ? h('p', { class: 'muted', style: 'margin-top:8px;font-size:13px', 'data-testid': 'calmer-line' }, calmer) : null));
   } else if (framesData) left.append(empty('No frames', 'The clip has no frame data'));
 
   // right panel: export buttons always on top, then four tabs (one visible at a time); a long tab scrolls inside the panel

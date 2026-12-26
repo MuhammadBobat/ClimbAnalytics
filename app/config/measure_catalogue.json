@@ -5,10 +5,10 @@
  "measures": [
   {
    "id": "state_share_immobility",
-   "label": "Time with little movement",
+   "label": "Time in calmer moments",
    "unit": "share of judged moments",
    "status": "exploratory",
-   "what_it_is": "The share of judged moments in which your hips, hands and feet all moved little compared with the rest of this clip.",
+   "what_it_is": "The share of judged moments that were calmer moments. Calmer moments are moments when your hips, hands and feet were all moving at or below this clip's own cut-off for fast movement. It does not mean you were still.",
    "why_you_might_care": "Climbing research splits a climb into four kinds of moment by whether the hips and the hands or feet move; this is one of the four.",
    "cannot_say": "The app judges moving against this clip's own range of movement, so this share does not tell you how much you moved compared with another clip.",
    "decision_refs": [
@@ -28,7 +28,7 @@
     ]
    },
    "technical": {
-    "label": "Time in immobility",
+    "label": "Time in calmer moments",
     "shows": "The share of classified frames in which the pelvis and all four limbs (wrists and ankles) were judged still (Boulanger's immobility state, by within-clip z-score).",
     "cannot_say": "The z-score is relative to each clip, so this share cannot be read as how much the climber moved overall (D-035 limit a).",
     "decision_refs": [
@@ -43,7 +43,7 @@
    "label": "Time with only the hips moving",
    "unit": "share of judged moments",
    "status": "exploratory",
-   "what_it_is": "The share of judged moments in which your hips moved more than usual for this clip while your hands and feet moved little.",
+   "what_it_is": "The share of judged moments in which your hips moved more than usual for this clip while your hands and feet did not.",
    "why_you_might_care": "Climbing research splits a climb into four kinds of moment by whether the hips and the hands or feet move; this is one of the four.",
    "cannot_say": "The app judges moving against this clip's own range of movement, so this share does not tell you how much you moved compared with another clip.",
    "decision_refs": [
@@ -78,7 +78,7 @@
    "label": "Time with only a hand or foot moving",
    "unit": "share of judged moments",
    "status": "exploratory",
-   "what_it_is": "The share of judged moments in which at least one hand or foot moved more than usual for this clip while your hips moved little.",
+   "what_it_is": "The share of judged moments in which at least one hand or foot moved more than usual for this clip while your hips did not.",
    "why_you_might_care": "Climbing research splits a climb into four kinds of moment by whether the hips and the hands or feet move; this is one of the four.",
    "cannot_say": "The app judges moving against this clip's own range of movement, so this share does not tell you how much you moved compared with another clip.",
    "decision_refs": [
@@ -542,6 +542,12 @@
     },
     {
      "text": "Moving means moving more than usual for this clip. Each moment is judged against the rest of the same clip, so a share does not tell you how much you moved compared with another clip.",
+     "refs": [
+      "D-035"
+     ]
+    },
+    {
+     "text": "Calmer moments are moments when your hips, hands and feet were all moving at or below this clip's own cut-off for fast movement. It does not mean you were still.",
      "refs": [
       "D-035"
      ]

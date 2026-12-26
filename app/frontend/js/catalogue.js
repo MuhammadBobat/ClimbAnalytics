@@ -13,3 +13,5 @@ export function loadCatalogue() {
 }
 export const entry = (id) => (byId && byId.get(id)) || null;
 export const catalogueMeta = () => meta;
+// The glossary's plain meaning of a timeline state (job 3, phase 1: the one line that says 'Calmer moments' is not 'still'); '' if absent
+export const stateMeaning = (id) => { const g = meta && meta.glossary; const s = g && (g.states || []).find((x) => x.id === id); return (s && s.means) || ''; };
