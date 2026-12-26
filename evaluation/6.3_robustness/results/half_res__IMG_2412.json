@@ -1,0 +1,160 @@
+{
+ "IMG_2412": {
+  "n_frames": 718,
+  "fps": 29.97002997002997,
+  "duration_s": 23.957,
+  "n_tracked_frames": 718,
+  "tracked_share": 1.0,
+  "occlusion_flag_counts": {
+   "observed": 8499,
+   "tier1": 0,
+   "tier2": 113,
+   "tier3": 0,
+   "unavailable": 4
+  },
+  "com_working_frames_with_position": 718,
+  "torso_distribution": {
+   "n_frames": 718,
+   "median_px": 112.28573313334476,
+   "q25_px": 106.2925419426827,
+   "q75_px": 122.7934649407015,
+   "iqr_over_median": 0.14695476030265703,
+   "min_px": 89.94187011620339,
+   "max_px": 127.27627243520296,
+   "n_more_than_20pct_from_median": 0,
+   "share_more_than_20pct_from_median": 0.0,
+   "n_more_than_20pct_below": 0,
+   "n_more_than_20pct_above": 0
+  },
+  "classifier": {
+   "params": {
+    "threshold_z": 1.0,
+    "min_state_duration_s": 0.2
+   },
+   "n_frames": 718,
+   "n_known": 713,
+   "n_unknown": 5,
+   "unknown_share": 0.006963788300835654,
+   "unknown_by_reason": {
+    "threshold_z_not_set": 0,
+    "excluded": 0,
+    "first_frame": 1,
+    "pelvis_stats_unusable": 0,
+    "pelvis_no_velocity": 0,
+    "limbs_undetermined": 4
+   },
+   "counts": {
+    "immobility": 533,
+    "postural_regulation": 0,
+    "hold_interaction": 151,
+    "traction": 29,
+    "unknown": 5
+   },
+   "fraction_of_known": {
+    "immobility": 0.7475455820476858,
+    "postural_regulation": 0.0,
+    "hold_interaction": 0.211781206171108,
+    "traction": 0.04067321178120617
+   },
+   "calmer_moments_s": 17.589000000000667,
+   "signals": {
+    "pelvis": {
+     "status": "ok",
+     "n_stats": 717,
+     "n_filled_steps": 0,
+     "mean": 56.75297823169716,
+     "std": 45.60148880592689
+    },
+    "left_wrist": {
+     "status": "ok",
+     "n_stats": 651,
+     "n_filled_steps": 66,
+     "mean": 83.78985015393424,
+     "std": 130.35202152578663
+    },
+    "right_wrist": {
+     "status": "ok",
+     "n_stats": 715,
+     "n_filled_steps": 2,
+     "mean": 68.46862105131005,
+     "std": 114.44612071844952
+    },
+    "left_ankle": {
+     "status": "ok",
+     "n_stats": 715,
+     "n_filled_steps": 2,
+     "mean": 55.88461469390928,
+     "std": 80.69313325431281
+    },
+    "right_ankle": {
+     "status": "ok",
+     "n_stats": 691,
+     "n_filled_steps": 22,
+     "mean": 73.19776305096995,
+     "std": 75.52257077314204
+    }
+   }
+  },
+  "speed_summary": {
+   "torso_status": "ok",
+   "torso_median_px": 112.28573313334476,
+   "torso_n_frames": 718,
+   "torso_iqr_fraction": 0.14695476030265703,
+   "n_observed_steps": 717,
+   "n_filled_steps": 0,
+   "share_steps_filled": 0.0,
+   "n_speed_values": 717,
+   "median": 0.40104994985506237,
+   "mean": 0.5054335635347391,
+   "p25": 0.25422671947535697,
+   "p75": 0.6073277210426918,
+   "p90": 0.9992799038732362,
+   "path_over_duration": 0.5054129868287826
+  },
+  "plateaus": {
+   "status": "ok",
+   "reason": null,
+   "params": {
+    "displacement_torso": 0.35,
+    "min_duration_s": 3.0,
+    "duration_tolerance_s": 1e-09,
+    "box": "axis-aligned, both image axes"
+   },
+   "count": 3,
+   "total_s": 10.51,
+   "share_of_clip": 0.4387026756271653,
+   "plateaus": [
+    [
+     161,
+     254,
+     3.1359999999999992
+    ],
+    [
+     348,
+     478,
+     4.371
+    ],
+    [
+     514,
+     603,
+     3.003
+    ]
+   ]
+  },
+  "video_meta": {
+   "fps": 29.97002997002997,
+   "frame_count_meta": 718,
+   "width": 540,
+   "height": 960
+  },
+  "pose_summary": {
+   "video": "IMG_2412.mp4",
+   "total_frames": "718",
+   "missing_detection_frames": "0",
+   "flagged_frames": "0",
+   "mean_confidence": "0.8520030148514134",
+   "processing_seconds": "208.79149794578552",
+   "error": ""
+  }
+ }
+}

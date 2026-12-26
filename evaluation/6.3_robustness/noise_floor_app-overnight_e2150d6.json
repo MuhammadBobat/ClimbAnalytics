@@ -1,0 +1,831 @@
+{
+ "_comment": "Measurement noise floor from pose noise only (job 3, phase 3; exploratory, not pre-registered; OD-26). Made by app/tools/noise_floor.py; the method is written below and in that file.",
+ "exploratory": true,
+ "covers": "Pose noise only: how much each measure changes when the body points move by about as much as they jitter.",
+ "not_covered": [
+  "the practice effect (repeating a route changes the numbers on its own)",
+  "camera movement (D-052, D-054: the own clips carry a slow camera drift)",
+  "differences between routes"
+ ],
+ "method": {
+  "jitter": "second differences p[t+1] - 2 p[t] + p[t-1] of the four trunk joints, observed on three frames in a row inside one pause (frames.csv plateau = 1, D-036, D-060), per image axis, in torso lengths; sigma = 1.4826 x MAD / sqrt(6)",
+  "sigma_used": "median of the per-clip pause sigmas of the clips not excluded",
+  "rerun": "independent Gaussian noise of sigma per axis (sigma x torso px) added to every body-joint position in frames.csv (observed and filled frames), then the frozen chain after gap filling (app/backend/rechain.py: four-state classifier, hip speed summary, pauses; settings of the app), reps times with one fixed-seed generator",
+  "change": "noisy value minus the value of the same re-run without added noise",
+  "bands": "per clip and pooled: 5th and 95th percentile of the change; similar_band: the larger absolute end of the 5th to 95th percentile of the difference between two independent noisy re-runs of the same clip (pairs), pooled",
+  "conventions": "MAD scale 1.4826, the 5 to 95 percentile range, 200 re-runs and the seed are conventions, no literature source"
+ },
+ "sigma_torso": 0.003366,
+ "sigma_clips_used": [
+  "IMG_2412.MOV",
+  "IMG_2417.MOV",
+  "IMG_2419.MOV",
+  "IMG_2416.MOV"
+ ],
+ "sigma_clips_excluded": {
+  "IMG_2420.MOV": "camera pans (D-052); listed, not used for sigma"
+ },
+ "jitter_per_clip": {
+  "IMG_2412.MOV": {
+   "sigma_pause_torso": 0.002952,
+   "n_pause_values": 2464,
+   "sigma_all_frames_torso": 0.00341,
+   "n_all_values": 5728,
+   "pause_frames": 314
+  },
+  "IMG_2417.MOV": {
+   "sigma_pause_torso": 0.003041,
+   "n_pause_values": 4640,
+   "sigma_all_frames_torso": 0.00311,
+   "n_all_values": 7824,
+   "pause_frames": 588
+  },
+  "IMG_2419.MOV": {
+   "sigma_pause_torso": 0.003691,
+   "n_pause_values": 2376,
+   "sigma_all_frames_torso": 0.004019,
+   "n_all_values": 6784,
+   "pause_frames": 303
+  },
+  "IMG_2420.MOV": {
+   "sigma_pause_torso": 0.003037,
+   "n_pause_values": 12384,
+   "sigma_all_frames_torso": 0.003456,
+   "n_all_values": 19352,
+   "pause_frames": 1562
+  },
+  "IMG_2416.MOV": {
+   "sigma_pause_torso": 0.004277,
+   "n_pause_values": 3248,
+   "sigma_all_frames_torso": 0.004014,
+   "n_all_values": 7320,
+   "pause_frames": 412
+  }
+ },
+ "reps": 200,
+ "seed": 20261226,
+ "clips": [
+  "IMG_2412.MOV",
+  "IMG_2417.MOV",
+  "IMG_2419.MOV",
+  "IMG_2420.MOV",
+  "IMG_2416.MOV"
+ ],
+ "frames": {
+  "IMG_2412.MOV": 718,
+  "IMG_2417.MOV": 980,
+  "IMG_2419.MOV": 850,
+  "IMG_2420.MOV": 2421,
+  "IMG_2416.MOV": 917
+ },
+ "torso_px": {
+  "IMG_2412.MOV": 224.54,
+  "IMG_2417.MOV": 262.74,
+  "IMG_2419.MOV": 203.32,
+  "IMG_2420.MOV": 245.16,
+  "IMG_2416.MOV": 183.96
+ },
+ "measures": {
+  "state_share_immobility": {
+   "pooled": {
+    "p5": -0.05671,
+    "median": 0.008415,
+    "p95": 0.041514,
+    "n": 1000
+   },
+   "pair_difference": {
+    "p5": -0.06119,
+    "median": -0.002356,
+    "p95": 0.053303,
+    "n": 500
+   },
+   "similar_band": 0.06119,
+   "per_clip": {
+    "IMG_2412.MOV": {
+     "value_without_added_noise": 0.7545582047685835,
+     "p5": -0.047756,
+     "median": 0.008415,
+     "p95": 0.042146,
+     "n": 200
+    },
+    "IMG_2417.MOV": {
+     "value_without_added_noise": 0.8320610687022901,
+     "p5": -0.072028,
+     "median": -0.015267,
+     "p95": 0.017292,
+     "n": 200
+    },
+    "IMG_2419.MOV": {
+     "value_without_added_noise": 0.839811542991755,
+     "p5": 0.003534,
+     "median": 0.017668,
+     "p95": 0.044876,
+     "n": 200
+    },
+    "IMG_2420.MOV": {
+     "value_without_added_noise": 0.7929752066115703,
+     "p5": -0.010785,
+     "median": 0.01405,
+     "p95": 0.03845,
+     "n": 200
+    },
+    "IMG_2416.MOV": {
+     "value_without_added_noise": 0.7729257641921398,
+     "p5": -0.061245,
+     "median": 0.002729,
+     "p95": 0.052511,
+     "n": 200
+    }
+   }
+  },
+  "state_share_postural_regulation": {
+   "pooled": {
+    "p5": 0.0,
+    "median": 0.0,
+    "p95": 0.026201,
+    "n": 1000
+   },
+   "pair_difference": {
+    "p5": -0.004587,
+    "median": 0.0,
+    "p95": 0.027263,
+    "n": 500
+   },
+   "similar_band": 0.027263,
+   "per_clip": {
+    "IMG_2412.MOV": {
+     "value_without_added_noise": 0.0,
+     "p5": 0.0,
+     "median": 0.0,
+     "p95": 0.0,
+     "n": 200
+    },
+    "IMG_2417.MOV": {
+     "value_without_added_noise": 0.0,
+     "p5": 0.0,
+     "median": 0.0,
+     "p95": 0.027263,
+     "n": 200
+    },
+    "IMG_2419.MOV": {
+     "value_without_added_noise": 0.0,
+     "p5": 0.0,
+     "median": 0.0,
+     "p95": 0.0,
+     "n": 200
+    },
+    "IMG_2420.MOV": {
+     "value_without_added_noise": 0.0,
+     "p5": 0.0,
+     "median": 0.0,
+     "p95": 0.012397,
+     "n": 200
+    },
+    "IMG_2416.MOV": {
+     "value_without_added_noise": 0.0,
+     "p5": 0.0,
+     "median": 0.0,
+     "p95": 0.074236,
+     "n": 200
+    }
+   }
+  },
+  "state_share_hold_interaction": {
+   "pooled": {
+    "p5": -0.032661,
+    "median": -0.002893,
+    "p95": 0.051286,
+    "n": 1000
+   },
+   "pair_difference": {
+    "p5": -0.047983,
+    "median": 0.002124,
+    "p95": 0.045873,
+    "n": 500
+   },
+   "similar_band": 0.047983,
+   "per_clip": {
+    "IMG_2412.MOV": {
+     "value_without_added_noise": 0.20196353436185133,
+     "p5": -0.018233,
+     "median": 0.004208,
+     "p95": 0.049229,
+     "n": 200
+    },
+    "IMG_2417.MOV": {
+     "value_without_added_noise": 0.12540894220283533,
+     "p5": -0.015322,
+     "median": 0.017448,
+     "p95": 0.068702,
+     "n": 200
+    },
+    "IMG_2419.MOV": {
+     "value_without_added_noise": 0.1354534746760895,
+     "p5": -0.044876,
+     "median": -0.017668,
+     "p95": -0.003534,
+     "n": 200
+    },
+    "IMG_2420.MOV": {
+     "value_without_added_noise": 0.11611570247933885,
+     "p5": -0.032231,
+     "median": -0.016529,
+     "p95": 0.010744,
+     "n": 200
+    },
+    "IMG_2416.MOV": {
+     "value_without_added_noise": 0.19323144104803494,
+     "p5": -0.030786,
+     "median": 0.00655,
+     "p95": 0.055731,
+     "n": 200
+    }
+   }
+  },
+  "state_share_traction": {
+   "pooled": {
+    "p5": -0.033843,
+    "median": -0.001092,
+    "p95": 0.010905,
+    "n": 1000
+   },
+   "pair_difference": {
+    "p5": -0.032751,
+    "median": 0.0,
+    "p95": 0.032751,
+    "n": 500
+   },
+   "similar_band": 0.032751,
+   "per_clip": {
+    "IMG_2412.MOV": {
+     "value_without_added_noise": 0.043478260869565216,
+     "p5": -0.043478,
+     "median": -0.021038,
+     "p95": 0.016971,
+     "n": 200
+    },
+    "IMG_2417.MOV": {
+     "value_without_added_noise": 0.04252998909487459,
+     "p5": -0.012073,
+     "median": -0.001091,
+     "p95": 0.010905,
+     "n": 200
+    },
+    "IMG_2419.MOV": {
+     "value_without_added_noise": 0.024734982332155476,
+     "p5": 0.0,
+     "median": 0.0,
+     "p95": 0.0,
+     "n": 200
+    },
+    "IMG_2420.MOV": {
+     "value_without_added_noise": 0.09090909090909091,
+     "p5": -0.019483,
+     "median": -0.00186,
+     "p95": 0.015744,
+     "n": 200
+    },
+    "IMG_2416.MOV": {
+     "value_without_added_noise": 0.03384279475982533,
+     "p5": -0.033843,
+     "median": -0.015284,
+     "p95": 0.0,
+     "n": 200
+    }
+   }
+  },
+  "state_share_unknown": {
+   "pooled": {
+    "p5": 0.0,
+    "median": 0.0,
+    "p95": 0.0,
+    "n": 1000
+   },
+   "pair_difference": {
+    "p5": 0.0,
+    "median": 0.0,
+    "p95": 0.0,
+    "n": 500
+   },
+   "similar_band": null,
+   "per_clip": {
+    "IMG_2412.MOV": {
+     "value_without_added_noise": 0.006963788300835654,
+     "p5": 0.0,
+     "median": 0.0,
+     "p95": 0.0,
+     "n": 200
+    },
+    "IMG_2417.MOV": {
+     "value_without_added_noise": 0.06428571428571428,
+     "p5": 0.0,
+     "median": 0.0,
+     "p95": 0.00102,
+     "n": 200
+    },
+    "IMG_2419.MOV": {
+     "value_without_added_noise": 0.001176470588235294,
+     "p5": 0.0,
+     "median": 0.0,
+     "p95": 0.0,
+     "n": 200
+    },
+    "IMG_2420.MOV": {
+     "value_without_added_noise": 0.0004130524576621231,
+     "p5": 0.0,
+     "median": 0.0,
+     "p95": 0.0,
+     "n": 200
+    },
+    "IMG_2416.MOV": {
+     "value_without_added_noise": 0.0010905125408942203,
+     "p5": 0.0,
+     "median": 0.0,
+     "p95": 0.0,
+     "n": 200
+    }
+   },
+   "not_modelled": "pose noise is added only where a body point exists, so it cannot change which moments the app could not judge"
+  },
+  "pelvis_speed_median": {
+   "pooled": {
+    "p5": 0.015054,
+    "median": 0.027964,
+    "p95": 0.038537,
+    "n": 1000
+   },
+   "pair_difference": {
+    "p5": -0.013449,
+    "median": 0.00037,
+    "p95": 0.015178,
+    "n": 500
+   },
+   "similar_band": 0.015178,
+   "per_clip": {
+    "IMG_2412.MOV": {
+     "value_without_added_noise": 0.4036499074995778,
+     "p5": 0.016115,
+     "median": 0.028267,
+     "p95": 0.037956,
+     "n": 200
+    },
+    "IMG_2417.MOV": {
+     "value_without_added_noise": 0.31452480572272956,
+     "p5": 0.020541,
+     "median": 0.029788,
+     "p95": 0.03762,
+     "n": 200
+    },
+    "IMG_2419.MOV": {
+     "value_without_added_noise": 0.4304907611557807,
+     "p5": 0.011679,
+     "median": 0.023358,
+     "p95": 0.035762,
+     "n": 200
+    },
+    "IMG_2420.MOV": {
+     "value_without_added_noise": 0.2758477503177196,
+     "p5": 0.028905,
+     "median": 0.03456,
+     "p95": 0.040491,
+     "n": 200
+    },
+    "IMG_2416.MOV": {
+     "value_without_added_noise": 0.3984360632903484,
+     "p5": 0.012208,
+     "median": 0.022664,
+     "p95": 0.032427,
+     "n": 200
+    }
+   }
+  },
+  "pelvis_speed_mean": {
+   "pooled": {
+    "p5": 0.014451,
+    "median": 0.020245,
+    "p95": 0.027895,
+    "n": 1000
+   },
+   "pair_difference": {
+    "p5": -0.005733,
+    "median": -8.7e-05,
+    "p95": 0.006146,
+    "n": 500
+   },
+   "similar_band": 0.006146,
+   "per_clip": {
+    "IMG_2412.MOV": {
+     "value_without_added_noise": 0.5146570754355771,
+     "p5": 0.014097,
+     "median": 0.018039,
+     "p95": 0.022137,
+     "n": 200
+    },
+    "IMG_2417.MOV": {
+     "value_without_added_noise": 0.3970824589657396,
+     "p5": 0.019394,
+     "median": 0.023539,
+     "p95": 0.02767,
+     "n": 200
+    },
+    "IMG_2419.MOV": {
+     "value_without_added_noise": 0.6352506377617035,
+     "p5": 0.013757,
+     "median": 0.018192,
+     "p95": 0.021941,
+     "n": 200
+    },
+    "IMG_2420.MOV": {
+     "value_without_added_noise": 0.3855982798294651,
+     "p5": 0.024324,
+     "median": 0.026566,
+     "p95": 0.029178,
+     "n": 200
+    },
+    "IMG_2416.MOV": {
+     "value_without_added_noise": 0.46601655076782444,
+     "p5": 0.013968,
+     "median": 0.018044,
+     "p95": 0.022756,
+     "n": 200
+    }
+   }
+  },
+  "pelvis_speed_p25": {
+   "pooled": {
+    "p5": 0.010147,
+    "median": 0.023395,
+    "p95": 0.033671,
+    "n": 1000
+   },
+   "pair_difference": {
+    "p5": -0.013345,
+    "median": -8.5e-05,
+    "p95": 0.012138,
+    "n": 500
+   },
+   "similar_band": 0.013345,
+   "per_clip": {
+    "IMG_2412.MOV": {
+     "value_without_added_noise": 0.24241872732480024,
+     "p5": 0.013023,
+     "median": 0.023885,
+     "p95": 0.03326,
+     "n": 200
+    },
+    "IMG_2417.MOV": {
+     "value_without_added_noise": 0.183388914552635,
+     "p5": 0.01527,
+     "median": 0.023661,
+     "p95": 0.033354,
+     "n": 200
+    },
+    "IMG_2419.MOV": {
+     "value_without_added_noise": 0.23871489946808339,
+     "p5": 0.015004,
+     "median": 0.026106,
+     "p95": 0.038679,
+     "n": 200
+    },
+    "IMG_2420.MOV": {
+     "value_without_added_noise": 0.16299825563867906,
+     "p5": 0.019845,
+     "median": 0.024973,
+     "p95": 0.029839,
+     "n": 200
+    },
+    "IMG_2416.MOV": {
+     "value_without_added_noise": 0.2499800929315515,
+     "p5": 0.005666,
+     "median": 0.014811,
+     "p95": 0.023376,
+     "n": 200
+    }
+   }
+  },
+  "pelvis_speed_p75": {
+   "pooled": {
+    "p5": -0.002066,
+    "median": 0.024173,
+    "p95": 0.038181,
+    "n": 1000
+   },
+   "pair_difference": {
+    "p5": -0.019151,
+    "median": 0.000241,
+    "p95": 0.021207,
+    "n": 500
+   },
+   "similar_band": 0.021207,
+   "per_clip": {
+    "IMG_2412.MOV": {
+     "value_without_added_noise": 0.653830030346106,
+     "p5": 0.000923,
+     "median": 0.018577,
+     "p95": 0.034764,
+     "n": 200
+    },
+    "IMG_2417.MOV": {
+     "value_without_added_noise": 0.5040747097137934,
+     "p5": 0.018642,
+     "median": 0.030669,
+     "p95": 0.044014,
+     "n": 200
+    },
+    "IMG_2419.MOV": {
+     "value_without_added_noise": 0.7427205825570173,
+     "p5": -0.00705,
+     "median": 0.007416,
+     "p95": 0.022493,
+     "n": 200
+    },
+    "IMG_2420.MOV": {
+     "value_without_added_noise": 0.468101299173753,
+     "p5": 0.022891,
+     "median": 0.030309,
+     "p95": 0.037057,
+     "n": 200
+    },
+    "IMG_2416.MOV": {
+     "value_without_added_noise": 0.6121555871972885,
+     "p5": 0.006299,
+     "median": 0.022174,
+     "p95": 0.036,
+     "n": 200
+    }
+   }
+  },
+  "pelvis_speed_p90": {
+   "pooled": {
+    "p5": -0.006317,
+    "median": 0.025097,
+    "p95": 0.050902,
+    "n": 1000
+   },
+   "pair_difference": {
+    "p5": -0.032213,
+    "median": -0.000345,
+    "p95": 0.029023,
+    "n": 500
+   },
+   "similar_band": 0.032213,
+   "per_clip": {
+    "IMG_2412.MOV": {
+     "value_without_added_noise": 1.018039492907118,
+     "p5": -0.022128,
+     "median": 0.0123,
+     "p95": 0.035673,
+     "n": 200
+    },
+    "IMG_2417.MOV": {
+     "value_without_added_noise": 0.7706498786266105,
+     "p5": -0.000717,
+     "median": 0.016531,
+     "p95": 0.034504,
+     "n": 200
+    },
+    "IMG_2419.MOV": {
+     "value_without_added_noise": 1.148142823160956,
+     "p5": -0.005678,
+     "median": 0.021075,
+     "p95": 0.04542,
+     "n": 200
+    },
+    "IMG_2420.MOV": {
+     "value_without_added_noise": 0.740354686050334,
+     "p5": 0.018501,
+     "median": 0.03147,
+     "p95": 0.042697,
+     "n": 200
+    },
+    "IMG_2416.MOV": {
+     "value_without_added_noise": 0.8544469044245067,
+     "p5": 0.021443,
+     "median": 0.040081,
+     "p95": 0.060799,
+     "n": 200
+    }
+   }
+  },
+  "pelvis_speed_path_over_duration": {
+   "pooled": {
+    "p5": 0.014483,
+    "median": 0.020228,
+    "p95": 0.027863,
+    "n": 1000
+   },
+   "pair_difference": {
+    "p5": -0.005683,
+    "median": -7.7e-05,
+    "p95": 0.006267,
+    "n": 500
+   },
+   "similar_band": 0.006267,
+   "per_clip": {
+    "IMG_2412.MOV": {
+     "value_without_added_noise": 0.5145091133075527,
+     "p5": 0.014093,
+     "median": 0.018035,
+     "p95": 0.022147,
+     "n": 200
+    },
+    "IMG_2417.MOV": {
+     "value_without_added_noise": 0.3968907390637,
+     "p5": 0.019335,
+     "median": 0.023571,
+     "p95": 0.027628,
+     "n": 200
+    },
+    "IMG_2419.MOV": {
+     "value_without_added_noise": 0.634969140811295,
+     "p5": 0.013779,
+     "median": 0.018232,
+     "p95": 0.021944,
+     "n": 200
+    },
+    "IMG_2420.MOV": {
+     "value_without_added_noise": 0.3855230231677038,
+     "p5": 0.024342,
+     "median": 0.02657,
+     "p95": 0.029144,
+     "n": 200
+    },
+    "IMG_2416.MOV": {
+     "value_without_added_noise": 0.4658875012229352,
+     "p5": 0.01399,
+     "median": 0.018067,
+     "p95": 0.022742,
+     "n": 200
+    }
+   }
+  },
+  "plateau_count": {
+   "pooled": {
+    "p5": 0.0,
+    "median": 0.0,
+    "p95": 0.0,
+    "n": 1000
+   },
+   "pair_difference": {
+    "p5": 0.0,
+    "median": 0.0,
+    "p95": 0.0,
+    "n": 500
+   },
+   "similar_band": 0.0,
+   "per_clip": {
+    "IMG_2412.MOV": {
+     "value_without_added_noise": 3,
+     "p5": 0.0,
+     "median": 0.0,
+     "p95": 0.0,
+     "n": 200
+    },
+    "IMG_2417.MOV": {
+     "value_without_added_noise": 5,
+     "p5": 0.0,
+     "median": 0.0,
+     "p95": 0.0,
+     "n": 200
+    },
+    "IMG_2419.MOV": {
+     "value_without_added_noise": 3,
+     "p5": 0.0,
+     "median": 0.0,
+     "p95": 0.0,
+     "n": 200
+    },
+    "IMG_2420.MOV": {
+     "value_without_added_noise": 13,
+     "p5": -1.0,
+     "median": 0.0,
+     "p95": 0.0,
+     "n": 200
+    },
+    "IMG_2416.MOV": {
+     "value_without_added_noise": 4,
+     "p5": 0.0,
+     "median": 0.0,
+     "p95": 0.0,
+     "n": 200
+    }
+   }
+  },
+  "plateau_total_s": {
+   "pooled": {
+    "p5": -0.1696,
+    "median": 0.0,
+    "p95": 2.834,
+    "n": 1000
+   },
+   "pair_difference": {
+    "p5": -2.73205,
+    "median": 0.0,
+    "p95": 2.77005,
+    "n": 500
+   },
+   "similar_band": 2.77005,
+   "per_clip": {
+    "IMG_2412.MOV": {
+     "value_without_added_noise": 10.471,
+     "p5": -0.033,
+     "median": 0.0,
+     "p95": 0.067,
+     "n": 200
+    },
+    "IMG_2417.MOV": {
+     "value_without_added_noise": 19.635999999999996,
+     "p5": -0.80105,
+     "median": 0.0,
+     "p95": 0.033,
+     "n": 200
+    },
+    "IMG_2419.MOV": {
+     "value_without_added_noise": 10.101999999999997,
+     "p5": -0.134,
+     "median": -0.034,
+     "p95": 0.001,
+     "n": 200
+    },
+    "IMG_2420.MOV": {
+     "value_without_added_noise": 52.07299999999999,
+     "p5": -0.134,
+     "median": 2.6985,
+     "p95": 2.99905,
+     "n": 200
+    },
+    "IMG_2416.MOV": {
+     "value_without_added_noise": 13.734000000000002,
+     "p5": -0.001,
+     "median": 0.0,
+     "p95": 1.699,
+     "n": 200
+    }
+   }
+  },
+  "plateau_share_of_clip": {
+   "pooled": {
+    "p5": -0.004729,
+    "median": 0.0,
+    "p95": 0.054498,
+    "n": 1000
+   },
+   "pair_difference": {
+    "p5": -0.053418,
+    "median": 0.0,
+    "p95": 0.037191,
+    "n": 500
+   },
+   "similar_band": 0.053418,
+   "per_clip": {
+    "IMG_2412.MOV": {
+     "value_without_added_noise": 0.43733032619137113,
+     "p5": -0.001378,
+     "median": 0.0,
+     "p95": 0.002798,
+     "n": 200
+    },
+    "IMG_2417.MOV": {
+     "value_without_added_noise": 0.6000122226975493,
+     "p5": -0.024477,
+     "median": 0.0,
+     "p95": 0.001008,
+     "n": 200
+    },
+    "IMG_2419.MOV": {
+     "value_without_added_noise": 0.3565076228119705,
+     "p5": -0.004729,
+     "median": -0.0012,
+     "p95": 3.5e-05,
+     "n": 200
+    },
+    "IMG_2420.MOV": {
+     "value_without_added_noise": 0.6452024582445358,
+     "p5": -0.00166,
+     "median": 0.033435,
+     "p95": 0.037159,
+     "n": 200
+    },
+    "IMG_2416.MOV": {
+     "value_without_added_noise": 0.44926398429833175,
+     "p5": -3.3e-05,
+     "median": 0.0,
+     "p95": 0.055577,
+     "n": 200
+    }
+   }
+  }
+ },
+ "made": {
+  "date": "2026-12-26 16:09 UTC",
+  "code": "82e9e98",
+  "machine": "Apple M2, 8 GB, macOS (Darwin 25.6.0)",
+  "seconds_per_clip": {
+   "IMG_2412.MOV": 5.2,
+   "IMG_2417.MOV": 8.1,
+   "IMG_2419.MOV": 6.3,
+   "IMG_2420.MOV": 17.2,
+   "IMG_2416.MOV": 6.8
+  }
+ }
+}
