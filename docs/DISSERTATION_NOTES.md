@@ -376,6 +376,14 @@ D-025 (the full 14-joint segment-model CoM is not adopted as it stands; the trun
 - **What it cannot show:** limits of the new plan, to be stated with any result: n = 10; the four experience groups hold 1, 5, 2 and 2 climbers; years climbing is not skill; easy routes (4c and 5a per the paper, author-stated, unchecked); route knowledge differs; route climbing, not bouldering (that body-position measures transfer is an assumption, not a finding); the paper says the camera was handheld, the video looks steady with black borders that come and go (stabilisation suspected, unchecked); any combined analysis uses dataset as a factor and is fixed in a config before results. Ego-Exo4D: 33 takes, one observer, one family.
 - **References:** R1 (Maschek and Schedl 2025) as in the register; AscendMotion and CIMI4D are not in the register (no source checked; named only as the author reported them).
 
+**Update 2026-12-26 (body-measure run on the five own clips, overnight job 4 part 2; exploratory, not pre-registered; no decision changed).**
+- **Tried, in order:** (1) the frozen pose stage (`validate_vitpose.py --preset yolov8l-pose-gate0.5`, D-050) on IMG_2412, 2416, 2417, 2419, 2420; the five keypoint CSVs are byte-identical to `validation/output_full_frozen_d050/`; (2) the chain `fill_gaps(tier2_mirror=False)` (D-051) → `compute_com_working` → `classify_clip(z 1.0, 0.2 s)` (D-004a) → `speed_summary`, `plateau_stops(0.35 torso, 3 s)` (D-060), in `evaluation/body_measures_run/chain.py`; (3) the per-frame torso length reported as a distribution (no threshold). Commit `7d82e88` (branch `body-measures-1226`).
+- **Data and sample size:** five own clips, 718, 917, 980, 850 and 2,421 frames; one climber, one gym. IMG_2420 reported separately (D-052).
+- **Results (file paths):** `evaluation/body_measures_run/TABLES.md`, `per_clip_summary.csv`, `chain_results.json`, `README.md`. In words: torso length beyond 20% of the clip median on 1 of 718 (IMG_2412) and 0 frames in the other three clips; unknown frames are `first_frame` (1 per clip) and `limbs_undetermined` (4 in IMG_2412, 62 in IMG_2417); postural regulation has 0 frames in all five clips (not explained).
+- **Decision and status:** no new decision; D-004a, D-036, D-050, D-051, D-052, D-060 stay proposed.
+- **What it cannot show:** no ground truth for any value; torso length mixes body rotation with pose error; slow camera drift in all own clips (D-008 addendum); during the run iCloud evicted three clips (restored, SHA-256 equal to `evaluation/3.1/output_full_lock1/manifest.txt`).
+- **References:** none new.
+
 ## I. Hold detection and colour calibration
 
 **Decisions in this topic**
@@ -820,3 +828,4 @@ Citation caveats are listed in the register (rows marked FLAG), not repeated her
 | 103 | H | pelvis labelling (D-057) | The author's pelvis moving/static labels: none exist yet; the tool and scorer were tested on synthetic data only; the GUI loop was not run by the assistant. No score on real footage is recorded. | `validation/label_pelvis.py`, `validation/score_pelvis_labels.py` |
 | 104 | H | usable-take path | No manifest exists for the labelled takes; `load_takes` was not run from a CSV end to end; the 5 s minimum, the longest-piece rule and the plateau primary have no data basis. | D-059, D-060 |
 | 105 | H | lateral CoM sway (D-062) | Whether the sway measure behaves as intended on real footage: not run on any take. The straight-line detrending leaves curved route paths in the residual; the male CoM table is assumed; Zampagni et al. 2011 not opened (R39); no effect size is taken from it. | `validation/known_groups_eval.py`, `tests/test_known_groups.py` |
+| 109 | H | postural regulation 0 frames | In all five own clips at z 1.0 and 0.2 s no frame is postural regulation (hips moving, no limb moving). Why: not checked. | `evaluation/body_measures_run/TABLES.md` |
