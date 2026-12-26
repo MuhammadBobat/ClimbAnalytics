@@ -97,7 +97,7 @@ Five templates fire on each own clip (judged share, largest time share, typical 
 
 **Reading grade** (Flesch-Kincaid, `a11y/readability.py`'s counter, rough guide; real sentences from 8770):
 
-- observations (5 own clips): sentences 26, words 499, words per sentence 19.2, FK grade 7.0
+- observations (5 own clips): sentences 26, words 501, words per sentence 19.3, FK grade 7.0 (after the camera-check rewording)
 - comparison sentences (2 pairs): sentences 32, words 849, words per sentence 26.5, FK grade 9.6
 - comparison fixed lines: sentences 3, words 45, words per sentence 15.0, FK grade 8.6
 - reliability lines and explanation: sentences 11, words 158, words per sentence 14.4, FK grade 4.4
@@ -109,3 +109,36 @@ Tested on 8770 on a scratch route "Test route (job 3)" with IMG_2412, IMG_2416 a
 - IMG_2412 against IMG_2416: 7 similar, 5 higher or lower (average hip speed, hip speed in faster and fastest moments, pause count and total time), 1 with no band (time the app could not judge), no warning.
 - IMG_2420 against IMG_2416: the camera-motion warning fires (2420 warns, 2416 does not). The picture-size warning was checked in phase 7 with a smaller copy.
 - Upload dates are the only dates the app holds; the own clips were all uploaded within one minute, so the names differ only by clip name.
+
+## Phase 7. Untested input warnings
+
+Four ffmpeg copies of IMG_2412 made in scratch (H.264, no sound), uploaded to 8770 one at a time, then deleted: the MP4s, and the uploaded clips through the app's delete. Each copy fired its own warning and no other; every one finished processing with all 14 measures (none blocks).
+
+| Copy | Made with | Warning fired (value) | Other new checks |
+|---|---|---|---|
+| j3_short | first 4 s | Clip length (4.004 s) | ok |
+| j3_lowfps | 10 fps | Frame rate (10.0) | ok |
+| j3_small | scaled to 540 x 960 | Picture size (540) | ok |
+| j3_tiny | scaled to half and padded back to 1080 x 1920 | Climber size (0.191; the original is 0.383) | ok |
+
+Found along the way:
+- The 4 s copy gives the climb window's "no start" message on real data: "No start was found: the feet never stayed off the floor long enough. The measures use the whole clip." It appears on the Review page with the clip-length warning.
+- The climb-window cut-offs `n_stay`, `n_hold` and `n_ref` are counts of frames taken from 30 fps clips. At 10 fps they last three times as long (n_stay 120 frames is 12 s). Not changed (the cut-offs are as derived); worth turning into seconds if the window is kept.
+- The picture-size warning on the Route page fires for IMG_2412 against j3_small. Their comparison reads 10 similar, 2 lower, 1 with no band; this one pair is the only sign of how much halving the picture moves the measures.
+
+## Phase 8. Finish
+
+- **Suites on the finished tree** (Apple M2): back end **42/42** (9.4 s); front end on the mock **37/37** (4 min 26 s); end to end **5/5** (9 min 14 s, run after phase 7 with no other pose job). Changes since 6e764b9 broke three front-end tests that pinned the old screens: F2 (Settings now has two switches), F8 (the Layers tab has a sixth row, the draft climb window), and F11 (the knob test counted the new switch). Each pin was updated to the new structure. New tests: back end `test_job3.py` (3) and two wording-lint tests; front end `f14_job3.test.mjs` (4).
+- **axe:** 0 violations in 48 scans: 24 screens, light and dark, including four new ones (About tab with observations and body points seen, climb-window layer switched on, a draft end rule chosen, two-attempt comparison). `axe_run.mjs` now opens only visible data tables, because the About tab's table sits in a hidden tab.
+- **PDF checker** on three outputs from 8770: IMG_2412 (8 pages), IMG_2420 (10 pages), and IMG_2416 with observations switched off (8 pages). Each: no layout problem, 0 images. The observations section is present when the switch is on and absent when it is off. The body points table is in all three. No "little movement" anywhere.
+- **Walk-through:**
+  - On the mock, as screenshots: Review layers with the climb window on and End A chosen (dark, 1280), Method limits (dark), About tab and Route compare (light, 390 wide). No console errors.
+  - On 8770, as page text and DOM only: Review layers and end rule, observations and seek, Route compare in light and dark, the short copy's warnings.
+- **Method page and PDF limits text:** "written feedback is not built" is replaced by lines on what the written observations are (and are not), the draft climb window, the pose-noise-only floor and the repeat-route effect. The camera line now says the comparison warns when the camera check or picture size differs.
+- `CONTRACT.md` 0.4.0 notes items 1 to 5 and API rows; `README.md` updated.
+- **Not done:** `docs/DISSERTATION_NOTES.md` was not updated. The notes are kept on main, which this job may not touch, and earlier app jobs did not write to them either. The results are in this report and in `OVERNIGHT_DECISIONS_DRAFT.md` (OD-24 to OD-29).
+
+## Sources that could not be checked
+
+- `claude/PROJECT_PLAN.md` and `claude/FEEDBACK_RESEARCH.md` (section 5 wording rules) are not in the repo, so the brief's own list of wording rules was used.
+- No new literature was cited. Every cut-off, quantile, noise method and template in this job is marked "no literature source, provisional" in the OD draft.
