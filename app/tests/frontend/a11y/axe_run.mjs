@@ -30,6 +30,11 @@ const SCREENS = [
   ['method-words', '#/method', '.ca-index', 'seeded', null, 'section:words'],
   ['method-version', '#/method', '.ca-index', 'seeded', null, 'section:version'],
   ['method-measures', '#/method', '.ca-index', 'seeded', null, 'section:measures'],
+  // job 3: body points seen and written observations, climb window layer on, a draft end rule chosen, two-attempt comparison
+  ['review-about', '#/clips/c_aaaa0001', '[data-testid=chart]', 'seeded', 'about'],
+  ['review-cw-layer', '#/clips/c_aaaa0001', '[data-testid=chart]', 'seeded', 'layers', 'click:[data-layer-row=climb_window] .ca-switch'],
+  ['review-end-rule', '#/clips/c_aaaa0001', '[data-testid=cw-control]', 'seeded', null, 'click:[data-testid=cw-control] button:has-text("End A")'],
+  ['route-compare', '#/routes/r_00000001', '[data-testid=attempts]', 'seeded', null, 'click:text=Compare two'],
 ];
 
 const mock = await startMock(4630);
@@ -42,7 +47,8 @@ try {
       const { page, ctx } = await openPage(browser, { width: 1280, height: 900, theme, base: mock.base, hash, allow: ['status of 409', 'status of 4'] });
       await page.locator(ready).first().waitFor({ timeout: 15000 });
       if (tab) await openTab(page, tab);
-      if (act === 'tables') for (const b of await page.locator('[data-testid=chart-table-btn]').all()) await b.click();
+      if (act === 'tables') for (const b of await page.locator('[data-testid=chart-table-btn]:visible').all()) await b.click();   // visible: the About tab's table (job 3) is in a hidden tab
+      if (act && act.startsWith('click:')) { await page.locator(act.slice(6)).first().click(); await page.waitForTimeout(1200); }
       if (act && act.startsWith('section:')) await page.locator(`[data-section=${act.slice(8)}] [role=button]`).click();
       await page.waitForTimeout(300);
       await page.addScriptTag({ content: AXE });
