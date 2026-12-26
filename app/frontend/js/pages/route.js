@@ -12,6 +12,11 @@ import { loadCatalogue, entry } from '../catalogue.js';
 import { label as mLabel, value as mValue } from '../measures.js';
 import { gradeSelect, gradeOf, gradeText } from './routes.js';
 
+// the two sentences the Route page always shows beside a comparison; the same text as app/config/comparison_wording.json 'always'
+// (a front-end test checks that they match), so they show even when the server is older or the compare call fails
+export const ALWAYS = ['Repeating a route changes these numbers on its own, so a difference does not show that anything was done differently or better.',
+  "The noise floor used for 'similar' covers pose noise only. It does not cover the practice effect, camera movement or differences between routes."];
+
 const STYLES = [{ cls: 'v-s1', style: null, leg: 'border-color:var(--viz-trace-1)' }, { cls: 'v-s2', style: null, leg: 'border-color:var(--viz-trace-2);border-top-style:dashed' },
   { cls: 'v-s1', style: 'stroke:var(--viz-trace-3);stroke-dasharray:2 3', leg: 'border-color:var(--viz-trace-3);border-top-style:dotted' }];
 
@@ -67,6 +72,8 @@ export async function render(el, { id }, alive) {
     // camera warning, from the API
     if (done.length >= 2) {
       try { const c = await api.compare(id, done.map((x) => x.id)); if (c && c.warning) nodes.push(h('div', { style: 'margin-bottom:24px' }, banner('warn', 'Compare with care', c.warning))); } catch (e) { /* no warning shown if the call fails */ }
+      // job 3, phase 6: always shown when attempts can be compared (the sentences are fixed; app/config/comparison_wording.json)
+      nodes.push(h('div', { class: 'ca-stack', style: 'margin-bottom:24px', 'data-testid': 'cmp-always' }, ...ALWAYS.map((t) => h('p', { class: 'muted', style: 'margin:0' }, t))));
     }
 
     if (!mine.length) nodes.push(empty('No attempts yet', 'Assign clips to this route below'));
@@ -119,7 +126,7 @@ export async function render(el, { id }, alive) {
     async function compareView() {
       if (done.length < 2) return h('div', { 'data-testid': 'compare-empty' }, empty(done.length ? 'One attempt so far' : 'No finished attempts', 'Upload another to compare'));
       const pick = (k) => { const s = h('select', { class: 'ca-select', 'aria-label': `Attempt ${k ? 'B' : 'A'}`, 'data-testid': `cmp-${k}`, onchange: () => { cmp[k] = s.value; load(); } },
-        done.map((c) => h('option', { value: c.id, selected: c.id === cmp[k] }, `Attempt ${num[c.id]} \u00b7 ${fmtDate(c.created_at)}`))); return s; };
+        done.map((c) => h('option', { value: c.id, selected: c.id === cmp[k] }, `Attempt ${num[c.id]} \u00b7 ${c.original_filename} \u00b7 ${fmtDate(c.created_at)}`))); return s; };
       // the measures of both attempts come from the compare endpoint (CONTRACT v0.1.1, section 8)
       const cmpData = await api.compare(id, [cmp[0], cmp[1]]);
       const side = async (cid, k) => {
@@ -132,10 +139,19 @@ export async function render(el, { id }, alive) {
         return { box, F };
       };
       const a = await side(cmp[0], 0), b = await side(cmp[1], 1);
-      const ch = lineChart({ series: [{ t: a.F.t, v: a.F.series('pelvis_speed_torso_per_s'), cls: STYLES[0].cls, name: 'A' }, { t: b.F.t, v: b.F.series('pelvis_speed_torso_per_s'), cls: STYLES[1].cls, name: 'B' }], tMax: Math.max(a.F.duration, b.F.duration), yUnit: 'torso lengths/s', label: 'Hip speed of both attempts',
-        legendEl: legend([[`Attempt ${num[cmp[0]]}`, STYLES[0].leg], [`Attempt ${num[cmp[1]]}`, STYLES[1].leg]]) });
+      // job 3, phase 6 (OD-29): attempts named by clip name and date; whole-clip sentences from the server (wording in config/comparison_wording.json)
+      const C = cmpData.comparison || null;
+      const nameA = C ? C.a.name : `Attempt ${num[cmp[0]]}`, nameB = C ? C.b.name : `Attempt ${num[cmp[1]]}`;
+      const ch = lineChart({ series: [{ t: a.F.t, v: a.F.series('pelvis_speed_torso_per_s'), cls: STYLES[0].cls, name: nameA }, { t: b.F.t, v: b.F.series('pelvis_speed_torso_per_s'), cls: STYLES[1].cls, name: nameB }], tMax: Math.max(a.F.duration, b.F.duration), yUnit: 'torso lengths/s', label: 'Hip speed of both attempts',
+        legendEl: legend([[`A: ${nameA}`, STYLES[0].leg], [`B: ${nameB}`, STYLES[1].leg]]) });
+      const sentences = !C ? null : panel('What differs between the two', statusTag('exploratory'),
+        h('p', { class: 'muted', style: 'font-size:13px;margin:0 0 8px', 'data-testid': 'cmp-intro' }, C.intro),
+        C.warnings.length ? h('div', { class: 'ca-stack', style: 'margin-bottom:12px', 'data-testid': 'cmp-warnings' }, ...C.warnings.map((w) => banner('warn', 'Compare with care', w))) : null,
+        h('ul', { style: 'margin:0;padding-left:18px', 'data-testid': 'cmp-sentences' }, ...C.sentences.map((x) => h('li', { style: 'margin:0 0 6px', 'data-measure': x.measure_id, 'data-verdict': x.verdict }, x.text))));
       return h('div', { 'data-testid': 'compare' }, h('div', { class: 'cols', style: 'gap:16px' }, a.box, b.box),
-        h('div', { style: 'margin-top:24px' }, panel('Hip speed', statusTag(seriesStatus('pelvis_speed', mlist)), ch.el)));
+        sentences ? h('div', { style: 'margin-top:24px' }, sentences) : null,
+        h('div', { style: 'margin-top:24px' }, panel('Hip speed', statusTag(seriesStatus('pelvis_speed', mlist)), ch.el,
+          h('p', { class: 'ca-label', style: 'margin-top:8px' }, 'Both attempts share one time axis, each from its own first frame. They are not aligned move by move.'))));
     }
   }
   await load();
