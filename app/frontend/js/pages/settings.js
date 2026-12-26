@@ -2,7 +2,7 @@
 import { h } from '../dom.js';
 import { api } from '../api.js';
 import { pageHead, panel, label, data, seg, toggle, progress, btn, confirmDialog, banner, errorBanner } from '../ui.js';
-import { pill } from '../tags.js';
+import { pill, statusTag } from '../tags.js';
 import { getTheme, setTheme } from '../theme.js';
 import { fmtBytes, NA } from '../format.js';
 
@@ -40,6 +40,11 @@ export async function render(el, _p, alive, notice) {
   const sync = () => { dark.querySelector('input').checked = getTheme() === 'dark'; };
   window.addEventListener('ca-theme', sync);
 
+  // job 3 phase 5: written observations (exploratory sentences on the Review page and in the PDF); ON unless switched off
+  const obs = toggle('Show written observations', settings.show_observations !== false, async (on) => {
+    try { settings = await api.putSettings({ show_observations: on }); status.replaceChildren(); } catch (e) { status.replaceChildren(errorBanner(e)); }
+  }, { showText: true, testid: 'obs-toggle' });
+
   const col = (...k) => h('div', { style: 'flex:1 1 420px;min-width:0;display:flex;flex-direction:column;gap:24px' }, ...k);
   const row = (name, val, last) => h('div', { style: `display:flex;justify-content:space-between;padding:14px 0;${last ? '' : 'border-bottom:1px solid var(--line);'}` }, h('span', null, name), data(val));
 
@@ -60,7 +65,9 @@ export async function render(el, _p, alive, notice) {
   body.append(
     col(panel('Appearance', null, dark, h('p', { class: 'ca-label', style: 'margin-top:12px' }, 'Also in the nav bar')),
       panel('Climber profile', profileTag, h('div', { class: 'ca-field' }, label('Sex'), sexSlot),
-        h('p', { class: 'ca-label', style: 'margin-top:12px' }, 'Sets the body-mass model used for centre of mass'))),
+        h('p', { class: 'ca-label', style: 'margin-top:12px' }, 'Sets the body-mass model used for centre of mass')),
+      panel('Written observations', statusTag('exploratory'), obs,
+        h('p', { class: 'ca-label', style: 'margin-top:12px' }, 'Short sentences that restate measures already shown, on the Review page and in the PDF. No advice and no judgement.'))),
     col(storagePanel, panel('Data', null, h('p', { style: 'color:var(--ink-muted);margin-bottom:16px' }, 'Everything stays on this machine. Deleting cannot be undone.'), del),
       panel('About this app', null, ...versionRows(ver))));
   return () => window.removeEventListener('ca-theme', sync);

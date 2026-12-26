@@ -72,8 +72,11 @@ export async function render(el, _p, alive) {
 
   secs.limits = [panel('What it cannot say', null, h('div', { class: 'ca-stack' },
     h('p', null, 'Holds, route and contacts are not available in this version. Their stage is skipped.'),
-    h('p', null, 'Every speed and position measure assumes a fixed camera, square-on to the wall. Camera position is not checked when clips are compared.'),
-    h('p', null, 'Behaviour interpretation and written feedback are not built. The review shows measures only.')))];
+    h('p', null, 'Every speed and position measure assumes a fixed camera, square-on to the wall. When two attempts are compared, the app warns if the camera-motion check or the picture size differs between them; it does not measure the camera position.'),
+    h('p', { 'data-testid': 'limits-observations' }, 'Written observations restate measures already shown, over the time they name. They do not interpret behaviour, judge or give advice. They can be switched off in Settings.'),
+    h('p', null, 'The climb window is a draft. Its start and its three possible ends come from the body points only, and every measure uses the whole clip unless you choose a draft end rule.'),
+    h('p', null, "When two attempts are compared, 'similar' means the difference is no larger than pose noise alone can make. That covers pose noise only, not the practice effect, camera movement or differences between routes."),
+    h('p', null, 'Repeating a route changes the numbers on its own, so a difference between attempts does not show that anything was done differently.')))];
 
   const draw = () => {
     index.replaceChildren(...SECTIONS.map(([k, name], i) => h('li', { 'aria-current': k === current ? 'true' : null, style: 'cursor:pointer', 'data-section': k,   // the button is the inner span (axe: a <ul> holds only list items)

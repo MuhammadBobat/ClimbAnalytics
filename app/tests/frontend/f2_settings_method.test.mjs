@@ -18,7 +18,7 @@ test('F2: settings, required sex, storage, delete everything asks first', async 
   assert.match(await page.locator('.ca-panel', { hasText: 'Storage' }).innerText(), /MB|KB|GB/);
 
   // theme switch here is the same theme as the nav toggle
-  await page.locator('.ca-switch input').check();
+  await page.locator('.ca-switch input[aria-label="Dark theme"]').check();   // job 3 added a second switch (written observations)
   assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark');
   assert.ok(await page.locator('[data-testid=theme-toggle]').isChecked());
 

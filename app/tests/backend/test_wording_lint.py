@@ -111,7 +111,10 @@ def _patterns() -> list[tuple[str, re.Pattern]]:
 def test_user_facing_text_has_no_jargon_no_evaluative_words_and_one_word_per_idea():
     strings = _user_strings()
     assert len(strings) > 200, "the scan found too few strings; the extractor is broken"
-    hits = [f"{where}: {why}: {text!r}" for where, text in strings for why, pat in _patterns() if pat.search(text)]
+    # the comparison's first 'always' sentence (given word for word in the job 3 brief; it says a difference does NOT show
+    # 'better') is the one string allowed an evaluative word; see test_no_judgement_words_in_user_text_or_comparison_wording
+    fixed = set(json.loads((APP / "config/comparison_wording.json").read_text())["always"][:1])
+    hits = [f"{where}: {why}: {text!r}" for where, text in strings if text not in fixed for why, pat in _patterns() if pat.search(text)]
     assert not hits, "\n".join(hits)
 
 
@@ -120,3 +123,51 @@ def test_timeline_state_names_match_the_glossary():
     src = (APP / "frontend/js/frames.js").read_text()
     lanes = re.findall(r"\['(\w+)', '([^']+)'\]", src[src.index("STATE_LANES"):src.index("];", src.index("STATE_LANES"))])
     assert lanes == [(s["id"], s["name"]) for s in GLOSSARY["states"]]
+
+
+# job 3, phase 5 (OD-28): the judgement words the job 3 brief lists (FEEDBACK_RESEARCH.md section 5 is not in the repo, so
+# the brief's list is used). Scanned over every user-facing string above plus every string of the comparison wording file.
+# Two exceptions, both named here: the phrase "try again" in error messages (it tells the user to repeat a request, it is
+# not advice about climbing), and the comparison's first 'always' sentence, which the brief gives word for word and which
+# says that a difference does NOT show 'better'.
+JUDGEMENT = ["better", "worse", "improve", "improves", "improved", "improvement", "improving", "should", "try", "good", "bad",
+             "too fast", "too slow", "great", "poor"]
+ALLOWED_PHRASES = [re.compile(r"\btry again\b", re.I)]
+
+
+def _json_strings(obj, path=""):
+    if isinstance(obj, str):
+        yield path, obj
+    elif isinstance(obj, dict):
+        for k, v in obj.items():
+            if not k.startswith("_"):
+                yield from _json_strings(v, f"{path}.{k}" if path else k)
+    elif isinstance(obj, list):
+        for i, v in enumerate(obj):
+            yield from _json_strings(v, f"{path}.{i}")
+
+
+def test_no_judgement_words_in_user_text_or_comparison_wording():
+    wording = json.loads((APP / "config/comparison_wording.json").read_text())
+    allowed = set(wording.get("allowed_judgement_words_in", []))
+    assert allowed == {"always.0"}, "only the brief's own sentence may carry a judgement word"
+    exact = {s for p, s in _json_strings(wording) if p in allowed}       # the same sentence, copied into route.js, is allowed too
+    strings = [(w, s) for w, s in _user_strings() if s not in exact] + [(f"comparison_wording {p}", s) for p, s in _json_strings(wording) if p not in allowed]
+    pats = [(w, re.compile(rf"\b{re.escape(w)}\b", re.I)) for w in JUDGEMENT]
+    hits = []
+    for where, text in strings:
+        t = text
+        for a in ALLOWED_PHRASES:
+            t = a.sub("", t)
+        hits += [f"{where}: '{w}': {text!r}" for w, p in pats if p.search(t)]
+    assert not hits, "\n".join(hits)
+
+
+def test_observation_and_comparison_wording_has_no_banned_topics():
+    """Never depth, wall distance, grip or force; LDLJ and SPARC are not named (job 3 brief, phase 5)."""
+    from app.backend import observations
+    wording = json.loads((APP / "config/comparison_wording.json").read_text())
+    texts = list(observations.TEMPLATES.values()) + list(observations.STATE_PHRASE.values()) + [s for _, s in _json_strings(wording)]
+    bad = re.compile(r"\b(depth|distance to the wall|wall distance|grip|force|LDLJ|SPARC|jerk|because|caused?)\b", re.I)
+    hits = [t for t in texts if bad.search(t)]
+    assert not hits, hits
