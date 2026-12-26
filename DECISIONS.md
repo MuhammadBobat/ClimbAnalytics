@@ -1304,3 +1304,16 @@ Also: the sex table is assumed (male); the effect on x was not measured. The usa
 **Open item, flagged (`CLAUDE.md` rule 10):** the lock starts on the highest-confidence box of the first frame with a lock, which was the wrong person in about half of the Ego-Exo4D set-2 takes (D-061 item 15). Own and The Way Up footage may not show this, but a real gym with bystanders will; a start-selection rule is not designed here and would be a new decision.
 **Source(s):** no literature source — project sequencing.
 **Status:** proposed.
+
+## D-070: Cross-session alignment prototype (plan step 7.1): hold-layout homography by colour-constrained RANSAC; synthetic and real-pair tests (proposed; exploratory, not pre-registered)
+**Date:** 2026-12-26
+**Decision (the assistant's settings for the author's overnight brief; proposed; not wired into the app or pipeline; every value has no literature source — engineering heuristic, validate empirically):**
+1. **Holds:** arm B (D-049, loaded by path), at `hold_detection.DEFAULT_DETECTOR_CONF`; per detection the polygon area centroid, sqrt(area), class and median CIELAB colour over the mask.
+2. **Matching:** candidate pairs share a class and, with the colour gate on, differ by at most the gate in Lab. Stage 1: 3,000 RANSAC samples of two pairs give a similarity (scale 0.25 to 4), scored by A holds landing within 3% of B's diagonal of a compatible B hold. Stage 2: `cv2.findHomography` with RANSAC at 1% of the diagonal, then two rounds of re-pairing and refitting. Fewer than 4 surviving pairs: no homography (the four-corner fallback of D-013 is not tested; it needs the author's clicks).
+3. **Colour gate from data:** the 95th percentile of the Lab distance between holds paired by an independent SIFT homography (Lowe ratio 0.75, RANSAC 1% of the diagonal) in the real overlap pairs. Because the real-pair test then uses a gate fitted on the same pairs, that test is optimistic for the gate; a no-gate run is reported beside it.
+4. **Photos:** rule_setting photos of `evaluation/0.5.5/split.csv` only, without the 14 `volumes` photos (D-039 reserves them), so 120 photos, resized to a long side of 1600 px. No rule_checking or detector test photo.
+5. **Synthetic warps:** five sizes, L1 to L5: rotation 2, 5, 10, 20, 30 degrees; scale change 3, 8, 15, 25, 40%; corner jitter (perspective) 1, 3, 6, 10, 15% of width and height; signs and jitter seeded (20261226). The detector is re-run on each warped photo; its detections are then thinned by 10% or 30% and padded with false holds (random positions, colours copied from real holds) at the same share.
+6. **Errors:** mean corner reprojection error (the four corners of photo A mapped by the estimated and by the known homography) and the hold-centre error (A's hold centres mapped both ways), as distributions with sample sizes. **No pass level is set.** On real pairs the SIFT homography is the reference; it is itself an estimate, not ground truth.
+**Limit:** a homography is exact only for points on the wall plane. Climber keypoints are in front of the wall, so warping them is approximate and untested; holds and volumes stand out of the plane too.
+**Source(s):** no literature source. SIFT and RANSAC homography as implemented in OpenCV (no paper re-read here).
+**Status:** proposed.

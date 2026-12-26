@@ -1,0 +1,140 @@
+{
+ "photos": 120,
+ "groups": {
+  "green_ggreen__IMG_3543": [
+   "green__IMG_3543",
+   "green__IMG_3544",
+   "green__IMG_3545",
+   "green__IMG_3546"
+  ],
+  "green_ggreen__IMG_3529": [
+   "green__IMG_3529",
+   "green__IMG_3530",
+   "green__IMG_3531",
+   "green__IMG_3533"
+  ],
+  "pink_gpink__IMG_3657": [
+   "pink__IMG_3657",
+   "pink__IMG_3658"
+  ],
+  "pink_gpink__IMG_3638": [
+   "pink__IMG_3638",
+   "pink__IMG_3639",
+   "pink__IMG_3640"
+  ],
+  "pink_gpink__IMG_3660": [
+   "pink__IMG_3660",
+   "pink__IMG_3661"
+  ],
+  "pink_gpink__IMG_3650": [
+   "pink__IMG_3650",
+   "pink__IMG_3651",
+   "pink__IMG_3652"
+  ],
+  "purple_gpurple__IMG_3568": [
+   "purple__IMG_3568",
+   "purple__IMG_3571"
+  ],
+  "purple_gpurple__IMG_3566": [
+   "purple__IMG_3566",
+   "purple__IMG_3567"
+  ],
+  "red_gred__IMG_3586": [
+   "red__IMG_3586",
+   "red__IMG_3587"
+  ],
+  "red_gred__IMG_3576": [
+   "red__IMG_3576",
+   "red__IMG_3577"
+  ],
+  "red_gred__IMG_3574": [
+   "red__IMG_3574",
+   "red__IMG_3575"
+  ],
+  "white_gwhite__IMG_3510": [
+   "white__IMG_3510",
+   "white__IMG_3511",
+   "white__IMG_3512"
+  ],
+  "yellow_gyellow__IMG_3616": [
+   "yellow__IMG_3616",
+   "yellow__IMG_3617",
+   "yellow__IMG_3618"
+  ],
+  "yellow_gyellow__IMG_3630": [
+   "yellow__IMG_3630",
+   "yellow__IMG_3631"
+  ]
+ },
+ "colour_gate_lab": 34.06747144256322,
+ "colour_gate_n_pairs": 4,
+ "colour_gate_rule": "p95 of Lab distance of SIFT-paired holds (real pairs)",
+ "levels": {
+  "L1": [
+   2,
+   0.03,
+   0.01
+  ],
+  "L2": [
+   5,
+   0.08,
+   0.03
+  ],
+  "L3": [
+   10,
+   0.15,
+   0.06
+  ],
+  "L4": [
+   20,
+   0.25,
+   0.1
+  ],
+  "L5": [
+   30,
+   0.4,
+   0.15
+  ]
+ },
+ "conditions": {
+  "clean": [
+   0.0,
+   0.0
+  ],
+  "drop10": [
+   0.1,
+   0.0
+  ],
+  "drop30": [
+   0.3,
+   0.0
+  ],
+  "drop10_false10": [
+   0.1,
+   0.1
+  ],
+  "drop30_false30": [
+   0.3,
+   0.3
+  ]
+ },
+ "seed": 20261226,
+ "class_names": {
+  "0": "hold",
+  "1": "descent_hold",
+  "2": "volume"
+ },
+ "settings": {
+  "R1_FRAC": 0.03,
+  "R2_FRAC": 0.01,
+  "N_ITER": 3000,
+  "SCALE_RANGE": [
+   0.25,
+   4.0
+  ],
+  "conf": 0.5
+ },
+ "checkpoint": "/Users/muhammadbobat/Desktop/University/ClimbAnalytics/training/checkpoints/b/weights/best.pt",
+ "long_side_px": 1600,
+ "seconds": 1114
+}
