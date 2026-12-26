@@ -22,12 +22,16 @@ STATUS_TEXT = {"available": "Available", "exploratory": "Exploratory", "referenc
 CHECK_TEXT = {"ok": "Ok", "info": "Info", "warn": "Warning", "unknown": "Unknown"}
 # Labelled slots of the shell. "charts" is now always drawn (phase 2); "evaluation" only when content is passed.
 SLOTS = [("charts", "Main charts"), ("evaluation", "Written evaluation")]
+OBS_TITLE = "Written observations"            # job 3, phase 5 (OD-28): shown when the Settings switch is on (default)
 HEADLINE = ["pelvis_speed_median", "plateau_count", "state_share_unknown"]      # front page (OD-19)
 METHOD_NOTE = [
     "Every speed and position measure assumes a fixed camera, square-on to the wall. Movement towards or away from the wall "
     "is not measured (DECISIONS.md D-008).",
     "Holds, route and contacts are not available in this version.",
-    "Behaviour interpretation and written feedback are not built. This report shows measures only.",
+    "Written observations, when switched on in Settings, restate measures already in this report. They do not interpret "
+    "behaviour, judge or give advice.",
+    "The draft climb window (start and three possible ends, from the body points only) is not used here: every measure in "
+    "this report uses the whole clip.",
     "Every measure carries a status tag. Exploratory means it rests on a decision that is still proposed, not validated.",
     "The plain-language text is a draft. The names of the timeline lanes are a draft too.",
     "This PDF is not tagged for screen readers. The data of each chart is given as a table in the appendix.",
@@ -101,21 +105,22 @@ def _pct(x: float) -> str:
 
 
 def build(out: Path, clip: dict, checks: list[dict], measures: list[dict], catalogue: dict,
-          slots: dict | None = None, frames: dict | None = None) -> Path:
+          slots: dict | None = None, frames: dict | None = None, extras: dict | None = None) -> Path:
     """Write the PDF to `out`. `frames` is pdf_charts.read_frames(frames.csv) (None: the charts say not available).
     `slots` may carry flowables for "evaluation" (drawn only when given). Built twice, so that the captions can name the page
     of the appendix tables."""
     pages: dict[str, int] = {}
-    _build(io.BytesIO(), clip, checks, measures, catalogue, slots or {}, frames, pages, record=True)
+    _build(io.BytesIO(), clip, checks, measures, catalogue, slots or {}, frames, pages, record=True, extras=extras or {})
     final = Path(out)
     tmp = final.with_name(final.name + ".tmp")
     with tmp.open("wb") as f:
-        _build(f, clip, checks, measures, catalogue, slots or {}, frames, pages, record=False)
+        _build(f, clip, checks, measures, catalogue, slots or {}, frames, pages, record=False, extras=extras or {})
     tmp.replace(final)
     return final
 
 
-def _build(target, clip, checks, measures, catalogue, slots, frames, pages, record):
+def _build(target, clip, checks, measures, catalogue, slots, frames, pages, record, extras=None):
+    extras = extras or {}
     from reportlab.lib import colors
     from reportlab.lib.pagesizes import A4
     from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
@@ -197,6 +202,14 @@ def _build(target, clip, checks, measures, catalogue, slots, frames, pages, reco
               P(f"Charts: page {page_of('charts')}. All measures: page {page_of('table')}. The status tags (Available, Exploratory, "
                 f"Reference, Not available) are temporary, and the plain-language text is a draft.", small)]
 
+    obs = extras.get("observations")
+    if obs:
+        story += [Spacer(1, 6 * mm), CondPageBreak(50 * mm), P(OBS_TITLE, h2),
+                  P("Exploratory. Each sentence restates measures in this report, over the time it names. No advice and no "
+                    "judgement; the app does not know why a number is what it is.", small)]
+        story += [R(f"{escape(o['text'])} <font size=7.5 color='#444444'>(Exploratory; {escape(', '.join(o['decision_refs']))})</font>", body)
+                  for o in obs]
+
     # ---------------------------------------------------------------- (2) charts (the "charts" slot)
     story += [PageBreak(), Anchor("charts"), P("Charts", h2)]
     if frames and frames["t"]:
@@ -236,6 +249,17 @@ def _build(target, clip, checks, measures, catalogue, slots, frames, pages, reco
     t = Table(rows, colWidths=[38 * mm, 22 * mm, W - 60 * mm], repeatRows=1)
     t.setStyle(TableStyle(line_style))
     story.append(t)
+    rel = extras.get("reliability")             # job 3, phase 4: counts and seconds only (OD-27)
+    if rel:
+        rows = [["Body part", "Seen", "Filled across a gap", "Not estimated"]]
+        rows += [[g["name"]] + [f"{g['seconds'][k]:.1f} s ({g['frames'][k]} frames)" for k in ("seen", "filled", "not_estimated")]
+                 for g in rel["groups"]]
+        t = Table(rows, colWidths=[34 * mm, (W - 34 * mm) / 3, (W - 34 * mm) / 3, (W - 34 * mm) / 3], repeatRows=1)
+        t.setStyle(TableStyle(line_style + [("ALIGN", (1, 0), (-1, -1), "RIGHT")]))
+        story += [Spacer(1, 4 * mm), CondPageBreak(60 * mm), P("Body points seen", h2),
+                  P(f"How much of the {rel['duration_s']:.1f} s each body part was seen, filled across a gap (estimated), or not "
+                    f"estimated. Counts only; the warnings above may explain gaps.", small),
+                  *[P(x, small) for x in rel["explanation"]], Spacer(1, 2 * mm), t]
 
     # ---------------------------------------------------------------- (4) what each measure means
     story += [PageBreak(), P("What each measure means", h2)]
@@ -323,5 +347,13 @@ def build_for_clip(clip_dir: Path, slots: dict | None = None) -> Path:
     if g.exists():
         catalogue["glossary"] = paths.load_json(g)
     frames = pdf_charts.read_frames(clip_dir / "frames.csv")
+    extras = {}
+    if (clip_dir / "frames.csv").exists():                  # job 3: read-only extras from the same files
+        from . import clip_extras
+        extras["reliability"] = clip_extras.reliability_view(clip_dir)
+        settings = clip_dir.parent.parent / "settings.json"           # the data folder's settings (CONTRACT section 2)
+        if not settings.exists() or paths.load_json(settings).get("show_observations", True):
+            from . import observations
+            extras["observations"] = observations.for_clip(clip_dir)
     (clip_dir / "exports").mkdir(exist_ok=True)
-    return build(clip_dir / "exports" / "report.pdf", clip, checks, measures, catalogue, slots, frames)
+    return build(clip_dir / "exports" / "report.pdf", clip, checks, measures, catalogue, slots, frames, extras)
