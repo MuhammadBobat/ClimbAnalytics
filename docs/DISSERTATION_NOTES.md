@@ -403,6 +403,13 @@ D-025 (the full 14-joint segment-model CoM is not adopted as it stands; the trun
 - **Decision and status:** D-068 proposed; D-063, D-064, D-065 stay proposed and are not superseded; D-037 not upgraded.
 - **What it cannot show:** as in the 2026-12-24 update above. The Zenodo record number and licence are the author's statements and were not checked.
 - **References:** R1, no verification change.
+**Update 2026-12-26 (body-measure run on the five own clips, overnight job 4 part 2; exploratory, not pre-registered; no decision changed).**
+- **Tried, in order:** (1) the frozen pose stage (`validate_vitpose.py --preset yolov8l-pose-gate0.5`, D-050) on IMG_2412, 2416, 2417, 2419, 2420; the five keypoint CSVs are byte-identical to `validation/output_full_frozen_d050/`; (2) the chain `fill_gaps(tier2_mirror=False)` (D-051) → `compute_com_working` → `classify_clip(z 1.0, 0.2 s)` (D-004a) → `speed_summary`, `plateau_stops(0.35 torso, 3 s)` (D-060), in `evaluation/body_measures_run/chain.py`; (3) the per-frame torso length reported as a distribution (no threshold). Commit `7d82e88` (branch `body-measures-1226`).
+- **Data and sample size:** five own clips, 718, 917, 980, 850 and 2,421 frames; one climber, one gym. IMG_2420 reported separately (D-052).
+- **Results (file paths):** `evaluation/body_measures_run/TABLES.md`, `per_clip_summary.csv`, `chain_results.json`, `README.md`. In words: torso length beyond 20% of the clip median on 1 of 718 (IMG_2412) and 0 frames in the other three clips; unknown frames are `first_frame` (1 per clip) and `limbs_undetermined` (4 in IMG_2412, 62 in IMG_2417); postural regulation has 0 frames in all five clips (not explained).
+- **Decision and status:** no new decision; D-004a, D-036, D-050, D-051, D-052, D-060 stay proposed.
+- **What it cannot show:** no ground truth for any value; torso length mixes body rotation with pose error; slow camera drift in all own clips (D-008 addendum); during the run iCloud evicted three clips (restored, SHA-256 equal to `evaluation/3.1/output_full_lock1/manifest.txt`).
+- **References:** none new.
 
 ## I. Hold detection and colour calibration
 
@@ -857,3 +864,4 @@ Citation caveats are listed in the register (rows marked FLAG), not repeated her
 | 106 | D | `CLAUDE.md` rule 7 and D-067 | Rule 7 still forbids homography correction unless `PROPOSAL.md` changes; `PROPOSAL.md` §4 now allows cross-session homography (D-067) but rule 7 was not edited (not in this job's files). | `CLAUDE.md`, D-067 |
 | 107 | H | The Way Up record | Zenodo 15196867 and the CC BY 4.0 licence are the author's statements; not checked in the repo. | D-064, D-068 |
 | 108 | A | app job 3 sources | `claude/PROJECT_PLAN.md` and `claude/FEEDBACK_RESEARCH.md` (section 5, wording rules) not found in any checkout; OD-24 to OD-29 are drafts outside `DECISIONS.md`. | `app/OVERNIGHT_REPORT_3.md` (branch `app-overnight`) |
+| 109 | H | postural regulation 0 frames | In all five own clips at z 1.0 and 0.2 s no frame is postural regulation (hips moving, no limb moving). Why: not checked. | `evaluation/body_measures_run/TABLES.md` |
