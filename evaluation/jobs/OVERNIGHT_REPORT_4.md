@@ -219,3 +219,11 @@ Method and all numbers: `evaluation/7.1_alignment/README.md`.
 - The `CLAUDE.md` and `ARCHITECTURE.md` edits for D-067 and D-071 were not made: those files were outside the job.
 - Keypoint CSVs were not committed. They are untracked in the part 2 and part 3 worktrees.
 - The four worktrees (`CA-wt-*-1226`) are left in place for review.
+
+## Follow-up (2026-12-27)
+
+- Untracked outputs from the part 2 and part 3 worktrees (keypoint, flag and lock CSVs and pose logs; 20 + 121
+  files) were copied to `~/climb-job4-outputs/<worktree name>/`, with file lists and SHA-256 sums there. Counts,
+  byte totals and checksums match; the originals and the worktrees are untouched.
+- `CLAUDE.md` rule 7 and `ARCHITECTURE.md` §8.8 were updated to match D-067 and D-071 (`3a4d43f`, branch
+  `log-decisions-1226`); this answers "Needs me" item 3.
