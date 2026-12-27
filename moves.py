@@ -25,8 +25,8 @@ from hold_contact import HAND_LIMBS, LIMBS, ContactEvent, FrameContact, Hold
 # ---- settings (D-072, D-073) ----
 MIN_CONTACT_S = 0.5          # contacts shorter than this are discarded. BORROWED, UNVALIDATED: the 0.5 s hold-usage
                              # duration of Maschek & Schedl (2025), not checked on our footage (D-072)
-REGRIP_MAX_GAP_S = None      # same hand off and back on the same hold within this gap = re-grip, not a move. Not
-                             # given by anyone; the assistant's proposal (0.5 s) is in D-073 for the author to choose
+REGRIP_MAX_GAP_S = 0.5       # same hand off and back on the same hold within this gap = re-grip, not a move.
+                             # Starting value, no literature source; the author's choice of 2026-12-27 (D-072, D-073)
 FOOT_RESET_MAX_GAP_S = 2.0   # same foot off and back on the same hold within this gap = foot re-set. Starting value,
                              # no literature source (D-072)
 PAUSE_MIN_S = 3.0            # pause: at least this long with no hold change ... (D-060 primary, D-072)

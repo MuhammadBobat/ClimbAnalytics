@@ -3,7 +3,8 @@
 Timelines are built as hold_contact.FrameContact lists and turned into events by the hold layer's own
 events_from_timeline, so the move builder is tested on the real output format. The hold layer's own minimum
 duration is set to 0 here (test-only) so the 0.5 s rule under test is the move builder's. REGRIP and the peak
-settings below are TEST-ONLY values, not project settings (those stay None, DECISIONS.md D-072/D-073)."""
+settings below are TEST-ONLY values (REGRIP equals the project's 0.5 s; the peak settings stay None in the project,
+DECISIONS.md D-072/D-073)."""
 import copy
 import sys
 import unittest
@@ -14,7 +15,7 @@ import hold_contact as hc  # noqa: E402
 import moves as mv  # noqa: E402
 
 FPS = 10
-REGRIP = 0.5              # test-only re-grip gap limit
+REGRIP = 0.5              # passed explicitly; equal to moves.REGRIP_MAX_GAP_S
 U = "U"                   # unknown (tier 3) frames in a spec
 
 HOLDS = {"T": (100, 50), "B": (100, 150), "A": (100, 250), "C": (200, 250), "D": (0, 250),
@@ -67,10 +68,16 @@ class TestSettings(unittest.TestCase):
     def test_unset_regrip_is_refused(self):
         e, tl, ts = clip(5, [("S1", 5)], [("S2", 5)])
         with self.assertRaises(ValueError):
-            mv.build_moves(e, tl, ts)          # REGRIP_MAX_GAP_S is None by default
+            mv.build_moves(e, tl, ts, regrip_max_gap_s=None)
+
+    def test_default_regrip_is_the_project_setting(self):
+        e, tl, ts = clip(8, [("A", 3), (None, 0.5), ("A", 4.5)], [("S2", 8)])
+        m = mv.build_moves(e, tl, ts)          # default 0.5 s: a 0.5 s gap is a re-grip
+        self.assertEqual(m.stats["regrips"]["left_wrist"], 1)
+        self.assertEqual(m.settings["regrip_max_gap_s"], 0.5)
 
     def test_placeholders_stay_none(self):
-        self.assertIsNone(mv.REGRIP_MAX_GAP_S)
+        self.assertEqual(mv.REGRIP_MAX_GAP_S, 0.5)
         self.assertIsNone(mv.PEAK_SMOOTHING_S)
         self.assertIsNone(mv.PEAK_MIN_HEIGHT)
         self.assertEqual(mv.MIN_CONTACT_S, 0.5)
