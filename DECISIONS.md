@@ -1339,6 +1339,20 @@ Also: the sex table is assumed (male); the effect on x was not measured. The usa
 **Source(s):** no literature source — QC and project decision. The Way Up: Maschek & Schedl (2025), arXiv:2505.12854 (already cited in D-002); the Zenodo record number and the licence are the author's statements, not verified here.
 **Status:** proposed.
 
+## D-069: Robustness check (plan step 6.3): five degraded copies plus a re-encode control, compared with each clip's own baseline (proposed; exploratory, not pre-registered)
+**Date:** 2026-12-26
+**Decision (the assistant's settings for the author's overnight brief; proposed; every value below has no literature source — engineering heuristic, validate empirically):**
+1. **Clips:** IMG_2412, IMG_2416, IMG_2417, IMG_2419 (IMG_2420 excluded, D-052). Copies made with ffmpeg in a scratch folder outside the repo and deleted afterwards (`evaluation/6.3_robustness/make_copies.sh`).
+2. **Copies:** half resolution (half width and height); **one stop darker** = every RGB code value times 2^-0.5 (0.7071), which halves the light exactly only for a square-root camera curve; the clips are HLG-coded, so this is an approximation above the curve's square-root segment; **blur** = Gaussian, sigma 3 px at full size; **half frame rate** = every second frame, original timestamps kept; **85% centre crop** of width and height, not rescaled.
+3. **Re-encode control (added by the assistant):** the sources are 10-bit HLG HEVC and every copy is re-encoded as 8-bit H.264 (CRF 18), so a sixth copy is re-encoded with no change. Each degraded copy is compared with the original (as the brief asks) and with the control, so the re-encode is not blamed on the degradation.
+4. **Chain:** the frozen chain of the overnight brief (D-050 pose preset, `fill_gaps` with `tier2_mirror=False` (D-051), `compute_com_working`, `classify_clip` at z 1.0 and 0.2 s (D-004a), `speed_summary` and `plateau_stops` at 0.35 torso and 3 s (D-060)), the same code as `evaluation/body_measures_run/chain.py`.
+5. **Measures compared:** time in calmer moments (the app's name for the immobility state, OD-24; share of known frames and seconds), median pelvis speed, p90 pelvis speed, total pause (plateau) time, pause count, tracked share, unknown share. **Bands:** the app's pose-noise "similar" bands (`app/config/noise_floor.json` on branch `app-overnight`, read with `git show`, read only). They cover pose noise only. The pause-count band is 0 and is **not used as a threshold**: the raw difference is reported. Tracked share and unknown share have no band.
+6. **Half frame rate and frame-count rules:** the occlusion tiers count frames (20 frames, D-030), so at about 15 fps a Tier 2 gap can last about 1.3 s instead of 0.67 s. Durations in seconds (0.2 s, 3 s) are unchanged.
+7. **Added after the run (post hoc):** tracked share (frames with a pose row) came out 1.0 in every run, baselines included, so it cannot show a change; the observed joint share (joint-frames flagged `observed` over all joint-frames) was added to `compare.py`, with no band. IMG_2419 `crop85` failed once on a network lookup at model load and was repeated once offline (`HF_HUB_OFFLINE=1`, same cached model).
+**Rationale:** each copy imitates one plausible filming difference; a control separates the re-encode from the degradation.
+**Source(s):** no literature source — engineering heuristic, validate empirically.
+**Status:** proposed.
+
 ## D-070: Cross-session alignment prototype (plan step 7.1): hold-layout homography by colour-constrained RANSAC; synthetic and real-pair tests (proposed; exploratory, not pre-registered)
 **Date:** 2026-12-26
 **Decision (the assistant's settings for the author's overnight brief; proposed; not wired into the app or pipeline; every value has no literature source — engineering heuristic, validate empirically):**

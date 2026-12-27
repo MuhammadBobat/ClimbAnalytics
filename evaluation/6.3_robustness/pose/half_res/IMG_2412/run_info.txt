@@ -1,0 +1,5 @@
+lock rule: gated (DECISIONS.md D-027, implemented 2026-11-03, not validated; D-050 proposed for the default preset)
+preset: yolov8l-pose-gate0.5
+detector weights: yolov8l-pose.pt sha256 4be6ab6c6eca601cb1b7356751cd93af42990abde92cab02c79652159f1dcf42
+parameters: conf_main=0.25 {'gate_g0': 0.5, 'gate_v': 0.0, 'size_s': 1.75, 'size_k': 10, 'conf_rescue': 0.1, 'release_n': None}
+max frames: all

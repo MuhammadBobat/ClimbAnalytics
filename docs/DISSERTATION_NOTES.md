@@ -403,12 +403,21 @@ D-025 (the full 14-joint segment-model CoM is not adopted as it stands; the trun
 - **Decision and status:** D-068 proposed; D-063, D-064, D-065 stay proposed and are not superseded; D-037 not upgraded.
 - **What it cannot show:** as in the 2026-12-24 update above. The Zenodo record number and licence are the author's statements and were not checked.
 - **References:** R1, no verification change.
+
 **Update 2026-12-26 (body-measure run on the five own clips, overnight job 4 part 2; exploratory, not pre-registered; no decision changed).**
 - **Tried, in order:** (1) the frozen pose stage (`validate_vitpose.py --preset yolov8l-pose-gate0.5`, D-050) on IMG_2412, 2416, 2417, 2419, 2420; the five keypoint CSVs are byte-identical to `validation/output_full_frozen_d050/`; (2) the chain `fill_gaps(tier2_mirror=False)` (D-051) → `compute_com_working` → `classify_clip(z 1.0, 0.2 s)` (D-004a) → `speed_summary`, `plateau_stops(0.35 torso, 3 s)` (D-060), in `evaluation/body_measures_run/chain.py`; (3) the per-frame torso length reported as a distribution (no threshold). Commit `7d82e88` (branch `body-measures-1226`).
 - **Data and sample size:** five own clips, 718, 917, 980, 850 and 2,421 frames; one climber, one gym. IMG_2420 reported separately (D-052).
 - **Results (file paths):** `evaluation/body_measures_run/TABLES.md`, `per_clip_summary.csv`, `chain_results.json`, `README.md`. In words: torso length beyond 20% of the clip median on 1 of 718 (IMG_2412) and 0 frames in the other three clips; unknown frames are `first_frame` (1 per clip) and `limbs_undetermined` (4 in IMG_2412, 62 in IMG_2417); postural regulation has 0 frames in all five clips (not explained).
 - **Decision and status:** no new decision; D-004a, D-036, D-050, D-051, D-052, D-060 stay proposed.
 - **What it cannot show:** no ground truth for any value; torso length mixes body rotation with pose error; slow camera drift in all own clips (D-008 addendum); during the run iCloud evicted three clips (restored, SHA-256 equal to `evaluation/3.1/output_full_lock1/manifest.txt`).
+- **References:** none new.
+
+**Update 2026-12-26 (robustness check, plan step 6.3; `DECISIONS.md` D-069, proposed; exploratory, not pre-registered).**
+- **Tried, in order:** overnight job 4, part 3, branch `robustness-6.3-1226`. Five ffmpeg-degraded copies per clip (half resolution, one stop darker, Gaussian blur sigma 3, half frame rate, 85% centre crop) plus a re-encode control added by the assistant; the frozen chain of part 2 on each; each compared with the clip's own part 2 baseline and with the control, against the app's pose-noise bands (`app/config/noise_floor.json`, branch `app-overnight`, commit e2150d6, read only). All 24 pose runs finished (20:34 to 23:52); the 3-hour cap fell during the last clip, which was finished. One run (IMG_2419 crop85) failed on a network lookup at model load and was repeated once offline. Tracked share was 1.0 everywhere and could not show a change; observed joint share was added post hoc.
+- **Data and sample size:** 4 own clips (IMG_2412, 2416, 2417, 2419; IMG_2420 excluded, D-052), one climber, one level per degradation, 24 runs.
+- **Results (file paths):** `evaluation/6.3_robustness/robustness_summary.csv`, `robustness_comparison.csv`, `results/*.json`, `README.md`. In words: the re-encode control stayed inside every band; half frame rate moved hip speed (median and p90) outside the band on all four clips, and blur moved median hip speed outside on all four; the pause-count band is 0 and was not used (raw differences only); IMG_2417's unknown-frame count changes with the re-encode itself.
+- **Decision and status:** D-069 proposed; no status upgraded.
+- **What it cannot show:** four clips of one climber and one camera; one level per degradation (no dose-response); the bands measure repeat-run pose noise, so "outside the band" is not "wrong" or "matters"; synthetic darkening and blur are not real low light or motion blur. Conditions not tested are listed in the README.
 - **References:** none new.
 
 ## I. Hold detection and colour calibration
@@ -874,3 +883,4 @@ Citation caveats are listed in the register (rows marked FLAG), not repeated her
 | 108 | A | app job 3 sources | `claude/PROJECT_PLAN.md` and `claude/FEEDBACK_RESEARCH.md` (section 5, wording rules) not found in any checkout; OD-24 to OD-29 are drafts outside `DECISIONS.md`. | `app/OVERNIGHT_REPORT_3.md` (branch `app-overnight`) |
 | 109 | H | postural regulation 0 frames | In all five own clips at z 1.0 and 0.2 s no frame is postural regulation (hips moving, no limb moving). Why: not checked. | `evaluation/body_measures_run/TABLES.md` |
 | 110 | J | real wall-view pairs | No pair of wall views of the same wall from two camera positions exists in the repo; whether automatic alignment works on real attempt footage is untested. Footage list in `evaluation/jobs/OVERNIGHT_REPORT_4.md`. | `evaluation/7.1_alignment/README.md` |
+| 111 | H | robustness (D-069) | Only one level per degradation on four clips of one climber; no dose-response; the app bands cover pose noise, not degradation; the half-frame-rate effect is not explained (frame-count rules are a guess, untested); IMG_2417's limbs_undetermined count is sensitive to re-encoding. | `evaluation/6.3_robustness/README.md`, D-069 |
