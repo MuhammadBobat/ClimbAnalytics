@@ -681,3 +681,27 @@ I reworded two sentences that scored 7.8 and 8.0; their new forms are listed.
 - R6 on a real clip in the browser.
 - Whether 0.746 s generalises beyond five clips.
 - Whether any pause version matches your labels on more than one clip.
+
+### Item 6 re-scored after the author's label revision (2026-12-27, post hoc)
+- **The revision.** You changed IMG_2416 pause 1 (app span about 5.5 to 8.5 s) from real to not real. Your reason: from 5.5 s the feet re-adjust and the right leg flags, and the right hand moves to a new hold at 7.4 s. So there is no 3 s stretch without a hold change. You also added one event: the right hand moves to a new hold at 7.4 s.
+- **It is post hoc.** You made it after seeing the pause test, and it is recorded that way in `evaluation/labels/own_clips_v0.json` (`revisions`). All 4 app spans on IMG_2416 are now labelled not real.
+- **Method.** The spans are the item-6 results from the same code and the same frozen pose output. Only the labels changed. No code, rule or cut-off was changed, and no version or D was chosen.
+
+| Version | Spans kept | Not-real spans kept | Real pauses kept | Spans that contain the 7.4 s hold change |
+|---|---|---|---|---|
+| (a) current rule | 1, 2, 3, 4 | 4 of 4 | none labelled | 1 |
+| (b) cut to start..end A | 1, 2, 3 | 3 of 4 | none labelled | 1 |
+| (b) cut to start..end C | 1, 2, 3, 4 | 4 of 4 | none labelled | 1 |
+| (c) end A or C, D = 0.15, 0.25 or 0.4 | none | 0 of 4 | none labelled | none |
+
+- **Read plainly.**
+  - The current rule keeps all 4 spans the author calls not real.
+  - Cutting to end A drops only span 4, the one after the labelled end at 25.4 s.
+  - Every limb-travel version keeps none, so it now agrees with every label on this clip.
+  - Span 1 contains the labelled hold change at 7.4 s, which fits its right-wrist net shift of 1.15 torso lengths (item 6).
+- **What this cannot show.**
+  - The revised labels contain no real pause. So (c) cannot be told apart from a rule that finds no pauses at all, and a rule that is too strict would score just as well.
+  - The revision was made after seeing that (c) dropped pause 1. The agreement is therefore not a test, and it is not pre-registered.
+  - It is one clip with four spans.
+  - The other four clips still have no labels.
+- **Test change.** `test_tips.py::test_label_file_holds_the_author_labels_for_img_2416_only` pins the label file's contents. I updated its expected values to the revised labels, the event and the post-hoc flag. No app code changed.

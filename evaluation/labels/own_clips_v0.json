@@ -1,14 +1,21 @@
 {
  "version": "v0",
  "labelled_by": "author",
- "recorded": "2026-12-26, entered from the author's message on branch app-tips (tips follow-up, item 5)",
+ "recorded": "2026-12-26, entered from the author's message on branch app-tips (tips follow-up, item 5); revised 2026-12-27 (see revisions)",
  "status": "author labels, one clip so far; not a test set (exploratory use only until a pre-registered design names it)",
  "times": "seconds from the start of the clip file, as the app shows them",
  "pause_definition": "A pause allows jitter and failed attempts. It is not a pause if a hand or foot goes to a different hold.",
  "pause_numbering": "pauses in time order as the app numbered them on IMG_2416 at commit efa7889 (current plateau rule, D-036, D-060): 1 = 5.5-8.5 s, 2 = 15.6-19.0 s, 3 = 21.1-24.2 s, 4 = 24.2-28.4 s",
+ "revisions": [
+  {"date": "2026-12-27", "by": "author", "post_hoc": true,
+   "change": "IMG_2416 pause 1 (app span about 5.5 to 8.5 s): real -> not real; one event added (right hand moves to a new hold at 7.4 s)",
+   "when": "made after seeing the pause test of the tips follow-up (item 6, app/TIPS_REPORT.md), so post hoc",
+   "reason": "From 5.5 s the feet re-adjust and the right leg flags, and the right hand moves to a new hold at 7.4 s, so no 3 s stretch without a hold change exists."}
+ ],
  "clips": [
   {"clip": "IMG_2416.MOV", "start_s": 1.1, "end_s": 25.4,
-   "pauses": [{"n": 1, "real": true}, {"n": 2, "real": false}, {"n": 3, "real": false}, {"n": 4, "real": false}]},
+   "pauses": [{"n": 1, "real": false}, {"n": 2, "real": false}, {"n": 3, "real": false}, {"n": 4, "real": false}],
+   "events": [{"t_s": 7.4, "limb": "right_hand", "event": "moves to a new hold", "added": "2026-12-27, post hoc"}]},
   {"clip": "IMG_2412.MOV", "start_s": null, "end_s": null, "pauses": []},
   {"clip": "IMG_2417.MOV", "start_s": null, "end_s": null, "pauses": []},
   {"clip": "IMG_2419.MOV", "start_s": null, "end_s": null, "pauses": []},

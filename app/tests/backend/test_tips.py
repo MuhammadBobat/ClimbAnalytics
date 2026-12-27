@@ -275,6 +275,8 @@ def test_label_file_holds_the_author_labels_for_img_2416_only():
     assert set(by) == {"IMG_2412.MOV", "IMG_2416.MOV", "IMG_2417.MOV", "IMG_2419.MOV", "IMG_2420.MOV"}
     c = by["IMG_2416.MOV"]
     assert (c["start_s"], c["end_s"]) == (1.1, 25.4)
-    assert [(p["n"], p["real"]) for p in c["pauses"]] == [(1, True), (2, False), (3, False), (4, False)]
+    assert [(p["n"], p["real"]) for p in c["pauses"]] == [(1, False), (2, False), (3, False), (4, False)], "revised 2026-12-27 (post hoc)"
+    assert c["events"] == [{"t_s": 7.4, "limb": "right_hand", "event": "moves to a new hold", "added": "2026-12-27, post hoc"}]
+    assert L["revisions"][0]["post_hoc"] is True
     assert all(by[k]["start_s"] is None and by[k]["pauses"] == [] for k in by if k != "IMG_2416.MOV"), "left for the author"
     assert "different hold" in L["pause_definition"]
