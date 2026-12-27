@@ -1,0 +1,1 @@
+Mock of a frame with the overlay on it: skeleton (left blue, right orange, trunk white), detected holds as dashed outlines, route holds solid green, a dashed route line, and yellow contact rings with mono labels. A dotted limb means the points were filled across a gap. Overlay colours are fixed in both themes because they sit on video. Never draw an overlay without its legend.

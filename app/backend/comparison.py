@@ -1,0 +1,88 @@
+"""Whole-attempt comparison of two clips on one route (job 3, phase 6; exploratory; OD-29).
+
+Works without hold alignment, so it uses only time-based and torso-scaled measures (time shares, hip speeds, pauses), each
+whole clip against the other. A measure whose band is 0 (the pause count) gets its two values and the raw difference only
+("raw", tips job, OD-36). A difference no larger than the measure's "similar" band in app/config/noise_floor.json
+(pose noise only, phase 3) is "similar"; otherwise "higher" or "lower". Never better or worse, never a cause. Every word is
+in app/config/comparison_wording.json. Warns when the camera-motion check or the picture size differs between the two.
+Per-move comparison (alignment by hold sequence, D-020) is a stretch goal and is not built.
+"""
+from __future__ import annotations
+
+from datetime import datetime
+from pathlib import Path
+
+from . import measure_rows, paths
+
+WORDING = paths.CONFIG_DIR / "comparison_wording.json"
+NOISE = paths.CONFIG_DIR / "noise_floor.json"
+
+
+def _fmt(v) -> str:
+    """As the measures table shows a value: at most 3 decimals, no trailing zeros."""
+    if isinstance(v, int) and not isinstance(v, bool):
+        return str(v)
+    s = f"{float(v):.3f}".rstrip("0").rstrip(".")
+    return s if s != "-0" else "0"
+
+
+def _date(iso: str | None) -> str:
+    try:
+        return datetime.strptime(iso, "%Y-%m-%dT%H:%M:%SZ").strftime("%d %b %Y, %H:%M UTC")
+    except (TypeError, ValueError):
+        return "date not known"
+
+
+def _load(clip_dir: Path) -> dict:
+    clip = paths.load_json(clip_dir / "clip.json")
+    checks = paths.load_json(clip_dir / "checks.json") if (clip_dir / "checks.json").exists() else []
+    measures = paths.load_json(clip_dir / "measures.json")["measures"]
+    return {"clip": clip, "checks": {c["id"]: c for c in checks}, "values": {m["id"]: (m["value"] if m.get("status") != "not_available" else None) for m in measures}}
+
+
+def build(dir_a: Path, dir_b: Path) -> dict:
+    W = paths.load_json(WORDING)
+    noise = paths.load_json(NOISE) if NOISE.exists() else None
+    cat = paths.load_json(paths.CONFIG_DIR / "measure_catalogue.json")
+    A, B = _load(dir_a), _load(dir_b)
+    name = lambda x: W["attempt_name"].format(name=x["clip"]["original_filename"], date=_date(x["clip"].get("created_at")))  # noqa: E731
+    a, b = name(A), name(B)
+    warnings = []
+    ca, cb = A["checks"].get("camera_motion", {}).get("result"), B["checks"].get("camera_motion", {}).get("result")
+    if ca != cb:
+        warnings.append(W["warn_camera"].format(a=a, b=b, ra=W["check_result"].get(ca, "not checked"), rb=W["check_result"].get(cb, "not checked")))
+    elif ca == "warn":
+        warnings.append(W["warn_camera_moved"].format(which="both attempts"))
+    sa = (A["clip"]["video"]["width"], A["clip"]["video"]["height"])
+    sb = (B["clip"]["video"]["width"], B["clip"]["video"]["height"])
+    if sa != sb:
+        warnings.append(W["warn_size"].format(a=a, b=b, sa=f"{sa[0]} x {sa[1]} pixels", sb=f"{sb[0]} x {sb[1]} pixels"))
+    sentences = []
+    hidden = measure_rows.hidden_ids(cat)
+    for m in cat["measures"]:
+        if m.get("shown_with"):
+            continue                                   # shown in the row of the measure it equals (0.3.0)
+        if m["id"] in hidden:
+            continue                                   # tips follow-up, item 4 (OD-41): the pause measures are being checked
+        mid, label = m["id"], m["label"]
+        va, vb = A["values"].get(mid), B["values"].get(mid)
+        unit = f" {m['unit']}" if m.get("unit") and m["unit"] != "count" else ""   # "4 against 3", not "4 count against 3 count"
+        if va is None or vb is None:
+            sentences.append({"measure_id": mid, "verdict": "missing", "text": W["missing"].format(label=label)})
+            continue
+        band = ((noise or {}).get("measures", {}).get(mid) or {}).get("similar_band")
+        fa, fb = _fmt(va) + unit, _fmt(vb) + unit
+        if band is None:
+            verdict, text = "no_floor", W["no_floor"].format(label=label, a=a, b=b, va=fa, vb=fb)
+        elif band <= 0:                                 # tips job, phase 3 (OD-36): a band of 0 is not usable (pause count)
+            verdict, text = "raw", W["raw"].format(label=label, a=a, b=b, va=fa, vb=fb, d=_fmt(round(abs(float(vb) - float(va)), 6)))
+        elif abs(float(vb) - float(va)) <= band:
+            verdict, text = "similar", W["similar"].format(label=label, a=a, b=b, va=fa, vb=fb)
+        else:
+            verdict = "higher" if vb > va else "lower"
+            text = W[verdict].format(label=label, a=a, b=b, va=fa, vb=fb)
+        sentences.append({"measure_id": mid, "verdict": verdict, "text": text, "band": band, "difference": round(float(vb) - float(va), 6)})
+    return {"exploratory": True, "a": {"id": A["clip"]["id"], "name": a}, "b": {"id": B["clip"]["id"], "name": b},
+            "always": W["always"], "intro": W["intro"].format(a=a, b=b), "warnings": warnings, "sentences": sentences,
+            "noise_floor": None if noise is None else {"covers": noise["covers"], "not_covered": noise["not_covered"], "sigma_torso": noise["sigma_torso"]},
+            "decision_refs": ["D-008", "D-020", "D-052", "D-054"]}

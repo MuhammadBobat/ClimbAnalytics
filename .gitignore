@@ -303,3 +303,16 @@ validation/output_full_frozen_d050/
 /ego-exo.md
 CSF3_GUIDE.md
 .claude/settings.local.json
+
+# App build: runtime data, scratch, node deps, video files
+app/data/
+app/tmp/
+node_modules/
+app/**/*.mov
+app/**/*.mp4
+app/**/*.m4v
+app/**/*.avi
+app/**/*.MOV
+app/**/*.MP4
+app/**/*.M4V
+app/**/*.AVI

@@ -1,0 +1,19 @@
+{
+  "_comment": "Input-check settings (CONTRACT.md section 6, v0.1.1).",
+  "camera_motion_warn_net_drift_frac_of_height": 0.1,
+  "provisional": true,
+  "note": "Set after seeing five own clips (only one with real camera movement). Not validated.",
+  "input_warnings": {
+    "_comment": "Input warnings (0.3.0, CONTRACT.md section 6, backend/input_warnings.py). Never block a clip. Provisional: set from the five own clips and 90/180/270-degree rotated copies of a 12 s cut of IMG_2412 (OVERNIGHT_REPORT_2.md phase 4, OVERNIGHT_DECISIONS_DRAFT.md OD-21). No literature source: engineering heuristics, validate on more footage.",
+    "provisional": true,
+    "upright_max_deg": 45,
+    "upright_min_frames": 30,
+    "min_fps": 24,
+    "tried_fps": "about 30",
+    "min_short_side_px": 864,
+    "tried_short_side_px": 1080,
+    "min_duration_s": 5,
+    "min_climber_share": 0.28,
+    "tried_climber_share": "about 35% to 41%"
+  }
+}

@@ -1,0 +1,1 @@
+Grid heatmap over the wall using the five-step heat ramp, which fades into the ground at the low end. Always show the ramp key under it with plain end labels. A placeholder for any future density view; it adds no new colours.

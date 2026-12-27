@@ -1,0 +1,1 @@
+The empty-wall reference frame with every detected hold. Tapping a hold cycles it through Other, Route, Start and Finish. Start holds have a heavy outline, route holds solid, finish a double outline. Always show Confirm and Reset beside it and a count of each kind.

@@ -1,0 +1,137 @@
+/* Theme variables (from design/tokens.json) and the screen layout classes used by design/screens/*.html.
+   Light is the default; dark is set by data-theme="dark" on <html>. */
+:root{--ground:#f4f4f2;--surface:#ffffff;--surface-raised:#ebebe8;--line:#d4d4d0;--line-strong:#8a8f95;--ink:#1e2124;--ink-muted:#5a5f66;--ink-faint:#626870;--accent:#1f5c48;--accent-ink:#ffffff;--signal-amber:#8a5a00;--signal-blue:#1f5f99;--signal-red:#b3261e;--viz-trace-1:#1f5c48;--viz-trace-2:#1f5f99;--viz-trace-3:#8a5a00;--viz-filled:#8a8f95;--viz-seen:#1f5c48;--viz-unknown:#ebebe8;--viz-heat-1:#e6efea;--viz-heat-2:#bfe0d1;--viz-heat-3:#7cc5a8;--viz-heat-4:#2f8a6b;--viz-heat-5:#14392c;--viz-left:#6fb4ff;--viz-right:#ffa94d;--viz-trunk:#f2f2f2;--viz-joint:#fff;--viz-hold:#ffffffb3;--viz-hold-route:#8fe3c0;--viz-hold-finish:#f2f2f2;--viz-contact:#ffe08a;--viz-route:#8fe3c0;--font-display:'Space Grotesk','Helvetica Neue',Arial,sans-serif;--font-body:Inter,'Helvetica Neue',Arial,sans-serif;--font-mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;color-scheme:light}
+:root[data-theme="dark"]{--ground:#0b0d0f;--surface:#12161a;--surface-raised:#1b2026;--line:#2a3139;--line-strong:#4a535d;--ink:#edeeef;--ink-muted:#a3aab2;--ink-faint:#848b94;--accent:#8fe3c0;--accent-ink:#07120d;--signal-amber:#e0a93b;--signal-blue:#7fb0e0;--signal-red:#ff6b5e;--viz-trace-1:#8fe3c0;--viz-trace-2:#7fb0e0;--viz-trace-3:#e0a93b;--viz-filled:#4a535d;--viz-seen:#8fe3c0;--viz-unknown:#1b2026;--viz-heat-1:#16201e;--viz-heat-2:#1f4a3f;--viz-heat-3:#2f7a66;--viz-heat-4:#8fe3c0;--viz-heat-5:#f4fff9;color-scheme:dark}
+/* an inverted section for contrast (design: .inv) */
+.inv{--ground:#0b0d0f;--surface:#12161a;--surface-raised:#1b2026;--line:#2a3139;--line-strong:#4a535d;--ink:#edeeef;--ink-muted:#a3aab2;--ink-faint:#848b94;--accent:#8fe3c0;background:var(--ground);color:var(--ink)}
+:root[data-theme="dark"] .inv{--ground:#f4f4f2;--surface:#ffffff;--surface-raised:#ebebe8;--line:#d4d4d0;--line-strong:#8a8f95;--ink:#1e2124;--ink-muted:#5a5f66;--ink-faint:#626870;--accent:#1f5c48}
+html{-webkit-text-size-adjust:100%}
+body{overflow-x:hidden}
+#app{min-height:100vh;background:var(--ground);color:var(--ink);font:400 16px/24px var(--font-body);display:flex;flex-direction:column}
+#app a:not(.ca-btn){color:inherit}#app a{text-decoration:none}
+#app h1,#app h2,#app h3,#app p{margin:0}
+.ttl{font:300 56px/58px var(--font-display);letter-spacing:-2px;overflow-wrap:anywhere}
+.xl{font:300 80px/78px var(--font-display);letter-spacing:-3px}
+.h2{font:300 24px/30px var(--font-display);letter-spacing:-.3px}
+.wrap{max-width:1184px;margin:0 auto;padding:0 48px;width:100%;box-sizing:border-box}
+.pg{padding-block:48px 96px}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;border-bottom:1px solid var(--line);padding-bottom:24px;margin-bottom:32px}
+.cols{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+.cols>*{min-width:0}
+.ca-btn[disabled],.ca-btn[aria-disabled="true"]{opacity:.5;cursor:not-allowed}
+.ca-btn[disabled]:hover{background:var(--ink);color:var(--ground)}
+.ca-btn--ghost[disabled]:hover{background:transparent;color:var(--ink)}
+.ca-input,.ca-select{font:400 16px/24px var(--font-body)}
+.ca-select{padding:10px 12px;background:var(--surface);border:1px solid var(--line-strong);border-radius:0;color:var(--ink);max-width:100%}
+.ca-select:focus-visible,.ca-seg button:focus-visible,.ca-scrub:focus-visible,.ca-chart:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ca-seg button:disabled{opacity:.5;cursor:not-allowed}
+.ca-clip:hover{background:var(--surface-raised)}
+.ca-clip__thumb{object-fit:cover;display:block}
+.ca-tgl{border:0;padding:0}
+.ca-tgl:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.ca-drop.is-over{border-color:var(--accent)}
+.ca-drop[aria-disabled="true"]{opacity:.6}
+.ca-scrim{position:fixed;inset:0;z-index:50}
+.ca-row--spread{justify-content:space-between}
+.mrow{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.mrow:last-child{border-bottom:0}
+.mrow>div{min-width:0}
+.muted{color:var(--ink-muted)}
+.faint{color:var(--ink-faint)}
+.break{overflow-wrap:anywhere}
+.nav-links{display:flex;gap:4px;flex-wrap:wrap}
+.nav-links a{font:400 15px/20px var(--font-body);color:var(--ink-faint);padding:6px 14px;border-bottom:1px solid transparent}
+.nav-links a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--ink)}
+.nav-tools{display:flex;align-items:center;gap:8px}
+.phone-head{display:none;justify-content:space-between;align-items:center;padding:16px;border-bottom:1px solid var(--line)}
+.ca-tabbar{display:none}
+.stage{position:relative;background:#000;aspect-ratio:16/9;overflow:hidden}
+.stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+.stage svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.ca-chart{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair}
+.ca-scrub{cursor:pointer;touch-action:none}
+.lane{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.lane>.ca-label{flex:0 0 150px}
+.lane__bar{position:relative;flex:1;height:16px;background:transparent;border:1px solid var(--line);cursor:pointer;touch-action:none}
+.lane__bar i{position:absolute;top:0;bottom:0;background:var(--viz-seen)}
+.lane__bar i.unk{background:var(--viz-unknown);border:1px solid var(--line-strong);box-sizing:border-box}
+.lane__head{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);pointer-events:none}
+.ca-seg{max-width:100%;flex-wrap:wrap}
+.tbl-wrap{overflow-x:auto}
+.dlg-h{margin:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:1023px){.ttl{font-size:44px;line-height:46px}}
+@media (max-width:600px){
+ .wrap{padding:0 16px}
+ .xl{font-size:44px;line-height:46px;letter-spacing:-1.5px}
+ .ttl{font-size:36px;line-height:40px}
+ .pg{padding-block:24px 48px}
+ .desk-nav{display:none!important}
+ .phone-head{display:flex}
+ #app{padding-bottom:56px}
+ .ca-tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40}
+ .ca-panel{padding:16px}
+ .lane>.ca-label{flex-basis:96px}
+ .stack-phone{flex-direction:column;align-items:stretch}
+ /* tables become stacked rows on a phone */
+ .ca-table.stack thead{display:none}
+ .ca-table.stack,.ca-table.stack tbody,.ca-table.stack tr,.ca-table.stack td{display:block;width:100%;box-sizing:border-box}
+ .ca-table.stack tr{border-bottom:1px solid var(--line-strong);padding:8px 0}
+ .ca-table.stack td{border:0;padding:6px 0;display:flex;justify-content:space-between;gap:12px}
+ .ca-table.stack td::before{content:attr(data-label);font:400 11px/14px var(--font-mono);letter-spacing:1px;text-transform:uppercase;color:var(--ink-faint)}
+}
+
+/* layer switch: border-box track, so the knob is centred and travels the same distance each way (inner 38 x 20, knob 14, 3 px gap all round) */
+.ca-switch i{box-sizing:border-box}
+.ca-switch i::after{top:3px;left:3px}
+.ca-switch input:checked+i::after{left:21px}
+/* clip review: video and charts left, one tabbed panel right. On a wide screen the panel is exactly as tall as the left column
+   (it does not add height); below 1024 px it sits under the charts at a fixed height. A long tab scrolls inside it. */
+.rv-cols{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:24px;align-items:start}
+.rv-left{min-width:0;display:flex;flex-direction:column;gap:24px}
+.rv-aside{position:relative;align-self:stretch;min-width:0;min-height:480px}
+.rv-panel{position:absolute;inset:0;box-sizing:border-box;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.rv-tabs{flex:none;display:flex;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.rv-tabs button{flex:1 1 auto;background:transparent;border:0;border-radius:0;color:var(--ink-faint);padding:10px 6px 12px;font:400 11px/14px var(--font-mono);letter-spacing:.5px;text-transform:uppercase;cursor:pointer;white-space:nowrap}
+.rv-tabs button[aria-selected="true"]{color:var(--ink);box-shadow:inset 0 -2px 0 var(--ink)}
+.rv-tabs button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.rv-body{flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden}
+.rv-body [role="tabpanel"][hidden]{display:none}
+.rv-sec .ca-panel__head{margin-top:0}
+@media (max-width:1023px){
+ .rv-cols{grid-template-columns:minmax(0,1fr)}
+ .rv-aside{min-height:0;height:560px}
+}
+
+/* "What is this?" disclosures (plain-language catalogue, overnight phase 4) */
+.ca-details{margin-top:8px}
+.ca-details summary{cursor:pointer;min-height:24px;display:inline-flex;align-items:center}
+.ca-details p{margin-top:6px;max-width:60ch}
+
+/* hold layer overlays (contract 0.2.0, exploratory): strokes in screen pixels whatever the video size */
+[data-layer] polygon,[data-testid=hold-map] polygon{vector-effect:non-scaling-stroke}
+[data-testid=hold-map] polygon:focus-visible{outline:none;stroke:var(--accent);stroke-width:4}
+[data-testid=hold-map] polygon{pointer-events:all;cursor:pointer}
+[data-testid=hold-map] polygon[data-kind=volume]{cursor:default}
+/* overnight phase 7, WCAG 1.4.11 (non-text contrast): --line-strong is 2.1 to 3.3:1 on the backgrounds, below 3:1, so the
+   edges that mark where a control is (text field, select, switch track, video scrubber track) use --ink-faint (4.7:1 or
+   more, light and dark). The token values are unchanged; decorative lines keep --line-strong. */
+.ca-input,.ca-select{border-color:var(--ink-faint)}
+.ca-switch i{border-color:var(--ink-faint)}
+.ca-scrub::before{background:var(--ink-faint)}
+/* overnight phase 7, WCAG 2.5.8 (target size, 24 x 24 CSS px): native checkboxes were 13 px, switches 22 px tall, the
+   Method index buttons 22 px tall */
+input[type=checkbox]:not(.tgl):not(.ca-switch > input){width:20px;height:20px;margin:2px;accent-color:var(--accent)}
+label.ca-row:has(> input[type=checkbox]),.ca-switch{min-height:24px}
+.ca-index li > [role=button]{display:inline-block;min-height:24px;line-height:24px}
+
+/* Chart "Data table" button (second overnight run, phase 3): small and low-emphasis, but a real button: at least 24 x 24 px
+   (WCAG 2.5.8), --ink-muted text (4.5:1 or more on every surface, 1.4.3), a visible focus ring (2.4.7). Never display:none. */
+.ca-dtwrap{margin-top:6px}
+.ca-dtbtn{display:inline-flex;align-items:center;gap:6px;min-height:24px;min-width:24px;padding:2px 6px;margin-left:-6px;background:transparent;border:0;border-radius:2px;color:var(--ink-muted);font:400 12px/16px var(--font-body);cursor:pointer}
+.ca-dtbtn:hover{color:var(--ink);text-decoration:underline}
+.ca-dtbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ca-dtbtn[aria-expanded=true]{color:var(--ink)}
+.ca-dt{margin-top:4px}
+.ca-dt>p{font-size:13px;line-height:18px}
+.ca-dt tbody th{font:400 13px/18px var(--font-mono);text-transform:none;letter-spacing:0;color:var(--ink);text-align:left;padding:14px 12px 14px 0;border-bottom:1px solid var(--line);vertical-align:middle}

@@ -1,0 +1,109 @@
+{
+ "_comment": "Written observations after the tips job (phase 4, OD-31, OD-32). The four generic sentences (judged share, calmer-moments share, typical hip speed, fastest hip speed) are gone. What is left: (1) the pause line, one numbered item per pause from backend/pauses.py, each with its own start, end and Go-to button; (2) the 'About this clip' line, shown only when something is wrong: an input warning fired, or a body part was filled or not estimated for a larger share of the clip than the cut below. The cut is set by app/tools/derive_tip_cutoffs.py from the five own clips; no literature source, provisional. The wording lint scans every string here.",
+ "exploratory": true,
+ "pauses_lead_one": "1 pause of 3 s or more, timed from the start of the clip:",
+ "pauses_lead_many": "{n} pauses of 3 s or more, timed from the start of the clip:",
+ "pause_item": "Pause {k}: {start} s to {end} s ({dur} s).",
+ "about_title": "About this clip",
+ "about_lead": "About this clip:",
+ "about_warnings_one": "this input check warned: {labels}",
+ "about_warnings_many": "these input checks warned: {labels}",
+ "about_end": "Results that need this body point may be less reliable.",
+ "part_names": {
+  "hips": "hips",
+  "shoulders": "shoulders",
+  "left_hand": "left hand",
+  "right_hand": "right hand",
+  "left_foot": "left foot",
+  "right_foot": "right foot"
+ },
+ "worth_mentioning": {
+  "status": "retired (OD-39 replaces OD-32): the About this clip line is gone; body-point warnings use config/body_point_warning.json",
+  "retired_cut": 0.04788,
+  "history": {
+   "measure": "per body part (hips, shoulders, each hand, each foot), the share of the clip's frames in which the part was filled across a gap or not estimated (backend/clip_extras.reliability_counts)",
+   "rule": "a part is named when its share is above the cut",
+   "level": "p95 of the 30 pooled per-part shares over the clips listed (numpy linear quantile)",
+   "provisional": true,
+   "source": "no literature source, provisional (OD-32)",
+   "distribution": {
+    "IMG_2412.MOV": {
+     "hips": 0.0,
+     "shoulders": 0.0,
+     "left_hand": 0.0585,
+     "right_hand": 0.0028,
+     "left_foot": 0.0,
+     "right_foot": 0.0195
+    },
+    "IMG_2416.MOV": {
+     "hips": 0.0,
+     "shoulders": 0.0,
+     "left_hand": 0.0349,
+     "right_hand": 0.0185,
+     "left_foot": 0.0011,
+     "right_foot": 0.0
+    },
+    "IMG_2417.MOV": {
+     "hips": 0.0,
+     "shoulders": 0.0,
+     "left_hand": 0.0765,
+     "right_hand": 0.0041,
+     "left_foot": 0.0316,
+     "right_foot": 0.0
+    },
+    "IMG_2419.MOV": {
+     "hips": 0.0,
+     "shoulders": 0.0,
+     "left_hand": 0.0318,
+     "right_hand": 0.0165,
+     "left_foot": 0.0012,
+     "right_foot": 0.0047
+    },
+    "IMG_2420.MOV": {
+     "hips": 0.0,
+     "shoulders": 0.0,
+     "left_hand": 0.0058,
+     "right_hand": 0.0227,
+     "left_foot": 0.0,
+     "right_foot": 0.0
+    }
+   },
+   "made": {
+    "date": "2026-12-26 21:23 UTC",
+    "code": "aaa4c64",
+    "tool": "app/tools/derive_tip_cutoffs.py",
+    "frames_from": "the app's measures stage on the frozen pose output validation/output_full_frozen_d050, scratch data folder (IMG_2416 frames.csv byte-identical to the author's processed copy)",
+    "clip_fps": {
+     "IMG_2412.MOV": 29.9875,
+     "IMG_2416.MOV": 29.9967,
+     "IMG_2417.MOV": 29.945,
+     "IMG_2419.MOV": 29.9965,
+     "IMG_2420.MOV": 29.9969
+    }
+   },
+   "clips_used": [
+    "IMG_2412.MOV",
+    "IMG_2416.MOV",
+    "IMG_2417.MOV",
+    "IMG_2419.MOV",
+    "IMG_2420.MOV"
+   ],
+   "fires_on": {
+    "IMG_2412.MOV": [
+     "left_hand"
+    ],
+    "IMG_2416.MOV": [],
+    "IMG_2417.MOV": [
+     "left_hand"
+    ],
+    "IMG_2419.MOV": [],
+    "IMG_2420.MOV": []
+   },
+   "level_history": "p90 tried first (cut 0.03211): it named the left hand in 3 of 5 clips; p95 chosen after that, post hoc"
+  }
+ },
+ "about_part_filled": "your {part} was filled across a gap for {filled} s",
+ "about_part_none": "your {part} was not estimated for {none} s",
+ "about_part_both": "your {part} was filled across a gap for {filled} s and not estimated for {none} s",
+ "about_end_many": "Results that need these body points may be less reliable."
+}

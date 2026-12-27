@@ -1,0 +1,1 @@
+Plain table with mono capital column heads, a strong rule under the head and hairlines between rows. Numbers use the data style. A dash means not available, never zero. Collapses to stacked rows on a phone.

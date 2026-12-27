@@ -1,0 +1,26 @@
+{
+  "_comment": "Hold layer (CONTRACT.md 0.2.0, section 10): holds, route and contacts. EXPLORATORY, nothing validated, no accuracy claim. The holds_route stage runs only when ALL FIVE parameters below are set (not null). They are UNSET on purpose: their values come from the author's sweep on reviewed clips (evaluation/0.5.7_0.5.9/PROTOCOL.md section 3; DECISIONS.md D-046, D-047), never from a guess (CLAUDE.md rule 9). While any is null the stage is 'skipped' and the app shows 'Not available'.",
+  "exploratory": true,
+  "params": {
+    "contact_margin_sqrt_area": null,
+    "min_contact_duration_s": null,
+    "second_start_window_s": null,
+    "colour_cutoff_delta_e": null,
+    "cluster_radius_k": null
+  },
+  "params_meaning": {
+    "contact_margin_sqrt_area": "hold_contact.CONTACT_MARGIN_SQRT_AREA: margin around a hold polygon, in multiples of the layout's median hold sqrt-area (D-046)",
+    "min_contact_duration_s": "hold_contact.MIN_CONTACT_DURATION_S: shorter contact runs are dropped (D-046)",
+    "second_start_window_s": "hold_contact.SECOND_START_WINDOW_S: the other hand's first contact counts as a start hold within this many seconds (D-047)",
+    "colour_cutoff_delta_e": "hold_contact.COLOUR_CUTOFF_DELTA_E: CIELAB distance to the start holds' colour (D-047)",
+    "cluster_radius_k": "hold_contact.CLUSTER_RADIUS_K: single-link radius = k x median hold sqrt-area (D-047)"
+  },
+  "detector_checkpoint": "training/checkpoints/b/weights/best.pt",
+  "detector_note": "Arm B, loaded by path, not copied (D-049). Gitignored: link it into a fresh checkout like the pose weights.",
+  "layout": {
+    "n_sample_frames": "hold_detection.DEFAULT_N_SAMPLE_FRAMES",
+    "detector_conf": "hold_detection.DEFAULT_DETECTOR_CONF",
+    "merge_iou": "hold_detection.DEFAULT_MERGE_IOU_THRESHOLD",
+    "note": "The layout uses the module defaults and the evaluation/0.5.7_0.5.9 path: a person-free opening frame if the existing 300-frame scan finds one (D-033, D-046), else the sampled-frame merge with the climber filter (ARCHITECTURE section 8.1)."
+  }
+}

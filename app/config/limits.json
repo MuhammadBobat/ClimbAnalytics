@@ -1,0 +1,9 @@
+{
+  "_comment": "Upload limits (CONTRACT.md 0.1.3). PROVISIONAL: set overnight on 2026-12-24 from file metadata only, at about 2 x the largest clip seen, rounded up to a clean number. The true range of user clips is unknown. The author can change these numbers here.",
+  "provisional": true,
+  "max_file_mb": 200,
+  "max_duration_s": 180,
+  "basis": "Largest seen: IMG_2420.MOV, 88.7 MB (88,680,014 bytes), 80.7 s, 2421 frames, 1080 x 1920 upright. The other own clips are 26 to 36 MB and 24 to 33 s. The one clip already in the app (IMG_2416) is among them. 2 x 88.7 MB = 177 MB, so 200 MB; 2 x 80.7 s = 161 s, so 180 s (3 min). MB here means 1,000,000 bytes.",
+  "min_free_disk_mb": 2000,
+  "_min_free_disk_comment": "Overnight phase 9, provisional: an upload is refused when, after it, free disk space would fall below this much plus twice the file (processing writes a playable copy and per-frame files). No literature source, engineering heuristic."
+}

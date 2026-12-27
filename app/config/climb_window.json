@@ -1,0 +1,158 @@
+{
+ "_comment": "Climb window (job 3, phase 2): DRAFT, exploratory, not pre-registered. Cut-off values derived from the own clips' frames.csv by app/tools/derive_climb_window.py (OD-25). The quantile levels are the conventions of evaluation/3.6_climb_window/cutoffs.py, no literature source; the values come from the clips listed. Same rule shape as DECISIONS.md D-058 (proposed), which used two Ego-Exo4D takes as well; this file does not.",
+ "draft": true,
+ "exploratory": true,
+ "h_off": 0.1274,
+ "n_stay_s": 4.0,
+ "d_pair": 0.4276,
+ "n_hold_s": 0.4,
+ "q_top": 0.1,
+ "n_ref_s": 1.0,
+ "edge_frac": 0.99,
+ "units": {
+  "h_off": "torso lengths",
+  "d_pair": "torso lengths",
+  "n_stay_s": "seconds",
+  "n_hold_s": "seconds",
+  "n_ref_s": "seconds",
+  "edge_frac": "share of the picture height",
+  "q_top": "share of the clip's wrist heights after START"
+ },
+ "derivation": {
+  "h_off": "per clip: p95 of the lower ankle's height above the floor (torso lengths) over the first n_ref_s of frames with both feet in frame, floor = their median; then the median over clips",
+  "n_stay_s": "p95 of the lengths (seconds, each clip's frames over its own frame rate) of every off-floor run except each clip's longest (initial floor, h_off), pooled, rounded up to 0.1 s",
+  "d_pair": "p10 of the wrist-to-wrist distance (torso lengths) over each clip's longest off-floor run, pooled",
+  "n_hold_s": "p75 of the lengths (seconds) of runs with wrist distance <= d_pair inside each clip's longest off-floor run, pooled, rounded up to 0.1 s",
+  "conventions": "n_ref_s 1.0 s (was 30 frames), edge_frac 0.99 and q_top 0.10 are conventions taken from cutoffs.py, not derived",
+  "frames": "the app turns each time into frames with the clip's own frame rate: nearest frame, half up, at least 1 (backend/climb_window.py to_frames)"
+ },
+ "frames_before_seconds": {
+  "n_stay": 120,
+  "n_hold": 12,
+  "n_ref": 30,
+  "note": "the frame counts used until the tips job (job 3, OD-25), derived from clips at about 30 fps"
+ },
+ "clips_used": [
+  "IMG_2412.MOV",
+  "IMG_2417.MOV",
+  "IMG_2419.MOV",
+  "IMG_2416.MOV"
+ ],
+ "clips_excluded": {
+  "IMG_2420.MOV": "camera pans, image y is not a height (D-008, D-052)"
+ },
+ "per_clip": {
+  "IMG_2412.MOV": {
+   "frames": 718,
+   "fps": 29.9875,
+   "torso_px": 224.54,
+   "first_feet_in_frame": 0,
+   "floor_y_px": 1588.8,
+   "ref_p95_foot_height_torso": 0.0626,
+   "off_floor_run_lengths": [
+    625
+   ],
+   "longest_off_floor_run": [
+    89,
+    713
+   ],
+   "wrist_sep_frames": 625,
+   "together_run_lengths": [
+    1,
+    1,
+    3,
+    4,
+    6,
+    11,
+    13,
+    34,
+    35,
+    68
+   ]
+  },
+  "IMG_2417.MOV": {
+   "frames": 980,
+   "fps": 29.945,
+   "torso_px": 262.74,
+   "first_feet_in_frame": 0,
+   "floor_y_px": 1752.5,
+   "ref_p95_foot_height_torso": 0.0324,
+   "off_floor_run_lengths": [
+    128,
+    782
+   ],
+   "longest_off_floor_run": [
+    198,
+    979
+   ],
+   "wrist_sep_frames": 752,
+   "together_run_lengths": [
+    1,
+    1,
+    1,
+    2,
+    9,
+    11,
+    26
+   ]
+  },
+  "IMG_2419.MOV": {
+   "frames": 850,
+   "fps": 29.9965,
+   "torso_px": 203.32,
+   "first_feet_in_frame": 0,
+   "floor_y_px": 1796.1,
+   "ref_p95_foot_height_torso": 0.8923,
+   "off_floor_run_lengths": [
+    818
+   ],
+   "longest_off_floor_run": [
+    21,
+    838
+   ],
+   "wrist_sep_frames": 818,
+   "together_run_lengths": [
+    5,
+    44
+   ]
+  },
+  "IMG_2416.MOV": {
+   "frames": 917,
+   "fps": 29.9967,
+   "torso_px": 183.96,
+   "first_feet_in_frame": 0,
+   "floor_y_px": 1754.0,
+   "ref_p95_foot_height_torso": 0.1923,
+   "off_floor_run_lengths": [
+    1,
+    45,
+    789
+   ],
+   "longest_off_floor_run": [
+    128,
+    916
+   ],
+   "wrist_sep_frames": 787,
+   "together_run_lengths": [
+    1,
+    1,
+    3,
+    8,
+    10
+   ]
+  }
+ },
+ "pools": {
+  "n_off_floor_runs_not_longest": 3,
+  "n_wrist_sep_frames": 2982,
+  "n_together_runs": 24,
+  "n_stay_s_before_rounding": 3.9971,
+  "n_hold_s_before_rounding": 0.3839
+ },
+ "made": {
+  "date": "2026-12-26 20:51 UTC",
+  "code": "aaa4c64",
+  "machine": "Apple M2, 8 GB, macOS (Darwin 25.6.0)",
+  "frames_from": "the app's measures stage (run_clip.compute_and_write, D-050 preset) on the frozen pose output validation/output_full_frozen_d050, in a scratch data folder; IMG_2416's frames.csv is byte-identical to the author's processed copy"
+ }
+}
