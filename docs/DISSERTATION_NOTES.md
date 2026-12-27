@@ -78,6 +78,13 @@ D-025 (the full 14-joint segment-model CoM is not adopted as it stands; the trun
 - **What it cannot show:** whether any suggestion helps a climber; whether R6's start or cut-off is right (the start rule is unchecked, and on IMG_2416 it gives 4.3 s against the author's label of 1.1 s, `app/TIPS_REPORT.md` item 7). R1, R6, R7 and R15 were built before their entries, so D-066 item 2's "before any code" was not met for them. R6 departs from D-066 items 3 and 4 and rests on the pose-only start that D-088 keeps hidden (listed in D-075 and D-088; not resolved).
 - **References:** none new. The study behind R1 and R6 ("one study on other climbers", "S5") is unnamed and unverified.
 
+**Update 2026-12-27, later (R6 hidden pending a hold-based start; D-075 updated, D-071 status line corrected; docs only).**
+- **Tried, in order:** the author decided to hide R6 until the climb start comes from the hold layer, because the pose-only start was about 3.2 s late on IMG_2416 (`app/TIPS_REPORT.md` item 7) and D-088 keeps that start a hidden draft. D-075 now says "hidden pending a hold-based start", keeps 1.143 s as provisional, and says that on return its wording must follow D-066 item 4. The app switch (`app/config/tips.json` still "active") goes in the next app job. D-071's status line got a dated correction (§8.8 no longer names the four-corner fallback). Commit on branch `logging-1227`, recorded in the git log.
+- **Data and sample size:** none new; the 3.2 s rests on one labelled clip. **Results:** none.
+- **Decision and status:** D-075, D-071, D-088 proposed; nothing upgraded. With R6 hidden, no rule can show a card once the app switch is made.
+- **What it cannot show:** whether the hold-based start is closer to the labels; whether 1.143 s means anything on a hold-based start.
+- **References:** none new.
+
 ## B. Pose model and keypoint set
 
 **Decisions in this topic**
@@ -918,5 +925,5 @@ Citation caveats are listed in the register (rows marked FLAG), not repeated her
 | 113 | J | 0.5 s contact floor | Borrowed from Maschek & Schedl (2025), a different task; not checked on our footage; the 2 s foot re-set has no source. | `moves.py`, D-072 |
 | 114 | A | hold-based rules R2, R3, R4, R5, R8, R11, R13 | No name, trigger, measures, evidence rule or wording exists in any draft or config; where the R-numbering comes from is not recorded in the repo (see item 108). | `app/config/tips.json`, D-078 to D-084 |
 | 115 | A | study behind R1 and R6 | Named only as "one study on other climbers" (and "S5" for R1); not identified or checked. | D-074, D-075 |
-| 116 | A | R6 against D-066 and D-088 | R6 is a common tip (D-066 item 3 asks for own attempts and mechanical arguments first), does not use the "a common piece of advice people try" wording, is about reading the problem while the app measures time, and rests on the pose-only start that D-088 keeps hidden. Open for the author. | D-075, D-088 |
+| 116 | A | R6 against D-066 and D-088 | PARTLY CLOSED 2026-12-27: R6 hidden pending a hold-based start (D-075 update); its wording must follow D-066 item 4 when it returns. Open: the app switch (next app job); the 1.143 s cut must be re-derived on the hold-based start. | D-075, D-088 |
 | 117 | A | climber corrections (D-090) | Not built; how a correction is stored and tagged is not designed. | D-090 |

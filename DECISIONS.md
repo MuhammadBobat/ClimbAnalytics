@@ -1317,7 +1317,7 @@ Also: the sex table is assumed (male); the effect on x was not measured. The usa
 **Rationale:** the author's choice: suggestions are what a climber would want from the system, and tying each one to its own evidence and wording rule keeps it as traceable as the measures it rests on.
 **Source(s):** no literature source — the author's design decision. No coach source is adopted by this entry; any tip used later is marked unverified as in item 4.
 **Status:** proposed (nothing built).
-**Addendum (2026-12-27):** the written evidence and wording rules for the rules the app has built are logged as D-074 (R1, hidden), D-075 (R6, live), D-076 (R7, retired) and D-077 (R15, a warning, not a suggestion). The hold-based rules R2, R3, R4, R5, R8, R11, R13 (D-078 to D-084) have **no** written evidence or wording rule and stay hidden. R1, R6, R7 and R15 were built (`efa7889`) before these entries, so for them item 2's "before any code exists" was not met; D-075 lists where R6 departs from items 3 and 4. Status unchanged.
+**Addendum (2026-12-27):** the written evidence and wording rules for the rules the app has built are logged as D-074 (R1, hidden), D-075 (R6; hidden pending a hold-based start, 2026-12-27), D-076 (R7, retired) and D-077 (R15, a warning, not a suggestion). The hold-based rules R2, R3, R4, R5, R8, R11, R13 (D-078 to D-084) have **no** written evidence or wording rule and stay hidden. R1, R6, R7 and R15 were built (`efa7889`) before these entries, so for them item 2's "before any code exists" was not met; D-075 lists where R6 departs from items 3 and 4. Status unchanged.
 
 ## D-067: Cross-session alignment and homography are allowed (D-013, D-020); the within-clip fixed-camera assumption (D-008) is unchanged; DTW stays out (proposed; post hoc, not pre-registered)
 **Date:** 2026-12-26
@@ -1376,7 +1376,7 @@ Also: the sex table is assumed (male); the effect on x was not measured. The usa
 **Evidence so far (exploratory, overnight job 4, `evaluation/7.1_alignment/` on branch `alignment-7.1-1226`):** hold-centre matching failed on all 32 real candidate pairs, which are colour-calibration close-ups with 1 to 44 holds each, not wall views from a fixed camera; no real pair of wall views from two camera positions exists in the repo. Whether automatic matching works on real attempt footage is **untested**.
 **Rationale:** the author's product decision: comparison must work without the user doing anything beyond filming.
 **Source(s):** no literature source — product decision.
-**Status:** proposed. `ARCHITECTURE.md` §8.8 still names the four-corner fallback; not edited here (outside this job's files).
+**Status:** proposed. `ARCHITECTURE.md` §8.8 still names the four-corner fallback; not edited here (outside this job's files). **Correction (2026-12-27):** §8.8 no longer names the fallback (edited in `3a4d43f`; untested and failed matching stated in `864640a`).
 **Addendum (2026-12-26, author's, in chat; proposed):** (a) **Alignment-based comparison is the goal.** Comparing whole attempts only is not enough for the product; item 3's whole-attempt comparison is the behaviour when a pair cannot be matched, not the target. (b) **Primary method: match whole wall pictures** (image features on the wall with the climber masked out), and line up holds and routes from that match; the hold layout is then a check on the match, not the only input. Hold-centre-only matching (D-070) is kept as a secondary check. (c) **Footage to test it** is the author's own filming of several attempts on the same walls from slightly different positions (no labelling, no clicks); what to film is in `evaluation/jobs/OVERNIGHT_REPORT_4.md` (branch `alignment-7.1-1226`). **Known risks, stated:** a bouldering wall is often several planes (slab, vertical, overhang, volumes), and one homography maps one plane only, so a per-panel or local fit may be needed; repeated wall texture; lighting changes between days; lens distortion of wide lenses. None is tested.
 
 ## D-072: Move builder — definitions of move, dwell, flight, match, re-grip, foot re-set, climb start, first movement, finish, pause, route segment, balance offset and speed peaks (proposed; exploratory, unvalidated)
@@ -1429,7 +1429,7 @@ Also: the sex table is assumed (male); the effect on x was not measured. The usa
 **Source(s):** no literature source checked for the trigger, the cut-off or the wording; the coach tip and study are unverified. D-036, D-060 (proposed).
 **Status:** proposed (built in the app, hidden; not validated).
 
-## D-075: Suggestion rule R6 (time before the first pull-on) — evidence rule and wording rule as built; the ONLY LIVE rule; cut-off 1.143 s provisional and unchecked (proposed; exploratory, post hoc, not pre-registered)
+## D-075: Suggestion rule R6 (time before the first pull-on) — evidence rule and wording rule as built; HIDDEN pending a hold-based start; cut-off 1.143 s provisional and unchecked (proposed; exploratory, post hoc, not pre-registered)
 **Date:** 2026-12-27 (logged); rule built 2026-12-26 (`efa7889`, OD-30, OD-35)
 **Decision (promoted from OD-30 and OD-35, the record in `app/config/tips.json` and `app/TIPS_REPORT.md`; proposed):**
 - **Trigger:** the pose-only draft climb window (OD-25, same rule shape as D-058) found a start, the camera-motion check did not warn, and the time from the first frame in which the climber was found to that start is **below 1.143 s**. Silent when there is no start or the camera check warned.
@@ -1440,10 +1440,11 @@ Also: the sex table is assumed (male); the effect on x was not measured. The usa
 - **Hedged wording:** title "Time before you left the floor"; saw "You left the floor {s} s after the app first found you, at {t} s."; try "You could try reading the problem a little longer before you pull on and see how the first moves feel."
 - **Practice-effect line:** none; R6 has no comparison form (single clip).
 - **Limits line:** "The start comes from a draft rule that has not been checked. The video may have begun after you looked at the problem. The tip comes from coaching and one study on other climbers."
-- **Current state: LIVE** (status "active"), the only rule that can show a card.
+- **Current state (until 2026-12-27): live** (status "active" in `tips.json`), the only rule that could show a card.
+- **Update 2026-12-27 (author's decision): HIDDEN pending a hold-based start.** R6 is hidden until the climb start comes from the hold layer (D-088, D-072 item 8). Reason: the pose-only start was about 3.2 s late on IMG_2416 (rule 4.3 s against the author's label of 1.1 s, `app/TIPS_REPORT.md` item 7), and D-088 keeps that start a hidden draft. The 1.143 s cut-off is kept as **provisional** (it was set on the pose-only start, so it must be re-derived and re-logged on the hold-based start before R6 shows). **When R6 returns, its wording must follow D-066 item 4:** worded as "a common piece of advice people try" and tagged unverified. **The app switch is not made yet:** `app/config/tips.json` still says "active"; the change goes in the next app job (no app code touched in this logging job).
 **Points that conflict with other entries, flagged (`CLAUDE.md` rules 3 and 10), not resolved here:** (1) D-066 item 3 says the first suggestions come from own attempts and mechanical arguments; R6 is a common tip. (2) D-066 item 4(a) asks for "a common piece of advice people try"; R6 uses the label "A common tip, unverified" and "You could try". (3) D-066 item 4(c): the app measures time before the pull-on, not reading the problem. (4) D-088 (the author's decision of 2026-12-26/27) keeps the pose-only start a hidden draft, while R6 rests on that start. (5) Logged after it was built, so D-066 item 2's "before any code" was not met.
 **Source(s):** no literature source — cut-off from four clips (engineering heuristic, validate empirically); the coach tip and the study are unverified.
-**Status:** proposed (built and live in the app; not validated).
+**Status:** proposed (built in the app; hidden pending a hold-based start by the author's decision of 2026-12-27, switch due in the next app job; not validated).
 
 ## D-076: Suggestion rule R7 (pacing by thirds of the clip) — RETIRED as a whole-clip rule; may return per move (proposed; exploratory, post hoc)
 **Date:** 2026-12-27 (logged); built 2026-12-26 (`efa7889`, OD-30, OD-35), retired 2026-12-27 (`231e06a`, OD-40)
@@ -1535,7 +1536,7 @@ Also: the sex table is assumed (male); the effect on x was not measured. The usa
 ## D-088: Climb start and finish come from the hold layer, not pose alone; the pose-only start stays a hidden draft (proposed)
 **Date:** 2026-12-26 to 27 (author's decision)
 **Decision (author's; proposed):** the climb start and finish are taken from the hold layer (definitions already logged in D-072 items 8 and 9 and D-073 item 4; not repeated). The pose-only start (OD-25, the D-058 rule shape) stays a **hidden draft**.
-**Conflict, flagged (`CLAUDE.md` rule 10):** R6, the one live rule (D-075), fires on the pose-only start, and the app still shows a "Climb window (draft)" layer (off by default, OD-25). Not changed here (no app code touched).
+**Conflict, flagged (`CLAUDE.md` rule 10):** R6 (D-075) fires on the pose-only start (resolved 2026-12-27: R6 hidden pending a hold-based start, D-075 update; app switch due in the next app job), and the app still shows a "Climb window (draft)" layer (off by default, OD-25). Not changed here (no app code touched).
 **Source(s):** no literature source — product decision.
 **Status:** proposed.
 
