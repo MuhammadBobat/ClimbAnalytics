@@ -94,14 +94,17 @@ def test_full_path_and_files(client, video_file):
 
 
 def test_csv_export_is_byte_identical(client, video_file):
-    """B6: the downloaded CSV is byte-identical to frames.csv."""
+    """B6: the downloaded CSV is byte-identical to frames.csv, except one header name: since the tips follow-up (OD-41) the
+    `plateau` column is exported as `hips_still_spans` while the pause measure is checked. Every row is unchanged."""
     cid = done_clip(client, video_file, filename="IMG_9999.MOV")
     r = client.get(f"/api/clips/{cid}/export/csv")
     assert r.status_code == 200 and r.headers["content-type"].startswith("text/csv")
     assert "attachment" in r.headers["content-disposition"] and "IMG_9999_frames.csv" in r.headers["content-disposition"]
-    assert r.content == (client.data_dir / "clips" / cid / "frames.csv").read_bytes()
+    disk = (client.data_dir / "clips" / cid / "frames.csv").read_bytes()
+    assert r.content.split(b"\n", 1)[1] == disk.split(b"\n", 1)[1], "every row byte-identical"
     header = next(csv.reader(io.StringIO(r.text)))
-    assert header == run_clip.frames_columns() and len(header) == 8 + 17 * 4 + 2 + 2 + 1 + 3 + 1
+    assert header == ["hips_still_spans" if c == "plateau" else c for c in run_clip.frames_columns()]
+    assert len(header) == 8 + 17 * 4 + 2 + 2 + 1 + 3 + 1
 
 
 def test_not_ready_and_unimplemented_and_unknown(client, video_file, fake_stages):
@@ -558,9 +561,15 @@ def test_pdf_export_contents_and_no_frames(client, video_file, fake_stages):
     pts = re.findall(r"Figure (\d)\..*?Data table: page (\d+)\.", text)
     assert [p_[0] for p_ in pts] == ["1", "2"], pts
     assert "Chart data" in text and "Table A1" in text and "Table A2" in text and "0 to 5.0 s" in text
+    hidden = {i for g in cat["groups"] if g.get("hidden") for i in g["measures"]}      # tips follow-up (OD-41): the pause group
     for m in cat["measures"]:          # a measure shown with another appears in that row ("Same number as ...")
+        if m["id"] in hidden:
+            assert " ".join(m["label"].split()).lower() not in text.lower(), m["id"]
+            continue
         assert " ".join(m["label"].split()).lower() in text.lower(), m["id"]
     for g in cat["groups"]:            # 0.3.0: one shared explanation per group, not one per measure
+        if g.get("hidden"):
+            continue
         assert g["title"] in text and all(" ".join(e["text"].split())[:40] in text for e in g["explanation"]), g["id"]
     for m in measures:
         if m["value"] is not None:

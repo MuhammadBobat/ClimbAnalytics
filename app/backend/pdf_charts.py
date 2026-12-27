@@ -112,7 +112,8 @@ def _hatch(group, x0, y0, x1, y1, step, colour, width=0.5):
 def hip_speed_chart(fr: dict, fps: float, duration: float, width: float, height: float, pause_list: list[dict] | None = None):
     """Drawing of hip speed over time with numbered, hatched pause bands. Returns (drawing, pause_runs).
     Tips job, phase 1 (OD-34): the bands come from `pause_list` (backend/pauses.py, one band per pause, so two pauses that
-    touch stay two numbered bands). Without it the old runs of the 0/1 plateau column are drawn (they can merge pauses)."""
+    touch stay two numbered bands). Without it the old runs of the 0/1 plateau column are drawn (they can merge pauses).
+    An empty list draws no band (tips follow-up, OD-41: the pauses are hidden while the measure is checked)."""
     from reportlab.graphics.shapes import Drawing, Group, Line, PolyLine, Rect, String
     from reportlab.lib import colors
     C = {k: colors.HexColor(v) for k, v in CHART_COLOURS.items()}
@@ -169,13 +170,16 @@ def hip_speed_chart(fr: dict, fps: float, duration: float, width: float, height:
     return d, pruns
 
 
-def hip_speed_legend(width: float):
+def hip_speed_legend(width: float, pauses: bool = True):
+    """pauses=False (tips follow-up, OD-41): the legend has no pause key, because no pause band is drawn."""
     from reportlab.graphics.shapes import Drawing, Line, Rect, String
     from reportlab.lib import colors
     C = {k: colors.HexColor(v) for k, v in CHART_COLOURS.items()}
     d = Drawing(width, 14)
     d.add(Line(40, 7, 60, 7, strokeColor=C["line"], strokeWidth=1.2))
     d.add(String(64, 4.5, "Hip speed", fontName="Helvetica", fontSize=8))
+    if not pauses:
+        return d
     d.add(Rect(130, 2, 18, 10, fillColor=C["pause_fill"], strokeColor=C["pause_hatch"], strokeWidth=0.5))
     from reportlab.graphics.shapes import Group
     g = Group()

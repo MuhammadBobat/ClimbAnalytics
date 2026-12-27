@@ -15,6 +15,7 @@ export function groupedRows(measures) {
   const used = new Set();
   const out = [];
   for (const g of (meta && meta.groups) || []) {
+    if (g.hidden) { g.measures.forEach((id) => used.add(id)); continue; }   // tips follow-up (OD-41): hidden while it is checked
     const rows = g.measures.map((id) => byId.get(id)).filter((m) => m && !partner.has(m.id)).map(rowOf);
     rows.forEach((r) => { used.add(r.m.id); r.also.forEach((x) => used.add(x.id)); });
     if (rows.length) out.push({ group: g, rows });
@@ -23,6 +24,9 @@ export function groupedRows(measures) {
   if (rest.length) out.push({ group: null, rows: rest });
   return out;
 }
+
+// measures of a group marked hidden in the catalogue (OD-41: the pause group while it is checked); kept in the data, not shown
+export const isHidden = (id) => ((catalogueMeta() || {}).groups || []).some((g) => g.hidden && g.measures.includes(id));
 
 export const label = (m) => (entry(m.id) || m).label;
 export const unit = (m) => { const c = entry(m.id); return (c && c.unit) || m.unit || ''; };

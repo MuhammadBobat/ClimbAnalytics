@@ -69,3 +69,13 @@ def pause_list(clip_dir: Path) -> dict:
         _CACHE.clear()
     _CACHE[key] = out
     return out
+
+
+def hips_still_spans(clip_dir: Path) -> dict:
+    """The pause list under its export name (tips follow-up, item 4; OD-41): the spans in which the hips stayed still, kept as
+    data while the pause measure is being checked and not shown as pauses. Same spans as pause_list."""
+    pl = pause_list(clip_dir)
+    return {"name": "hips_still_spans", "status": pl["status"], "shown": False,
+            "note": "The pause measure is being checked. These spans are data only; the app does not show them as pauses.",
+            "count": pl["count"], "spans": pl["pauses"], "total_s": pl["total_s"], "min_duration_s": pl["min_duration_s"],
+            "displacement_torso": pl["displacement_torso"], "decision_refs": pl["decision_refs"] + ["OD-41"]}

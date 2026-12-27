@@ -9,7 +9,7 @@ import { lineChart } from '../charts.js';
 import { createPlayer } from '../player.js';
 import { measureList } from './review.js';
 import { loadCatalogue, entry } from '../catalogue.js';
-import { label as mLabel, value as mValue } from '../measures.js';
+import { label as mLabel, value as mValue, isHidden } from '../measures.js';
 import { gradeSelect, gradeOf, gradeText } from './routes.js';
 
 // the two sentences the Route page always shows beside a comparison; the same text as app/config/comparison_wording.json 'always'
@@ -45,7 +45,7 @@ export async function render(el, { id }, alive) {
     if (!alive()) return;
 
     const msg = h('div', { 'aria-live': 'polite' }), fail = (e) => msg.replaceChildren(errorBanner(e));
-    const mlist = (done.length ? (cache.detail[done[0].id].measures || []) : []).filter((m) => !(entry(m.id) || {}).shown_with);   // a measure shown with another is not a column of its own
+    const mlist = (done.length ? (cache.detail[done[0].id].measures || []) : []).filter((m) => !(entry(m.id) || {}).shown_with && !isHidden(m.id));   // a measure shown with another is not a column of its own; a hidden one (OD-41) is not shown
     pickedMeasures ||= mlist.slice(0, 2).map((m) => m.id);
     pickedChart ||= done.slice(0, 3).map((c) => c.id);
     pickedChart = pickedChart.filter((x) => done.some((c) => c.id === x));

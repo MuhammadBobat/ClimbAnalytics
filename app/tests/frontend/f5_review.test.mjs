@@ -59,9 +59,12 @@ test('F5: measures with tags, only contract data, null shows Not available, bann
   // 0.3.0: a measure marked shown_with sits in its partner's row (data-also), so it has no row of its own
   const cat = await (await fetch(mock.base + '/api/catalogue')).json();
   const shownWith = new Set(cat.measures.filter((m) => m.shown_with).map((m) => m.id));
-  assert.equal(await page.locator('[data-measure]').count(), api.measures.filter((m) => !shownWith.has(m.id)).length);
+  // tips follow-up (OD-41): a measure in a hidden catalogue group (the pauses, while the measure is checked) has no row
+  const hidden = new Set(cat.groups.filter((g) => g.hidden).flatMap((g) => g.measures));
+  assert.equal(await page.locator('[data-measure]').count(), api.measures.filter((m) => !shownWith.has(m.id) && !hidden.has(m.id)).length);
+  for (const id of hidden) assert.equal(await page.locator(`[data-measure="${id}"]`).count(), 0, `${id} hidden`);
   for (const id of shownWith) assert.equal(await page.locator(`[data-also~="${id}"]`).count(), 1);
-  for (const m of api.measures.filter((x) => !shownWith.has(x.id))) {
+  for (const m of api.measures.filter((x) => !shownWith.has(x.id) && !hidden.has(x.id))) {
     const row = page.locator(`[data-measure=${m.id}]`);
     assert.equal(await row.locator('.ca-tag').count(), 1, `tag on ${m.id}`);
     const shown = await row.locator('[data-testid=value]').innerText();

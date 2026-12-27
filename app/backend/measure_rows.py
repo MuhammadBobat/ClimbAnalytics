@@ -32,6 +32,9 @@ def grouped(measures: list[dict], catalogue: dict) -> list[dict]:
     row = lambda m: {"m": m, "also": [x for x in measures if partner.get(x["id"]) == m["id"]]}   # noqa: E731
     used, out = set(), []
     for g in catalogue.get("groups", []):
+        if g.get("hidden"):            # tips follow-up, item 4 (OD-41): the pause group is not shown while it is being checked
+            used.update(g["measures"])
+            continue
         rows = [row(by_id[i]) for i in g["measures"] if i in by_id and i not in partner]
         for r in rows:
             used.add(r["m"]["id"]); used.update(x["id"] for x in r["also"])
@@ -41,6 +44,11 @@ def grouped(measures: list[dict], catalogue: dict) -> list[dict]:
     if rest:
         out.append({"group": None, "rows": rest})
     return out
+
+
+def hidden_ids(catalogue: dict) -> set[str]:
+    """Measures in a group marked hidden (OD-41): kept in measures.json and the exports, not shown."""
+    return {i for g in catalogue.get("groups", []) if g.get("hidden") for i in g["measures"]}
 
 
 def zero_note(m: dict, catalogue: dict) -> str | None:

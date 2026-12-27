@@ -8,7 +8,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { makeFrames, makeMeasures, csvOf, CHECKS_OK, CHECKS_WARN, makeClimbWindow, makeReliability, makeObservations, makeComparison, makePauses, makeTips } from './synth.mjs';
+import { makeFrames, makeMeasures, csvOf, CHECKS_OK, CHECKS_WARN, makeClimbWindow, makeReliability, makeObservations, makeComparison, makeHipsStillSpans, makeTips } from './synth.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const FRONT = path.resolve(here, '..');
@@ -48,7 +48,7 @@ function newClip({ id = 'c_' + hex8(), name, ageMin = 0, variant = 0, state = 'd
 const hasHolds = (c) => S.holds && c.id === 'c_aaaa0001';
 function reset(scenario = 'seeded') {
   S = { sex: scenario === 'nosex' ? null : 'female', clips: [], routes: [], scenario, holds: scenario === 'holds' };
-  if (scenario === 'seeded' || scenario === 'nosex' || scenario === 'holds' || scenario === 'notips') {   // notips (tips job): no card fires
+  if (scenario === 'seeded' || scenario === 'nosex' || scenario === 'holds' || scenario === 'notips' || scenario === 'bodywarn') {   // notips (tips job): no card fires; bodywarn (tips follow-up): a body-point warning at a test cut
     S.routes = [{ id: 'r_00000001', name: 'Blue arete', grade: 4 }, { id: 'r_00000002', name: 'Overhang left', grade: null }];
     S.clips = [
       newClip({ id: 'c_aaaa0001', name: 'IMG_2412.MOV', ageMin: 30, variant: 0, route: 'r_00000001', outcome: 'topped', note: 'Clean.' }),
@@ -216,17 +216,15 @@ async function api(req, res, url) {
     }
     if (sub === 'climb-window' && m === 'GET') { if (v.state !== 'done') return err(res, 409, 'not_ready', 'The clip is not done yet. Wait until processing has finished.'); return send(res, 200, makeClimbWindow(framesFor(c.variant), c.variant)); }
     if (sub === 'observations' && m === 'GET') { if (v.state !== 'done') return err(res, 409, 'not_ready', 'The clip is not done yet. Wait until processing has finished.');
-      const f = framesFor(c.variant); return send(res, 200, { exploratory: true, show: S.obs !== false, ...makeObservations(f, makeReliability(f, checksOf(c)), checksOf(c)) }); }
-    if (sub === 'pauses' && m === 'GET') { if (v.state !== 'done') return err(res, 409, 'not_ready', 'The clip is not done yet. Wait until processing has finished.'); return send(res, 200, makePauses(framesFor(c.variant))); }
+      return send(res, 200, { exploratory: true, show: S.obs !== false, ...makeObservations() }); }
+    if (sub === 'hips-still-spans' && m === 'GET') { if (v.state !== 'done') return err(res, 409, 'not_ready', 'The clip is not done yet. Wait until processing has finished.'); return send(res, 200, makeHipsStillSpans(framesFor(c.variant))); }
     if (sub === 'tips' && m === 'GET') { if (v.state !== 'done') return err(res, 409, 'not_ready', 'The clip is not done yet. Wait until processing has finished.');
-      // the comparison form of R1 uses the latest other done attempt on the same route, as the real server does
-      const o = c.route_id ? S.clips.filter((x) => x.id !== c.id && x.route_id === c.route_id && view(x).state === 'done').sort((a, b) => b.created - a.created)[0] : null;
-      const other = o ? { id: o.id, name: `${o.name} (${iso(o.created).slice(0, 10)})`, count: makePauses(framesFor(o.variant)).count } : null;
-      return send(res, 200, { ...makeTips(framesFor(c.variant), checksOf(c), other, S.scenario === 'notips'), show: S.obs !== false }); }
-    if (sub === 'reliability' && m === 'GET') { if (v.state !== 'done') return err(res, 409, 'not_ready', 'The clip is not done yet. Wait until processing has finished.'); return send(res, 200, makeReliability(framesFor(c.variant), checksOf(c))); }
+      const f = framesFor(c.variant);
+      return send(res, 200, { ...makeTips(f, checksOf(c), makeClimbWindow(f, c.variant), S.scenario === 'notips'), show: S.obs !== false }); }
+    if (sub === 'reliability' && m === 'GET') { if (v.state !== 'done') return err(res, 409, 'not_ready', 'The clip is not done yet. Wait until processing has finished.'); return send(res, 200, makeReliability(framesFor(c.variant), checksOf(c), ...(S.scenario === 'bodywarn' ? [0.5] : []))); }   // bodywarn: test cut 0.5 s, mock only
     if (sub === 'video' && m === 'GET') return serveFile(req, res, media.mp4, 'video/mp4');
     if (sub === 'thumb' && m === 'GET') return serveFile(req, res, media.jpg, 'image/jpeg');
-    if (sub === 'export/csv' && m === 'GET') return send(res, 200, csvOf(framesFor(c.variant)), { 'Content-Type': 'text/csv', 'Content-Disposition': `attachment; filename="${c.id}_frames.csv"` });
+    if (sub === 'export/csv' && m === 'GET') return send(res, 200, csvOf(framesFor(c.variant)).replace(/^([^\n]*)/, (hd) => hd.split(',').map((k) => (k === 'plateau' ? 'hips_still_spans' : k)).join(',')), { 'Content-Type': 'text/csv', 'Content-Disposition': `attachment; filename="${c.id}_frames.csv"` });   // OD-41: the plateau column is exported as hips_still_spans
     if (sub === 'export/overlay' && m === 'GET') return err(res, 501, 'not_implemented', 'This export is not built yet.');
     if (sub === 'export/pdf' && m === 'GET') return send(res, 200, MOCK_PDF, { 'Content-Type': 'application/pdf', 'Content-Disposition': `attachment; filename="${c.id}_report.pdf"` });
   }
@@ -264,7 +262,7 @@ async function api(req, res, url) {
     return send(res, 200, cat);
   }
   // contract 0.3.0: version facts (mock values, labelled so)
-  if (p === '/version' && m === 'GET') return send(res, 200, { app_version: '0.5.0', contract_version: '0.5.0', git_commit: 'mock', pipeline_preset: 'yolov8l-pose-gate0.5' });
+  if (p === '/version' && m === 'GET') return send(res, 200, { app_version: '0.6.0', contract_version: '0.6.0', git_commit: 'mock', pipeline_preset: 'yolov8l-pose-gate0.5' });
   if (p === '/storage' && m === 'GET') return send(res, 200, sizes());
   return err(res, 404, 'not_found', 'No such endpoint.');
 }

@@ -205,3 +205,27 @@ They are shown on the timeline and on the Method page ("Timeline names", tagged 
 
 ## OD-37. Test port offset (tips job, phase 0), engineering
 - `app/tests/frontend/lib.mjs` adds `MOCK_PORT_OFFSET` to each mock port so the suite can run beside another session's servers. Default 0, so nothing changes unless it is set. No literature source needed.
+
+## OD-38. R15 removed: filming problems are warnings only (tips follow-up, item 1), supersedes part of OD-30
+- R15 is no longer a Things to try card. Its record stays in `app/config/tips.json` with status "removed: filming problems are warnings only", and its card wording is deleted. Filming and data-quality problems (empty wall at the start, camera drift, picture not upright, frame rate, picture size, clip length, climber size, and body points not seen, OD-39) show only as warnings at the top of the review and on the PDF front page, as the input checks already did. Things to try has no filming text.
+- The R15 card for IMG_2416 gave "Start recording with about 5 s of empty wall so the app can find the holds." That line is gone with the card. The empty-wall warning keeps its own detail text from `checks.json`, which was not changed.
+- Reason: the author's instruction (filming is not climbing advice). No literature source needed.
+
+## OD-39. Body points seen panel replaced by body-point warnings (tips follow-up, item 2), supersedes OD-27's display and OD-32, provisional, not validated
+- The Body points seen panel is removed from the review and the PDF. The counts stay in `GET /clips/{id}/reliability` and the per-frame tiers stay in the CSV export.
+- A warning shows when a body part (hips, shoulders, each hand = wrist, each foot = ankle) was filled across a gap or not estimated for longer **in one run** than a cut. Measure: `clip_extras.longest_gaps`, the longest run of frames in a row in which any joint of the part was not tier 0, in seconds. "For a long time" was read as one continuous run, not a total share (the retired OD-32 measure was a share).
+- Cut: **0.746 s** = p95 of the 30 pooled per-part longest runs over the five own clips (all five used: not a speed or position measure). **The level p95 was fixed before this distribution was looked at** (the same level as OD-32). It fires on IMG_2417 only (left hand 1.002 s, left foot 1.035 s). Distribution in `app/config/body_point_warning.json`, written by `app/tools/derive_tip_cutoffs.py`.
+- The "About this clip" line and its "worth mentioning" cut (OD-32, 0.04788) are retired; the old value stays in `observations.json` as history.
+- No literature source, provisional, not validated. Five clips only.
+
+## OD-40. R7 (pacing by thirds) retired (tips follow-up, item 3), supersedes R7 in OD-30 and OD-35
+- R7 is hidden everywhere. Its record stays in `tips.json` with status "retired, to return per move". The 0.1871 cut is retired: `cutoffs.R7_cut.value` is null, with the old value and its derivation kept as history. The derivation tool no longer writes it.
+- Reason: no source says a hip-speed gap between thirds of a clip is good or bad. The gap also mixes route shape, pauses, dynamic moves, time on the floor and camera motion, so it cannot be read as pacing. It may return as a per-move measure once hold-to-hold segmentation exists (D-018, D-019).
+
+## OD-41. Pause measure hidden and R1 suspended until the pause measure is evaluated (tips follow-up, item 4), supersedes the display parts of OD-31, OD-34 and OD-36
+- Trigger: the author labelled the 4 pauses the app found on IMG_2416 as 1 real, 2 not real, 3 not real, 4 not real (`evaluation/labels/own_clips_v0.json`). This is one clip, labelled after the fact, so it is a reason to stop showing the measure, not a test of it.
+- Hidden from the review and the PDF: the pause bands, the numbered pause list, the pause count, the total pause time and the share of the clip (the catalogue's pause group carries `hidden: true`, so the measure lists, the Route page table, the comparison sentences and the PDF tables skip it). The headline numbers lose the pause count. R1's record stays in `tips.json` with status "hidden until the pause measure is evaluated".
+- Kept as data: `measures.json` is unchanged. `GET /clips/{id}/hips-still-spans` replaces `GET /clips/{id}/pauses`. The CSV export names the `plateau` column `hips_still_spans`, and frames.csv on disk keeps `plateau`. The raw comparison wording (OD-36) stays in the code for when the measure returns.
+- The Method page says the pause measure is being checked. The Settings switch now hides Things to try only ("Show Things to try"), because the written observations are gone.
+- Report-only checks for the evaluation (no rule changed, no version or D chosen): the pause variants and the start check, both in `app/TIPS_REPORT.md` (follow-up section).
+- Contract 0.6.0 (not additive). No literature source needed for hiding; the measure itself rests on D-036 and D-060 (proposed).

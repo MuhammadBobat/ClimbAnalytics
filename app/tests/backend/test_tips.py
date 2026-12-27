@@ -1,7 +1,9 @@
-"""Tips job (synthetic only): the one pause list (phase 1), cut-offs in seconds (phase 2), the raw pause-count comparison
-(phase 3), the cut-down observations (phase 4) and Things to try (phase 5). Clip folders are written by hand here
-("source": "synthetic"): a figure whose hips hold still at one place for 4 s, jump, and hold still at another for 4 s, so
-the two pauses TOUCH (the case that made IMG_2416's text say 4 and its chart show 3)."""
+"""Tips job and its follow-up (synthetic only). Kept from the tips job: the one span list (two spans that touch stay two),
+cut-offs in seconds, the raw comparison wording. Follow-up: R15 removed and filming problems shown as warnings only (item 1),
+the Body points seen panel replaced by body-point warnings (item 2), R7 retired (item 3), pauses hidden and R1 suspended with
+the spans kept in the export as hips_still_spans (item 4), the author's label file (item 5). Clip folders are written by hand
+here ("source": "synthetic"): a figure whose hips hold still at one place for 4 s, jump, and hold still at another for 4 s,
+so the two spans TOUCH (the case that made IMG_2416's text say 4 and its chart show 3)."""
 from __future__ import annotations
 
 import csv
@@ -15,7 +17,7 @@ import numpy as np
 import pytest
 
 from app.backend import climb_window as cw
-from app.backend import comparison, observations, paths, pauses, pdf_charts, pdf_report, rechain, run_clip, tips
+from app.backend import clip_extras, comparison, measure_rows, observations, paths, pauses, pdf_charts, pdf_report, rechain, run_clip, tips
 from app.tests.backend.test_job3 import CUT, _climb
 
 FPS = 10.0
@@ -40,9 +42,11 @@ def _pelvis_path(n: int = 100, touching: bool = True) -> np.ndarray:
     return np.c_[x, np.full(n, 500.0)]
 
 
-def write_clip(root: Path, cid: str, path: np.ndarray, *, name="SYNTH.MOV", checks=None, route_id=None, created="2026-12-26T10:00:00Z") -> Path:
-    """A done clip folder from a pelvis path: frames.csv (all body points seen), measures.json from the frozen chain,
-    the plateau column from plateau_stops (as run_clip writes it), checks.json, clip.json."""
+def write_clip(root: Path, cid: str, path: np.ndarray, *, name="SYNTH.MOV", checks=None, route_id=None, created="2026-12-26T10:00:00Z",
+               gap=None) -> Path:
+    """A done clip folder from a pelvis path: frames.csv (all body points seen, except `gap` = (joint, first, last): that
+    joint not estimated, tier 3, on those frames), measures.json from the frozen chain, the plateau column from
+    plateau_stops (as run_clip writes it), checks.json, clip.json."""
     n = len(path)
     d = root / "clips" / cid
     d.mkdir(parents=True)
@@ -54,6 +58,8 @@ def write_clip(root: Path, cid: str, path: np.ndarray, *, name="SYNTH.MOV", chec
         for j in run_clip.COCO17:
             ox, oy = OFF[j]
             r.update({f"{j}_x": f"{px + ox:.2f}", f"{j}_y": f"{py + oy:.2f}", f"{j}_conf": "0.9", f"{j}_tier": 0})
+        if gap and gap[1] <= t <= gap[2]:
+            r.update({f"{gap[0]}_x": "", f"{gap[0]}_y": "", f"{gap[0]}_conf": "0.1", f"{gap[0]}_tier": 3})
         r.update(com_x="", com_y="", pelvis_x=f"{px:.2f}", pelvis_y=f"{py:.2f}", pelvis_speed_torso_per_s="", state="unknown",
                  state_raw="unknown", state_unknown_reason="", plateau=0)
         rows.append(r)
@@ -99,51 +105,81 @@ def _value(d: Path, mid: str):
     return next(m["value"] for m in paths.load_json(d / "measures.json")["measures"] if m["id"] == mid)
 
 
-# ---------------------------------------------------------------- phase 1: one pause count everywhere
-def test_touching_pauses_are_two_in_the_list_but_one_run_of_the_flag_column(root):
+def _pdf_text(d: Path) -> str:
+    pdf = pdf_report.build_for_clip(d)
+    if not shutil.which("mutool"):
+        pytest.skip("mutool not installed: the PDF text could not be read")
+    return " ".join(subprocess.run(["mutool", "draw", "-q", "-F", "txt", "-o", "-", str(pdf)], capture_output=True, text=True).stdout.split())
+
+
+# ---------------------------------------------------------------- the one span list (tips job, phase 1), kept as data
+def test_touching_spans_are_two_in_the_list_but_one_run_of_the_flag_column(root):
     d = write_clip(root, "c_0000aa01", _pelvis_path())
-    pl = pauses.pause_list(d)
-    assert pl["status"] == "ok" and pl["count"] == 2 == pl["stored_count"] == _value(d, "plateau_count")
-    assert pl["pauses"][0]["last"] + 1 == pl["pauses"][1]["first"], "the two pauses touch"
+    sp = pauses.hips_still_spans(d)
+    assert sp["status"] == "ok" and sp["count"] == 2 == _value(d, "plateau_count") and sp["shown"] is False
+    assert sp["spans"][0]["last"] + 1 == sp["spans"][1]["first"], "the two spans touch"
     flags = pdf_charts.read_frames(d / "frames.csv")["plateau"]
     assert len([r for r in pdf_charts.runs(flags) if r[2]]) == 1, "the 0/1 column merges them (the old cause)"
 
 
-def test_pause_count_is_equal_in_text_caption_table_and_chart_bands(root):
-    """Phase 1: the count in the text, the caption, the table and the number of bands on the chart are equal."""
+# ---------------------------------------------------------------- follow-up item 4: pauses hidden, data kept as hips_still_spans
+def test_pdf_shows_no_pause_band_caption_table_count_or_time(root):
     d = write_clip(root, "c_0000aa02", _pelvis_path())
-    n = pauses.pause_list(d)["count"]
-    obs = observations.build(d)["sentences"][0]
-    assert obs["count"] == n and len(obs["items"]) == n and obs["text"].startswith(f"{n} pauses")
     fr = pdf_charts.read_frames(d / "frames.csv")
-    drawing, bands = pdf_charts.hip_speed_chart(fr, FPS, 10.0, 400, 200, pauses.pause_list(d)["pauses"])
-    assert len(bands) == n
-    labels = [s.text for g in drawing.contents for s in getattr(g, "contents", []) if type(s).__name__ == "String"]
-    assert [x for x in labels if x.isdigit()] == [str(k) for k in range(1, n + 1)], "one numbered band per pause"
-    pdf = pdf_report.build_for_clip(d)
-    if not shutil.which("mutool"):
-        pytest.skip("mutool not installed: the PDF text could not be read")
-    text = subprocess.run(["mutool", "draw", "-q", "-F", "txt", "-o", "-", str(pdf)], capture_output=True, text=True).stdout
-    flat = " ".join(text.split())
-    assert f"The {n} hatched, numbered bands are the {n} pauses of 3 s or more (Table 1)" in flat
-    assert f"Table 1. The {n} pauses of 3 s or more" in flat
-    assert f"there were {n} pauses of 3 s or more" in flat
-    table = flat[flat.index("Table 1. The"):flat.index("Timeline")]
-    assert len(re.findall(r"\b\d+ \d+\.\d \d+\.\d \d+\.\d\b", table)) == n, "one table row per pause"
-    head = flat[flat.index("Headline numbers"):flat.index("Time the app could not judge")]
-    assert f"Pauses of 3 seconds or more {n}" in head
+    drawing, bands = pdf_charts.hip_speed_chart(fr, FPS, 10.0, 400, 200, [])
+    assert bands == [], "an empty list draws no band"
+    flat = _pdf_text(d)
+    for gone in ("hatched", "Table 1.", "pauses of 3 s or more", "Pauses of 3 seconds or more", "Time in pauses", "In a pause",
+                 "Body points seen", "Written observations", "About this clip"):
+        assert gone not in flat, gone
+    assert "The pause measure is being checked, so this report shows no pauses." in flat
+    head = flat[flat.index("Headline numbers"):flat.index("Charts: page")]
+    assert "Pause" not in head
 
 
-def test_pause_endpoint_and_front_end_source(client, root):
-    d = write_clip(root, "c_0000aa03", _pelvis_path())
-    r = client.get("/api/clips/c_0000aa03/pauses")
-    assert r.status_code == 200 and r.json()["count"] == 2 and [p["n"] for p in r.json()["pauses"]] == [1, 2]
+def test_spans_endpoint_csv_name_and_review_source(client, root):
+    write_clip(root, "c_0000aa03", _pelvis_path())
+    r = client.get("/api/clips/c_0000aa03/hips-still-spans")
+    assert r.status_code == 200 and r.json()["name"] == "hips_still_spans" and [p["n"] for p in r.json()["spans"]] == [1, 2]
+    assert client.get("/api/clips/c_0000aa03/pauses").status_code == 404, "the old pause endpoint is gone"
+    csv_text = client.get("/api/clips/c_0000aa03/export/csv").text
+    header = csv_text.splitlines()[0].split(",")
+    assert "hips_still_spans" in header and "plateau" not in header
+    assert sum(int(row.split(",")[header.index("hips_still_spans")]) for row in csv_text.splitlines()[1:]) == 80, "the span frames are kept"
     src = (paths.FRONTEND_DIR / "js/pages/review.js").read_text()
-    assert "pl.pauses.map((p) => ({ a: p.start_s, b: p.end_s, n: p.n }))" in src, "the review chart draws one band per listed pause"
-    assert d.exists()
+    assert "bands: []" in src and "section('Body points seen'" not in src and "section('Written observations'" not in src and "api.observations" not in src
 
 
-# ---------------------------------------------------------------- phase 2: cut-offs in seconds
+def test_pause_measures_are_hidden_from_lists_and_the_comparison(root):
+    cat = paths.load_json(paths.CONFIG_DIR / "measure_catalogue.json")
+    assert measure_rows.hidden_ids(cat) == {"plateau_count", "plateau_total_s", "plateau_share_of_clip"}
+    a = write_clip(root, "c_0000aa04", _pelvis_path(), name="A.MOV")
+    ms = paths.load_json(a / "measures.json")["measures"]
+    shown = {r["m"]["id"] for g in measure_rows.grouped(ms, cat) for r in g["rows"]}
+    assert shown and not (shown & measure_rows.hidden_ids(cat)), "kept in measures.json, not in the shown list"
+    assert {"plateau_count", "plateau_total_s"} <= {m["id"] for m in ms}
+    b = write_clip(root, "c_0000aa05", _pelvis_path(n=60)[:60], name="B.MOV")
+    assert not [x for x in comparison.build(a, b)["sentences"] if x["measure_id"].startswith("plateau")]
+
+
+def test_raw_pause_count_wording_is_kept_for_when_the_measure_returns(root, monkeypatch):
+    a = write_clip(root, "c_0000aa06", _pelvis_path(touching=True), name="A.MOV")
+    b = write_clip(root, "c_0000aa07", _pelvis_path(n=60, touching=True)[:60], name="B.MOV")
+    monkeypatch.setattr(comparison.measure_rows, "hidden_ids", lambda _c: set())
+    ca, cb = _value(a, "plateau_count"), _value(b, "plateau_count")
+    s = next(x for x in comparison.build(a, b)["sentences"] if x["measure_id"] == "plateau_count")
+    assert s["verdict"] == "raw" and f"a raw difference of {abs(ca - cb)}" in s["text"] and "similar" not in s["text"]
+
+
+def test_observations_are_switched_off_with_the_reason(client, root):
+    d = write_clip(root, "c_0000aa08", _pelvis_path())
+    out = observations.build(d)
+    assert out["sentences"] == [] and out["about"] is None and set(out["suspended"]) == {"pauses", "about_clip"}
+    r = client.get("/api/clips/c_0000aa08/observations").json()
+    assert r["sentences"] == [] and r["about"] is None and "suspended" in r
+
+
+# ---------------------------------------------------------------- cut-offs in seconds (tips job, phase 2)
 def test_climb_window_cutoffs_in_seconds_give_frames_from_the_clip_frame_rate():
     cut = paths.load_json(paths.CONFIG_DIR / "climb_window.json")
     assert {"n_stay_s", "n_hold_s", "n_ref_s"} <= set(cut) and not ({"n_stay", "n_hold", "n_ref"} & set(cut))
@@ -157,126 +193,72 @@ def test_climb_window_cutoffs_in_seconds_give_frames_from_the_clip_frame_rate():
     assert cw.to_frames(0.01, 30) == 1 and cw.to_frames(3.9971, 29.945) == 120
 
 
-# ---------------------------------------------------------------- phase 3: pause count has no usable "similar" band
-def test_route_comparison_shows_the_two_pause_counts_and_the_raw_difference_only(root):
-    a = write_clip(root, "c_0000aa04", _pelvis_path(touching=True), name="A.MOV")
-    b = write_clip(root, "c_0000aa05", _pelvis_path(n=60, touching=True)[:60], name="B.MOV")
-    ca, cb = _value(a, "plateau_count"), _value(b, "plateau_count")
-    assert ca != cb
-    s = next(x for x in comparison.build(a, b)["sentences"] if x["measure_id"] == "plateau_count")
-    assert s["verdict"] == "raw"
-    assert f"{ca} in A.MOV" in s["text"] and f"{cb} in B.MOV" in s["text"] and f"a raw difference of {abs(ca - cb)}" in s["text"]
-    assert "similar" not in s["text"] and "higher" not in s["text"] and "lower" not in s["text"]
-    assert "measures only pose noise" in s["text"] and "does not say if this difference is real" in s["text"]
-    same = next(x for x in comparison.build(a, a)["sentences"] if x["measure_id"] == "plateau_count")
-    assert same["verdict"] == "raw" and "similar" not in same["text"], "equal counts are not called similar either"
+# ---------------------------------------------------------------- follow-up item 2: body-point warnings
+def test_body_point_warning_fires_only_on_a_long_gap_and_shows_at_the_top(client, root):
+    cfg = paths.load_json(clip_extras.BODY_WARNING_CONFIG)
+    assert cfg["cut_s"] is not None and cfg["provisional"] is True and cfg["validated"] is False
+    long_gap = int(cfg["cut_s"] * FPS) + 3                  # longer than the cut, in this clip's frames
+    d = write_clip(root, "c_0000aa09", _pelvis_path(), gap=("left_wrist", 20, 20 + long_gap - 1))
+    rel = clip_extras.reliability_view(d)
+    w = rel["body_warnings"]
+    assert [x["group"] for x in w] == ["left_hand"] and w[0]["label"] == "Left hand not seen for a while"
+    assert w[0]["detail"].startswith(f"The app could not see this body point for {long_gap / FPS:.1f} s in a row, from 2.0 s")
+    lg = {g["id"]: g for g in rel["longest_gaps"]}
+    assert lg["left_hand"]["frames"] == long_gap and lg["right_hand"]["frames"] == 0
+    flat = _pdf_text(d)
+    front = flat[:flat.index("Headline numbers")]
+    assert "Warnings: 1" in front and "Left hand not seen for a while" in front
+    short = write_clip(root, "c_0000aa10", _pelvis_path(), gap=("left_wrist", 20, 21))
+    assert clip_extras.reliability_view(short)["body_warnings"] == [], "a short gap gives no warning"
 
 
-# ---------------------------------------------------------------- phase 4: observations
-def test_generic_observation_sentences_are_gone_and_the_pause_line_is_numbered(root):
-    d = write_clip(root, "c_0000aa06", _pelvis_path())
-    out = observations.build(d)
-    assert [s["id"] for s in out["sentences"]] == ["pauses"]
-    items = out["sentences"][0]["items"]
-    assert [i["n"] for i in items] == [1, 2] and all(i["jump_to_s"] == i["time_range_s"][0] for i in items)
-    assert items[0]["text"].startswith("Pause 1: 1.0 s to ")
-    assert out["about"] is None, "nothing wrong, no About line"
-    W = paths.load_json(observations.CONFIG)
-    user = json.dumps({k: v for k, v in W.items() if not k.startswith("_") and k != "worth_mentioning"})
-    for gone in ("could judge", "calmer moments", "typical hip speed", "one measured moment in ten"):
-        assert gone not in user, gone
-    assert not hasattr(observations, "TEMPLATES"), "the job 3 templates are deleted"
+# ---------------------------------------------------------------- follow-up items 1, 3, 4: which rules can fire
+def test_rule_statuses_and_retired_cut():
+    T = paths.load_json(tips.CONFIG)
+    st = {r["id"]: r["status"] for r in T["rules"]}
+    assert st["R6"] == "active"
+    assert st["R1"] == "hidden until the pause measure is evaluated"
+    assert st["R7"] == "retired, to return per move"
+    assert st["R15"].startswith("removed") and "items" not in next(r for r in T["rules"] if r["id"] == "R15"), "no filming wording left"
+    assert all(st[k] == "hidden until contacts pass the check" for k in ("R2", "R3", "R4", "R5", "R8", "R11", "R13"))
+    assert T["cutoffs"]["R7_cut"]["value"] is None and T["cutoffs"]["R7_cut"]["retired_value"] == 0.1871
+    assert T["cutoffs"]["R6_min_s"]["provisional"] is True and T["cutoffs"]["R6_min_s"]["validated"] is False
+    assert T["empty_text"] == "Nothing stood out in this clip."
+    for r in T["rules"]:
+        if r["status"] == "active":
+            assert {"id", "trigger", "measures", "decision_refs", "evidence", "where"} <= set(r) and r["evidence"] in T["evidence_labels"]
 
 
-def test_about_line_names_warnings_and_body_parts_over_the_cut(root):
-    chk = [{"id": "empty_wall_start", "label": "Empty wall at the start", "result": "warn", "value": None, "detail": "x"}]
-    d = write_clip(root, "c_0000aa07", _pelvis_path(), checks=chk)
-    about = observations.build(d)["about"]
-    assert about["text"] == "About this clip: this input check warned: Empty wall at the start."
-    rel = {"n_frames": 100, "groups": [{"id": "left_hand", "frames": {"seen": 90, "filled": 6, "not_estimated": 4},
-                                        "seconds": {"seen": 9.0, "filled": 0.6, "not_estimated": 0.4}}]}
-    W = {**paths.load_json(observations.CONFIG), "worth_mentioning": {"cut": 0.05}}
-    line = observations.about_line(rel, [], W)
-    assert line["text"] == ("About this clip: your left hand was filled across a gap for 0.6 s and not estimated for 0.4 s. "
-                            "Results that need this body point may be less reliable.")
-    assert observations.about_line(rel, [], {**W, "worth_mentioning": {"cut": 0.2}}) is None, "under the cut: not mentioned"
-
-
-# ---------------------------------------------------------------- phase 5: Things to try
-def test_r1_features_the_longest_pause_and_never_restates_only_numbers(root):
-    d = write_clip(root, "c_0000aa08", _pelvis_path(touching=False))
+def test_no_pause_pacing_or_filming_card_even_when_their_triggers_hold(root, monkeypatch):
+    chk = [{"id": k, "label": k.replace("_", " ").capitalize(), "result": "warn", "value": v, "detail": "x"}
+           for k, v in (("empty_wall_start", None), ("upright", 88.0), ("frame_rate", 10.0))]
+    d = write_clip(root, "c_0000aa11", _pelvis_path(touching=False), checks=chk, gap=("left_ankle", 5, 40))
+    T = paths.load_json(tips.CONFIG)
+    T["cutoffs"]["R7_cut"]["value"] = -1.0                  # would fire on any clip if R7 still ran
+    monkeypatch.setattr(tips.paths, "load_json", lambda p, _orig=paths.load_json: T if Path(p) == tips.CONFIG else _orig(p))
     t = tips.build(d)
-    r1 = next(c for c in t["main"] if c["rule_id"] == "R1")
-    longest = max(pauses.pause_list(d)["pauses"], key=lambda p: p["duration_s"])
-    assert r1["saw"][0] == f"You paused for {longest['duration_s']:.1f} s at {longest['start_s']:.1f} s."
-    assert r1["try"].startswith("A common tip is to plan the next move") and "You could try" in r1["try"]
-    assert r1["evidence"]["text"] == "A common tip, unverified" and r1["status"] == "exploratory"
-    assert "one study on other climbers" in r1["limits"]
-    assert r1["rule_id"] and r1["decision_refs"] and r1["time_range_s"] == [round(longest["start_s"], 2), round(longest["end_s"], 2)]
-    for c in t["main"] + t["more"]:
-        assert c["try"] and c["limits"] and c["evidence"]["text"], "every card has an experiment line, evidence and limits"
+    cards = t["main"] + t["more"]
+    assert not [c for c in cards if c["rule_id"] in ("R1", "R7", "R15")]
+    assert not [c for c in cards if c["about"] == "filming"]
+    text = json.dumps(cards)
+    for word in ("filming", "recording", "paused", "pace"):
+        assert word not in text, word
+    assert set(t["hidden_rules"]) >= {"R1", "R7", "R15"}
 
 
-def test_r1_comparison_form_with_another_attempt_on_the_route(client, root):
-    write_clip(root, "c_0000aa09", _pelvis_path(), name="ONE.MOV", route_id="r_0000aa00", created="2026-12-25T10:00:00Z")
-    write_clip(root, "c_0000aa10", _pelvis_path(touching=False), name="TWO.MOV", route_id="r_0000aa00", created="2026-12-26T10:00:00Z")
-    paths.write_json_atomic(root / "routes.json", [{"id": "r_0000aa00", "name": "R", "grade": None, "clip_ids": ["c_0000aa09", "c_0000aa10"]}])
-    r = client.get("/api/clips/c_0000aa09/tips").json()
-    r1 = next(c for c in r["main"] if c["rule_id"] == "R1")
-    assert "Your other attempt on this route, TWO.MOV (26 Dec 2026), had 2 pauses of 3 s or more. This clip had 2, a raw difference of 0." in r1["saw"]
-    assert any("measures only pose noise" in x for x in r1["saw"])
-    assert paths.load_json(paths.CONFIG_DIR / "comparison_wording.json")["always"][0] in r1["saw"], "the practice-effect line"
-    assert r["show"] is True
-
-
-def test_r15_empty_wall_text_and_filming_label(root):
-    chk = [{"id": "empty_wall_start", "label": "Empty wall at the start", "result": "warn", "value": None, "detail": "x"}]
-    t = tips.build(write_clip(root, "c_0000aa11", _pelvis_path(), checks=chk))
-    c = next(c for c in t["main"] if c["card_id"] == "R15.empty_wall_start")
-    assert c["try"] == "Start recording with about 5 s of empty wall so the app can find the holds."
-    assert c["about"] == "filming" and c["limits"].startswith("This is about filming, not climbing.")
-    assert t["main"][0]["card_id"] == "R15.empty_wall_start", "mechanical argument ranks above a common tip"
-
-
-def test_r6_and_r7_fire_from_their_cuts_and_stay_silent_when_the_camera_warned(root, monkeypatch):
+def test_r6_fires_from_its_cut_and_stays_silent_when_the_camera_warned(root, monkeypatch):
     d = write_clip(root, "c_0000aa12", _pelvis_path())
     T = paths.load_json(tips.CONFIG)
     T["cutoffs"]["R6_min_s"]["value"] = 1e9
-    T["cutoffs"]["R7_cut"]["value"] = -1.0
     monkeypatch.setattr(tips.paths, "load_json", lambda p, _orig=paths.load_json: T if Path(p) == tips.CONFIG else _orig(p))
     monkeypatch.setattr(tips.clip_extras, "climb_window_view", lambda _d: {"status": "ok", "start": {"frame": 20, "t_s": 2.0}})
     t = tips.build(d)
-    assert "R6" in [c["rule_id"] for c in t["main"]]
-    r7 = [c for c in t["more"] if c["rule_id"] == "R7"]
-    assert r7 and "R7" not in [c["rule_id"] for c in t["main"]], "R7 shows in the drop-down only"
-    assert t["main"][[c["rule_id"] for c in t["main"]].index("R6")]["saw"] == ["You left the floor 2.0 s after the app first found you, at 2.0 s."]
-    cam = [{"id": "camera_motion", "label": "Camera motion", "result": "warn", "value": 0.2, "detail": "x"}]
-    paths.write_json_atomic(d / "checks.json", cam)
+    assert [c["rule_id"] for c in t["main"]] == ["R6"] and t["more"] == []
+    assert t["main"][0]["saw"] == ["You left the floor 2.0 s after the app first found you, at 2.0 s."]
+    assert t["main"][0]["decision_refs"] and t["main"][0]["time_range_s"] == [0.0, 2.0]
+    paths.write_json_atomic(d / "checks.json", [{"id": "camera_motion", "label": "Camera motion", "result": "warn", "value": 0.2, "detail": "x"}])
     t2 = tips.build(d)
-    ids = [c["rule_id"] for c in t2["main"] + t2["more"]]
-    assert "R6" not in ids and "R7" not in ids and "R15" in ids
-
-
-def test_at_most_three_main_cards_and_the_rest_in_the_drop_down(root):
-    chk = [{"id": k, "label": k.replace("_", " ").capitalize(), "result": "warn", "value": v, "detail": "x"}
-           for k, v in (("empty_wall_start", None), ("upright", 88.0), ("frame_rate", 10.0), ("picture_size", 540))]
-    t = tips.build(write_clip(root, "c_0000aa13", _pelvis_path(), checks=chk))
-    assert len(t["main"]) == 3 and len(t["main"]) + len(t["more"]) == 5
-    assert t["more"][-1]["rule_id"] == "R1", "the common tip ranks below the four mechanical cards"
-
-
-def test_empty_state_and_hidden_hold_rules():
-    T = paths.load_json(tips.CONFIG)
-    assert T["empty_text"] == "Nothing stood out in this clip."
-    hidden = {r["id"]: r for r in T["rules"] if r["status"] != "active"}
-    assert set(hidden) == {"R2", "R3", "R4", "R5", "R8", "R11", "R13"}
-    assert all(r["status"] == "hidden until contacts pass the check" for r in hidden.values())
-    for r in T["rules"]:
-        if r["status"] == "active":
-            assert {"id", "trigger", "measures", "decision_refs", "evidence", "where"} <= set(r) and r["where"] in ("main", "dropdown")
-            assert r["evidence"] in T["evidence_labels"]
-    for k in ("R6_min_s", "R7_cut"):
-        assert T["cutoffs"][k]["provisional"] is True and T["cutoffs"][k]["validated"] is False
+    assert t2["main"] == [] and t2["more"] == []
 
 
 def test_tips_switch_hides_the_section(client, root):
@@ -284,3 +266,15 @@ def test_tips_switch_hides_the_section(client, root):
     assert client.get("/api/clips/c_0000aa14/tips").json()["show"] is True
     client.put("/api/settings", json={"show_observations": False})
     assert client.get("/api/clips/c_0000aa14/tips").json()["show"] is False
+
+
+# ---------------------------------------------------------------- follow-up item 5: the author's labels
+def test_label_file_holds_the_author_labels_for_img_2416_only():
+    L = json.loads((paths.REPO / "evaluation/labels/own_clips_v0.json").read_text())
+    by = {c["clip"]: c for c in L["clips"]}
+    assert set(by) == {"IMG_2412.MOV", "IMG_2416.MOV", "IMG_2417.MOV", "IMG_2419.MOV", "IMG_2420.MOV"}
+    c = by["IMG_2416.MOV"]
+    assert (c["start_s"], c["end_s"]) == (1.1, 25.4)
+    assert [(p["n"], p["real"]) for p in c["pauses"]] == [(1, True), (2, False), (3, False), (4, False)]
+    assert all(by[k]["start_s"] is None and by[k]["pauses"] == [] for k in by if k != "IMG_2416.MOV"), "left for the author"
+    assert "different hold" in L["pause_definition"]

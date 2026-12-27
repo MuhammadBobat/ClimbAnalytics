@@ -12,7 +12,7 @@ from __future__ import annotations
 from datetime import datetime
 from pathlib import Path
 
-from . import paths
+from . import measure_rows, paths
 
 WORDING = paths.CONFIG_DIR / "comparison_wording.json"
 NOISE = paths.CONFIG_DIR / "noise_floor.json"
@@ -58,9 +58,12 @@ def build(dir_a: Path, dir_b: Path) -> dict:
     if sa != sb:
         warnings.append(W["warn_size"].format(a=a, b=b, sa=f"{sa[0]} x {sa[1]} pixels", sb=f"{sb[0]} x {sb[1]} pixels"))
     sentences = []
+    hidden = measure_rows.hidden_ids(cat)
     for m in cat["measures"]:
         if m.get("shown_with"):
             continue                                   # shown in the row of the measure it equals (0.3.0)
+        if m["id"] in hidden:
+            continue                                   # tips follow-up, item 4 (OD-41): the pause measures are being checked
         mid, label = m["id"], m["label"]
         va, vb = A["values"].get(mid), B["values"].get(mid)
         unit = f" {m['unit']}" if m.get("unit") and m["unit"] != "count" else ""   # "4 against 3", not "4 count against 3 count"

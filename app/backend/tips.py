@@ -4,16 +4,14 @@ Each card says what the app measured and when ("What the app saw", with a Go-to 
 try ... and see"), an evidence label, the Exploratory tag and a one-line limits note. Internally it carries the rule id,
 decision ids and the time range, so any card can be traced to its rule and its data.
 
-Rules built here (single clip; R1 also has a comparison form):
-- R1 pauses (D-036, D-060): the longest pause of 3 s or more, from backend/pauses.py (the one pause list).
-- R6 time before leaving the floor: first frame with a climber to the draft climb-window start (D-058 rule shape, OD-25;
-  the start rule is unchecked). Fires below a provisional minimum set from the five own clips (OD-35).
-- R7 pacing, drop-down only: median hip speed (D-036) in each third of the whole clip; fires when the largest difference
-  between thirds is above a provisional cut set from the five own clips (OD-35).
-- R15 film guidance: one card per input check that warned, and per body part that was not estimated and is named in the
-  "About this clip" line (OD-32). About filming, not climbing.
-R6 and R7 stay silent when the camera-motion check warned (speeds and heights may be off; D-052, D-055): if unreliable, say
-nothing. The hold-based rules (R2, R3, R4, R5, R8, R11, R13) are records only, hidden until contacts pass their check.
+Rules (single clip; R1 also has a comparison form). Only a rule whose status in tips.json is "active" runs.
+- R6 time before leaving the floor, ACTIVE: first frame with a climber to the draft climb-window start (D-058 rule shape,
+  OD-25; the start rule is unchecked). Fires below a provisional minimum set from the five own clips (OD-35). Silent when
+  the camera-motion check warned (heights may be off; D-052, D-055).
+- R1 pauses (D-036, D-060), SUSPENDED: "hidden until the pause measure is evaluated" (tips follow-up, OD-41).
+- R7 pacing by thirds, RETIRED: "retired, to return per move" (OD-40); its cut is retired too.
+- R15 film guidance, REMOVED (OD-38): filming and data-quality problems are warnings at the top of the review and the PDF.
+The hold-based rules (R2, R3, R4, R5, R8, R11, R13) are records only, hidden until contacts pass their check.
 Ranking: evidence rank (own attempt and mechanical argument 0, common tip 1), then the size beyond the noise floor where a
 usable band exists (larger first), then the order of tips.json.
 """
@@ -24,7 +22,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import clip_extras, observations, pauses, paths, rechain
+from . import clip_extras, pauses, paths, rechain
 
 CONFIG = paths.CONFIG_DIR / "tips.json"
 NOISE = paths.CONFIG_DIR / "noise_floor.json"
@@ -73,23 +71,6 @@ def measure_r7(fr: dict, fps: float) -> dict | None:
             "far_third": far, "far_range_s": [parts[far][0] / fps, (parts[far][-1] + 1) / fps]}
 
 
-def longest_not_estimated(tiers: dict, joints: list[str], n: int) -> tuple[int, int] | None:
-    """First and last frame of the longest run in which a joint of the group has no position (as reliability_counts)."""
-    bad = np.array([any(int(tiers[j][t]) not in (0, 1, 2) for j in joints) for t in range(n)])
-    best, a = None, None
-    for t in range(n + 1):
-        on = t < n and bad[t]
-        if on and a is None:
-            a = t
-        if not on and a is not None:
-            if best is None or (t - 1 - a) > (best[1] - best[0]):
-                best = (a, t - 1)
-            a = None
-    return best
-
-
-# ------------------------------------------------------------------------------------------------ cards
-
 def _card(T: dict, rule: dict, card_id: str, title: str, saw: list[str], try_: str, limits: str, refs: list[str],
           time_range: list[float], jump: float, measure_ids: list[str], beyond: float | None = None) -> dict:
     ev = T["evidence_labels"][rule["evidence"]]
@@ -136,35 +117,6 @@ def _r7(T, rule, fr, fps, camera_warn) -> list[dict]:
     a, b, c = (_n(x, 3) for x in m["medians"])
     return [_card(T, rule, "R7", rule["title"], [rule["saw"].format(a=a, b=b, c=c)], rule["try"], rule["limits"], rule["decision_refs"],
                   m["far_range_s"], m["far_range_s"][0], rule["measures"], None if not band else m["range"] - band)]
-
-
-def _r15(T, rule, checks, about, rel, fr, fps, duration) -> list[dict]:
-    """An input check is about the whole clip, so its card's time range is the whole clip and its Go-to time is 0 s."""
-    items = rule["items"]
-    out = []
-    for c in checks:
-        if c.get("result") != "warn" or c.get("id") not in items:
-            continue
-        it, v = items[c["id"]], c.get("value")
-        fmt = {"pct": _n(100 * v, 0) if isinstance(v, (int, float)) else "?", "deg": _n(abs(v), 0) if isinstance(v, (int, float)) else "?",
-               "fps": _n(v, 0) if isinstance(v, (int, float)) else "?", "px": str(v), "s": _n(v) if isinstance(v, (int, float)) else "?"}
-        out.append(_card(T, rule, f"R15.{c['id']}", rule["title"].format(label=c.get("label", c["id"]).lower()), [it["saw"].format(**fmt)],
-                         it["try"], it["limits"], rule["decision_refs"] + it.get("decision_refs", []), [0.0, duration], 0.0, [f"checks.{c['id']}"]))
-    if about and rel and fr is not None:
-        it = items["body_part"]
-        groups = {g["id"]: g for g in rel["groups"]}
-        names = paths.load_json(observations.CONFIG)["part_names"]
-        for gid in about.get("parts", []):
-            g = groups[gid]
-            if not g["frames"]["not_estimated"]:
-                continue
-            run = longest_not_estimated(fr["tier"], g["joints"], fr["n"])
-            t0 = run[0] / fps if run else 0.0
-            t1 = (run[1] + 1) / fps if run else 0.0
-            out.append(_card(T, rule, f"R15.body_part.{gid}", rule["title"].format(label=it["label"]),
-                             [it["saw"].format(part=names.get(gid, gid), s=_n(g["seconds"]["not_estimated"]), t=_n(t0))],
-                             it["try"], it["limits"], rule["decision_refs"] + it["decision_refs"], [t0, t1], t0, [f"reliability.{gid}"]))
-    return out
 
 
 def rank(cards: list[dict], order: dict) -> list[dict]:
@@ -221,26 +173,21 @@ def build(clip_dir: Path, others: list[Path] | None = None) -> dict:
     fps = clip["video"]["fps"]
     checks = paths.load_json(clip_dir / "checks.json") if (clip_dir / "checks.json").exists() else []
     camera_warn = any(c.get("id") == "camera_motion" and c.get("result") == "warn" for c in checks)
-    fr = rel = cw_view = about = None
+    fr = cw_view = None
     if (clip_dir / "frames.csv").exists():
         fr = rechain.read_frames(clip_dir / "frames.csv")
-        rel = clip_extras.reliability_view(clip_dir)
-        about = observations.build(clip_dir)["about"]
         if clip_extras.CW_CONFIG.exists():
             cw_view = clip_extras.climb_window_view(clip_dir)
-    pl = pauses.pause_list(clip_dir) if fr is not None else {"status": "not_available"}
+    pl = (pauses.pause_list(clip_dir) if fr is not None else {"status": "not_available"}) if "R1" in {r["id"] for r in T["rules"] if r.get("status") == "active"} else None
     rules = {r["id"]: r for r in T["rules"] if r.get("status") == "active"}
     order = {r["id"]: i for i, r in enumerate(T["rules"])}
     cards = []
-    if "R1" in rules:
+    if "R1" in rules:                    # suspended in the tips follow-up (OD-41); runs again only if its status is set back to active
         cards += _r1(T, rules["R1"], pl, other_attempt(clip, others or []) if clip["attempt"].get("route_id") else None)
     if "R6" in rules:
         cards += _r6(T, rules["R6"], fr, cw_view, fps, camera_warn)
     if "R7" in rules:
         cards += _r7(T, rules["R7"], fr, fps, camera_warn)
-    if "R15" in rules:
-        n = fr["n"] if fr is not None else (clip["video"].get("n_frames") or 0)
-        cards += _r15(T, rules["R15"], checks, about, rel, fr, fps, n / fps if fps else 0.0)
     main_c = rank([c for c in cards if c["where"] == "main"], order)
     main, more = main_c[:T["max_main"]], main_c[T["max_main"]:] + rank([c for c in cards if c["where"] != "main"], order)
     for c in cards:

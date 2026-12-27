@@ -12,10 +12,11 @@ import time
 import uuid
 from contextlib import asynccontextmanager
 from pathlib import Path
+from urllib.parse import quote
 
 from fastapi import FastAPI, File, Request, UploadFile
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
@@ -463,23 +464,22 @@ def create_app(data_dir: Path | None = None, run_fn=None, source_label: str = "u
 
     @app.get("/api/clips/{cid}/observations")
     def get_observations(cid: str):
-        """Written observations, feedback tier 1 (phase 5, OD-28): template sentences that restate shown measures. Exploratory.
-        `show` is the Settings switch (default on)."""
+        """Written observations (OD-28, OD-31). Tips follow-up: both are switched off (OD-39, OD-41), so `sentences` is empty
+        and `about` is null; `suspended` says why."""
         d = need_done(cid)
         need_file(cid, "measures.json")
-        obs = observations.build(d)            # tips job, phase 4: the pause line and the "About this clip" line (OD-31, OD-32)
-        return {"exploratory": True, "show": store.get_settings().get("show_observations", True),
-                "sentences": obs["sentences"], "about": obs["about"]}
+        obs = observations.build(d)
+        return {"exploratory": True, "show": store.get_settings().get("show_observations", True), **obs}
 
-    @app.get("/api/clips/{cid}/pauses")
-    def get_pauses(cid: str):
-        """The numbered pause list (tips job, phase 1; OD-34): the one source of every pause count and band shown."""
-        return pauses.pause_list(need_done(cid))
+    @app.get("/api/clips/{cid}/hips-still-spans")
+    def get_hips_still_spans(cid: str):
+        """The spans in which the hips stayed still (the former pause list, OD-34), kept as data while the pause measure is
+        being checked (tips follow-up, OD-41). Not shown on the review or in the PDF."""
+        return pauses.hips_still_spans(need_done(cid))
 
     @app.get("/api/clips/{cid}/tips")
     def get_tips(cid: str):
-        """Things to try (tips job, phase 5; OD-30): rule-based cards, exploratory. `show` is the same Settings switch as the
-        written observations (default on)."""
+        """Things to try (OD-30): rule-based cards, exploratory. `show` is the Settings switch (default on)."""
         d = need_done(cid)
         return {**tips.build(d, tips.others_for(d)), "show": store.get_settings().get("show_observations", True)}
 
@@ -512,7 +512,15 @@ def create_app(data_dir: Path | None = None, run_fn=None, source_label: str = "u
     def export_csv(cid: str):
         clip = need_clip(cid)
         stem = Path(clip["original_filename"]).stem or cid
-        return FileResponse(need_file(cid, "frames.csv"), media_type="text/csv", filename=f"{stem}_frames.csv")
+        # tips follow-up, item 4 (OD-41): the pause flag column is exported as hips_still_spans (1 inside a span in which the
+        # hips stayed still); frames.csv on disk keeps its pipeline name `plateau`
+        text = need_file(cid, "frames.csv").read_text()
+        head, nl, rest = text.partition("\n")
+        head = ",".join("hips_still_spans" if c == "plateau" else c for c in head.split(","))
+        fname = f"{stem}_frames.csv"
+        disp = (f'attachment; filename="{fname}"' if fname.isascii() and '"' not in fname
+                else f"attachment; filename*=utf-8''{quote(fname)}")      # as starlette's FileResponse does
+        return Response(head + nl + rest, media_type="text/csv", headers={"Content-Disposition": disp})
 
     @app.get("/api/clips/{cid}/export/overlay")
     def export_overlay(cid: str):

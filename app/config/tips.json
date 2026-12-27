@@ -55,10 +55,10 @@
    "validated": false,
    "source": "no literature source, provisional (OD-35); the start rule itself is unchecked (OD-25)",
    "made": {
-    "date": "2026-12-26 21:23 UTC",
-    "code": "aaa4c64",
+    "date": "2026-12-26 23:43 UTC",
+    "code": "efa7889",
     "tool": "app/tools/derive_tip_cutoffs.py",
-    "frames_from": "the app's measures stage on the frozen pose output validation/output_full_frozen_d050, scratch data folder (IMG_2416 frames.csv byte-identical to the author's processed copy)",
+    "frames_from": "the app's measures stage on the frozen pose output validation/output_full_frozen_d050, scratch data folder (no pose re-run)",
     "clip_fps": {
      "IMG_2412.MOV": 29.9875,
      "IMG_2416.MOV": 29.9967,
@@ -69,76 +69,80 @@
    }
   },
   "R7_cut": {
-   "value": 0.1871,
-   "unit": "torso lengths per second",
-   "fires": "above the value",
-   "level": "p75 over the clips used (numpy linear quantile)",
-   "measure": "tips.measure_r7: largest difference between the median hip speeds of the three thirds of the whole clip",
-   "distribution": {
-    "IMG_2412.MOV": {
-     "thirds_median": [
-      0.387,
-      0.3838,
-      0.4474
-     ],
-     "range": 0.0636
+   "value": null,
+   "status": "retired (OD-40)",
+   "retired_value": 0.1871,
+   "history": {
+    "unit": "torso lengths per second",
+    "fires": "above the value",
+    "level": "p75 over the clips used (numpy linear quantile)",
+    "measure": "tips.measure_r7: largest difference between the median hip speeds of the three thirds of the whole clip",
+    "distribution": {
+     "IMG_2412.MOV": {
+      "thirds_median": [
+       0.387,
+       0.3838,
+       0.4474
+      ],
+      "range": 0.0636
+     },
+     "IMG_2416.MOV": {
+      "thirds_median": [
+       0.3709,
+       0.4244,
+       0.4191
+      ],
+      "range": 0.0535
+     },
+     "IMG_2417.MOV": {
+      "thirds_median": [
+       0.4288,
+       0.2425,
+       0.2891
+      ],
+      "range": 0.1863
+     },
+     "IMG_2419.MOV": {
+      "thirds_median": [
+       0.4296,
+       0.3555,
+       0.545
+      ],
+      "range": 0.1895
+     },
+     "IMG_2420.MOV": {
+      "thirds_median": [
+       0.244,
+       0.2746,
+       0.3184
+      ],
+      "range": 0.0745
+     }
     },
-    "IMG_2416.MOV": {
-     "thirds_median": [
-      0.3709,
-      0.4244,
-      0.4191
-     ],
-     "range": 0.0535
+    "clips_used": [
+     "IMG_2412.MOV",
+     "IMG_2416.MOV",
+     "IMG_2417.MOV",
+     "IMG_2419.MOV"
+    ],
+    "clips_excluded": {
+     "IMG_2420.MOV": "camera pans, speeds are not valid (D-052)"
     },
-    "IMG_2417.MOV": {
-     "thirds_median": [
-      0.4288,
-      0.2425,
-      0.2891
-     ],
-     "range": 0.1863
-    },
-    "IMG_2419.MOV": {
-     "thirds_median": [
-      0.4296,
-      0.3555,
-      0.545
-     ],
-     "range": 0.1895
-    },
-    "IMG_2420.MOV": {
-     "thirds_median": [
-      0.244,
-      0.2746,
-      0.3184
-     ],
-     "range": 0.0745
-    }
-   },
-   "clips_used": [
-    "IMG_2412.MOV",
-    "IMG_2416.MOV",
-    "IMG_2417.MOV",
-    "IMG_2419.MOV"
-   ],
-   "clips_excluded": {
-    "IMG_2420.MOV": "camera pans, speeds are not valid (D-052)"
-   },
-   "provisional": true,
-   "validated": false,
-   "source": "no literature source, provisional (OD-35)",
-   "made": {
-    "date": "2026-12-26 21:23 UTC",
-    "code": "aaa4c64",
-    "tool": "app/tools/derive_tip_cutoffs.py",
-    "frames_from": "the app's measures stage on the frozen pose output validation/output_full_frozen_d050, scratch data folder (IMG_2416 frames.csv byte-identical to the author's processed copy)",
-    "clip_fps": {
-     "IMG_2412.MOV": 29.9875,
-     "IMG_2416.MOV": 29.9967,
-     "IMG_2417.MOV": 29.945,
-     "IMG_2419.MOV": 29.9965,
-     "IMG_2420.MOV": 29.9969
+    "provisional": true,
+    "validated": false,
+    "source": "no literature source, provisional (OD-35)",
+    "made": {
+     "date": "2026-12-26 21:23 UTC",
+     "code": "aaa4c64",
+     "tool": "app/tools/derive_tip_cutoffs.py",
+     "frames_from": "the app's measures stage on the frozen pose output validation/output_full_frozen_d050, scratch data folder (IMG_2416 frames.csv byte-identical to the author's processed copy)",
+     "clip_fps": {
+      "IMG_2412.MOV": 29.9875,
+      "IMG_2416.MOV": 29.9967,
+      "IMG_2417.MOV": 29.945,
+      "IMG_2419.MOV": 29.9965,
+      "IMG_2420.MOV": 29.9969
+     }
     }
    }
   }
@@ -147,7 +151,7 @@
   {
    "id": "R1",
    "name": "Pauses",
-   "status": "active",
+   "status": "hidden until the pause measure is evaluated",
    "where": "main",
    "about": "climbing",
    "trigger": "the clip has at least one pause of 3 s or more (D-060); the card features the longest",
@@ -170,7 +174,8 @@
     "saw": "Your other attempt on this route, {other}, had {b} {noun_b} of 3 s or more. This clip had {a}, a raw difference of {d}.",
     "no_band": "The app does not say if this difference is real. Its noise band for the pause count measures only pose noise, and it is 0.",
     "practice_from": "comparison_wording.json always.0"
-   }
+   },
+   "status_note": "Suspended (OD-41): the author labelled 3 of the 4 pauses on IMG_2416 as not real (evaluation/labels/own_clips_v0.json). The record and its wording stay for when the pause measure has been checked."
   },
   {
    "id": "R6",
@@ -197,7 +202,7 @@
   {
    "id": "R7",
    "name": "Pacing",
-   "status": "active",
+   "status": "retired, to return per move",
    "where": "dropdown",
    "about": "climbing",
    "trigger": "the camera-motion check did not warn, and the largest difference between the median hip speeds of the three thirds of the whole clip is above cutoffs.R7_cut",
@@ -214,12 +219,13 @@
    "title": "Pace across the clip",
    "saw": "Your typical hip speed was {a}, {b} and {c} torso lengths per second in the first, middle and last third of the clip.",
    "try": "A common tip is to keep a steady pace. You could try one even pace on your next go and see how it feels.",
-   "limits": "This tip is coach advice only. The thirds cover the whole clip, with time on the floor. The app's noise band is too tight to say which changes in pace are real."
+   "limits": "This tip is coach advice only. The thirds cover the whole clip, with time on the floor. The app's noise band is too tight to say which changes in pace are real.",
+   "status_note": "Retired (OD-40): no source says a hip-speed gap between thirds of a clip is good or bad, and the gap mixes route shape, pauses, dynamic moves, time on the floor and camera motion. It may return as a per-move measure once hold-to-hold segmentation exists (D-018, D-019)."
   },
   {
    "id": "R15",
    "name": "Film guidance",
-   "status": "active",
+   "status": "removed: filming problems are warnings only",
    "where": "main",
    "about": "filming",
    "trigger": "an input check warned, or a body part was not estimated and is named in the 'About this clip' line (observations.json worth_mentioning cut)",
@@ -232,99 +238,7 @@
    ],
    "evidence": "mechanical",
    "evidence_note": "how the app measures",
-   "title": "About filming: {label}",
-   "items": {
-    "empty_wall_start": {
-     "saw": "The app found no frame without a person near the start of the clip.",
-     "try": "Start recording with about 5 s of empty wall so the app can find the holds.",
-     "limits": "This is about filming, not climbing. The holds are not used yet in this version.",
-     "decision_refs": [
-      "D-033"
-     ]
-    },
-    "camera_motion": {
-     "saw": "The camera seemed to move by {pct}% of the picture height during the clip.",
-     "try": "Fix the phone on a stand and leave it still for the whole climb.",
-     "limits": "This is about filming, not climbing. When the camera moves, the speeds and heights the app measures can be off.",
-     "decision_refs": [
-      "D-052",
-      "D-055"
-     ]
-    },
-    "upright": {
-     "saw": "The picture looked turned. Your body leaned {deg} degrees from upright on average.",
-     "try": "Hold the phone so that you stand upright in the picture.",
-     "limits": "This is about filming, not climbing. The app reads heights from the picture, so a turned picture changes them.",
-     "decision_refs": [
-      "D-008"
-     ]
-    },
-    "frame_rate": {
-     "saw": "The video has {fps} frames per second.",
-     "try": "Film at 30 frames per second or more.",
-     "limits": "This is about filming, not climbing. With fewer frames, short moves can be missed.",
-     "decision_refs": [
-      "D-008"
-     ]
-    },
-    "picture_size": {
-     "saw": "The short side of the picture is {px} pixels.",
-     "try": "Film at 1080p or more.",
-     "limits": "This is about filming, not climbing. In a small picture the body points are less sure.",
-     "decision_refs": [
-      "D-008"
-     ]
-    },
-    "clip_length": {
-     "saw": "The clip is {s} s long.",
-     "try": "Film the whole climb, from before you start until you are back down.",
-     "limits": "This is about filming, not climbing. A short clip gives the app little to measure.",
-     "decision_refs": [
-      "D-008"
-     ]
-    },
-    "climber_size": {
-     "saw": "You fill about {pct}% of the long side of the picture.",
-     "try": "Move the camera closer, but keep the whole problem in the picture.",
-     "limits": "This is about filming, not climbing. When you are small in the picture, the body points are less sure.",
-     "decision_refs": [
-      "D-008"
-     ]
-    },
-    "second_person": {
-     "saw": "The app saw another person and had to pick who to follow.",
-     "try": "Film when no one else is near the camera, so the app follows you.",
-     "limits": "This is about filming, not climbing. Check the skeleton stays on you.",
-     "decision_refs": [
-      "D-027",
-      "D-050"
-     ]
-    },
-    "climber_found": {
-     "saw": "The app did not find a climber in any frame.",
-     "try": "Check that you are in the picture for the whole clip.",
-     "limits": "This is about filming, not climbing.",
-     "decision_refs": [
-      "D-050"
-     ]
-    },
-    "frames_read": {
-     "saw": "The app could read only part of the video file.",
-     "try": "Copy the video again from the phone, then upload the new copy.",
-     "limits": "This is about the video file, not climbing.",
-     "decision_refs": []
-    },
-    "body_part": {
-     "label": "body points",
-     "saw": "The app could not place your {part} for {s} s, starting at {t} s.",
-     "try": "Film from straight in front, far enough back that your hands and feet stay in the picture.",
-     "limits": "This is about filming, not climbing. A hand or foot can also hide behind your body, and filming cannot always fix that.",
-     "decision_refs": [
-      "D-030",
-      "D-035"
-     ]
-    }
-   }
+   "status_note": "Removed (OD-38): filming and data-quality problems are shown only as warnings at the top of the review and the PDF (input checks and body-point warnings), never in Things to try. The card wording was deleted."
   },
   {
    "id": "R2",

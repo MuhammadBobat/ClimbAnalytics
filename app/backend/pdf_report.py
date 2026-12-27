@@ -22,16 +22,16 @@ STATUS_TEXT = {"available": "Available", "exploratory": "Exploratory", "referenc
 CHECK_TEXT = {"ok": "Ok", "info": "Info", "warn": "Warning", "unknown": "Unknown"}
 # Labelled slots of the shell. "charts" is now always drawn (phase 2); "evaluation" only when content is passed.
 SLOTS = [("charts", "Main charts"), ("evaluation", "Written evaluation")]
-OBS_TITLE = "Written observations"            # job 3, phase 5 (OD-28): shown when the Settings switch is on (default)
 TIPS_TITLE = "Things to try"                  # tips job, phase 5 (OD-30): page 1, after the headline numbers, same switch
-HEADLINE = ["pelvis_speed_median", "plateau_count", "state_share_unknown"]      # front page (OD-19)
+HEADLINE = ["pelvis_speed_median", "state_share_unknown"]      # front page (OD-19); the pause count left out (OD-41)
 METHOD_NOTE = [
     "Every speed and position measure assumes a fixed camera, square-on to the wall. Movement towards or away from the wall "
     "is not measured (DECISIONS.md D-008).",
     "Holds, route and contacts are not available in this version.",
     "Things to try (when switched on in Settings) are rule-based ideas to test, each with what the app measured, its "
-    "evidence and its limits. They are exploratory and have not been checked for this app. The written observations list "
-    "the pauses and say when the input or the body points were a problem.",
+    "evidence and its limits. They are exploratory and have not been checked for this app.",
+    "The pause measure is being checked, so this report shows no pauses. The spans in which the hips stayed still are kept "
+    "in the CSV export as hips_still_spans.",
     "The draft climb window (start and three possible ends, from the body points only) is not used here: every measure in "
     "this report uses the whole clip.",
     "Every measure carries a status tag. Exploratory means it rests on a decision that is still proposed, not validated.",
@@ -79,15 +79,12 @@ def _calmer_line(catalogue: dict) -> str:
     return f"{line} " if line else ""
 
 
-def _summary_speed(mv: dict, n_pauses: int | None) -> str:
-    med, p90, tot = mv.get("pelvis_speed_median"), mv.get("pelvis_speed_p90"), mv.get("plateau_total_s")
+def _summary_speed(mv: dict) -> str:
+    med, p90 = mv.get("pelvis_speed_median"), mv.get("pelvis_speed_p90")
     if med is None:
         return "There are no hip speed values in this clip, so the chart is empty."
-    pause = ("the pauses could not be found" if n_pauses is None else "there were no pauses of 3 s or more" if n_pauses == 0 else
-             f"there {'was' if n_pauses == 1 else 'were'} {n_pauses} pause{'s' if n_pauses != 1 else ''} of 3 s or more"
-             f"{f', {_num(tot, 1)} s in total' if tot is not None else ''}")
-    return (f"The typical hip speed was {_num(med)} torso lengths per second, one measured moment in ten was faster than "
-            f"{_num(p90)}, and {pause}.")
+    return (f"The typical hip speed was {_num(med)} torso lengths per second. One measured moment in ten was faster than "
+            f"{_num(p90)}.")
 
 
 def _summary_states(mv: dict, names: dict) -> str:
@@ -164,7 +161,10 @@ def _build(target, clip, checks, measures, catalogue, slots, frames, pages, reco
     used = clip.get("settings_used") or {}
 
     # ---------------------------------------------------------------- (1) front page
+    # tips follow-up, items 1 and 2 (OD-38, OD-39): filming and data-quality problems are warnings, here at the top only:
+    # the input checks that warned, then the body points that were not seen for a long time in a row
     warns = [c for c in checks if c.get("result") == "warn"]
+    warns_top = warns + list((extras.get("reliability") or {}).get("body_warnings") or [])
     story = [P("Clip report", h1), P(clip.get("original_filename") or clip.get("id"), h2)]
     facts = [["Length", _secs(v.get("duration_s"))],
              ["Frames", f"{v.get('n_frames', 'Not available')} at {_num(v.get('fps'), 2)} per second"],
@@ -174,23 +174,23 @@ def _build(target, clip, checks, measures, catalogue, slots, frames, pages, reco
     t = Table(facts, colWidths=[35 * mm, W - 35 * mm])
     t.setStyle(TableStyle([("FONT", (0, 0), (0, -1), "Helvetica-Bold", 9.5), ("FONT", (1, 0), (1, -1), "Helvetica", 9.5),
                            ("BOTTOMPADDING", (0, 0), (-1, -1), 3), ("TOPPADDING", (0, 0), (-1, -1), 3)]))
-    story += [t, Spacer(1, 5 * mm), P(f"Warnings: {len(warns)}" if warns else "Warnings: none", h2)]
-    if warns:
+    story += [t, Spacer(1, 5 * mm), P(f"Warnings: {len(warns_top)}" if warns_top else "Warnings: none", h2)]
+    if warns_top:
         bold = ParagraphStyle("wb", parent=body, fontName="Helvetica-Bold")
-        wt = Table([[P(c.get("label", c.get("id")), bold), P(c.get("detail") or "", body)] for c in warns],
+        wt = Table([[P(c.get("label", c.get("id")), bold), P(c.get("detail") or "", body)] for c in warns_top],
                    colWidths=[45 * mm, W - 45 * mm])
         wt.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("BOX", (0, 0), (-1, -1), 0.8, colors.black),
                                 ("LINEBELOW", (0, 0), (-1, -2), 0.3, colors.HexColor("#999999"))]))
         story += [P("A warning never stops a clip. It says the results may be less reliable.", small), Spacer(1, 2 * mm), wt]
     else:
-        story.append(P("None of the input checks found a problem. All checks are listed after the measures.", small))
+        story.append(P("None of the input checks found a problem, and every body point was seen well enough. All checks are listed after the measures.", small))
     story += [Spacer(1, 4 * mm), P("Headline numbers", h2)]
     cells = []
     for mid in HEADLINE:
         m = next((x for x in measures if x["id"] == mid), None)
         if not m:
             continue
-        extra = f", {_num(mv['plateau_total_s'], 1)} s in total" if mid == "plateau_count" and mv.get("plateau_total_s") and m.get("value") else ""
+        extra = ""
         note = measure_rows.zero_note(m, catalogue)
         cells.append([P(measure_rows.label(m, cat)),
                       [P(measure_rows.fmt_value(m.get("value")), big), P(f"{measure_rows.unit(m, cat)}{extra}", small)] + ([P(note, small)] if note else []),
@@ -228,36 +228,16 @@ def _build(target, clip, checks, measures, catalogue, slots, frames, pages, reco
         if tp["more"]:
             story += [P(tp["more_label"], h3)] + [tip_card(c) for c in tp["more"]]
 
-    obs = extras.get("observations")
-    if obs and (obs.get("sentences") or obs.get("about")):
-        story += [Spacer(1, 6 * mm), CondPageBreak(50 * mm), P(OBS_TITLE, h2),
-                  P("Exploratory. The pauses, timed from the start of the clip, and any problem with the input or the body points.", small)]
-        for o in obs.get("sentences", []):
-            story.append(R(f"{escape(o['text'])} <font size=7.5 color='#444444'>(Exploratory; {escape(', '.join(o['decision_refs']))})</font>", body))
-            story += [P(f"\u2022 {it['text']}", body) for it in o.get("items", [])]
-        if obs.get("about"):
-            story.append(R(f"{escape(obs['about']['text'])} <font size=7.5 color='#444444'>(Exploratory; {escape(', '.join(obs['about']['decision_refs']))})</font>", body))
-
     # ---------------------------------------------------------------- (2) charts (the "charts" slot)
     story += [PageBreak(), Anchor("charts"), P("Charts", h2)]
     if frames and frames["t"]:
-        pl = extras.get("pauses")               # tips job, phase 1 (OD-34): the one pause list for bands, caption, table, text
-        plist = pl["pauses"] if pl and pl.get("status") == "ok" else None
-        n_p = len(plist) if plist is not None else None
-        d1, pruns = pdf_charts.hip_speed_chart(frames, fps, duration, W, 72 * mm, plist)
-        bands = ("Hatched, numbered bands are pauses of 3 s or more" if n_p is None else
-                 "There are no pauses of 3 s or more" if n_p == 0 else
-                 f"The {n_p} hatched, numbered band{'s are the' if n_p != 1 else ' is the'} {n_p} pause{'s' if n_p != 1 else ''} of 3 s or more (Table 1)")
-        fig = [P("Hip speed over time", h3), d1, pdf_charts.hip_speed_legend(W),
+        # tips follow-up, item 4 (OD-41): no pause band, caption, table or sentence while the pause measure is checked
+        d1, _ = pdf_charts.hip_speed_chart(frames, fps, duration, W, 72 * mm, [])
+        fig = [P("Hip speed over time", h3), d1, pdf_charts.hip_speed_legend(W, pauses=False),
                R(f"<b>Figure 1.</b> How fast the point between your hips moved, in torso lengths per second, over the "
-                 f"clip. {bands}. Data table: page {page_of('data')}.", caption),
-               P(_summary_speed(mv, n_p), body)]
+                 f"clip. Data table: page {page_of('data')}.", caption),
+               P(_summary_speed(mv), body)]
         story += [KeepTogether(fig), Spacer(1, 4 * mm)]
-        if plist:
-            prow = [["Pause", "Start (s)", "End (s)", "Length (s)"]] + [[str(p["n"]), f"{p['start_s']:.1f}", f"{p['end_s']:.1f}", f"{p['duration_s']:.1f}"] for p in plist]
-            pt = Table(prow, colWidths=[25 * mm, 30 * mm, 30 * mm, 30 * mm], repeatRows=1, hAlign="LEFT")
-            pt.setStyle(TableStyle(line_style + [("ALIGN", (1, 0), (-1, -1), "RIGHT")]))
-            story += [KeepTogether([P(f"Table 1. The {n_p} pause{'s' if n_p != 1 else ''} of 3 s or more (Figure 1)", h3), pt]), Spacer(1, 8 * mm)]
         d2 = pdf_charts.timeline_chart(frames, fps, duration, W, names)
         story += [KeepTogether([P("Timeline", h3), d2,
                                 R(f"<b>Figure 2.</b> What the app judged your hips and your hands or feet were doing: one lane for each "
@@ -289,17 +269,6 @@ def _build(target, clip, checks, measures, catalogue, slots, frames, pages, reco
     t = Table(rows, colWidths=[38 * mm, 22 * mm, W - 60 * mm], repeatRows=1)
     t.setStyle(TableStyle(line_style))
     story.append(t)
-    rel = extras.get("reliability")             # job 3, phase 4: counts and seconds only (OD-27)
-    if rel:
-        rows = [["Body part", "Seen", "Filled across a gap", "Not estimated"]]
-        rows += [[g["name"]] + [f"{g['seconds'][k]:.1f} s ({g['frames'][k]} frames)" for k in ("seen", "filled", "not_estimated")]
-                 for g in rel["groups"]]
-        t = Table(rows, colWidths=[34 * mm, (W - 34 * mm) / 3, (W - 34 * mm) / 3, (W - 34 * mm) / 3], repeatRows=1)
-        t.setStyle(TableStyle(line_style + [("ALIGN", (1, 0), (-1, -1), "RIGHT")]))
-        story += [Spacer(1, 4 * mm), CondPageBreak(60 * mm), P("Body points seen", h2),
-                  P(f"How much of the {rel['duration_s']:.1f} s each body part was seen, filled across a gap (estimated), or not "
-                    f"estimated. Counts only; the warnings above may explain gaps.", small),
-                  *[P(x, small) for x in rel["explanation"]], Spacer(1, 2 * mm), t]
 
     # ---------------------------------------------------------------- (4) what each measure means
     story += [PageBreak(), P("What each measure means", h2)]
@@ -336,14 +305,13 @@ def _build(target, clip, checks, measures, catalogue, slots, frames, pages, reco
     # ---------------------------------------------------------------- (6) appendix: chart data
     story += [PageBreak(), Anchor("data"), P("Chart data", h2),
               P("The data behind each chart, in 5 s bins. Hip speed: the middle (median), lowest and highest value of the frames in "
-                "the bin that have a hip speed, in torso lengths per second, and the seconds of the bin inside a pause. Timeline: the "
+                "the bin that have a hip speed, in torso lengths per second. Timeline: the "
                 "seconds of the bin in each kind of moment.", small)]
     if frames and frames["t"]:
         B = pdf_charts.bins(frames, fps, duration)
-        rows = [["Time", "Frames with a value", "Middle", "Lowest", "Highest", "In a pause (s)"]]
-        rows += [[f"{b['from']:g} to {b['to']:.1f} s", str(b["n_speed"]), _num(b["median"]), _num(b["low"]), _num(b["high"]),
-                  _num(b["pause_s"], 1)] for b in B]
-        t = Table(rows, colWidths=[30 * mm, 32 * mm, 25 * mm, 25 * mm, 25 * mm, W - 137 * mm], repeatRows=1)
+        rows = [["Time", "Frames with a value", "Middle", "Lowest", "Highest"]]
+        rows += [[f"{b['from']:g} to {b['to']:.1f} s", str(b["n_speed"]), _num(b["median"]), _num(b["low"]), _num(b["high"])] for b in B]
+        t = Table(rows, colWidths=[30 * mm, 32 * mm, 25 * mm, 25 * mm, W - 112 * mm], repeatRows=1)
         t.setStyle(TableStyle(line_style + [("ALIGN", (1, 0), (-1, -1), "RIGHT")]))     # headers over numbers align right
         story += [P("Table A1. Hip speed over time (Figure 1)", h3), t, Spacer(1, 6 * mm)]
         th = ParagraphStyle("th", parent=small, fontName="Helvetica-Bold", textColor=colors.black, alignment=2)   # right, over numbers
@@ -389,13 +357,11 @@ def build_for_clip(clip_dir: Path, slots: dict | None = None) -> Path:
     frames = pdf_charts.read_frames(clip_dir / "frames.csv")
     extras = {}
     if (clip_dir / "frames.csv").exists():                  # job 3: read-only extras from the same files
-        from . import clip_extras, pauses
-        extras["reliability"] = clip_extras.reliability_view(clip_dir)
-        extras["pauses"] = pauses.pause_list(clip_dir)
+        from . import clip_extras
+        extras["reliability"] = clip_extras.reliability_view(clip_dir)     # for the body-point warnings only (OD-39)
         settings = clip_dir.parent.parent / "settings.json"           # the data folder's settings (CONTRACT section 2)
         if not settings.exists() or paths.load_json(settings).get("show_observations", True):
-            from . import observations, tips
-            extras["observations"] = observations.build(clip_dir)
+            from . import tips
             extras["tips"] = tips.build(clip_dir, tips.others_for(clip_dir))
     (clip_dir / "exports").mkdir(exist_ok=True)
     return build(clip_dir / "exports" / "report.pdf", clip, checks, measures, catalogue, slots, frames, extras)

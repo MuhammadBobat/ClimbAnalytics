@@ -1,5 +1,5 @@
-// Job 3 (contract 0.4.0): climb-window layer and draft end rule, body points seen, written observations and their Settings
-// switch, and the two-attempt comparison sentences on the Route page. Mock API, synthetic data; no video frames are looked at.
+// Job 3 (contract 0.4.0): climb-window layer and draft end rule, and the two-attempt comparison sentences on the Route page.
+// Tips follow-up: body points seen and written observations are gone (F14a); long body-point gaps are warnings (F14b). Mock API, synthetic data; no video frames are looked at.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -11,39 +11,37 @@ test.after(async () => { await browser?.close(); mock?.stop(); });
 
 const WORD = JSON.parse(fs.readFileSync(new URL('../../config/comparison_wording.json', import.meta.url), 'utf8'));
 
-test('F14a: written observations show on the About tab with a seek button, and hide when switched off in Settings', async () => {
+test('F14a: the About tab has no written observations and no Body points seen panel (tips follow-up, OD-39, OD-41)', async () => {
   await mock.reset('seeded');
   const { page, errors, ctx } = await openPage(browser, { width: 1280, height: 900, theme: 'light', base: mock.base, hash: '#/clips/c_aaaa0001' });
   await openTab(page, 'about');
-  const items = page.locator('[data-testid=observations] li');
-  assert.ok((await items.count()) >= 1, 'one item per pause (tips job, phase 4)');
-  assert.match(await page.locator('[data-obs=pauses]').innerText(), /D-\d{3}/, 'the pause line names its decision ids');
-  await page.locator('[data-testid^=obs-seek-]').nth(1).click();
-  await page.goto(mock.base + '/#/settings');
-  const sw = page.locator('[data-testid=obs-toggle]');
-  await sw.waitFor();
-  assert.equal(await sw.locator('input').isChecked(), true, 'on by default');
-  await sw.click();
-  await page.waitForTimeout(300);
-  await page.goto(mock.base + '/#/clips/c_aaaa0001');
-  await openTab(page, 'about');
-  await page.locator('[data-testid=reliability]').waitFor();
-  assert.equal(await page.locator('[data-testid=observations]').count(), 0, 'hidden when switched off');
+  await page.locator('#rv-input-checks').waitFor();
+  for (const sel of ['[data-testid=observations]', '[data-obs]', '[data-testid=reliability]', '[data-testid=about-clip]']) assert.equal(await page.locator(sel).count(), 0, sel);
+  const text = await page.locator('[data-pane=about]').innerText();
+  assert.ok(!/Body points seen|Written observations|pause/i.test(text), 'no panel, no pause text');
   assert.deepEqual(errors, []);
   await ctx.close();
 });
 
-test('F14b: body points seen lists six groups in counts and seconds, with no good or bad words, and a data table', async () => {
+test('F14b: a body point not seen for a long time in a row is a warning at the top, never a panel or a card', async () => {
   await mock.reset('seeded');
   const { page, errors, ctx } = await openPage(browser, { width: 1280, height: 900, theme: 'dark', base: mock.base, hash: '#/clips/c_aaaa0001' });
-  await openTab(page, 'about');
-  const rows = page.locator('[data-testid=reliability] [data-group]');
-  assert.equal(await rows.count(), 6);
-  const text = (await page.locator('[data-testid=reliability]').innerText()).toLowerCase();
-  for (const w of ['good', 'bad', 'poor', 'reliable', 'unreliable']) assert.ok(!new RegExp(`\\b${w}\\b`).test(text), w);
-  assert.ok(await page.locator('[data-testid=reliability-warnings] a[href="#rv-input-checks"]').count(), 'links to the input checks');
-  assert.deepEqual(errors, []);
+  await page.locator('[data-testid=chart]').first().waitFor();
+  assert.equal(await page.locator('[data-body-warning]').count(), 0, 'no gap on this synthetic clip reaches the real cut');
   await ctx.close();
+  await mock.reset('bodywarn');                  // mock only: a test cut of 0.5 s, so the synthetic gaps of 0.67 s warn
+  const p2 = await openPage(browser, { width: 1280, height: 900, theme: 'dark', base: mock.base, hash: '#/clips/c_aaaa0001' });
+  const w = p2.page.locator('[data-body-warning]');
+  await w.first().waitFor();
+  assert.ok((await w.count()) >= 1);
+  assert.match(await w.first().innerText(), /not seen for a while/i);   // the label is shown in capitals by CSS
+  assert.match(await w.first().innerText(), /in a row, from \d+\.\d s to \d+\.\d s/);
+  const pos = await p2.page.evaluate(() => { const b = document.querySelector('[data-body-warning]'), c = document.querySelector('[data-testid=chart]');
+    return !!(b.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING); });
+  assert.ok(pos, 'the warning sits at the top, before the charts');
+  assert.equal(await p2.page.locator('[data-testid=tips] [data-about=filming]').count(), 0, 'no filming card');
+  assert.deepEqual([...errors, ...p2.errors], []);
+  await p2.ctx.close();
 });
 
 test('F14c: Route compare shows the two fixed sentences, names attempts by clip and date, and never says better or worse', async () => {

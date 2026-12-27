@@ -81,6 +81,47 @@ def reliability_counts(tiers: dict, n: int) -> list[dict]:
     return out
 
 
+BODY_WARNING_CONFIG = paths.CONFIG_DIR / "body_point_warning.json"
+
+
+def longest_gaps(tiers: dict, n: int) -> list[dict]:
+    """Per body group, the longest run of frames in a row in which the group was not fully seen: at least one joint filled
+    across a gap (tier 1 or 2) or not estimated (tier 3, 4 or none). Frames, from first to last (tips follow-up, item 2)."""
+    out = []
+    for gid, name, joints in BODY_GROUPS:
+        bad = [any(int(tiers[j][t]) != 0 for j in joints) for t in range(n)]
+        best, cur, start = (0, None, None), 0, None
+        for t, b in enumerate(bad):
+            if b:
+                if cur == 0:
+                    start = t
+                cur += 1
+                if cur > best[0]:
+                    best = (cur, start, t)
+            else:
+                cur = 0
+        out.append({"id": gid, "name": name, "frames": best[0], "first": best[1], "last": best[2]})
+    return out
+
+
+def body_point_warnings(tiers: dict, n: int, fps: float, cfg: dict | None) -> list[dict]:
+    """A warning per body group whose longest gap (longest_gaps) lasts more than the provisional cut in
+    app/config/body_point_warning.json (OD-39). None when the cut is not set."""
+    cut = (cfg or {}).get("cut_s")
+    if cut is None:
+        return []
+    out = []
+    for g in longest_gaps(tiers, n):
+        sec = g["frames"] / fps
+        if sec > float(cut):
+            a, b = g["first"] / fps, (g["last"] + 1) / fps
+            out.append({"id": f"body_point.{g['id']}", "group": g["id"], "label": cfg["label"].format(part=g["name"]),
+                        "detail": cfg["detail"].format(s=f"{sec:.1f}", a=f"{a:.1f}", b=f"{b:.1f}"),
+                        "seconds": round(sec, 3), "time_range_s": [round(a, 3), round(b, 3)], "cut_s": float(cut),
+                        "decision_refs": ["D-030", "D-035"]})
+    return out
+
+
 def reliability_view(clip_dir: Path) -> dict:
     clip = paths.load_json(clip_dir / "clip.json")
     fr = rechain.read_frames(clip_dir / "frames.csv")
@@ -100,4 +141,7 @@ def reliability_view(clip_dir: Path) -> dict:
                             "the frames where it was seen. These frames are estimates.",
                             "Not estimated: the point was hidden for too long, or the climber was not found, so the app gave no "
                             "position. Moments that need such a point are left unjudged."],
-            "decision_refs": ["D-030", "D-035"]}
+            "decision_refs": ["D-030", "D-035"],
+            "longest_gaps": [{**g, "seconds": round(g["frames"] / fps, 3)} for g in longest_gaps(fr["tier"], n)],
+            "body_warnings": body_point_warnings(fr["tier"], n, fps,
+                                                 paths.load_json(BODY_WARNING_CONFIG) if BODY_WARNING_CONFIG.exists() else None)}

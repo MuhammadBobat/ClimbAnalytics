@@ -35,10 +35,11 @@ const SCREENS = [
   ['review-cw-layer', '#/clips/c_aaaa0001', '[data-testid=chart]', 'seeded', 'layers', 'click:[data-layer-row=climb_window] .ca-switch'],
   ['review-end-rule', '#/clips/c_aaaa0001', '[data-testid=cw-control]', 'seeded', null, 'click:[data-testid=cw-control] button:has-text("End A")'],
   ['route-compare', '#/routes/r_00000001', '[data-testid=attempts]', 'seeded', null, 'click:text=Compare two'],
-  // tips job: Things to try at the top of the review page, its drop-down open, and the empty state
-  ['review-tips', '#/clips/c_aaaa0002', '[data-testid=tips] .ca-tip'],
-  ['review-tips-more-open', '#/clips/c_aaaa0002', '[data-testid=tips-more]', 'seeded', null, 'click:[data-testid=tips-more] summary'],
+  // tips job and follow-up: Things to try at the top of the review page (one R6 card), the empty state, and a body-point
+  // warning at the top (mock scenario 'bodywarn'; the drop-down cannot fire since R7 was retired, so it has no screen)
+  ['review-tips', '#/clips/c_aaaa0001', '[data-testid=tips] .ca-tip'],
   ['review-tips-empty', '#/clips/c_aaaa0001', '[data-testid=tips-empty]', 'notips'],
+  ['review-bodywarn', '#/clips/c_aaaa0001', '[data-body-warning]', 'bodywarn'],
 ];
 // AXE_ONLY=<regex> scans only the screens whose name matches (tips job: to scan the new section without the whole set)
 const ONLY = process.env.AXE_ONLY ? new RegExp(process.env.AXE_ONLY) : null;

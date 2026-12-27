@@ -1,0 +1,82 @@
+{
+  "_comment": "Tips follow-up, item 2 (OD-39). A warning at the top of the review and the PDF when a body part was filled across a gap or not estimated for longer, in one run, than cut_s. Provisional, not validated, no literature source. cut_s is written by app/tools/derive_tip_cutoffs.py.",
+  "cut_s": 0.746,
+  "provisional": true,
+  "validated": false,
+  "source": "no literature source, provisional (OD-39)",
+  "label": "{part} not seen for a while",
+  "detail": "The app could not see this body point for {s} s in a row, from {a} s to {b} s. It filled the gap or gave no position. Results that need this point may be less reliable.",
+  "level": "p95 of the 30 pooled per-part longest runs over the clips listed (numpy linear quantile); level fixed before the distribution was seen",
+  "distribution_s": {
+    "IMG_2412.MOV": {
+      "hips": 0.0,
+      "shoulders": 0.0,
+      "left_hand": 0.3,
+      "right_hand": 0.033,
+      "left_foot": 0.0,
+      "right_foot": 0.133
+    },
+    "IMG_2416.MOV": {
+      "hips": 0.0,
+      "shoulders": 0.0,
+      "left_hand": 0.233,
+      "right_hand": 0.267,
+      "left_foot": 0.033,
+      "right_foot": 0.0
+    },
+    "IMG_2417.MOV": {
+      "hips": 0.0,
+      "shoulders": 0.0,
+      "left_hand": 1.002,
+      "right_hand": 0.067,
+      "left_foot": 1.035,
+      "right_foot": 0.0
+    },
+    "IMG_2419.MOV": {
+      "hips": 0.0,
+      "shoulders": 0.0,
+      "left_hand": 0.2,
+      "right_hand": 0.233,
+      "left_foot": 0.033,
+      "right_foot": 0.067
+    },
+    "IMG_2420.MOV": {
+      "hips": 0.0,
+      "shoulders": 0.0,
+      "left_hand": 0.133,
+      "right_hand": 0.433,
+      "left_foot": 0.0,
+      "right_foot": 0.0
+    }
+  },
+  "clips_used": [
+    "IMG_2412.MOV",
+    "IMG_2416.MOV",
+    "IMG_2417.MOV",
+    "IMG_2419.MOV",
+    "IMG_2420.MOV"
+  ],
+  "made": {
+    "date": "2026-12-26 23:43 UTC",
+    "code": "efa7889",
+    "tool": "app/tools/derive_tip_cutoffs.py",
+    "frames_from": "the app's measures stage on the frozen pose output validation/output_full_frozen_d050, scratch data folder (no pose re-run)",
+    "clip_fps": {
+      "IMG_2412.MOV": 29.9875,
+      "IMG_2416.MOV": 29.9967,
+      "IMG_2417.MOV": 29.945,
+      "IMG_2419.MOV": 29.9965,
+      "IMG_2420.MOV": 29.9969
+    }
+  },
+  "fires_on": {
+    "IMG_2412.MOV": [],
+    "IMG_2416.MOV": [],
+    "IMG_2417.MOV": [
+      "left_hand",
+      "left_foot"
+    ],
+    "IMG_2419.MOV": [],
+    "IMG_2420.MOV": []
+  }
+}

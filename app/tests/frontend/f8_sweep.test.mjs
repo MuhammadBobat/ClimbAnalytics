@@ -88,7 +88,7 @@ test('F8: each screen has the structure of its design file', async () => {
       if (name === 'upload' && head === 'checks') assert.ok(got.heads.includes(head));
       assert.ok(got.heads.includes(head), `${name}: panel "${head}" missing; has ${got.heads}`);
     }
-    const missing = want.classes.filter((c) => !got.classes.includes(c) && !NOT_IN_VERSION.has(c) && !(name === 'route' && c === 'v-band')); // v-band: the design shades a stretch in the route chart; ours shades plateau stops on the review chart only
+    const missing = want.classes.filter((c) => !got.classes.includes(c) && !NOT_IN_VERSION.has(c) && !(name === 'route' && c === 'v-band') && !(name === 'review' && c === 'v-band')); // v-band: the design shades a stretch in the route chart; ours shaded pauses on the review chart until the tips follow-up hid them (OD-41)
     assert.deepEqual(missing, [], `${name}: design classes not used`);
     await ctx.close();
   }

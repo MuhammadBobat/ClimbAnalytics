@@ -9,12 +9,17 @@ they only restated numbers the measures table already shows. Two things are left
    across a gap or not estimated for a larger share of the clip than the "worth mentioning" cut (app/config/
    observations.json, set from the five own clips, provisional, OD-32). It names what and how long; nothing else.
 Every string is in app/config/observations.json, so the wording lint can scan it.
+
+Tips follow-up (items 2 and 4; OD-39, OD-41): BOTH are switched off. The pause line is hidden while the pause measure is
+being checked (the author labelled 3 of the 4 pauses on IMG_2416 as not real), and the About line is replaced by the
+body-point warnings at the top of the review and the PDF (clip_extras.body_point_warnings). build() returns no sentence and
+no About line, with the reason; pause_sentence and about_line stay for when the pause measure returns.
 """
 from __future__ import annotations
 
 from pathlib import Path
 
-from . import clip_extras, pauses, paths
+from . import paths
 
 CONFIG = paths.CONFIG_DIR / "observations.json"
 
@@ -66,19 +71,13 @@ def about_line(rel: dict, checks: list[dict], W: dict) -> dict | None:
             "cut": cut, "decision_refs": ["D-030", "D-035"], "status": "exploratory"}
 
 
+SUSPENDED = {"pauses": "hidden until the pause measure is evaluated (OD-41)",
+             "about_clip": "replaced by body-point warnings at the top of the review and the PDF (OD-39)"}
+
+
 def build(clip_dir: Path) -> dict:
-    """{"sentences": [pause sentence] or [], "about": about line or None}."""
-    clip_dir = Path(clip_dir)
-    W = paths.load_json(CONFIG)
-    checks = paths.load_json(clip_dir / "checks.json") if (clip_dir / "checks.json").exists() else []
-    out = {"sentences": [], "about": None}
-    if not (clip_dir / "frames.csv").exists():
-        return out
-    s = pause_sentence(pauses.pause_list(clip_dir), W)
-    if s:
-        out["sentences"].append(s)
-    out["about"] = about_line(clip_extras.reliability_view(clip_dir), checks, W)
-    return out
+    """{"sentences": [], "about": None, "suspended": {...}}: both observations are switched off (tips follow-up, OD-39, OD-41)."""
+    return {"sentences": [], "about": None, "suspended": dict(SUSPENDED)}
 
 
 def for_clip(clip_dir: Path) -> list[dict]:

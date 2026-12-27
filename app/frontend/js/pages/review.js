@@ -5,8 +5,8 @@ import { api } from '../api.js';
 import { pageHead, panel, label, data, banner, errorBanner, seg, toggle, btn, legend, confirmDialog, empty } from '../ui.js';
 import { statusTag, seriesStatus, pill } from '../tags.js';
 import { fmtNum, fmtValue, fmtSeconds, isMissing, NA } from '../format.js';
-import { prepare, ranges } from '../frames.js';
-import { lineChart, stateTimeline, dataTable } from '../charts.js';
+import { prepare } from '../frames.js';
+import { lineChart, stateTimeline } from '../charts.js';
 import { createPlayer } from '../player.js';
 import { loadCatalogue, entry, stateMeaning } from '../catalogue.js';
 import { groupedRows, zeroNote, alsoText, label as mLabel, value as mValue } from '../measures.js';
@@ -56,11 +56,12 @@ export async function render(el, detail, alive, reload) {
   const notices = h('div', { class: 'ca-stack', style: 'margin-bottom:24px' });
   el.append(notices);
 
-  let framesData = null, routes = [], holdData = null, cw = null, rel = null, obs = null, pl = null, tips = null;
+  // tips follow-up (OD-38 to OD-41): no written observations, no pause list and no body-points panel on this page; the
+  // reliability call is kept for the body-point warnings at the top
+  let framesData = null, routes = [], holdData = null, cw = null, rel = null, tips = null;
   const done = clip.state === 'done';
-  try { [framesData, routes, , holdData, cw, rel, obs, pl, tips] = await Promise.all([api.getFrames(id), api.listRoutes().catch(() => []), loadCatalogue(), api.hasHoldData(clip) ? api.holdData(id).catch(() => null) : null,
-    done ? api.climbWindow(id).catch(() => null) : null, done ? api.reliability(id).catch(() => null) : null,
-    done ? api.observations(id).catch(() => null) : null, done ? api.pauses(id).catch(() => null) : null, done ? api.tips(id).catch(() => null) : null]); }
+  try { [framesData, routes, , holdData, cw, rel, tips] = await Promise.all([api.getFrames(id), api.listRoutes().catch(() => []), loadCatalogue(), api.hasHoldData(clip) ? api.holdData(id).catch(() => null) : null,
+    done ? api.climbWindow(id).catch(() => null) : null, done ? api.reliability(id).catch(() => null) : null, done ? api.tips(id).catch(() => null) : null]); }
   catch (e) { notices.append(errorBanner(e, () => reload && reload())); }
   if (!alive()) return;
   const routeName = (rid) => (routes.find((r) => r.id === rid) || {}).name;
@@ -72,8 +73,10 @@ export async function render(el, detail, alive, reload) {
   el.firstChild.replaceWith(pageHead(`${clip.original_filename} \u00b7 ${route || 'No route'}`, 'Clip review',
     data(`${fmtSeconds(clip.video.duration_s)} \u00b7 ${clip.video.n_frames ?? NA} frames \u00b7 ${fmtNum(clip.video.fps, 2)} fps`, 'muted')));
 
-  // input-check banners (never block)
+  // input-check banners (never block); then the body points not seen for a long time in a row (tips follow-up, OD-39).
+  // Filming and data-quality problems are shown here only, never in Things to try (OD-38).
   for (const c of checks.filter((x) => x.result === 'warn')) notices.append(banner('warn', c.label, c.detail));
+  for (const w of (rel && rel.body_warnings) || []) { const b = banner('warn', w.label, w.detail); b.dataset.bodyWarning = w.group; notices.append(b); }
 
   const layers = { skeleton: true, com: true, holds: false, route: false, contacts: false };
   const left = h('div', { class: 'rv-left' });
@@ -92,14 +95,11 @@ export async function render(el, detail, alive, reload) {
 
     // pelvis speed
     const speed = F.series('pelvis_speed_torso_per_s');
-    // tips job, phase 1 (OD-34): one band per pause from the pause list, numbered as in the text; the old flag runs only
-    // when the server has no pause list (they merge two pauses that touch)
-    const plateau = pl && pl.status === 'ok' ? pl.pauses.map((p) => ({ a: p.start_s, b: p.end_s, n: p.n }))
-      : ranges(Array.from({ length: F.n }, (_, i) => F.get('plateau', i) === 1)).map(([a, b]) => [F.t[a], F.t[Math.min(b + 1, F.n - 1)]]);
+    // tips follow-up, item 4 (OD-41): no pause bands while the pause measure is being checked
     const marks = cw && cw.status === 'ok' ? [{ key: 'start', t: cw.start.t_s, text: 'Start', dash: '1 0' },
       ...['A', 'B', 'C'].filter((k) => cw.ends[k]).map((k) => ({ key: k, t: cw.ends[k].t_s, text: k, dash: { A: '6 3', B: '2 2', C: '8 2 2 2' }[k] }))] : [];
-    speedChart = lineChart({ series: [{ t: F.t, v: speed, cls: 'v-s1', name: 'this clip' }], tMax: F.duration, yUnit: 'torso lengths/s', bands: plateau, onSeek: seek, label: 'Hip speed over time', markers: marks,
-      legendEl: legend([['This clip', 'border-color:var(--viz-trace-1)'], ['Pause (3 s or more)', 'border-color:var(--viz-filled);border-top-width:8px']]) });
+    speedChart = lineChart({ series: [{ t: F.t, v: speed, cls: 'v-s1', name: 'this clip' }], tMax: F.duration, yUnit: 'torso lengths/s', bands: [], onSeek: seek, label: 'Hip speed over time', markers: marks,
+      legendEl: legend([['This clip', 'border-color:var(--viz-trace-1)']]) });
     left.append(panel('Hip speed', statusTag(seriesStatus('pelvis_speed', measures)), speedChart.el));
 
     // four-state timeline
@@ -175,33 +175,13 @@ export async function render(el, detail, alive, reload) {
   drawOutcome();
   const routeSel = h('select', { class: 'ca-select', 'aria-label': 'Route', 'data-testid': 'route-select', onchange: () => patch({ route_id: routeSel.value || null }) },
     h('option', { value: '' }, 'No route'), ...routes.map((r) => h('option', { value: r.id, selected: r.id === clip.attempt.route_id }, r.name)));
-  // job 3, phase 4: how much of each body part the app could see (counts and seconds only; OD-27)
-  const relSec = !rel ? null : section('Body points seen', null,
-    h('div', { 'data-testid': 'reliability' }, ...rel.groups.map((g) => h('p', { style: 'margin:0 0 6px', 'data-group': g.id }, g.text))),
-    h('details', { class: 'ca-details' }, h('summary', { class: 'ca-label' }, 'What do these words mean?'), ...rel.explanation.map((t) => h('p', null, t))),
-    h('p', { class: 'muted', style: 'font-size:13px;margin-top:8px', 'data-testid': 'reliability-warnings' },
-      rel.warnings.length ? `Warnings for this clip: ${rel.warnings.map((w) => w.label).join(', ')}. ` : 'No warnings for this clip. ',
-      h('a', { href: '#rv-input-checks', onclick: (e) => { e.preventDefault(); const t = document.getElementById('rv-input-checks'); if (t) { t.scrollIntoView({ block: 'start' }); t.focus(); } } }, 'See the input checks')),
-    dataTable('Body points seen', () => ({ caption: 'Body points seen: frames and seconds per body part', note: `Frames and seconds (of ${fmtNum(rel.duration_s, 1)} s) in which each body part was seen, filled across a gap, or not estimated.`,
-      head: ['Body part', 'Seen (frames)', 'Seen (s)', 'Filled (frames)', 'Filled (s)', 'Not estimated (frames)', 'Not estimated (s)'],
-      body: rel.groups.map((g) => [g.name, String(g.frames.seen), fmtNum(g.seconds.seen, 1), String(g.frames.filled), fmtNum(g.seconds.filled, 1), String(g.frames.not_estimated), fmtNum(g.seconds.not_estimated, 1)]) })));
-  // written observations (job 3, OD-28; tips job, phase 4, OD-31): the numbered pause line, each pause with its own Go-to
-  // button, and the "About this clip" line, shown only when something is wrong. Hidden when switched off in Settings.
+  // Tips follow-up: the Body points seen panel (OD-39) and the written observations (OD-41) are gone from this page. The
+  // counts stay in GET /reliability and the CSV export.
   const goTo = (t, text, testid) => btn(text || `Go to ${fmtNum(t, 1)} s`, { kind: 'ghost', sm: true, testid, onClick: () => { if (player) { player.seek(t); player.stage.scrollIntoView({ block: 'nearest' }); } } });
-  const obsAbout = obs && obs.about ? h('p', { style: 'margin:8px 0 0', 'data-testid': 'about-clip', 'data-obs': 'about_clip' }, obs.about.text, ' ', h('span', { class: 'muted', style: 'font-size:12px' }, `(${obs.about.decision_refs.join(', ')})`)) : null;
-  const obsSec = !obs || !obs.show || (!obs.sentences.length && !obsAbout) ? null : section('Written observations', statusTag('exploratory'),
-    h('p', { class: 'muted', style: 'font-size:13px;margin:0 0 8px' }, 'The pauses, timed from the start of the clip, and any problem with the input or the body points. Switch these off in Settings.'),
-    ...obs.sentences.map((o) => h('div', { 'data-obs': o.id, 'data-count': o.count ?? null },
-      h('p', { style: 'margin:0 0 6px' }, o.text, ' ', h('span', { class: 'muted', style: 'font-size:12px' }, `(${o.decision_refs.join(', ')})`)),
-      h('ul', { class: 'ca-obs', 'data-testid': 'observations', style: 'margin:0;padding-left:18px' }, ...(o.items || []).map((it) => h('li', { 'data-pause': it.n, style: 'margin:0 0 6px' },
-        it.text, ' ', goTo(it.jump_to_s, null, `obs-seek-pause-${it.n}`)))))),
-    obsAbout);
   const checksSec = section('Input checks', null, ...checksRows(checks));
   checksSec.id = 'rv-input-checks'; checksSec.tabIndex = -1;
   const aboutTab = h('div', { class: 'ca-stack', style: 'gap:24px' },
     linesSec,
-    obsSec,
-    relSec,
     checksSec,
     section('This attempt', saved, h('div', { class: 'ca-stack' },
       h('div', { class: 'ca-field' }, label('Outcome'), outcomeSlot), h('div', { class: 'ca-field' }, label('Route'), routeSel), h('div', { class: 'ca-field' }, label('Note'), note))),
@@ -258,14 +238,13 @@ export async function render(el, detail, alive, reload) {
   aside.append(h('div', { class: 'ca-panel rv-panel', 'data-testid': 'rv-panel' }, tablist, panes));
 
   // tips job, phase 5 (OD-30): Things to try. At most 3 cards; the rest that fired in a small drop-down. Each card carries its
-  // rule id, decision ids and time range as data attributes. Hidden by the same Settings switch as the written observations.
+  // rule id, decision ids and time range as data attributes. Hidden by the Settings switch. No filming card (OD-38).
   if (tips && tips.show) {
     const L = tips.labels;
     const card = (c) => h('article', { class: 'ca-tip', 'data-rule': c.rule_id, 'data-card': c.card_id, 'data-evidence': c.evidence.id, 'data-about': c.about,
       'data-decisions': c.decision_refs.join(' '), 'data-time': c.time_range_s.join('-'), 'aria-label': c.title,
       style: 'border:1px solid var(--line);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-width:0' },
-      h('div', { class: 'ca-row', style: 'gap:8px;flex-wrap:wrap;align-items:center' }, h('h3', { style: 'margin:0;font-size:15px' }, c.title),
-        c.about === 'filming' ? h('span', { class: 'ca-tag ca-tag--info', 'data-testid': 'tip-filming' }, L.filming) : null),
+      h('div', { class: 'ca-row', style: 'gap:8px;flex-wrap:wrap;align-items:center' }, h('h3', { style: 'margin:0;font-size:15px' }, c.title)),
       h('div', null, label(L.saw), h('p', { style: 'margin:2px 0 4px', 'data-field': 'saw' }, c.saw.join(' ')),
         player ? goTo(c.jump_to_s, c.go_to_label, `tip-seek-${c.card_id}`) : null),
       h('div', null, label(L.try), h('p', { style: 'margin:2px 0 0', 'data-field': 'try' }, c.try)),

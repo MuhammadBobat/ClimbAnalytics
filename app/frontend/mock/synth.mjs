@@ -161,7 +161,10 @@ export function makeClimbWindow(frames, variant) {
 // Body points seen (job 3, phase 4; the real one: app/backend/clip_extras.reliability_view), from the synthetic tiers.
 const GROUPS = [['hips', 'Hips', ['left_hip', 'right_hip']], ['shoulders', 'Shoulders', ['left_shoulder', 'right_shoulder']], ['left_hand', 'Left hand', ['left_wrist']],
   ['right_hand', 'Right hand', ['right_wrist']], ['left_foot', 'Left foot', ['left_ankle']], ['right_foot', 'Right foot', ['right_ankle']]];
-export function makeReliability(frames, checks) {
+// Tips follow-up (OD-39): body-point warnings from the longest run of frames in a row not fully seen, with the real config's
+// wording and cut. `cut` overrides the cut for the mock scenario 'bodywarn' only (no synthetic gap reaches the real cut).
+const BPW = JSON.parse(fs.readFileSync(new URL('../../config/body_point_warning.json', import.meta.url), 'utf8'));
+export function makeReliability(frames, checks, cut = BPW.cut_s) {
   const n = frames.n_frames, fps = frames.fps, c = frames.columns, r1 = (x) => Math.round(x * 10) / 10;
   const groups = GROUPS.map(([id, name, joints]) => {
     let seen = 0, filled = 0, none = 0;
@@ -170,68 +173,52 @@ export function makeReliability(frames, checks) {
     return { id, name, joints, frames: { seen, filled, not_estimated: none }, seconds: s,
       text: `${name}: seen ${s.seen.toFixed(1)} s (${seen} frames), filled across a gap ${s.filled.toFixed(1)} s (${filled} frames), not estimated ${s.not_estimated.toFixed(1)} s (${none} frames).` };
   });
-  return { n_frames: n, fps, duration_s: r1(n / fps), groups, warnings: checks.filter((x) => x.result === 'warn').map(({ id, label }) => ({ id, label })),
+  const gaps = GROUPS.map(([id, name, joints]) => {
+    let best = [0, null, null], cur = 0, st = null;
+    for (let t = 0; t < n; t++) { if (joints.some((j) => c[`${j}_tier`][t] !== 0)) { if (!cur) st = t; cur++; if (cur > best[0]) best = [cur, st, t]; } else cur = 0; }
+    return { id, name, frames: best[0], first: best[1], last: best[2], seconds: +(best[0] / fps).toFixed(3) };
+  });
+  const body_warnings = cut == null ? [] : gaps.filter((g) => g.seconds > cut).map((g) => ({ id: `body_point.${g.id}`, group: g.id, label: fill(BPW.label, { part: g.name }),
+    detail: fill(BPW.detail, { s: s1(g.seconds), a: s1(g.first / fps), b: s1((g.last + 1) / fps) }), seconds: g.seconds,
+    time_range_s: [+(g.first / fps).toFixed(3), +((g.last + 1) / fps).toFixed(3)], cut_s: cut, decision_refs: ['D-030', 'D-035'] }));
+  return { n_frames: n, fps, duration_s: r1(n / fps), groups, longest_gaps: gaps, body_warnings, warnings: checks.filter((x) => x.result === 'warn').map(({ id, label }) => ({ id, label })),
     explanation: ['Seen: the pose model found the point in that frame.', 'Filled across a gap: the point was hidden for a short time, so the app drew a smooth estimate between the frames where it was seen. These frames are estimates.',
       'Not estimated: the point was hidden for too long, or the climber was not found, so the app gave no position. Moments that need such a point are left unjudged.'], decision_refs: ['D-030', 'D-035'] };
 }
 
-// Tips job (contract 0.5.0): the numbered pause list (the real one: app/backend/pauses.py), from the synthetic plateau column.
-// The mock's pauses never touch, so its runs are its pauses (in the real app two pauses can touch; see pauses.py).
-export function makePauses(frames) {
+// The spans in which the hips stayed still (the real one: app/backend/pauses.hips_still_spans; the former pause list, kept as
+// data while the pause measure is checked, OD-41), from the synthetic plateau column. The mock's spans never touch.
+export function makeHipsStillSpans(frames) {
   const p = frames.columns.plateau, fps = frames.fps, out = [];
   for (let i = 0; i < p.length; i++) if (p[i] && (i === 0 || !p[i - 1])) { let j = i; while (j + 1 < p.length && p[j + 1]) j++;
     out.push({ n: out.length + 1, first: i, last: j, start_s: +(i / fps).toFixed(3), end_s: +((j + 1) / fps).toFixed(3), duration_s: +((j + 1 - i) / fps).toFixed(3) }); }
-  return { status: 'ok', count: out.length, pauses: out, total_s: +out.reduce((a, x) => a + x.duration_s, 0).toFixed(3), stored_count: out.length,
-    min_duration_s: 3, displacement_torso: 0.35, decision_refs: ['D-036', 'D-060'] };
+  return { name: 'hips_still_spans', status: 'ok', shown: false, note: 'The pause measure is being checked. These spans are data only; the app does not show them as pauses.',
+    count: out.length, spans: out, total_s: +out.reduce((a, x) => a + x.duration_s, 0).toFixed(3), min_duration_s: 3, displacement_torso: 0.35, decision_refs: ['D-036', 'D-060', 'OD-41'] };
 }
 
-// Written observations after the tips job (the real one: app/backend/observations.py; wording from the real config file):
-// the numbered pause line and the "About this clip" line (only when something is wrong). Synthetic data.
-const OBSW = JSON.parse(fs.readFileSync(new URL('../../config/observations.json', import.meta.url), 'utf8'));
+// Written observations (the real one: app/backend/observations.py): switched off in the tips follow-up (OD-39, OD-41).
 const TIPS = JSON.parse(fs.readFileSync(new URL('../../config/tips.json', import.meta.url), 'utf8'));
 const s1 = (v) => Number(v).toFixed(1);
 const fill = (str, o) => str.replace(/\{(\w+)\}/g, (_, k) => (k in o ? o[k] : `{${k}}`));
-export function makeObservations(frames, rel, checks) {
-  const pl = makePauses(frames), ps = pl.pauses;
-  const sentences = ps.length ? [{ id: 'pauses', text: ps.length === 1 ? OBSW.pauses_lead_one : fill(OBSW.pauses_lead_many, { n: ps.length }), count: ps.length,
-    items: ps.map((x) => ({ n: x.n, text: fill(OBSW.pause_item, { k: x.n, start: s1(x.start_s), end: s1(x.end_s), dur: s1(x.duration_s) }), time_range_s: [x.start_s, x.end_s], jump_to_s: +x.start_s.toFixed(2) })),
-    measure_ids: ['plateau_count', 'plateau_total_s'], decision_refs: ['D-036', 'D-060'], time_range_s: [ps[0].start_s, ps[ps.length - 1].end_s], jump_to_s: +ps[0].start_s.toFixed(2), status: 'exploratory' }] : [];
-  const cut = OBSW.worth_mentioning.cut, n = rel.n_frames || 1;
-  const parts = rel.groups.filter((g) => cut !== null && (g.frames.filled + g.frames.not_estimated) / n > cut);
-  const warns = checks.filter((c) => c.result === 'warn');
-  let about = null;
-  if (parts.length || warns.length) {
-    const bits = parts.map((g) => fill(g.frames.filled && g.frames.not_estimated ? OBSW.about_part_both : g.frames.filled ? OBSW.about_part_filled : OBSW.about_part_none,
-      { part: OBSW.part_names[g.id], filled: s1(g.seconds.filled), none: s1(g.seconds.not_estimated) }));
-    if (warns.length) bits.push(fill(warns.length === 1 ? OBSW.about_warnings_one : OBSW.about_warnings_many, { labels: warns.map((c) => c.label).join(', ') }));
-    const end = parts.length ? ' ' + (parts.length === 1 ? OBSW.about_end : OBSW.about_end_many) : '';
-    about = { id: 'about_clip', title: OBSW.about_title, text: `${OBSW.about_lead} ${bits.join('; ')}.${end}`, parts: parts.map((g) => g.id), warnings: warns.map((c) => c.id), cut, decision_refs: ['D-030', 'D-035'], status: 'exploratory' };
-  }
-  return { sentences, about };
+export function makeObservations() {
+  return { sentences: [], about: null, suspended: { pauses: 'hidden until the pause measure is evaluated (OD-41)', about_clip: 'replaced by body-point warnings at the top of the review and the PDF (OD-39)' } };
 }
 
-// Things to try (the real one: app/backend/tips.py), synthetic: R1 (longest pause, with the comparison form when `other` is
-// given), R15 for each input check that warned. `empty` gives no card (scenario 'notips', for the empty state).
-export function makeTips(frames, checks, other, empty = false) {
-  const R = Object.fromEntries(TIPS.rules.map((r) => [r.id, r])), EV = TIPS.evidence_labels, L = TIPS.labels;
-  const d = frames.n_frames / frames.fps;
+// Things to try (the real one: app/backend/tips.py), synthetic. Only rules whose status is 'active' run: R6 (time from the
+// first frame with a climber to the draft start, below the real cut; silent when the camera-motion check warned). `cw` is the
+// clip's climb window. `empty` gives no card (scenario 'notips', for the empty state).
+export function makeTips(frames, checks, cw, empty = false) {
+  const R = Object.fromEntries(TIPS.rules.filter((r) => r.status === 'active').map((r) => [r.id, r])), EV = TIPS.evidence_labels, L = TIPS.labels;
   const card = (rule, cardId, title, saw, tryText, limits, refs, tr, jump, ids) => ({ rule_id: rule.id, card_id: cardId, title, about: rule.about, saw, try: tryText, limits,
     evidence: { id: rule.evidence, text: EV[rule.evidence].text, note: rule.evidence_note }, status: 'exploratory', decision_refs: [...new Set(refs)].sort(),
     time_range_s: tr.map((x) => +x.toFixed(2)), jump_to_s: +jump.toFixed(2), go_to_label: fill(L.go_to, { t: s1(jump) }), measure_ids: ids, where: rule.where, beyond_floor: null, _rank: EV[rule.evidence].rank });
   const cards = [];
-  if (!empty) {
-    const pl = makePauses(frames);
-    if (pl.count) {
-      const p = pl.pauses.reduce((a, x) => (x.duration_s > a.duration_s ? x : a));
-      const saw = [fill(R.R1.saw, { dur: s1(p.duration_s), t: s1(p.start_s) })];
-      if (other) saw.push(fill(R.R1.compare.saw, { other: other.name, b: other.count, noun_b: other.count === 1 ? 'pause' : 'pauses', a: pl.count, d: Math.abs(pl.count - other.count) }), R.R1.compare.no_band, WORD.always[0]);
-      cards.push(card(R.R1, 'R1', R.R1.title, saw, R.R1.try, R.R1.limits, R.R1.decision_refs.concat(other ? ['D-020'] : []), [p.start_s, p.end_s], p.start_s, R.R1.measures));
-    }
-    for (const c of checks.filter((x) => x.result === 'warn' && R.R15.items[x.id])) {
-      const it = R.R15.items[c.id], v = c.value;
-      const saw = fill(it.saw, { pct: Math.round(100 * v), deg: Math.round(Math.abs(v)), fps: Math.round(v), px: v, s: s1(v) });
-      cards.push(card(R.R15, `R15.${c.id}`, fill(R.R15.title, { label: c.label.toLowerCase() }), [saw], it.try, it.limits, R.R15.decision_refs.concat(it.decision_refs), [0, d], 0, [`checks.${c.id}`]));
-    }
+  const camera = checks.some((c) => c.id === 'camera_motion' && c.result === 'warn');
+  const first = frames.columns.climber_found.indexOf(1), cut = TIPS.cutoffs.R6_min_s.value;
+  if (!empty && R.R6 && cw && cw.status === 'ok' && first >= 0 && cut != null && !camera) {
+    const fps = frames.fps, sec = (cw.start.frame - first) / fps;
+    if (sec < cut) cards.push(card(R.R6, 'R6', R.R6.title, [fill(R.R6.saw, { s: s1(sec), t: s1(cw.start.t_s) })], R.R6.try, R.R6.limits, R.R6.decision_refs,
+      [first / fps, cw.start.frame / fps], cw.start.frame / fps, R.R6.measures));
   }
   const order = Object.fromEntries(TIPS.rules.map((r, i) => [r.id, i]));
   const sorted = (cs) => cs.slice().sort((a, b) => a._rank - b._rank || order[a.rule_id] - order[b.rule_id] || (a.card_id < b.card_id ? -1 : 1));
@@ -252,7 +239,8 @@ export function makeComparison(cs, clips) {
   const f = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k]);
   const val = (k, id) => (clips[k].measures.find((m) => m.id === id) || {}).value;
   const fmt = (v) => (Number.isInteger(v) ? String(v) : String(Number(v.toFixed(3))));
-  const sentences = CAT.measures.filter((m) => !m.shown_with).map((m) => {
+  const hidden = new Set(CAT.groups.filter((g) => g.hidden).flatMap((g) => g.measures));    // OD-41: the pause measures are being checked
+  const sentences = CAT.measures.filter((m) => !m.shown_with && !hidden.has(m.id)).map((m) => {
     const va = val(0, m.id), vb = val(1, m.id), u = m.unit && m.unit !== 'count' ? ' ' + m.unit : '';
     if (va == null || vb == null) return { measure_id: m.id, verdict: 'missing', text: f(WORD.missing, { label: m.label }) };
     return { measure_id: m.id, verdict: 'no_floor', text: f(WORD.no_floor, { label: m.label, a, b, va: fmt(va) + u, vb: fmt(vb) + u }) };

@@ -71,7 +71,8 @@ test('v0.1.1: the compare view takes its measures from the compare endpoint', as
   // 0.3.0: a measure marked shown_with sits in its partner's row (data-also), not in a row of its own
   const cat = await (await fetch(mock.base + '/api/catalogue')).json();
   const shownWith = new Set(cat.measures.filter((m) => m.shown_with).map((m) => m.id));
-  assert.equal(await page.locator('[data-side="0"] [data-measure]').count(), cmp.clips[0].measures.filter((m) => !shownWith.has(m.id)).length);
+  const hidden = new Set(cat.groups.filter((g) => g.hidden).flatMap((g) => g.measures));   // tips follow-up (OD-41): pause group hidden
+  assert.equal(await page.locator('[data-side="0"] [data-measure]').count(), cmp.clips[0].measures.filter((m) => !shownWith.has(m.id) && !hidden.has(m.id)).length);
   for (const id of shownWith) assert.equal(await page.locator(`[data-side="0"] [data-also~="${id}"]`).count(), 1);
   assert.deepEqual(errors, []);
   await ctx.close();

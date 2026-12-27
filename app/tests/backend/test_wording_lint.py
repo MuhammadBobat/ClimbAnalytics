@@ -103,8 +103,15 @@ def _obs_strings() -> list[tuple[str, str]]:
     return out + [(f"observations.json part_names.{k}", v) for k, v in OBS["part_names"].items()]
 
 
+def _warning_strings() -> list[tuple[str, str]]:
+    """Tips follow-up (OD-39): the body-point warning wording and the catalogue's note on the hidden pause group."""
+    B = json.loads((APP / "config/body_point_warning.json").read_text())
+    out = [(f"body_point_warning.json {k}", B[k]) for k in ("label", "detail")]
+    return out + [(f"catalogue group {g['id']}.hidden_note", g["hidden_note"]) for g in CATALOGUE["groups"] if g.get("hidden_note")]
+
+
 def _user_strings() -> list[tuple[str, str]]:
-    out: list[tuple[str, str]] = _tips_strings() + _obs_strings()
+    out: list[tuple[str, str]] = _tips_strings() + _obs_strings() + _warning_strings()
     for m in CATALOGUE["measures"]:
         for k in ("label", "unit", "what_it_is", "why_you_might_care", "cannot_say"):
             out.append((f"catalogue {m['id']}.{k}", m.get(k) or ""))
@@ -203,7 +210,7 @@ def test_observation_and_comparison_wording_has_no_banned_topics():
     """Never depth, wall distance, grip, force, toes or hip rotation; LDLJ and SPARC are not named (job 3 brief, phase 5;
     tips job brief). Scans the observation, Things to try and comparison wording files."""
     wording = json.loads((APP / "config/comparison_wording.json").read_text())
-    texts = [s for _, s in _obs_strings()] + [s for _, s in _tips_strings()] + [s for _, s in _json_strings(wording)]
+    texts = [s for _, s in _obs_strings()] + [s for _, s in _tips_strings()] + [s for _, s in _json_strings(wording)] + [s for _, s in _warning_strings()]
     # tips job: also toes and hip rotation (the brief's wording rules for all new text)
     bad = re.compile(r"\b(depth|distance to the wall|wall distance|grip|force|toes?|hip rotation|LDLJ|SPARC|jerk|because|caused?)\b", re.I)
     hits = [t for t in texts if bad.search(t)]

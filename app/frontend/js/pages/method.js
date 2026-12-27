@@ -44,8 +44,9 @@ export async function render(el, _p, alive) {
   const measurePanel = (m, inGroup) => panel(m.label, statusOf[m.id] ? statusTag(statusOf[m.id]) : null, h('div', { 'data-catalogue-measure': m.id },
     inGroup ? h('p', { 'data-field': 'what_it_is' }, isMissing(m.what_it_is) ? NA : m.what_it_is) : three(m),
     h('p', { class: 'ca-label', style: 'margin-top:12px' }, [m.unit ? `Unit: ${m.unit}.` : '', (m.decision_refs || []).length ? `Decisions: ${m.decision_refs.join(', ')}.` : ''].filter(Boolean).join(' ') || NA), technical(m)));
-  const groupBlock = (g) => h('section', { class: 'ca-stack', style: 'gap:16px', 'data-group': g.id },
+  const groupBlock = (g) => h('section', { class: 'ca-stack', style: 'gap:16px', 'data-group': g.id, 'data-hidden': g.hidden ? 'true' : null },
     h('h2', { style: 'font-family:var(--font-display);font-size:22px;font-weight:400;margin:8px 0 0' }, g.title),
+    g.hidden ? h('p', { 'data-testid': 'group-hidden-note' }, h('strong', null, 'Not shown for now. '), g.hidden_note) : null,   // tips follow-up (OD-41)
     h('div', { class: 'ca-stack', 'data-testid': 'group-explanation' }, g.explanation.map((e) => h('p', null, e.text, ' ', h('span', { class: 'ca-label' }, `(${e.refs.join(', ')})`)))),
     ...g.measures.map((id) => byId.get(id)).filter(Boolean).map((m) => measurePanel(m, true)));
   const groups = (cat && cat.groups) || [];
@@ -73,10 +74,10 @@ export async function render(el, _p, alive) {
   secs.limits = [panel('What it cannot say', null, h('div', { class: 'ca-stack' },
     h('p', null, 'Holds, route and contacts are not available in this version. Their stage is skipped.'),
     h('p', null, 'Every speed and position measure assumes a fixed camera, square-on to the wall. When two attempts are compared, the app warns if the camera-motion check or the picture size differs between them; it does not measure the camera position.'),
-    h('p', { 'data-testid': 'limits-tips' }, 'Things to try is a short list of ideas to test on your next go. Each card comes from a fixed rule. Each card says where its idea comes from. It may come from your own attempt, from how the body moves, or from a common tip. None of these ideas has been checked for this app. The cut-offs that make a card show come from five clips and are not checked. The whole section is exploratory.'),
-    h('p', { 'data-testid': 'limits-observations' }, 'Written observations list each pause of 3 s or more with its start and end time. A line called About this clip shows only when something is wrong. That is when an input check warned or a body point was often missing. The same Settings switch hides Things to try and written observations.'),
+    h('p', { 'data-testid': 'limits-tips' }, 'Things to try is a short list of ideas to test on your next go. Each card comes from a fixed rule. Each card says where its idea comes from. It may come from your own attempt, from how the body moves, or from a common tip. None of these ideas has been checked for this app. The cut-off that makes a card show comes from five clips and is not checked. The whole section is exploratory. The Settings switch hides it.'),
+    h('p', { 'data-testid': 'limits-warnings' }, 'Problems with the filming or the body points are shown only as warnings. They sit at the top of the review and the PDF. A body point gets a warning when the app could not see it for a long time in a row. That cut comes from five clips and is not checked.'),
+    h('p', { 'data-testid': 'limits-pauses' }, 'The pause measure is being checked. Until then the app shows no pauses, no pause count and no pause time. The spans in which the hips stayed still are kept in the CSV export as hips_still_spans.'),
     h('p', null, 'The climb window is a draft. Its start and its three possible ends come from the body points only, and every measure uses the whole clip unless you choose a draft end rule. Its cut-offs are kept in seconds and turned into frames with each clip\u2019s own frame rate.'),
-    h('p', { 'data-testid': 'limits-pause-count' }, 'The noise band for the pause count is 0. So a comparison shows only the two counts and the raw difference. It does not say if the difference is real.'),
     h('p', null, "When two attempts are compared, 'similar' means the difference is no larger than pose noise alone can make. That covers pose noise only, not the practice effect, camera movement or differences between routes."),
     h('p', null, 'Repeating a route changes the numbers on its own, so a difference between attempts does not show that anything was done differently.')))];
 

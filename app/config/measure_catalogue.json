@@ -623,6 +623,11 @@
       "D-060"
      ]
     }
+   ],
+   "hidden": true,
+   "hidden_note": "The pause measure is being checked, so its values are not shown. They are kept in the CSV export as hips_still_spans.",
+   "hidden_refs": [
+    "OD-41"
    ]
   }
  ],
