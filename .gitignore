@@ -298,3 +298,8 @@ lab22-data/
 
 # D-050 frozen-pipeline re-run of the five own clips (keypoint CSVs, overlay videos)
 validation/output_full_frozen_d050/
+
+# Local files that are never committed (author request 2026-12-27)
+/ego-exo.md
+CSF3_GUIDE.md
+.claude/settings.local.json
