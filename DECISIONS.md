@@ -1317,6 +1317,7 @@ Also: the sex table is assumed (male); the effect on x was not measured. The usa
 **Rationale:** the author's choice: suggestions are what a climber would want from the system, and tying each one to its own evidence and wording rule keeps it as traceable as the measures it rests on.
 **Source(s):** no literature source — the author's design decision. No coach source is adopted by this entry; any tip used later is marked unverified as in item 4.
 **Status:** proposed (nothing built).
+**Addendum (2026-12-27):** the written evidence and wording rules for the rules the app has built are logged as D-074 (R1, hidden), D-075 (R6, live), D-076 (R7, retired) and D-077 (R15, a warning, not a suggestion). The hold-based rules R2, R3, R4, R5, R8, R11, R13 (D-078 to D-084) have **no** written evidence or wording rule and stay hidden. R1, R6, R7 and R15 were built (`efa7889`) before these entries, so for them item 2's "before any code exists" was not met; D-075 lists where R6 departs from items 3 and 4. Status unchanged.
 
 ## D-067: Cross-session alignment and homography are allowed (D-013, D-020); the within-clip fixed-camera assumption (D-008) is unchanged; DTW stays out (proposed; post hoc, not pre-registered)
 **Date:** 2026-12-26
@@ -1411,3 +1412,153 @@ Also: the sex table is assumed (male); the effect on x was not measured. The usa
 8. **Speed peaks:** centred moving average over the smoothing window within each run of known values (a None breaks a run), local maxima at or above the minimum height (`scipy.signal.find_peaks`); both settings refused while None.
 **Source(s):** no literature source — engineering heuristics, validate empirically.
 **Status:** proposed (implemented and unit-tested on synthetic data only).
+
+## D-074: Suggestion rule R1 (longest pause) — evidence rule and wording rule as built; HIDDEN until the pause measure is evaluated (proposed; exploratory, post hoc, not pre-registered)
+**Date:** 2026-12-27 (logged); rule built 2026-12-26 (`efa7889`, OD-30), suspended 2026-12-27 (`231e06a`, OD-41)
+**Decision (promoted from the app drafts OD-30 and OD-41 in `app/OVERNIGHT_DECISIONS_DRAFT.md`, the record in `app/config/tips.json` and `app/TIPS_REPORT.md`, to meet D-066 item 2; proposed):**
+- **Trigger:** the clip has at least one pause of 3 s or more (plateau stops, D-036, with D-060's primary 0.35 torso lengths and 3 s); the card features the longest. A comparison form is used when the route has another finished attempt.
+- **Measures used:** `plateau_count`, `plateau_total_s`, read from the one pause list of `app/backend/pauses.py` (OD-34).
+- **Cut-off and how it was set:** 3 s and 0.35 torso lengths are D-060's values, the author's assumption made before any group result. **They were not set from data** (D-066 item 2(a) asks for cut-offs from data; this one is an assumption, stated).
+- **Evidence label:** "A common tip, unverified" (`common_tip`), with the note "plus a route-preview study on other climbers (S5, not checked for this app)". The study is not named or checked anywhere in the repo; "S5" refers to a source list that is not in the repo (notes gaps row 108).
+- **Hedged wording (as in `tips.json`):** title "Your longest pause"; saw "You paused for {dur} s at {t} s."; try "A common tip is to plan the next move before you reach it. You could try that at this spot and see if the pause changes."
+- **Practice-effect line (comparison form):** "Repeating a route changes these numbers on its own, so a difference does not show that anything was done differently or better." (`comparison_wording.json` `always[0]`), shown with "Your other attempt on this route, {other}, had {b} {noun_b} of 3 s or more. This clip had {a}, a raw difference of {d}." and "The app does not say if this difference is real. Its noise band for the pause count measures only pose noise, and it is 0." (OD-36).
+- **Limits line:** "The app does not know why you paused. The tip comes from coaching and one study on other climbers, and neither was checked for this app."
+- **Current state: HIDDEN** ("hidden until the pause measure is evaluated", OD-41). Reason: the author labelled the four app pauses on IMG_2416 (`evaluation/labels/own_clips_v0.json`): first 1 real and 3 not real, then, post hoc, all 4 not real (`7151fa5`). One clip, labelled after the app's numbering was seen: a reason to hide, not a test.
+- **If R1 returns** on the hold-based pause (D-072 item 10, D-089), its trigger is a different measure and must be rewritten and logged before it is shown; not done here.
+**Relation to D-066:** logged after the rule was built, so D-066 item 2's "before any code exists" was not met for R1. D-066 item 3 (first suggestions from own attempts and mechanical arguments) is not met by this rule: its single-clip form is a common tip.
+**Source(s):** no literature source checked for the trigger, the cut-off or the wording; the coach tip and study are unverified. D-036, D-060 (proposed).
+**Status:** proposed (built in the app, hidden; not validated).
+
+## D-075: Suggestion rule R6 (time before the first pull-on) — evidence rule and wording rule as built; the ONLY LIVE rule; cut-off 1.143 s provisional and unchecked (proposed; exploratory, post hoc, not pre-registered)
+**Date:** 2026-12-27 (logged); rule built 2026-12-26 (`efa7889`, OD-30, OD-35)
+**Decision (promoted from OD-30 and OD-35, the record in `app/config/tips.json` and `app/TIPS_REPORT.md`; proposed):**
+- **Trigger:** the pose-only draft climb window (OD-25, same rule shape as D-058) found a start, the camera-motion check did not warn, and the time from the first frame in which the climber was found to that start is **below 1.143 s**. Silent when there is no start or the camera check warned.
+- **Measures used:** `climb_window.start`, `frames.climber_found` (`tips.measure_r6`), in seconds with the clip's own frame rate.
+- **How the cut-off was set:** p25 (numpy linear quantile) of that time over four own clips, IMG_2412, IMG_2416, IMG_2417, IMG_2419 (values in `app/config/tips.json` `cutoffs.R6_min_s.distribution`); IMG_2420 excluded because its camera pans (D-008, D-052). The level was chosen so the rule fires on a minority of clips, as the job brief asked (OD-35). Made by `app/tools/derive_tip_cutoffs.py` (code `efa7889`), re-derived unchanged in the follow-up (`231e06a`). It fires on IMG_2419 only.
+- **Not checked:** no label says whether any start is right, and the start rule itself is unchecked (OD-25). On the one labelled clip the rule's start is 4.3 s against the author's label of 1.1 s (`app/TIPS_REPORT.md`, item 7: the right foot stays at floor height). Four clips of one climber; the cut-off is not validated.
+- **Evidence label:** "A common tip, unverified" (`common_tip`), note "plus one study on other climbers (not checked for this app)". The study is not named or checked in the repo.
+- **Hedged wording:** title "Time before you left the floor"; saw "You left the floor {s} s after the app first found you, at {t} s."; try "You could try reading the problem a little longer before you pull on and see how the first moves feel."
+- **Practice-effect line:** none; R6 has no comparison form (single clip).
+- **Limits line:** "The start comes from a draft rule that has not been checked. The video may have begun after you looked at the problem. The tip comes from coaching and one study on other climbers."
+- **Current state: LIVE** (status "active"), the only rule that can show a card.
+**Points that conflict with other entries, flagged (`CLAUDE.md` rules 3 and 10), not resolved here:** (1) D-066 item 3 says the first suggestions come from own attempts and mechanical arguments; R6 is a common tip. (2) D-066 item 4(a) asks for "a common piece of advice people try"; R6 uses the label "A common tip, unverified" and "You could try". (3) D-066 item 4(c): the app measures time before the pull-on, not reading the problem. (4) D-088 (the author's decision of 2026-12-26/27) keeps the pose-only start a hidden draft, while R6 rests on that start. (5) Logged after it was built, so D-066 item 2's "before any code" was not met.
+**Source(s):** no literature source — cut-off from four clips (engineering heuristic, validate empirically); the coach tip and the study are unverified.
+**Status:** proposed (built and live in the app; not validated).
+
+## D-076: Suggestion rule R7 (pacing by thirds of the clip) — RETIRED as a whole-clip rule; may return per move (proposed; exploratory, post hoc)
+**Date:** 2026-12-27 (logged); built 2026-12-26 (`efa7889`, OD-30, OD-35), retired 2026-12-27 (`231e06a`, OD-40)
+**Decision (author's: whole-clip pacing is dropped; promoted from OD-30, OD-35 and OD-40; proposed):**
+- **Trigger (as built):** the camera-motion check did not warn, and the largest difference between the median hip speeds of the three thirds of the whole clip is above 0.1871 torso lengths per second. Drop-down only.
+- **Measures used:** `frames.pelvis_speed_torso_per_s` (D-036, D-052).
+- **How the cut-off was set:** p75 over IMG_2412, 2416, 2417, 2419 (IMG_2420 excluded, camera pans); fired on IMG_2419 only; IMG_2417 sat 0.0008 below it, so it was fragile (OD-35). **Retired:** `cutoffs.R7_cut.value` is null in `tips.json`, the old value kept as history.
+- **Evidence label:** "A common tip, unverified", note "coach advice only".
+- **Hedged wording (kept as a record):** saw "Your typical hip speed was {a}, {b} and {c} torso lengths per second in the first, middle and last third of the clip."; try "A common tip is to keep a steady pace. You could try one even pace on your next go and see how it feels."
+- **Practice-effect line:** none (single clip).
+- **Limits line:** "This tip is coach advice only. The thirds cover the whole clip, with time on the floor. The app's noise band is too tight to say which changes in pace are real."
+- **Current state: RETIRED** as a whole-clip rule ("retired, to return per move"). Reason (OD-40): no source says a hip-speed gap between thirds is good or bad, and the gap mixes route shape, pauses, dynamic moves, time on the floor and camera motion. It may return as a per-move measure once hold-to-hold segmentation exists (D-018, D-019, D-072); a per-move form needs its own written evidence and wording rule first (D-066 item 2).
+**Source(s):** no literature source.
+**Status:** proposed (retired in the app).
+
+## D-077: Rule R15 (filming guidance) — a WARNING, not a Things-to-try card (proposed)
+**Date:** 2026-12-27 (logged); built 2026-12-26 (`efa7889`, OD-30), removed as a card 2026-12-27 (`231e06a`, OD-38, OD-39)
+**Decision (author's: filming problems are warnings only; promoted from OD-30, OD-38 and OD-39; proposed):**
+- **Trigger (as built):** an input check warned, or a body part was named in the "About this clip" line (OD-32 cut, retired). Now the same problems show as warnings: the input checks (`app/config/checks.json`) and the body-point warning (longest run not seen above 0.746 s, p95 of the five own clips, level fixed before the distribution was looked at; provisional, not validated; OD-39).
+- **Measures used:** the input checks; `clip_extras.longest_gaps` for the body-point warning.
+- **Evidence label:** was "Mechanical argument" ("how the app measures"). As a warning it carries no evidence label.
+- **Hedged wording:** the card wording is deleted. Warnings use their own detail text (`checks.json`, the body-point warning text in `app/TIPS_REPORT.md`, follow-up reading-grade table).
+- **Practice-effect line:** none. **Limits line:** the card's lines were "This is about filming, not climbing." plus one per item; deleted with the card.
+- **Current state:** a **warning** at the top of the review and the PDF, never a card. It is not a suggestion under D-066.
+**Source(s):** no literature source; the 0.746 s cut is from five clips, provisional.
+**Status:** proposed.
+
+## D-078: Hold-based rule R2 — HIDDEN; no written evidence rule or wording rule exists (proposed)
+**Date:** 2026-12-27
+**Decision:** R2 is a record only in `app/config/tips.json` (status "hidden until contacts pass the check"; needs the contact timeline, D-018, D-046). **No draft gives it a name, trigger, measures, evidence rule, evidence label, wording, practice-effect line or limits line** ("trigger, wording and evidence are not written yet"). None is written here. It stays hidden until the hold check passes (D-087) **and** its evidence and wording rules are written and logged (D-066 item 2). Where the R-numbering comes from is not recorded in the repo (notes gaps row 108).
+**Source(s):** none.
+**Status:** proposed (not built).
+
+## D-079: Hold-based rule R3 — HIDDEN; no written evidence rule or wording rule exists (proposed)
+**Date:** 2026-12-27
+**Decision:** as D-078, for R3: a record only, "hidden until contacts pass the check"; no name, trigger, measures, evidence rule, wording or limits line in any draft; none written here.
+**Source(s):** none.
+**Status:** proposed (not built).
+
+## D-080: Hold-based rule R4 — HIDDEN; no written evidence rule or wording rule exists (proposed)
+**Date:** 2026-12-27
+**Decision:** as D-078, for R4: a record only, "hidden until contacts pass the check"; no name, trigger, measures, evidence rule, wording or limits line in any draft; none written here.
+**Source(s):** none.
+**Status:** proposed (not built).
+
+## D-081: Hold-based rule R5 — HIDDEN; no written evidence rule or wording rule exists (proposed)
+**Date:** 2026-12-27
+**Decision:** as D-078, for R5: a record only, "hidden until contacts pass the check"; no name, trigger, measures, evidence rule, wording or limits line in any draft; none written here.
+**Source(s):** none.
+**Status:** proposed (not built).
+
+## D-082: Hold-based rule R8 — HIDDEN; no written evidence rule or wording rule exists (proposed)
+**Date:** 2026-12-27
+**Decision:** as D-078, for R8: a record only, "hidden until contacts pass the check"; no name, trigger, measures, evidence rule, wording or limits line in any draft; none written here.
+**Source(s):** none.
+**Status:** proposed (not built).
+
+## D-083: Hold-based rule R11 — HIDDEN; no written evidence rule or wording rule exists (proposed)
+**Date:** 2026-12-27
+**Decision:** as D-078, for R11: a record only, "hidden until contacts pass the check"; no name, trigger, measures, evidence rule, wording or limits line in any draft; none written here.
+**Source(s):** none.
+**Status:** proposed (not built).
+
+## D-084: Hold-based rule R13 — HIDDEN; no written evidence rule or wording rule exists (proposed)
+**Date:** 2026-12-27
+**Decision:** as D-078, for R13: a record only, "hidden until contacts pass the check"; no name, trigger, measures, evidence rule, wording or limits line in any draft; none written here.
+**Source(s):** none.
+**Status:** proposed (not built).
+
+## D-085: At most 3 suggestions per clip, ranked by evidence label, then by the size of the difference beyond the noise floor (proposed)
+**Date:** 2026-12-26 to 27 (author's decision)
+**Decision (author's; proposed):** a clip shows at most 3 suggestions. They are ranked first by evidence label, then by how far the difference is beyond the noise floor.
+**Implementation detail already in the app, not the author's (OD-30, the assistant's):** evidence rank 0 = "Your own attempt" and "Mechanical argument", rank 1 = "A common tip, unverified"; only cards with a usable noise band are ordered by the second key; ties and band-less cards fall back to the order of `tips.json`; further cards that fired go into a "More things that showed up" drop-down. Single-clip rules (R6) have no noise band, so the second key does not apply to them.
+**Source(s):** no literature source — product decision.
+**Status:** proposed.
+
+## D-086: "Things to try" shows only R-rules that pass; no sentence that only restates numbers; filming and data-quality problems are warnings only (proposed)
+**Date:** 2026-12-26 to 27 (author's decision)
+**Decision (author's; proposed):** (1) The section shows only R-rules that pass (read here as: a rule whose written trigger fired and which the sentence gate, D-087, allows; the assistant's reading). (2) No sentence that only restates numbers already shown (this matches the cut of OD-31). (3) Filming and data-quality problems are warnings only, never cards (R15, D-077; OD-38).
+**Source(s):** no literature source — product decision.
+**Status:** proposed.
+
+## D-087: Sentence gate — body-measure sentences show with the Exploratory tag; hold-based sentences stay hidden until a written check on the author's labelled clips passes (proposed)
+**Date:** 2026-12-26 to 27 (author's decision)
+**Decision (author's; proposed):** (1) Sentences that rest on body measures (pose only) may show, each with the Exploratory tag. (2) Sentences that rest on the hold layer (contacts, moves, route) stay hidden until a **written** check on the author's labelled clips passes. The check, its pass levels and its clip split are in a separate protocol file and are **not** logged here. This applies to R2, R3, R4, R5, R8, R11, R13 (D-078 to D-084) and to every `moves.py` output (D-072: `display_allowed = False`).
+**Source(s):** no literature source — product decision.
+**Status:** proposed.
+
+## D-088: Climb start and finish come from the hold layer, not pose alone; the pose-only start stays a hidden draft (proposed)
+**Date:** 2026-12-26 to 27 (author's decision)
+**Decision (author's; proposed):** the climb start and finish are taken from the hold layer (definitions already logged in D-072 items 8 and 9 and D-073 item 4; not repeated). The pose-only start (OD-25, the D-058 rule shape) stays a **hidden draft**.
+**Conflict, flagged (`CLAUDE.md` rule 10):** R6, the one live rule (D-075), fires on the pose-only start, and the app still shows a "Climb window (draft)" layer (off by default, OD-25). Not changed here (no app code touched).
+**Source(s):** no literature source — product decision.
+**Status:** proposed.
+
+## D-089: Pause rule — 3 s or more with no hold change and the hips staying put; pause measures stay hidden until the hold layer is validated (proposed)
+**Date:** 2026-12-26 to 27 (author's decision)
+**Decision (author's; proposed):** the pause definition is the one already logged in D-072 item 10 (3 s or more, no hold change, hips within 0.35 torso lengths; D-073 item 5 for the implementation); not repeated. **New here:** every pause measure, the hold-based one and the pose-only plateau pause the app hid (OD-41), stays hidden until the hold layer is validated (D-087).
+**Source(s):** D-060 (assumption) and D-036 for the values; otherwise no literature source.
+**Status:** proposed.
+
+## D-090: Corrections by the climber — start, end, route holds and moves; tagged "corrected by you"; never used as accuracy labels (proposed; not built)
+**Date:** 2026-12-26 to 27 (author's decision)
+**Decision (author's; proposed):** the climber can correct the start, the end, the route holds and the moves. Any output that rests on a correction is tagged "corrected by you". Corrections are **never** used as accuracy labels (labels for checks come only from the author's labelling, D-087).
+**Source(s):** no literature source — product decision.
+**Status:** proposed (not built; no app code touched in this job).
+
+## D-091: Working-folder rule — one working folder; push every branch and merge into main at the end of each job (proposed)
+**Date:** 2026-12-26 to 27 (author's decision)
+**Decision (author's; proposed):** work happens in one working folder. At the end of each job every branch is pushed and merged into main. Branches are kept. (Commit rules in `CLAUDE.md` still apply: add files by name, `git fetch` before pushing, no force push.)
+**Source(s):** none — project workflow.
+**Status:** proposed.
+
+## D-092: Per-move smoothness starts as speed peaks; LDLJ and SPARC stay out of the app until the known-groups test (proposed)
+**Date:** 2026-12-26 to 27 (author's decision)
+**Decision (author's; proposed):** per-move smoothness starts as the count of speed peaks per segment (D-072 item 13, D-073 item 8; its smoothing and minimum height stay `None` until set from the noise floor). LDLJ and SPARC (D-006) stay out of the app until the known-groups test (paused, D-065).
+**Source(s):** no literature source for the choice; LDLJ and SPARC from Balasubramanian et al. (2015), as in D-006.
+**Status:** proposed.

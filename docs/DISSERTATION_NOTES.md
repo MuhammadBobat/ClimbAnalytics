@@ -14,7 +14,7 @@ Working notes for the dissertation write-up: one section per topic, one referenc
 
 | Topic | Decisions |
 |---|---|
-| A. Scope and evaluation plan | D-001, D-010, D-014 |
+| A. Scope and evaluation plan | D-001, D-010, D-014; feedback and suggestion rules: D-066, D-074 to D-092 |
 | B. Pose model and keypoint set | D-002, D-002a, D-011, D-012, D-016, D-023 |
 | C. Person detection and single-climber tracking | D-024, D-027 |
 | D. Camera assumption, scale calibration and depth | D-008, D-013, D-021 |
@@ -69,6 +69,14 @@ D-025 (the full 14-joint segment-model CoM is not adopted as it stands; the trun
 - **Limits the report states:** `n_stay` rests on only 3 off-floor runs; nothing says whether a climb start or end is right (no frame looked at, nothing labelled); the window cut-offs are frame counts from 30 fps clips (three times longer at 10 fps); the noise floor covers pose noise only, not the practice effect, camera movement or route differences; added noise raises every hip speed (one-sided); pauses got longer in some re-runs while their count never changed (why was not checked); "time the app could not judge" has no band; the pause-count band is 0; `claude/PROJECT_PLAN.md` and `claude/FEEDBACK_RESEARCH.md` were not found, so the brief's own wording rules were used; suites were run once on the finished tree, not after each phase; the notes were not updated by that job.
 - **Decision and status:** OD-24 to OD-29 are drafts on the app branch, not `DECISIONS.md` entries; none has a status in `DECISIONS.md`.
 - **References:** none new (the report cites no new literature).
+
+**Update 2026-12-27 (suggestion rules promoted into `DECISIONS.md`, and the author's decisions of 2026-12-26 and 27; D-074 to D-092, all proposed; exploratory, post hoc, not pre-registered; docs only).**
+- **Tried, in order:** (1) the app drafts OD-30, OD-35 and OD-38 to OD-41 (`app/OVERNIGHT_DECISIONS_DRAFT.md`), the rule records in `app/config/tips.json` and `app/TIPS_REPORT.md` were read (read only) and each rule the app shows or has built was logged with its trigger, measures, evidence label, wording, practice-effect line, limits line and state: D-074 R1 (hidden until the pause measure is evaluated), D-075 R6 (the only live rule; cut-off 1.143 s, p25 of four own clips, provisional and unchecked), D-076 R7 (retired as a whole-clip rule; may return per move), D-077 R15 (a warning, not a card), D-078 to D-084 R2, R3, R4, R5, R8, R11, R13 (hidden; **no written evidence or wording rule exists in any draft, and none was written**). D-066 got a pointer addendum. (2) The author's decisions of 2026-12-26 and 27 were checked against `DECISIONS.md` and logged where missing: D-085 (at most 3 suggestions, ranking), D-086 (what Things to try may show), D-087 (sentence gate), D-088 (start and finish from the hold layer; pose-only start a hidden draft), D-089 (pause measures hidden until the hold layer is validated; definition already in D-072 item 10), D-090 (climber corrections, "corrected by you", never accuracy labels), D-091 (one working folder; push and merge each job), D-092 (per-move smoothness as speed peaks; LDLJ and SPARC out of the app until the known-groups test). Whole-clip pacing dropped is in D-076. Pass levels and the clip split were **not** logged (separate protocol file). Commit on branch `logging-1227`, recorded in the git log.
+- **Data and sample size:** none in this step. The R6 cut-off rests on four own clips of one climber (`app/config/tips.json` `cutoffs.R6_min_s`).
+- **Results:** none. No code was run.
+- **Decision and status:** D-074 to D-092 proposed; D-066 proposed (addendum only); nothing upgraded.
+- **What it cannot show:** whether any suggestion helps a climber; whether R6's start or cut-off is right (the start rule is unchecked, and on IMG_2416 it gives 4.3 s against the author's label of 1.1 s, `app/TIPS_REPORT.md` item 7). R1, R6, R7 and R15 were built before their entries, so D-066 item 2's "before any code" was not met for them. R6 departs from D-066 items 3 and 4 and rests on the pose-only start that D-088 keeps hidden (listed in D-075 and D-088; not resolved).
+- **References:** none new. The study behind R1 and R6 ("one study on other climbers", "S5") is unnamed and unverified.
 
 ## B. Pose model and keypoint set
 
@@ -182,6 +190,13 @@ D-025 (the full 14-joint segment-model CoM is not adopted as it stands; the trun
 - **Decision and status:** D-067 proposed; D-008, D-013, D-020 unchanged and not upgraded.
 - **What it cannot show:** a homography is exact only for wall-plane points; climber keypoints are in front of the wall, so warping them is approximate and untested. `CLAUDE.md` rule 7 still says "Do not add homography correction ... unless the assumption itself changes in PROPOSAL.md"; it was not edited in this step (the job could edit only `DECISIONS.md` and `PROPOSAL.md`).
 - **References:** R1 (Maschek and Schedl 2025), as cited in D-013; no verification change.
+
+**Update 2026-12-27 (`CLAUDE.md` rule 7 and `ARCHITECTURE.md` §8.8 brought in line with D-067 and D-071; docs only).**
+- **Tried, in order:** rule 7 and §8.8 had already been updated in `3a4d43f` (cross-session homography allowed, D-008 unchanged within a clip, no four-corner fallback, whole-wall image matching primary with the hold layout as a check). This step added only the plain statement that whole-wall matching is untested and that hold-centre matching failed on all 32 real candidate pairs in job 4 (D-070). Commit on branch `logging-1227`, recorded in the git log.
+- **Data and sample size:** none. **Results:** none new; job 4's are in `evaluation/7.1_alignment/` (branch `alignment-7.1-1226`).
+- **Decision and status:** D-067, D-070, D-071 proposed, not upgraded. D-071's own status line still says §8.8 names the four-corner fallback; that line is out of date and was not edited (the entry is a record).
+- **What it cannot show:** anything about whole-wall matching, which is not built.
+- **References:** none new.
 
 ## E. Occlusion and gap handling
 
@@ -893,7 +908,7 @@ Citation caveats are listed in the register (rows marked FLAG), not repeated her
 | 103 | H | pelvis labelling (D-057) | The author's pelvis moving/static labels: none exist yet; the tool and scorer were tested on synthetic data only; the GUI loop was not run by the assistant. No score on real footage is recorded. | `validation/label_pelvis.py`, `validation/score_pelvis_labels.py` |
 | 104 | H | usable-take path | No manifest exists for the labelled takes; `load_takes` was not run from a CSV end to end; the 5 s minimum, the longest-piece rule and the plateau primary have no data basis. | D-059, D-060 |
 | 105 | H | lateral CoM sway (D-062) | Whether the sway measure behaves as intended on real footage: not run on any take. The straight-line detrending leaves curved route paths in the residual; the male CoM table is assumed; Zampagni et al. 2011 not opened (R39); no effect size is taken from it. | `validation/known_groups_eval.py`, `tests/test_known_groups.py` |
-| 106 | D | `CLAUDE.md` rule 7 and D-067 | Rule 7 still forbids homography correction unless `PROPOSAL.md` changes; `PROPOSAL.md` §4 now allows cross-session homography (D-067) but rule 7 was not edited (not in this job's files). | `CLAUDE.md`, D-067 |
+| 106 | D | `CLAUDE.md` rule 7 and D-067 | CLOSED 2026-12-27: rule 7 edited in `3a4d43f` to allow cross-session homography (D-067, D-071); the untested and failed matching stated in branch `logging-1227`. Earlier: rule 7 still forbade homography correction unless `PROPOSAL.md` changed. | `CLAUDE.md`, D-067 |
 | 107 | H | The Way Up record | Zenodo 15196867 and the CC BY 4.0 licence are the author's statements; not checked in the repo. | D-064, D-068 |
 | 108 | A | app job 3 sources | `claude/PROJECT_PLAN.md` and `claude/FEEDBACK_RESEARCH.md` (section 5, wording rules) not found in any checkout; OD-24 to OD-29 are drafts outside `DECISIONS.md`. | `app/OVERNIGHT_REPORT_3.md` (branch `app-overnight`) |
 | 109 | H | postural regulation 0 frames | In all five own clips at z 1.0 and 0.2 s no frame is postural regulation (hips moving, no limb moving). Why: not checked. | `evaluation/body_measures_run/TABLES.md` |
@@ -901,3 +916,7 @@ Citation caveats are listed in the register (rows marked FLAG), not repeated her
 | 111 | H | robustness (D-069) | Only one level per degradation on four clips of one climber; no dose-response; the app bands cover pose noise, not degradation; the half-frame-rate effect is not explained (frame-count rules are a guess, untested); IMG_2417's limbs_undetermined count is sensitive to re-encoding. | `evaluation/6.3_robustness/README.md`, D-069 |
 | 112 | J | re-grip gap limit | CLOSED 2026-12-27: the author chose 0.5 s, a starting value with no literature source (D-072 item 4, D-073 item 3); unchecked on footage. | `moves.py`, D-073 |
 | 113 | J | 0.5 s contact floor | Borrowed from Maschek & Schedl (2025), a different task; not checked on our footage; the 2 s foot re-set has no source. | `moves.py`, D-072 |
+| 114 | A | hold-based rules R2, R3, R4, R5, R8, R11, R13 | No name, trigger, measures, evidence rule or wording exists in any draft or config; where the R-numbering comes from is not recorded in the repo (see item 108). | `app/config/tips.json`, D-078 to D-084 |
+| 115 | A | study behind R1 and R6 | Named only as "one study on other climbers" (and "S5" for R1); not identified or checked. | D-074, D-075 |
+| 116 | A | R6 against D-066 and D-088 | R6 is a common tip (D-066 item 3 asks for own attempts and mechanical arguments first), does not use the "a common piece of advice people try" wording, is about reading the problem while the app measures time, and rests on the pose-only start that D-088 keeps hidden. Open for the author. | D-075, D-088 |
+| 117 | A | climber corrections (D-090) | Not built; how a correction is stored and tagged is not designed. | D-090 |
