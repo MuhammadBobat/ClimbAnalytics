@@ -1304,3 +1304,49 @@ Also: the sex table is assumed (male); the effect on x was not measured. The usa
 **Open item, flagged (`CLAUDE.md` rule 10):** the lock starts on the highest-confidence box of the first frame with a lock, which was the wrong person in about half of the Ego-Exo4D set-2 takes (D-061 item 15). Own and The Way Up footage may not show this, but a real gym with bystanders will; a start-selection rule is not designed here and would be a new decision.
 **Source(s):** no literature source — project sequencing.
 **Status:** proposed.
+
+## D-066: Suggestions ("try this") are allowed in principle, each behind its own written evidence rule and wording rule (proposed; post hoc, not pre-registered)
+**Date:** 2026-12-26
+**Decision (author's, 2026-12-26; proposed; post hoc: chosen after the written observations of the app's overnight job 3 were built):**
+1. **Suggestions are allowed in principle.** A suggestion is a sentence that proposes something to try on a next attempt.
+2. **Each suggestion needs, before it is built:** (a) its own written **evidence rule** (which measure, over which frames, at what cut-off, and how the cut-off was set; cut-offs come from data, `CLAUDE.md` rule 9) and (b) its own written **wording rule** (the exact sentence or template and what it may and may not claim). Both are written down and logged before any code for that suggestion exists. No suggestion is covered by this entry alone.
+3. **The first suggestions come from the climber's own attempts and from mechanical arguments only.** "Own attempts" means a comparison with the same climber's earlier attempts (D-020, D-067). "Mechanical arguments" means a reason that follows from the measured quantity itself, stated in the wording rule.
+4. **Coach tips are allowed only** (a) worded as "a common piece of advice people try", (b) tagged **unverified**, (c) only where the system can measure the thing the tip is about, and (d) **never about depth, wall distance, grip, force, toes or hip rotation** (none is measured: D-008, D-015, D-016; 2D pose gives no wall distance and no foot or toe keypoints).
+5. **Observations and comparisons come first.** No suggestion is built before the observations (what was measured, over which time) and the attempt comparison it rests on exist.
+**Relation to other entries:** feedback stays rule-based and metric-driven, not learned (`PROPOSAL.md` §3, §7). Wording stays comparative where it compares attempts (D-020, D-010, D-015). This entry adds a third kind of sentence after observations and comparisons; it does not replace either.
+**Rationale:** the author's choice: suggestions are what a climber would want from the system, and tying each one to its own evidence and wording rule keeps it as traceable as the measures it rests on.
+**Source(s):** no literature source — the author's design decision. No coach source is adopted by this entry; any tip used later is marked unverified as in item 4.
+**Status:** proposed (nothing built).
+
+## D-067: Cross-session alignment and homography are allowed (D-013, D-020); the within-clip fixed-camera assumption (D-008) is unchanged; DTW stays out (proposed; post hoc, not pre-registered)
+**Date:** 2026-12-26
+**Decision (author's, 2026-12-26; proposed):**
+1. **Cross-session alignment is allowed:** estimating a plane homography between two sessions' views of the same wall (from matched hold layouts, colour as a constraint and a robust fit such as RANSAC, with four manual corner points as the fallback), as proposed in D-013 and D-020. This is the alignment step of the per-move attempt comparison (stretch, `PROPOSAL.md` §6).
+2. **Within a clip, D-008 is unchanged:** every displacement and velocity measure inside one clip still assumes a fixed, perpendicular camera. No homography correction is applied within a clip, and off-axis or multi-camera footage stays out of scope. (Correcting a moving camera inside a clip is the separate, optional stabiliser of D-054, unchanged.)
+3. **DTW stays out of scope** (`PROPOSAL.md` §7) unless it is separately decided.
+**Limit to state with any result:** a homography is exact only for points on the wall plane. Climber keypoints are in front of the wall, so warping them is approximate and untested (D-020).
+**Rationale:** the author's choice; it settles D-013's open question in the direction D-020 proposed, without widening the camera assumption for single clips.
+**Source(s):** Maschek & Schedl (2025), arXiv:2505.12854, as cited in D-013 (homography, four-corner calibration). Layout matching itself: no literature source — engineering proposal, validate empirically.
+**Status:** proposed (nothing built into the pipeline or the app). D-013 and D-020 stay proposed; neither is upgraded.
+
+## D-068: Ego-Exo4D change recorded: Uniandes takes not usable for known groups, the full 721-take run stopped, known groups move to The Way Up plus own footage (proposed; post hoc, not pre-registered)
+**Date:** 2026-12-24 (judgement and new sets); 2026-12-26 (run recorded as stopped)
+**Decision (author's; proposed; post hoc: chosen after Ego-Exo4D failed):**
+1. **2026-12-24:** the Ego-Exo4D Uniandes takes were judged **not usable for the known-groups test**. Basis: the 33-take trial gave an untracked share of 0.1756 against a limit of 0.020; in a 10-take viewing set only 2 had a complete climb in view (details and limits in D-063).
+2. **2026-12-26:** the full 721-take run was never submitted and **is stopped**: it will not be submitted under the current plan.
+3. **Known groups will use The Way Up** (Maschek & Schedl 2025, Zenodo record 15196867, licence CC BY 4.0 as stated by the author; not checked in this repo) **plus the author's own footage**, and **AscendMotion only if access comes** (D-064). Validation stays paused until those arrive (D-065).
+**Relation to other entries:** this entry records the author's decision in one place; the evidence, limits and the paused config are in D-063, D-064 and D-065, which stay proposed and are not superseded. D-037 is not upgraded.
+**Source(s):** no literature source — QC and project decision. The Way Up: Maschek & Schedl (2025), arXiv:2505.12854 (already cited in D-002); the Zenodo record number and the licence are the author's statements, not verified here.
+**Status:** proposed.
+
+## D-071: Cross-attempt hold identity is fully automatic; no manual input; the four-corner fallback is dropped (proposed; author's decision in chat, 2026-12-26)
+**Date:** 2026-12-26
+**Decision (author's, stated in chat 2026-12-26; proposed):**
+1. The user films several attempts; the system recognises **automatically** which hold is which across attempts, so attempts can be compared move by move and tailored feedback, including suggestions under D-066, can be built from those comparisons.
+2. **No manual input** for alignment: the manual four-corner fallback of D-013 and D-020 (and of D-067 item 1 and D-070) is **dropped** for the product. This supersedes that fallback only; the rest of D-013, D-020 and D-067 stands.
+3. **Consequence, proposed by the assistant:** when automatic matching fails or is not trusted for a pair of attempts, the system says so and compares only the measures that need no alignment (time-based measures, four-state shares, dimensionless measures: D-020 "What needs alignment"); it does not guess hold identity. A per-move comparison is shown only for a pair whose matching passed a check whose rule is written before it is built (D-066 item 2 style).
+**Evidence so far (exploratory, overnight job 4, `evaluation/7.1_alignment/` on branch `alignment-7.1-1226`):** hold-centre matching failed on all 32 real candidate pairs, which are colour-calibration close-ups with 1 to 44 holds each, not wall views from a fixed camera; no real pair of wall views from two camera positions exists in the repo. Whether automatic matching works on real attempt footage is **untested**.
+**Rationale:** the author's product decision: comparison must work without the user doing anything beyond filming.
+**Source(s):** no literature source — product decision.
+**Status:** proposed. `ARCHITECTURE.md` §8.8 still names the four-corner fallback; not edited here (outside this job's files).
+**Addendum (2026-12-26, author's, in chat; proposed):** (a) **Alignment-based comparison is the goal.** Comparing whole attempts only is not enough for the product; item 3's whole-attempt comparison is the behaviour when a pair cannot be matched, not the target. (b) **Primary method: match whole wall pictures** (image features on the wall with the climber masked out), and line up holds and routes from that match; the hold layout is then a check on the match, not the only input. Hold-centre-only matching (D-070) is kept as a secondary check. (c) **Footage to test it** is the author's own filming of several attempts on the same walls from slightly different positions (no labelling, no clicks); what to film is in `evaluation/jobs/OVERNIGHT_REPORT_4.md` (branch `alignment-7.1-1226`). **Known risks, stated:** a bouldering wall is often several planes (slab, vertical, overhang, volumes), and one homography maps one plane only, so a per-panel or local fit may be needed; repeated wall texture; lighting changes between days; lens distortion of wide lenses. None is tested.

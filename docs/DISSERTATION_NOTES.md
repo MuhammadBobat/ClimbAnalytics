@@ -56,6 +56,20 @@ D-025 (the full 14-joint segment-model CoM is not adopted as it stands; the trun
 
 **References:** register rows R1, R14.
 
+**Update 2026-12-26 (suggestions allowed in principle; `DECISIONS.md` D-066, proposed; post hoc, not pre-registered).**
+- **Tried, in order:** nothing was built or run. The author decided (2026-12-26) that suggestions ("try this") are allowed, each behind its own written evidence rule and wording rule before it is built; first from the climber's own attempts and mechanical arguments; coach tips only as "a common piece of advice people try", tagged unverified, only on measured things, never about depth, wall distance, grip, force, toes or hip rotation; observations and comparisons first. Logged in commit `0cc1f44` (branch `log-decisions-1226`), with `PROPOSAL.md` §3 updated.
+- **Data and sample size:** none. **Results:** none.
+- **Decision and status:** D-066 proposed (nothing built).
+- **What it cannot show:** nothing about whether any suggestion helps a climber; no evidence rule or wording rule exists yet for any suggestion.
+- **References:** none new. No coach source is adopted.
+
+**Record 2026-12-26: app overnight job 3 (from `app/OVERNIGHT_REPORT_3.md` on branch `app-overnight`, read only; exploratory, not pre-registered; its decisions are drafts OD-24 to OD-29 in `app/OVERNIGHT_DECISIONS_DRAFT.md` on that branch, not in `DECISIONS.md`).**
+- **What was built (branch `app-overnight`, last commit `aaa4c64`):** OD-24 the lane "Little movement" renamed "Calmer moments" (label only); OD-25 a draft climb window from pose only (start rule, three end candidates A/B/C shown, none chosen; off by default; cut-offs re-derived from the four own clips IMG_2412, 2416, 2417, 2419); OD-26 a noise floor from pose jitter only (200 noisy re-runs per clip, seed 20261226; "similar" bands for the route comparison); OD-27 body points seen (counts and seconds); OD-28 written observations, five templates per clip, wording lint; OD-29 a two-attempt comparison on the Route page ("similar" inside the band, else "higher" or "lower").
+- **Numbers (file paths, not retyped):** climb-window cut-offs `app/config/climb_window.json`; noise bands `app/config/noise_floor.json` (sigma used 0.003366 torso lengths, the median of four clips; IMG_2420 not used); the OD-24 to OD-29 tables are in `app/OVERNIGHT_REPORT_3.md` phases 1 to 7. Suites on the finished tree as the report gives them: back end 42/42, front end 37/37, end to end 5/5; axe 0 violations in 48 scans.
+- **Limits the report states:** `n_stay` rests on only 3 off-floor runs; nothing says whether a climb start or end is right (no frame looked at, nothing labelled); the window cut-offs are frame counts from 30 fps clips (three times longer at 10 fps); the noise floor covers pose noise only, not the practice effect, camera movement or route differences; added noise raises every hip speed (one-sided); pauses got longer in some re-runs while their count never changed (why was not checked); "time the app could not judge" has no band; the pause-count band is 0; `claude/PROJECT_PLAN.md` and `claude/FEEDBACK_RESEARCH.md` were not found, so the brief's own wording rules were used; suites were run once on the finished tree, not after each phase; the notes were not updated by that job.
+- **Decision and status:** OD-24 to OD-29 are drafts on the app branch, not `DECISIONS.md` entries; none has a status in `DECISIONS.md`.
+- **References:** none new (the report cites no new literature).
+
 ## B. Pose model and keypoint set
 
 **Decisions in this topic**
@@ -161,6 +175,13 @@ D-025 (the full 14-joint segment-model CoM is not adopted as it stands; the trun
 - **Decision and status:** D-008 implemented (an assumption), with an addendum recording that the own clips do not meet it; D-052, D-054, D-055 proposed. Statuses as in `DECISIONS.md`; not upgraded here.
 - **What it cannot show:** the estimator's slow-part accuracy (2.2 px RMS in one injection test on one clip); anything about perspective effects beyond a similarity; whether a cut-off at 3 x the estimator noise is the right idea (it is a convention with no source, and the result says the estimator is far more precise than the quantity that matters); the effect of any frame cut on the measures (not computed); whether IMG_2420 can serve hold-relative measures without mapping holds through the camera motion (not checked, D-052 item 3).
 - **References:** no new citation. Register rows R1 and R18 (D-008) apply; no verification change.
+
+**Update 2026-12-26 (cross-session homography allowed; `DECISIONS.md` D-067, proposed; post hoc, not pre-registered).**
+- **Tried, in order:** the author decided (2026-12-26) that cross-session alignment and homography are allowed (D-013, D-020), that the within-clip fixed-camera assumption (D-008) is unchanged and that DTW stays out. Logged in commit `0cc1f44` (branch `log-decisions-1226`), with `PROPOSAL.md` §4 and §6 updated. A first prototype is the 7.1 alignment work (branch `alignment-7.1-1226`, notes in topic J on that branch).
+- **Data and sample size:** none in this step. **Results:** none.
+- **Decision and status:** D-067 proposed; D-008, D-013, D-020 unchanged and not upgraded.
+- **What it cannot show:** a homography is exact only for wall-plane points; climber keypoints are in front of the wall, so warping them is approximate and untested. `CLAUDE.md` rule 7 still says "Do not add homography correction ... unless the assumption itself changes in PROPOSAL.md"; it was not edited in this step (the job could edit only `DECISIONS.md` and `PROPOSAL.md`).
+- **References:** R1 (Maschek and Schedl 2025), as cited in D-013; no verification change.
 
 ## E. Occlusion and gap handling
 
@@ -375,6 +396,13 @@ D-025 (the full 14-joint segment-model CoM is not adopted as it stands; the trun
 - **Decision and status:** D-063, D-064, D-065 proposed (none upgraded; D-037 unchanged).
 - **What it cannot show:** limits of the new plan, to be stated with any result: n = 10; the four experience groups hold 1, 5, 2 and 2 climbers; years climbing is not skill; easy routes (4c and 5a per the paper, author-stated, unchecked); route knowledge differs; route climbing, not bouldering (that body-position measures transfer is an assumption, not a finding); the paper says the camera was handheld, the video looks steady with black borders that come and go (stabilisation suspected, unchecked); any combined analysis uses dataset as a factor and is fixed in a config before results. Ego-Exo4D: 33 takes, one observer, one family.
 - **References:** R1 (Maschek and Schedl 2025) as in the register; AscendMotion and CIMI4D are not in the register (no source checked; named only as the author reported them).
+
+**Update 2026-12-26 (Ego-Exo4D change recorded in one entry; `DECISIONS.md` D-068, proposed; post hoc, not pre-registered).**
+- **Tried, in order:** no new run. The author's decision is recorded in one place: Uniandes not usable for known groups (2026-12-24, evidence as in D-063); the full 721-take run never submitted and stopped (2026-12-26); known groups move to The Way Up (Zenodo 15196867, CC BY 4.0 as the author states) plus own footage, AscendMotion only if access comes. Commit `0cc1f44` (branch `log-decisions-1226`); `PROPOSAL.md` §4 updated.
+- **Data and sample size:** as in the 2026-12-24 update above. **Results:** as above (no new file).
+- **Decision and status:** D-068 proposed; D-063, D-064, D-065 stay proposed and are not superseded; D-037 not upgraded.
+- **What it cannot show:** as in the 2026-12-24 update above. The Zenodo record number and licence are the author's statements and were not checked.
+- **References:** R1, no verification change.
 
 ## I. Hold detection and colour calibration
 
@@ -628,6 +656,12 @@ Final list (generated by `evaluation/0.5.5/apply_author_review.py` from `author_
 **What it cannot show:** Nothing: no result exists. The entries list their own risks (hold IDs depending on the layout merge, wrist and ankle keypoints not being contact points, foot readjustment and the balance proxy having no literature source). The 2026 preprint cited in D-018 (R16) and the fluency paper (R15) are not checked against their bodies.
 
 **References:** register rows R1, R2, R15, R16.
+**Update 2026-12-26 (automatic hold identity across attempts; `DECISIONS.md` D-071 and its addendum, proposed; post hoc, not pre-registered).**
+- **Tried, in order:** the author decided (2026-12-26) that the hold identity across attempts must be fully automatic, with no manual input (the four-corner fallback is dropped), and that where matching fails the app says so and compares only measures that need no alignment. Addendum (same day): alignment-based comparison is the goal, with whole-wall image matching as the primary method and the holds as a check; the risks named are multi-plane walls, repeated texture, lighting and wide-lens distortion. Logged in commit `6a00f69` (branch `log-decisions-1226`; this commit carries the whole D-071 entry, its addendum and the `PROPOSAL.md` §6 line, because a separate D-071 commit failed on a git lock). The footage plan is in `evaluation/jobs/OVERNIGHT_REPORT_4.md` (branch `alignment-7.1-1226`).
+- **Data and sample size:** none in this step. **Results:** none. The first prototype results are in topic J on branch `alignment-7.1-1226`.
+- **Decision and status:** D-071 proposed; D-020 and D-067 unchanged and not upgraded.
+- **What it cannot show:** nothing has been tested on whole-wall views; no such footage exists yet.
+- **References:** none new.
 
 ---
 
@@ -820,3 +854,6 @@ Citation caveats are listed in the register (rows marked FLAG), not repeated her
 | 103 | H | pelvis labelling (D-057) | The author's pelvis moving/static labels: none exist yet; the tool and scorer were tested on synthetic data only; the GUI loop was not run by the assistant. No score on real footage is recorded. | `validation/label_pelvis.py`, `validation/score_pelvis_labels.py` |
 | 104 | H | usable-take path | No manifest exists for the labelled takes; `load_takes` was not run from a CSV end to end; the 5 s minimum, the longest-piece rule and the plateau primary have no data basis. | D-059, D-060 |
 | 105 | H | lateral CoM sway (D-062) | Whether the sway measure behaves as intended on real footage: not run on any take. The straight-line detrending leaves curved route paths in the residual; the male CoM table is assumed; Zampagni et al. 2011 not opened (R39); no effect size is taken from it. | `validation/known_groups_eval.py`, `tests/test_known_groups.py` |
+| 106 | D | `CLAUDE.md` rule 7 and D-067 | Rule 7 still forbids homography correction unless `PROPOSAL.md` changes; `PROPOSAL.md` §4 now allows cross-session homography (D-067) but rule 7 was not edited (not in this job's files). | `CLAUDE.md`, D-067 |
+| 107 | H | The Way Up record | Zenodo 15196867 and the CC BY 4.0 licence are the author's statements; not checked in the repo. | D-064, D-068 |
+| 108 | A | app job 3 sources | `claude/PROJECT_PLAN.md` and `claude/FEEDBACK_RESEARCH.md` (section 5, wording rules) not found in any checkout; OD-24 to OD-29 are drafts outside `DECISIONS.md`. | `app/OVERNIGHT_REPORT_3.md` (branch `app-overnight`) |
