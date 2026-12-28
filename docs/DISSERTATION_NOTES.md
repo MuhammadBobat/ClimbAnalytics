@@ -824,6 +824,14 @@ Groups of register rows, for the related-work chapter. The "how this project dif
 - **What it cannot show:** anything yet. Once run, it can show agreement with one labeller on 10 clips from one to three climbers and one or two gyms; the pass levels have no literature target; pooled vs per clip for rule (a) is NOT SET (proposed: pooled).
 - **References:** R1 for tIoU only (D-014; not re-read).
 
+
+**Update 2026-12-28, later (hold check protocol amendment 1; `DECISIONS.md` D-096 addendum, proposed; docs only).**
+- **Tried, in order:** the author settled NOT SET items 9 to 12: rule (a) pooled over the 10 test clips with per-clip numbers also reported; a labelled hand contact the system marks unknown counts as a miss; a labelled contact on a hold the detector never found counts as a miss; volume contacts count like holds. Recorded as amendment 1 (post hoc, no test clip scored yet) in `evaluation/protocol/hold_check_protocol.md` (branch `protocol-1228-amend1`, commit in the git log). The clip split stays NOT SET; the author's plan is a fixed random seed after filming, the four hard cases in the test set by rule, the five existing clips rule-setting only.
+- **Data and sample size:** none. **Results:** none.
+- **Decision and status:** D-096 proposed (not upgraded).
+- **What it cannot show:** anything yet; counting unknown and unplaced labels as misses makes (a) stricter, so a fail may reflect abstentions or detector misses rather than wrong contacts (reported via the unknown and unplaced counts, section 6).
+- **References:** none new.
+
 ---
 
 ## Gaps table
@@ -954,5 +962,5 @@ Citation caveats are listed in the register (rows marked FLAG), not repeated her
 | 115 | A | study behind R1 and R6 | Named only as "one study on other climbers" (and "S5" for R1); not identified or checked. | D-074, D-075 |
 | 116 | A | R6 against D-066 and D-088 | PARTLY CLOSED 2026-12-27: R6 hidden pending a hold-based start (D-075 update); its wording must follow D-066 item 4 when it returns. App switch made 2026-12-28 (D-094). Open: the 1.143 s cut must be re-derived on the hold-based start. | D-075, D-088, D-094 |
 | 117 | A | climber corrections (D-090) | Not built; how a correction is stored and tagged is not designed. | D-090 |
-| 118 | J | label-check protocol file | PARTLY CLOSED 2026-12-28: written as `evaluation/protocol/hold_check_protocol.md` (D-096); its 13 NOT SET items (section 10: clip IDs, sweep criteria, pooled vs per clip, counting of unknown, unplaced and volume contacts, freeze commit, and others) are open. | D-087, D-095, D-096 |
+| 118 | J | label-check protocol file | PARTLY CLOSED 2026-12-28: written as `evaluation/protocol/hold_check_protocol.md` (D-096); items 9 to 12 settled by amendment 1 (2026-12-28: pooled, unknown and unplaced labels count as misses, volume like hold); 9 NOT SET items open (clip IDs and split, settings file, sweep criteria, speed-peak grids, starting-value rules, re-labelled clips, freeze commit). | D-087, D-095, D-096 |
 | 119 | J | hold-based pause in the app | The hold-based pause (D-072 item 10) is not wired into the app's output, so labelled pauses are scored against the pose-only hips-still spans. | D-095 item 7 |
