@@ -272,7 +272,8 @@ def test_tips_switch_hides_the_section(client, root):
 
 # ---------------------------------------------------------------- follow-up item 5: the author's labels
 def test_label_file_holds_the_author_labels_for_img_2416_only():
-    L = json.loads((paths.REPO / "evaluation/labels/own_clips_v0.json").read_text())
+    # ui-tidy-1228-fix: the fixed committed copy, not the live labels file (the author may be labelling)
+    L = json.loads((Path(__file__).resolve().parent / "fixtures" / "own_clips_v0.json").read_text())
     by = {c["clip"]: c for c in L["clips"]}
     assert set(by) >= {"IMG_2412.MOV", "IMG_2416.MOV", "IMG_2417.MOV", "IMG_2419.MOV", "IMG_2420.MOV"}   # job 6: more clips may be labelled
     c = by["IMG_2416.MOV"]
