@@ -4,10 +4,12 @@ Each card says what the app measured and when ("What the app saw", with a Go-to 
 try ... and see"), an evidence label, the Exploratory tag and a one-line limits note. Internally it carries the rule id,
 decision ids and the time range, so any card can be traced to its rule and its data.
 
-Rules (single clip; R1 also has a comparison form). Only a rule whose status in tips.json is "active" runs.
-- R6 time before leaving the floor, ACTIVE: first frame with a climber to the draft climb-window start (D-058 rule shape,
-  OD-25; the start rule is unchecked). Fires below a provisional minimum set from the five own clips (OD-35). Silent when
-  the camera-motion check warned (heights may be off; D-052, D-055).
+Rules (single clip; R1 also has a comparison form). Only a rule whose status in tips.json is "active" runs, and since
+labelling job 6 none is: every clip shows the empty text (D-093, D-094).
+- R6 time before leaving the floor, HIDDEN pending a hold-based start (author's decision of 2026-12-27, D-075 update,
+  D-088): first frame with a climber to the draft climb-window start (D-058 rule shape, OD-25; the start rule is
+  unchecked). Would fire below a provisional minimum set from the five own clips (OD-35); silent when the camera-motion
+  check warned (heights may be off; D-052, D-055). The code stays so the rule can return once its start is hold-based.
 - R1 pauses (D-036, D-060), SUSPENDED: "hidden until the pause measure is evaluated" (tips follow-up, OD-41).
 - R7 pacing by thirds, RETIRED: "retired, to return per move" (OD-40); its cut is retired too.
 - R15 film guidance, REMOVED (OD-38): filming and data-quality problems are warnings at the top of the review and the PDF.

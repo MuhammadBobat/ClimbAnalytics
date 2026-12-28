@@ -182,6 +182,49 @@ async function api(req, res, url) {
         thumb_url: v.state === 'done' || v.state === 'running' ? `/api/clips/${c.id}/thumb` : null }; }));
   }
   if (p === '/clips' && m === 'DELETE') { if (url.searchParams.get('confirm') !== 'delete-all') return err(res, 400, 'confirm_required', 'Add confirm=delete-all.'); S.clips = []; S.routes = []; return send(res, 200, { deleted: true }); }
+  // labelling job 6 (contract 0.7.0): the hidden labelling page, synthetic, in memory (S.labels by clip name). Same rules as the
+  // real server: the guess is hidden until reveal; after it, a change needs a reason and is kept as a post hoc revision.
+  if ((g = p.match(/^\/labelling\/clips(?:\/([^/]+)(?:\/(.+))?)?$/))) {
+    S.labels = S.labels || {};
+    const nowIso = () => new Date().toISOString().replace(/\.\d+Z$/, 'Z');
+    const sum = (l) => ({ id: l.id, started_at: l.started_at, updated_at: l.updated_at, guess_seen_at: l.guess_seen_at, prior_guess_seen: l.prior_guess_seen, n_contacts: l.contacts.length, n_pauses: l.pauses.length, n_revisions: l.revisions.length });
+    if (!g[1] && m === 'GET') return send(res, 200, { labels_file: '(mock, in memory)', clips: S.clips.filter((c) => view(c).state === 'done').map((c) => ({ id: c.id, original_filename: c.name, created_at: iso(c.created), duration_s: null, labellings: (S.labels[c.name] || []).map(sum) })) });
+    const c = find(g[1]); if (!c) return err(res, 404, 'not_found', 'No such clip.');
+    if (view(c).state !== 'done') return err(res, 409, 'not_ready', 'The clip is not done yet. Wait until processing has finished.');
+    const labs = (S.labels[c.name] = S.labels[c.name] || []), f = framesFor(c.variant), cj = clipJson(c), sub = g[2] || '';
+    const lay = () => (c.labLayout ? { status: 'ok', source: 'labelling', fingerprint: 'mockfp', holds: MOCK_HOLDS.holds, has_reference: true } : { status: 'not_available' });
+    if (!sub && m === 'GET') return send(res, 200, { clip: c.name, app_clip_id: c.id, labels_file: '(mock)', labellings: labs.map(sum), current: labs[labs.length - 1] || null, v0: null, layout: lay(), video: cj.video, hold_layer_ran: false });
+    if (sub === 'layout' && m === 'POST') { if (c.labLayout) return err(res, 409, 'exists', 'This clip already has a hold layout.'); c.labLayout = true; return send(res, 201, lay()); }
+    if (sub === 'reference-frame' && m === 'GET') return c.labLayout ? serveFile(req, res, media.jpg, 'image/jpeg') : err(res, 409, 'not_available', 'Find the holds first.');
+    if (sub === 'labellings' && m === 'POST') { const l = { id: `L${labs.length + 1}`, app_clip_id: c.id, fps: f.fps, n_frames: f.n_frames, duration_s: f.n_frames / f.fps, started_at: nowIso(), updated_at: nowIso(), guess_seen_at: null, prior_guess_seen: labs.some((x) => x.guess_seen_at), layout: null, start_s: null, end_s: null, contacts: [], pauses: [], revisions: [] }; labs.push(l); return send(res, 201, l); }
+    const lm = sub.match(/^labellings\/([^/]+)(?:\/(reveal|guess))?$/);
+    if (lm) {
+      const l = labs.find((x) => x.id === lm[1]); if (!l) return err(res, 404, 'not_found', 'There is no labelling with this id for this clip.');
+      const guess = () => { const cw = makeClimbWindow(f, c.variant); const na = { status: 'not_available', t_s: null, reason: 'The hold layer did not run for this clip (its five settings are unset), so the app has no contacts, moves or hold-based start, end or pauses for it.' };
+        return { guess: { schema: 'climbanalytics.system_output.v1', clip: c.name, fps: f.fps, n_frames: f.n_frames, exploratory: true, display_allowed: false, layout: lay(),
+          start: { hold_based: na, pose_only_draft: cw.status === 'ok' ? { status: 'ok', t_s: cw.start.t_s } : { status: cw.status, t_s: null } },
+          end: { hold_based: na, pose_only_draft: { status: cw.status, ends: Object.fromEntries(Object.entries(cw.ends || {}).map(([k, v]) => [k, v ? v.t_s : null])) } },
+          contacts: { status: 'not_available', reason: na.reason, events: [] }, moves: { status: 'not_available', reason: na.reason, hand_moves: null },
+          pauses: { hold_based: { status: 'not_available' }, hips_still_spans: { status: 'ok', spans: [] } } },
+          compare: { labelling: l.id, contacts: { status: 'not_available' }, moves: { status: 'not_available' }, pauses: { status: 'ok', label_tags: l.pauses.map(() => 'missed'), app_tags: [] } }, labelling: l }; };
+      if (lm[2] === 'reveal' && m === 'POST') { if (labs[labs.length - 1] !== l) return err(res, 409, 'not_latest', 'Only the latest labelling of a clip can be changed.'); if (!l.guess_seen_at) l.guess_seen_at = nowIso(); return send(res, 200, guess()); }
+      if (lm[2] === 'guess' && m === 'GET') return l.guess_seen_at ? send(res, 200, guess()) : err(res, 409, 'guess_hidden', 'The system\u2019s guess stays hidden until you finish your first pass and choose to show it.');
+      if (!lm[2] && m === 'PUT') {
+        if (labs[labs.length - 1] !== l) return err(res, 409, 'not_latest', 'Only the latest labelling of a clip can be changed.');
+        const b = await jsonBody(req); if (!b) return err(res, 400, 'bad_request', 'The body must be JSON.');
+        const nw = { start_s: b.start_s ?? null, end_s: b.end_s ?? null, contacts: (b.contacts || []).map((x) => ({ ...x, hold_class: 'hold', hold_centroid: [0, 0] })), pauses: b.pauses || [] };
+        if (nw.contacts.length && !c.labLayout) return err(res, 409, 'no_layout', 'This clip has no hold layout yet. Find the holds first.');
+        const changed = Object.keys(nw).filter((k) => JSON.stringify(l[k]) !== JSON.stringify(nw[k]));
+        if (l.guess_seen_at && changed.length) {
+          if (!(b.reason || '').trim()) return err(res, 400, 'reason_required', 'You have seen the system\u2019s guess, so each change needs a reason. Write why you changed it.');
+          for (const k of changed) l.revisions.push({ date: nowIso(), reason: b.reason.trim(), post_hoc: true, field: k, before: l[k], after: nw[k] });
+        }
+        Object.assign(l, nw); if (changed.length) l.updated_at = nowIso(); if (nw.contacts.length && !l.layout) l.layout = { source: 'labelling', fingerprint: 'mockfp' };
+        return send(res, 200, l);
+      }
+    }
+    return err(res, 404, 'not_found', 'No such endpoint.');
+  }
   if ((g = p.match(/^\/clips\/([^/]+)(?:\/(.+))?$/))) {
     const c = find(g[1]), sub = g[2];
     if (!c) return err(res, 404, 'not_found', 'No such clip.');
@@ -262,7 +305,7 @@ async function api(req, res, url) {
     return send(res, 200, cat);
   }
   // contract 0.3.0: version facts (mock values, labelled so)
-  if (p === '/version' && m === 'GET') return send(res, 200, { app_version: '0.6.0', contract_version: '0.6.0', git_commit: 'mock', pipeline_preset: 'yolov8l-pose-gate0.5' });
+  if (p === '/version' && m === 'GET') return send(res, 200, { app_version: '0.7.0', contract_version: '0.7.0', git_commit: 'mock', pipeline_preset: 'yolov8l-pose-gate0.5' });
   if (p === '/storage' && m === 'GET') return send(res, 200, sizes());
   return err(res, 404, 'not_found', 'No such endpoint.');
 }

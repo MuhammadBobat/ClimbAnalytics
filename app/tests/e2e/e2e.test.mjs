@@ -13,7 +13,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(here, '../../..');
 const PORT = Number(process.env.E2E_PORT || 8797);
 const BASE = `http://127.0.0.1:${PORT}`;
-const WORK = path.join(REPO, 'app/tmp/e2e');
+const WORK = process.env.E2E_WORK || path.join(REPO, 'app/tmp/e2e');   // job 6: a scratch folder outside the repo may be given
 const DATA = path.join(WORK, `data_${Date.now()}`);
 const SHOTS = process.env.SHOTS_DIR || path.join(os.tmpdir(), 'climbanalytics-e2e-shots');
 fs.mkdirSync(WORK, { recursive: true }); fs.mkdirSync(SHOTS, { recursive: true });

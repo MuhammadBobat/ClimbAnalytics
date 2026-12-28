@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import csv
 import math
+import os
 import shutil
 import subprocess
 import sys
@@ -21,7 +22,7 @@ REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO))
 from app.backend import paths, run_clip, server  # noqa: E402
 
-TMP_ROOT = REPO / "app" / "tmp" / "pytest"
+TMP_ROOT = Path(os.environ["CLIMB_TEST_TMP"]) if os.environ.get("CLIMB_TEST_TMP") else REPO / "app" / "tmp" / "pytest"   # job 6: scratch under /tmp
 FPS, N_FRAMES = 10, 60
 
 

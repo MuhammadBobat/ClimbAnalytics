@@ -62,6 +62,14 @@ export const api = {
   catalogue: () => req('GET', '/catalogue'),
   version: () => req('GET', '/version'),        // 0.3.0; an older server answers 404
   storage: () => req('GET', '/storage'),
+  // labelling job 6 (contract 0.7.0): the hidden labelling page
+  labellingClips: () => req('GET', '/labelling/clips'),
+  labellingClip: (id) => req('GET', `/labelling/clips/${id}`),
+  labellingLayout: (id) => req('POST', `/labelling/clips/${id}/layout`),
+  startLabelling: (id) => req('POST', `/labelling/clips/${id}/labellings`),
+  saveLabelling: (id, lid, body) => req('PUT', `/labelling/clips/${id}/labellings/${lid}`, body),
+  revealGuess: (id, lid) => req('POST', `/labelling/clips/${id}/labellings/${lid}/reveal`),
+  getGuess: (id, lid) => req('GET', `/labelling/clips/${id}/labellings/${lid}/guess`),
   // Export endpoints: fetch only to learn whether the server has built them (501 = not yet).
   probeExport: async (id, kind) => {
     try {

@@ -1,0 +1,96 @@
+{
+ "note": "Exploratory. Counts and rates only: no pass level and no threshold is set here; pass rules live in a separate protocol file frozen before scoring (D-087, D-095). tIoU >= 0.5 is reported but is not part of any pass rule.",
+ "mode": "labels (latest) against the app",
+ "clips": [
+  {
+   "labelling": "v0",
+   "times": {
+    "start": {
+     "label_s": 1.1,
+     "app": {
+      "hold_based": {
+       "status": "not_available",
+       "app_s": null,
+       "error_s": null
+      },
+      "pose_only_draft": {
+       "status": "ok",
+       "app_s": 4.3,
+       "error_s": 3.2,
+       "abs_error_s": 3.2
+      }
+     }
+    },
+    "end": {
+     "label_s": 25.4,
+     "app": {
+      "hold_based": {
+       "status": "not_available",
+       "app_s": null,
+       "error_s": null
+      },
+      "pose_only_draft_A": {
+       "status": "ok",
+       "app_s": 24.903,
+       "error_s": -0.497,
+       "abs_error_s": 0.497
+      },
+      "pose_only_draft_B": {
+       "status": "not_available",
+       "app_s": null,
+       "error_s": null
+      },
+      "pose_only_draft_C": {
+       "status": "ok",
+       "app_s": 30.537,
+       "error_s": 5.137,
+       "abs_error_s": 5.137
+      }
+     }
+    }
+   },
+   "contacts": {
+    "status": "not_labelled"
+   },
+   "moves": {
+    "status": "not_labelled"
+   },
+   "pauses": {
+    "status": "not_labelled"
+   },
+   "clip": "IMG_2416.MOV"
+  }
+ ],
+ "left_out": {},
+ "pooled": {
+  "contacts": {
+   "all": null,
+   "hands": null,
+   "feet": null
+  },
+  "contacts_clips_counted": 0,
+  "pauses": null,
+  "pauses_clips_counted": 0,
+  "moves_difference_per_clip": [],
+  "time_errors_s": {
+   "start:pose_only_draft": [
+    {
+     "clip": "IMG_2416.MOV",
+     "error_s": 3.2
+    }
+   ],
+   "end:pose_only_draft_A": [
+    {
+     "clip": "IMG_2416.MOV",
+     "error_s": -0.497
+    }
+   ],
+   "end:pose_only_draft_C": [
+    {
+     "clip": "IMG_2416.MOV",
+     "error_s": 5.137
+    }
+   ]
+  }
+ }
+}

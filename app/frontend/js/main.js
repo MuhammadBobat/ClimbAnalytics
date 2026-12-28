@@ -14,6 +14,9 @@ route('/routes', 'routes', page('./pages/routes.js'));
 route('/routes/:id', 'routes', page('./pages/route.js'));
 route('/method', 'method', page('./pages/method.js'));
 route('/settings', 'settings', page('./pages/settings.js'));
+// labelling job 6: hidden page, direct address only (not in NAV)
+route('/labelling', null, page('./pages/labelling.js', 'renderList'));
+route('/labelling/:id', null, page('./pages/labelling.js'));
 
 startRouter(shell, (el) => {
   el.replaceChildren(pageHead('Not found', 'No such page'), empty('Nothing here', 'The address does not match a screen', btn('Back to clips', { href: '#/clips' })));
