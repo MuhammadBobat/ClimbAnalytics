@@ -23,7 +23,7 @@ Working notes for the dissertation write-up: one section per topic, one referenc
 | G. Smoothness metric | D-006 |
 | H. Four-state classifier and thresholds | D-003, D-004, D-015, D-035, D-036, D-037 |
 | I. Hold detection and colour calibration | D-009, D-017, D-017a, D-022, D-031 |
-| J. Hold-relative analysis and attempt comparison | D-018, D-019, D-020, D-072, D-073; labelling and label scoring: D-095 |
+| J. Hold-relative analysis and attempt comparison | D-018, D-019, D-020, D-072, D-073; labelling and label scoring: D-095; hold check protocol: D-096 |
 
 D-025 (the full 14-joint segment-model CoM is not adopted as it stands; the trunk-centroid proxy remains the working CoM) and D-026 (the 2.2c candidate estimators, none adopted) are in topic F. D-024 (tracking failure) and D-027 (the lock-rule fix, implemented, not validated) are in topic C.
 
@@ -815,6 +815,15 @@ Groups of register rows, for the related-work chapter. The "how this project dif
 | 6. Climbing fluency and exploratory movement | R15 Rochat et al. (2020); R17 Orth et al. (2017) | |
 | 7. Industry example | R18 Reiff (2024), Roboflow blog | |
 
+
+**Update 2026-12-28 (hold check protocol written; `DECISIONS.md` D-096, proposed; exploratory, not one of the pre-registered headline results; docs only).**
+- **Tried, in order:** the author's design for the check D-087 calls for was written up as `evaluation/protocol/hold_check_protocol.md` (branch `protocol-1228`, commit in the git log): question; 15 clips (5 rule-setting, 10 test, split before labelling, by climber as far as possible, coverage list for the test set); seven `None` settings and three starting values set only on the rule-setting clips and frozen before scoring; first-pass blind labels, revisions post hoc, 3 clips re-labelled as a ceiling; pass rule on hands (precision and sensitivity at tIoU > 0, move count within 1 on 7 of 10); counts reported; freeze and amendment rules; failure rule; limits; NOT SET list.
+- **Data and sample size:** none used. No clip split, no labels and no scores exist for this check.
+- **Results (file paths):** none. The protocol is `evaluation/protocol/hold_check_protocol.md`.
+- **Decision and status:** D-096 proposed. D-014, D-046, D-047, D-072, D-073, D-087, D-095 not upgraded.
+- **What it cannot show:** anything yet. Once run, it can show agreement with one labeller on 10 clips from one to three climbers and one or two gyms; the pass levels have no literature target; pooled vs per clip for rule (a) is NOT SET (proposed: pooled).
+- **References:** R1 for tIoU only (D-014; not re-read).
+
 ---
 
 ## Gaps table
@@ -945,5 +954,5 @@ Citation caveats are listed in the register (rows marked FLAG), not repeated her
 | 115 | A | study behind R1 and R6 | Named only as "one study on other climbers" (and "S5" for R1); not identified or checked. | D-074, D-075 |
 | 116 | A | R6 against D-066 and D-088 | PARTLY CLOSED 2026-12-27: R6 hidden pending a hold-based start (D-075 update); its wording must follow D-066 item 4 when it returns. App switch made 2026-12-28 (D-094). Open: the 1.143 s cut must be re-derived on the hold-based start. | D-075, D-088, D-094 |
 | 117 | A | climber corrections (D-090) | Not built; how a correction is stored and tagged is not designed. | D-090 |
-| 118 | J | label-check protocol file | The pass levels, the clip split and which labellings count are for the author's frozen protocol file; it does not exist in the repo yet. | D-087, D-095 |
+| 118 | J | label-check protocol file | PARTLY CLOSED 2026-12-28: written as `evaluation/protocol/hold_check_protocol.md` (D-096); its 13 NOT SET items (section 10: clip IDs, sweep criteria, pooled vs per clip, counting of unknown, unplaced and volume contacts, freeze commit, and others) are open. | D-087, D-095, D-096 |
 | 119 | J | hold-based pause in the app | The hold-based pause (D-072 item 10) is not wired into the app's output, so labelled pauses are scored against the pose-only hips-still spans. | D-095 item 7 |
