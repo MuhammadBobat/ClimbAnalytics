@@ -6,7 +6,8 @@ attempt's headline numbers against the other's: the whole clip, or the climber's
 ("raw", tips job, OD-36). A difference no larger than the measure's "similar" band in app/config/noise_floor.json
 (pose noise only, phase 3) is "similar"; otherwise "higher" or "lower". Never better or worse, never a cause. Every word is
 in app/config/comparison_wording.json. Warns when the camera-motion check or the picture size differs between the two, and
-(job 9, D-101) when the frame rate or the picture size differs, because speed measures change with both (D-069).
+(job 9, D-101) when the frame rate or the picture size differs, because speed measures change with both (D-069). Since 0.11.0
+(D-102) all of these are lines of ONE "Compare with care" warning (`caution`), never separate warnings.
 Per-move comparison (alignment by hold sequence, D-020) is a stretch goal and is not built.
 """
 from __future__ import annotations
@@ -47,8 +48,8 @@ def _fps_differ(a: float, b: float) -> bool:
 
 def recording(clips: list[dict], names: list[str] | None = None) -> dict:
     """Frame rate and upright picture size of each attempt and whether they differ (D-101). Speed measures change with both
-    (robustness check, D-069), so a difference gets the warn_recording warning. `clips` are clip.json dicts."""
-    W = paths.load_json(WORDING)
+    (robustness check, D-069). `clips` are clip.json dicts. Since 0.11.0 (D-102) the sentences are lines of the one caution
+    (caution()), not a warning of their own."""
     rows = []
     for i, c in enumerate(clips):
         v = c.get("video") or {}
@@ -58,15 +59,44 @@ def recording(clips: list[dict], names: list[str] | None = None) -> dict:
     sizes = {(r["width"], r["height"]) for r in rows if r["width"] and r["height"]}
     fps_d = any(_fps_differ(a, b) for i, a in enumerate(fps) for b in fps[i + 1:])
     size_d = len(sizes) > 1
-    warning = None
-    if fps_d or size_d:
-        what = W["warn_recording_what"]["both" if fps_d and size_d else "fps" if fps_d else "size"]
-        details = "; ".join(W["recording_item"].format(name=r["name"], fps=_fmt(round(float(r["fps"]), 2)) if r["fps"] else "unknown",
-                                                       w=r["width"], h=r["height"]) for r in rows)
-        warning = W["warn_recording"].format(what=what, details=details)
     return {"frame_rate_differs": fps_d, "picture_size_differs": size_d, "differs": fps_d or size_d,
-            "clips": [{k: r[k] for k in ("id", "fps", "width", "height")} for r in rows],
-            "fps_tolerance_share": FPS_REL_TOL, "warning": warning, "decision_refs": ["D-069", "D-101"]}
+            "clips": [{k: r[k] for k in ("id", "fps", "width", "height")} for r in rows], "_rows": rows,
+            "fps_tolerance_share": FPS_REL_TOL, "decision_refs": ["D-069", "D-101"]}
+
+
+def recording_public(rec: dict) -> dict:
+    return {k: v for k, v in rec.items() if not k.startswith("_")}
+
+
+def recording_lines(rec: dict, W: dict) -> list[dict]:
+    """The picture-size and frame-rate lines of the caution, and the robustness-check line once after them (D-069, D-101)."""
+    rows, lines = rec["_rows"], []
+    if rec["picture_size_differs"]:
+        lines.append({"id": "picture_size", "text": W["cause_picture_size"].format(
+            details="; ".join(W["size_item"].format(name=r["name"], w=r["width"], h=r["height"]) for r in rows))})
+    if rec["frame_rate_differs"]:
+        lines.append({"id": "frame_rate", "text": W["cause_frame_rate"].format(
+            details="; ".join(W["fps_item"].format(name=r["name"], fps=_fmt(round(float(r["fps"]), 2)) if r["fps"] else "unknown") for r in rows))})
+    if lines:
+        lines.append({"id": "speed_check", "text": W["speed_check"]})
+    return lines
+
+
+def caution(lines: list[dict], W: dict) -> dict | None:
+    """One 'Compare with care' warning per comparison (finish-1228-merge, DECISIONS.md D-102, contract 0.11.0): every cause is
+    a line of it, ending with the Route page's standing sentence (caution_end). None when nothing differs."""
+    if not lines:
+        return None
+    lines = lines + [{"id": "end", "text": W["caution_end"]}]
+    return {"title": W["caution_title"], "causes": [x["id"] for x in lines if x["id"] not in ("speed_check", "end")],
+            "lines": lines, "text": " ".join(x["text"] for x in lines), "decision_refs": ["D-098", "D-101", "D-102"]}
+
+
+def route_caution(clips: list[dict]) -> tuple[dict, dict | None]:
+    """For the Route page table (every attempt asked): the recording facts and the caution (frame rate, picture size)."""
+    W = paths.load_json(WORDING)
+    rec = recording(clips)
+    return recording_public(rec), caution(recording_lines(rec, W), W)
 
 
 def _load(clip_dir: Path) -> dict:
@@ -85,23 +115,17 @@ def build(dir_a: Path, dir_b: Path) -> dict:
     A, B = _load(dir_a), _load(dir_b)
     name = lambda x: W["attempt_name"].format(name=x["clip"]["original_filename"], date=_date(x["clip"].get("created_at")))  # noqa: E731
     a, b = name(A), name(B)
-    warnings = []
+    lines = []                                                # D-102: every cause is one line of one caution
     ca, cb = A["checks"].get("camera_motion", {}).get("result"), B["checks"].get("camera_motion", {}).get("result")
     if ca != cb:
-        warnings.append(W["warn_camera"].format(a=a, b=b, ra=W["check_result"].get(ca, "not checked"), rb=W["check_result"].get(cb, "not checked")))
+        lines.append({"id": "camera_motion", "text": W["cause_camera_motion"].format(a=a, b=b, ra=W["check_result"].get(ca, "not checked"), rb=W["check_result"].get(cb, "not checked"))})
     elif ca == "warn":
-        warnings.append(W["warn_camera_moved"].format(which="both attempts"))
-    sa = (A["clip"]["video"]["width"], A["clip"]["video"]["height"])
-    sb = (B["clip"]["video"]["width"], B["clip"]["video"]["height"])
-    if sa != sb:
-        warnings.append(W["warn_size"].format(a=a, b=b, sa=f"{sa[0]} x {sa[1]} pixels", sb=f"{sb[0]} x {sb[1]} pixels"))
-    rec = recording([A["clip"], B["clip"]], [a, b])          # job 9 (D-101): frame rate or picture size differ
-    if rec["warning"]:
-        warnings.append(rec["warning"])
+        lines.append({"id": "camera_moved", "text": W["cause_camera_moved"].format(which="both attempts")})
+    lines += recording_lines(recording([A["clip"], B["clip"]], [a, b]), W)     # picture size (camera position, hip speed) and frame rate
     ba, bb = A["basis"], B["basis"]
     if ba["corrected_by_you"] != bb["corrected_by_you"]:      # D-098 item 6: one corrected window, one whole clip
         cor, whole = (a, b) if ba["corrected_by_you"] else (b, a)
-        warnings.append(W["warn_basis"].format(corrected=cor, whole=whole, window=(ba if ba["corrected_by_you"] else bb)["window"]["text"]))
+        lines.append({"id": "basis", "text": W["cause_basis"].format(corrected=cor, whole=whole, window=(ba if ba["corrected_by_you"] else bb)["window"]["text"])})
     sentences = []
     hidden = measure_rows.hidden_ids(cat)
     for m in cat["measures"]:
@@ -128,6 +152,6 @@ def build(dir_a: Path, dir_b: Path) -> dict:
             text = W[verdict].format(label=label, a=a, b=b, va=fa, vb=fb)
         sentences.append({"measure_id": mid, "verdict": verdict, "text": text, "band": band, "difference": round(float(vb) - float(va), 6)})
     return {"exploratory": True, "a": {"id": A["clip"]["id"], "name": a, "basis": ba["basis"]}, "b": {"id": B["clip"]["id"], "name": b, "basis": bb["basis"]},
-            "always": W["always"], "intro": W["intro"].format(a=a, b=b), "warnings": warnings, "sentences": sentences,
+            "always": W["always"], "intro": W["intro"].format(a=a, b=b), "caution": caution(lines, W), "sentences": sentences,
             "noise_floor": None if noise is None else {"covers": noise["covers"], "not_covered": noise["not_covered"], "sigma_torso": noise["sigma_torso"]},
             "decision_refs": ["D-008", "D-020", "D-052", "D-054"]}

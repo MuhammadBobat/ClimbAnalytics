@@ -15,17 +15,15 @@
  "no_floor": "{label}: {va} in {a} and {vb} in {b}. No noise floor is set for this measure, so the app does not say whether they are similar.",
  "raw": "{label}: {va} in {a} and {vb} in {b}, a raw difference of {d}. The app does not say if this difference is real. Its noise band for this measure is 0, and that band measures only pose noise.",
  "missing": "{label}: not available in both attempts, so it is not compared.",
- "warn_camera": "The camera-motion check differs between these attempts ({a}: {ra}; {b}: {rb}). Comparing needs the same camera position, so these differences may come from the camera.",
- "warn_camera_moved": "The camera may have moved in {which}. Comparing needs the same camera position, so these differences may come from the camera.",
- "warn_size": "The picture size differs between these attempts ({a}: {sa}; {b}: {sb}). Comparing needs the same camera position, so these differences may come from the camera.",
- "warn_basis": "These two attempts are on different bases: {corrected} uses your corrected start and end ({window}), and {whole} uses the whole clip. Compare with care.",
- "warn_recording": "These attempts were filmed with different {what} ({details}). Hip speed changes with both. In the app's own check on four clips, halving the frame rate moved hip speed by more than the 'similar' band on all four, and halving the picture size did so on most. Other changes were not tested. So 'similar' must not be read as 'the same' here. Compare with care.",
- "warn_recording_what": {
-  "fps": "frame rates",
-  "size": "picture sizes",
-  "both": "frame rates and picture sizes"
- },
- "recording_item": "{name}: {fps} frames per second, {w} x {h} pixels",
+ "caution_title": "Compare with care",
+ "cause_camera_motion": "The camera-motion check differs between these attempts ({a}: {ra}; {b}: {rb}). Comparing needs the same camera position. So these differences may come from the camera.",
+ "cause_camera_moved": "The camera may have moved in {which}. Comparing needs the same camera position. So these differences may come from the camera.",
+ "cause_picture_size": "The picture size differs ({details}). This can mean the camera was in a different place. So these differences may come from the camera. Hip speed also changes with picture size.",
+ "cause_frame_rate": "The frame rate differs ({details}). Hip speed changes with frame rate.",
+ "speed_check": "In the app's own check on four clips, halving the frame rate moved hip speed by more than the 'similar' band on all four, and halving the picture size did so on most. Other changes were not tested. So 'similar' must not be read as 'the same' here.",
+ "size_item": "{name}: {w} x {h} pixels",
+ "fps_item": "{name}: {fps} frames per second",
+ "cause_basis": "These two attempts are on different bases. {corrected} uses your corrected start and end ({window}). {whole} uses the whole clip.",
  "intro": "Each line compares {a} with {b}, using the headline numbers of each (the whole clip, or your corrected start and end where you saved one). Each attempt runs on its own clock from its first frame; the attempts are not aligned move by move.",
  "check_result": {
   "ok": "ok",
@@ -35,6 +33,7 @@
  },
  "per_move": null,
  "_comment_raw": "Tips job, phase 3 (OD-36): a measure whose band is 0 (the pause count: pose noise never changed it in 1000 re-runs) has no usable 'similar' band, so it gets 'raw': both values and the raw difference, with no 'similar' label and no claim that the difference is real.",
- "_comment_basis": "ui-tidy-1228 (D-098): the comparison uses each attempt's headline numbers (app/backend/headline.py). When one attempt uses a corrected start and end and the other the whole clip, warn_basis is added to the warnings.",
- "_comment_recording": "Job 9 (D-101): warn_recording is added when the attempts differ in frame rate (by more than 2% of the higher rate) or in upright picture size, on the Route page (all attempts compared) and in the two-attempt comparison. The robustness check it cites is D-069 (evaluation/6.3_robustness/robustness_comparison.csv): only halving was tested. warn_size (camera position) is kept unchanged beside it, so the contract change stays additive."
+ "_comment_basis": "ui-tidy-1228 (D-098): the comparison uses each attempt's headline numbers (app/backend/headline.py). When one attempt uses a corrected start and end and the other the whole clip, cause_basis is one line of the caution.",
+ "_comment_caution": "finish-1228-merge (D-102, contract 0.11.0): one 'Compare with care' warning per comparison. Its lines, in order: cause_camera_motion or cause_camera_moved, cause_picture_size, cause_frame_rate, speed_check (once, when the frame rate or the picture size differs), cause_basis, then caution_end. caution_end is the Route page's standing sentence (server.py COMPARE_WARNING), so nothing that used to show on its own is lost. Frame rates differ when apart by more than 2% of the higher one; sizes are upright and compared exactly (D-101). speed_check cites D-069 (evaluation/6.3_robustness/robustness_comparison.csv): only halving was tested.",
+ "caution_end": "Camera position was not checked. Compare with care."
 }

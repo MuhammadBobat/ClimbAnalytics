@@ -398,8 +398,9 @@ def create_app(data_dir: Path | None = None, run_fn=None, source_label: str = "u
             out.append({"id": cid, "label": clip["original_filename"], "outcome": clip["attempt"]["outcome"],
                         "measures": [{k: x.get(k) for k in ("id", "label", "value", "unit", "status", "basis")} for x in hl["measures"]],
                         **headline.summary(hl)})
-        res = {"warning": COMPARE_WARNING, "clips": out,
-               "recording": comparison.recording([need_clip(c) for c in dict.fromkeys(ids)])}     # job 9 (D-101), contract 0.10.0
+        rec, caution = comparison.route_caution([need_clip(c) for c in dict.fromkeys(ids)])
+        # job 9 (D-101): `recording`; finish-1228-merge (D-102, 0.11.0): one `caution` for the page, which ends with `warning`
+        res = {"warning": COMPARE_WARNING, "clips": out, "recording": rec, "caution": caution}
         if len(ids) == 2 and ids[0] != ids[1]:          # job 3, phase 6 (contract 0.4.0): whole-attempt comparison sentences
             res["comparison"] = comparison.build(store.clip_dir(ids[0]), store.clip_dir(ids[1]))
         return res

@@ -204,7 +204,7 @@ test('F17f: layout by DOM boxes: the collapsed line is one row, Saved sits besid
   const ids = await page.$$eval('select[data-testid=cmp-0], select[data-testid=cmp-1]', (o) => o.map((x) => x.value));
   assert.ok(ids.includes('c_aaaa0001') && ids.some((x) => x !== 'c_aaaa0001'), 'the corrected attempt is compared with a whole-clip one');
   assert.ok(sides.some((t) => /Measures \*/.test(t)) && sides.some((t) => /^Measures$/.test(t.trim())));
-  assert.match(await page.locator('[data-testid=cmp-warnings]').innerText(), /different bases/);
+  assert.match(await page.locator('[data-testid=compare-caution]').innerText(), /different bases/);   // D-102: a line of the one warning
   assert.deepEqual(errors, []);
   await ctx.close();
 });
