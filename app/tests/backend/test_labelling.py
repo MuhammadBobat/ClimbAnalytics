@@ -1,5 +1,5 @@
 """Labelling job 6 (contract 0.7.0, D-095): the hidden labelling page's back end. Synthetic clips only; the labels file is a
-scratch copy (CLIMB_LABELS_FILE), never evaluation/labels/own_clips_v0.json itself."""
+scratch copy (CLIMB_LABELS_FILE) of the fixed fixture fixtures/own_clips_v0.json, never evaluation/labels/own_clips_v0.json."""
 from __future__ import annotations
 
 import csv
@@ -12,7 +12,9 @@ import pytest
 from app.backend import labelling, paths
 from test_tips import _pelvis_path, write_clip
 
-REAL_LABELS = paths.REPO / "evaluation/labels/own_clips_v0.json"
+# ui-tidy-1228-fix: a fixed committed copy (app/tests/backend/fixtures/own_clips_v0.json, from commit 55467e0), never the
+# live evaluation/labels/own_clips_v0.json, so these tests pass while the author has uncommitted labels in progress
+REAL_LABELS = Path(__file__).resolve().parent / "fixtures" / "own_clips_v0.json"
 SQ = lambda x, y, r=20: [[x - r, y - r], [x + r, y - r], [x + r, y + r], [x - r, y + r]]  # noqa: E731
 HOLDS = [{"id": 0, "class": "hold", "polygon": SQ(500, 800), "centroid": [500, 800], "conf": 0.9},
          {"id": 1, "class": "hold", "polygon": SQ(600, 700), "centroid": [600, 700], "conf": 0.9},
