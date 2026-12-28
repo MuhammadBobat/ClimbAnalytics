@@ -93,13 +93,13 @@ export async function render(el, _p, alive) {
 
   let seen = false; try { seen = localStorage.getItem(SEEN) === '1'; } catch (e) { /* ignore */ }
   if (!seen) {
-    // job 9 (D-101): the guide of docs/FILMING_GUIDE.md, without its session list (that is on the Method page); it scrolls
-    // inside the dialog, so the button stays on the screen
+    // job 9 (D-101): the guide of docs/FILMING_GUIDE.md (no session list since guide-and-log-tidy); it scrolls inside the
+    // dialog, so the button stays on the screen
     const g = await loadGuide();
     if (!alive()) return;
     const body = g.fallback ? h('div', null, ...guideItems())
       : h('div', { class: 'ca-stack', style: 'gap:16px;max-height:60vh;overflow:auto', tabindex: '0', role: 'region', 'aria-label': 'Filming guide text', 'data-testid': 'guide-body' },
-        ...guideNodes(g, { only: (sec) => sec.kind !== 'checklist' }), h('p', { class: 'muted', style: 'margin:0' }, 'The full guide, with a list for a test filming session, is on the Method page.'));
+        ...guideNodes(g), h('p', { class: 'muted', style: 'margin:0' }, 'The guide is also on the Method page.'));
     await infoDialog({ kicker: 'Before you film', title: g.title || 'Filming guide', body });
     try { localStorage.setItem(SEEN, '1'); } catch (e) { /* ignore */ }
   }

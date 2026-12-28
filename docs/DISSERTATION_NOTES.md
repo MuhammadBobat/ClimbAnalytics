@@ -870,6 +870,15 @@ Groups of register rows, for the related-work chapter. The "how this project dif
 - **What it cannot show:** whether a climber reads one combined warning better than several; no real pair of attempts that differ in camera, frame rate or picture size exists in the tests. The table view still does not compare the camera checks of every attempt (it did not before either).
 - **References:** none new.
 
+**Update 2026-12-28 (guide-and-log-tidy: filming guide approved by the author, session list removed; D-102 confirmed; D-093 checked; `DECISIONS.md` D-101 and D-102, both still proposed; contract stays 0.11.0, no field changed; branch `guide-and-log-tidy`, commit `7811be4`; docs and front-end text only, no measure, threshold or number changed).**
+- **Tried, in order:** (1) the author read and approved `docs/FILMING_GUIDE.md` on 2026-12-28 apart from the "Filming session list", which was removed from the file and so from `GET /filming-guide`, the first-use dialog and the Method page; it was not moved anywhere and no checklist file was made (the research checklist is the author's own and is not in the repo). The rest of the guide is unchanged word for word. (2) The author confirmed that the different-bases warning stays folded into the one "Compare with care" warning (D-102). (3) D-093 was checked: it exists in `DECISIONS.md` and matches the text of the commit that added it (`f530218`, 2026-12-28); no number from D-001 to D-102 is missing.
+- **Data and sample size:** none for (1) to (3); the end-to-end run used a 12 s cut of the own clip IMG_2412 in a scratch folder under /tmp.
+- **Results (file paths):** `docs/FILMING_GUIDE.md`; `app/tests/backend/test_filming_guide.py` (no session list in the guide or anywhere the app serves or draws), `app/tests/frontend/f20_filming_guide.test.mjs`.
+- **Test runs (2026-12-28, worktree of `guide-and-log-tidy`):** core suite under pytest 563 passed, 3 skipped (the three real-data smoke tests, whose gitignored files are not in a worktree); back end 131 passed; front end 58 passed (mock ports shifted to 8801 and up); end-to-end 6 passed with the network blocked, run once on a quiet machine (no pose run, build or training; load average 2.5 at the start, 3.6 at the end), 476 s wall time.
+- **Decision and status:** D-101 proposed (author's approval of the guide recorded); D-102 proposed (author's confirmation recorded). Neither is upgraded.
+- **What it cannot show:** the guide has been read and approved by the author but not tested with real users; none of its points is tested as a rule.
+- **References:** none new.
+
 ---
 
 ## Gaps table
@@ -1009,5 +1018,5 @@ Citation caveats are listed in the register (rows marked FLAG), not repeated her
 | 124 | A | offline running on another computer | Shown on this laptop only, where the model cache exists; a computer without the ViTPose cache was simulated by an empty cache folder in a unit test. `sandbox-exec` (the OS-level block in the tests) is macOS only and deprecated by Apple. | D-100 |
 | 125 | A | `validate_vitpose.py` run by hand | Still asks the Hugging Face Hub unless the offline switches are set (left unedited on purpose); `evaluation/` and `training/` scripts still hold download addresses. | D-100 |
 | 126 | D | frame-rate and picture-size warning | The 2% frame-rate tolerance is not tested on footage; D-069 tested only halving the frame rate and the resolution; no real pair of attempts filmed with different settings exists. | D-101, D-069 |
-| 127 | D | filming guide | No climber has used it; none of its points is tested as a rule; the filming session list has not been filmed. | D-101 |
+| 127 | D | filming guide | Read and approved by the author (2026-12-28) but not tested with real users; none of its points is tested as a rule. The filming session list was removed from the guide on 2026-12-28 (the research checklist is the author's own, not in the repo). | D-101 |
 | 128 | D | one comparison warning | The merged warning (D-102) is tested on synthetic clips and the mock only; no climber has read it, and no real pair of attempts that differ is in the tests; the table view does not compare camera checks across all attempts. | D-102, D-101 |

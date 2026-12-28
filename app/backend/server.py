@@ -743,7 +743,7 @@ def create_app(data_dir: Path | None = None, run_fn=None, source_label: str = "u
     @app.get("/api/filming-guide")
     def filming_guide():
         """Job 9 (D-101, contract 0.10.0): docs/FILMING_GUIDE.md as written, the one source of the guide (first-use dialog and
-        Method page). The front end reads its headings, lines and checklist (js/guide.js)."""
+        Method page). The front end reads its headings and lines (js/guide.js). No session list since guide-and-log-tidy."""
         f = paths.REPO / "docs" / "FILMING_GUIDE.md"
         if not f.exists():
             raise err(409, "not_available", "The filming guide file is missing (docs/FILMING_GUIDE.md).")
