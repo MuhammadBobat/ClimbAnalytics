@@ -244,8 +244,11 @@ def test_patch_routes_and_compare(client, video_file):
     assert set(cmp_) == {"warning", "clips", "comparison"}          # 0.4.0: 'comparison' added for exactly two distinct clips
     assert cmp_["comparison"]["always"][0].startswith("Repeating a route changes these numbers on its own")
     assert [c["id"] for c in cmp_["clips"]] == [a, b] and cmp_["clips"][0]["measures"]
-    assert set(cmp_["clips"][0]) == {"id", "label", "outcome", "measures"} and cmp_["clips"][0]["outcome"] == "topped"
-    assert set(cmp_["clips"][0]["measures"][0]) == {"id", "label", "value", "unit", "status"}
+    # ui-tidy-1228 (contract 0.9.0, additive; D-098): each clip also says which basis its headline numbers use
+    assert set(cmp_["clips"][0]) == {"id", "label", "outcome", "measures", "basis", "corrected_by_you", "window", "note",
+                                     "unavailable_reason"} and cmp_["clips"][0]["outcome"] == "topped"
+    assert cmp_["clips"][0]["basis"] == "whole_clip" and cmp_["clips"][0]["corrected_by_you"] is False
+    assert set(cmp_["clips"][0]["measures"][0]) == {"id", "label", "value", "unit", "status", "basis"}
     assert client.get(f"/api/routes/{rid}/compare?clips=c_00000000").status_code == 404
     assert client.get(f"/api/routes/{rid}/compare").status_code == 400
 

@@ -19,8 +19,13 @@ def label(m: dict, cat: dict) -> str:
     return (cat.get(m["id"]) or {}).get("label") or m.get("label") or m["id"]
 
 
+WINDOW_UNIT = ("the whole clip", "the time between your corrected start and end")   # ui-tidy-1228 (D-098)
+
+
 def unit(m: dict, cat: dict) -> str:
-    return (cat.get(m["id"]) or {}).get("unit") or m.get("unit") or ""
+    """The plain unit; on the corrected-window basis a share of the whole clip is a share of that window (D-098)."""
+    u = (cat.get(m["id"]) or {}).get("unit") or m.get("unit") or ""
+    return u.replace(*WINDOW_UNIT) if m.get("basis") == "corrected_window" else u
 
 
 def grouped(measures: list[dict], catalogue: dict) -> list[dict]:

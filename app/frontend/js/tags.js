@@ -17,6 +17,20 @@ export function statusTag(status) {
   return h('span', { class: `ca-tag ${cls}`, 'data-status': status in MEASURE_TAGS ? status : 'not_available' }, text);
 }
 
+// ui-tidy-1228 (DECISIONS.md D-099): ONE status note per page or section states the default, and an item carries a tag only
+// where its status differs from that default. Presentation only: the full status of every measure stays in the data
+// (measures.json, the API, the exports), on the Method page and in the glossary; nothing is upgraded or hidden there.
+export const DEFAULT_STATUS = 'exploratory';
+export const STATUS_NOTE = 'Everything here is exploratory: these measures have not been validated.';
+// the tag of one item, or null when the item has the default status (the section's note already says it)
+export function itemTag(status) { return status === DEFAULT_STATUS ? null : statusTag(status); }
+// the section's one note; a real paragraph, so a screen reader hears it once in the section's reading order
+export function statusNote(o = {}) {
+  if (!SHOW_STATUS_TAGS) return null;
+  return h('p', { class: 'muted', style: `font-size:13px;margin:${o.margin || '0 0 8px'}`, 'data-status-note': DEFAULT_STATUS, 'data-testid': o.testid || 'status-note' },
+    o.text || STATUS_NOTE, ' ', h('a', { href: '#/method', style: 'text-decoration:underline' }, 'See the Method page'), '.');
+}
+
 export const STATUS_ORDER = ['available', 'exploratory', 'reference', 'not_available'];
 export const STATUS_NAMES = { available: 'Available', exploratory: 'Exploratory', reference: 'Reference', not_available: 'Not available' };
 

@@ -6,7 +6,6 @@
 import { h } from '../dom.js';
 import { api } from '../api.js';
 import { pageHead, panel, banner, btn, empty, errorBanner } from '../ui.js';
-import { statusTag } from '../tags.js';
 
 const SVGNS = 'http://www.w3.org/2000/svg';
 const mk = (tag, attrs) => { const e = document.createElementNS(SVGNS, tag); for (const [k, v] of Object.entries(attrs || {})) e.setAttribute(k, v); return e; };
@@ -86,12 +85,13 @@ export async function render(el, { id }, alive) {
     try { const r = await api.resetRouteCorrection(id); route.route_hold_ids = r.route_hold_ids; route.corrected = false; inRoute = new Set(r.route_hold_ids); redraw(); msg.replaceChildren(banner('info', 'Reset', 'The route is the one the app found.')); }
     catch (e) { msg.replaceChildren(errorBanner(e)); } } });
 
-  el.append(h('div', { style: 'margin-bottom:16px' }, banner('warn', 'Exploratory', EXPLORATORY)),
+  // ui-tidy-1228 (D-099): the page's one status line (the Route panel no longer repeats it as a tag)
+  el.append(h('div', { style: 'margin-bottom:16px' }, banner('warn', 'Exploratory and unvalidated', EXPLORATORY)),
     h('div', { class: 'cols', style: 'align-items:flex-start' },
       h('div', { style: 'flex:2 1 480px;min-width:0' }, stage,
         h('p', { class: 'ca-label', style: 'margin-top:8px' }, 'Tap a hold to add it to the route or take it out. Solid outline: in the route. Dashed: not in the route. Thick: start hold.')),
       h('div', { style: 'flex:1 1 300px;min-width:0;display:flex;flex-direction:column;gap:16px' },
-        panel('Route', statusTag('exploratory'), h('div', { class: 'mrow' }, h('span', null, 'Found by the app'), h('span', { class: 'ca-data', 'data-testid': 'route-status' }, route.status === 'ok' ? `${found.size} holds` : String(route.status || 'not available').replace(/_/g, ' '))), h('div', { class: 'mrow' }, count),
+        panel('Route', null, h('div', { class: 'mrow' }, h('span', null, 'Found by the app'), h('span', { class: 'ca-data', 'data-testid': 'route-status' }, route.status === 'ok' ? `${found.size} holds` : String(route.status || 'not available').replace(/_/g, ' '))), h('div', { class: 'mrow' }, count),
           h('div', { class: 'ca-row', style: 'margin-top:12px' }, save, reset), msg),
         panel('Holds', null, list))));
   redraw();

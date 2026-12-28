@@ -3,14 +3,14 @@
 import { h } from '../dom.js';
 import { api } from '../api.js';
 import { pageHead, panel, label, data, banner, errorBanner, seg, toggle, btn, legend, confirmDialog, empty } from '../ui.js';
-import { statusTag, seriesStatus, pill } from '../tags.js';
+import { statusTag, itemTag, statusNote, seriesStatus, pill } from '../tags.js';
 import { fmtNum, fmtValue, fmtSeconds, isMissing, NA } from '../format.js';
 import { prepare } from '../frames.js';
 import { lineChart, stateTimeline } from '../charts.js';
 import { createPlayer } from '../player.js';
 import { loadCatalogue, entry, stateMeaning } from '../catalogue.js';
-import { groupedRows, zeroNote, alsoText, label as mLabel, value as mValue } from '../measures.js';
-import { movesTab, correctionsPanel, corrPill } from './moves.js';
+import { groupedRows, zeroNote, alsoText, headlineOf, label as mLabel, value as mValue } from '../measures.js';
+import { movesTab, correctionsPanel, corrPill, HOLD_STATUS_LINE } from './moves.js';
 
 const CHECK_TAG = { ok: ['Ok', 'ca-tag--ok'], info: ['Info', 'ca-tag--info'], warn: ['Warning', 'ca-tag--warn'], unknown: ['Unknown', 'ca-tag--off'] };
 
@@ -19,7 +19,9 @@ const CHECK_TAG = { ok: ['Ok', 'ca-tag--ok'], info: ['Info', 'ca-tag--info'], wa
 // Second overnight run: a row can carry the measures shown with it (r.also, the same number), and a value of exactly 0
 // on a listed measure gets the zero note ("This did not happen in this clip.").
 // Job 3, phase 2: `win` = { label, text } adds the value inside the chosen draft climb window under the whole-clip value.
-// Job 7: `win` may be a list; a line with `corrected` (the climber's own window) carries the Corrected by you tag.
+// Job 7: `win` may be a list. ui-tidy-1228 (D-098, D-099): the row's value is the headline value (the whole clip, or the
+// climber's corrected start and end); the basis is marked once per block, not per row, and the row carries a status tag
+// only where its status is not the default (the block's status note says the default).
 export const measureRow = (m, also = [], win = null) => {
   const wins = (Array.isArray(win) ? win : [win]).filter(Boolean);
   const v = mValue(m);
@@ -33,14 +35,14 @@ export const measureRow = (m, also = [], win = null) => {
   const refs = [...new Set([...(m.decision_refs || []), ...also.flatMap((x) => x.decision_refs || [])])];
   return h('div', { class: 'mrow', 'data-measure': m.id, 'data-also': also.map((x) => x.id).join(' ') || null },
     h('div', { style: 'min-width:0' }, h('div', null, mLabel(m)),
-      h('div', { class: 'ca-data muted', 'data-testid': 'value' }, wins.length ? 'Whole clip: ' : null, v === null ? NA : v),
-      ...wins.map((w) => h('div', { class: 'ca-data muted', 'data-testid': w.corrected ? 'corrected-value' : 'window-value' }, `${w.label}: ${w.text}`, w.corrected ? h('span', null, ' ', corrPill()) : null)),
+      h('div', { class: 'ca-data muted', 'data-testid': 'value' }, wins.length ? (m.basis === 'corrected_window' ? 'Your start and end: ' : 'Whole clip: ') : null, v === null ? NA : v),
+      ...wins.map((w) => h('div', { class: 'ca-data muted', 'data-testid': 'window-value' }, `${w.label}: ${w.text}`)),
       zero ? h('div', { class: 'muted', 'data-testid': 'zero-note' }, zero) : null,
       same.length ? h('div', { class: 'muted', 'data-testid': 'same-as' }, `${same.join(', ')}: the same at this precision.`) : null,
       ...differs.map((t) => h('div', { class: 'ca-data muted', 'data-testid': 'also-value' }, t)),
       explain,
       refs.length ? h('div', { class: 'ca-label', style: 'margin-top:4px' }, refs.join(' \u00b7 ')) : null),
-    statusTag(m.status));
+    itemTag(m.status));
 };
 // The measure list in the catalogue's groups, a small heading per group
 export const measureList = (measures, winFor = () => null) => groupedRows(measures).flatMap(({ group, rows }) => [
@@ -54,10 +56,12 @@ export const checksPanel = (checks) => panel('Input checks', null, ...checksRows
 
 export async function render(el, detail, alive, reload) {
   const { clip, checks, measures } = detail;
+  let hl = headlineOf(detail);          // ui-tidy-1228 (D-098): ONE set of headline numbers; refreshed after a correction
   const id = clip.id;
   el.replaceChildren(pageHead(clip.original_filename, 'Clip review'));
   const notices = h('div', { class: 'ca-stack', style: 'margin-bottom:24px' });
-  el.append(notices);
+  const pageNote = statusNote({ testid: 'page-status-note', margin: '0 0 16px' });    // D-099: the page's one default-status note
+  el.append(notices, pageNote);
 
   // tips follow-up (OD-38 to OD-41): no written observations, no pause list and no body-points panel on this page; the
   // reliability call is kept for the body-point warnings at the top
@@ -90,9 +94,13 @@ export async function render(el, detail, alive, reload) {
   const left = h('div', { class: 'rv-left' });
   const aside = h('aside', { class: 'rv-aside' });
   const tipsSlot = h('div', { 'data-testid': 'tips-slot' });       // tips job, phase 5: "Things to try", above the charts
-  const corrSlot = h('div', { 'data-testid': 'corrections-slot' });  // job 7: "Does anything need correcting?"
-  const corrBanner = h('div', { 'data-testid': 'corrected-banner-slot' });
-  el.append(corrBanner, corrSlot, tipsSlot, h('div', { class: 'rv-cols' }, left, aside));
+  const corrSlot = h('div', { 'data-testid': 'corrections-slot' });  // job 7, ui-tidy-1228: the one Corrections section
+  el.append(corrSlot, tipsSlot, h('div', { class: 'rv-cols' }, left, aside));
+  // D-098 item 7: the charts show the whole clip; the corrected start and end are shaded, never cut
+  const shadeOf = () => (hl.corrected_by_you && hl.window ? { a: hl.window.start_s ?? 0, b: hl.window.end_s ?? (clip.video.duration_s || 1e9) } : null);
+  const shadeNote = h('p', { class: 'muted', style: 'margin-top:8px;font-size:13px', 'data-testid': 'shade-note' });
+  const drawShade = () => { const w = shadeOf(); speedChart && speedChart.setShade(w); timeline && timeline.setShade(w);
+    shadeNote.textContent = w ? `The shaded part is your corrected start and end (${hl.window.text}). The chart shows the whole clip.` : ''; shadeNote.hidden = !w; };
 
   let player = null, speedChart = null, timeline = null, extraCharts = [];
   if (F && F.n) {
@@ -110,7 +118,7 @@ export async function render(el, detail, alive, reload) {
       ...['A', 'B', 'C'].filter((k) => cw.ends[k]).map((k) => ({ key: k, t: cw.ends[k].t_s, text: k, dash: { A: '6 3', B: '2 2', C: '8 2 2 2' }[k] }))] : [];
     speedChart = lineChart({ series: [{ t: F.t, v: speed, cls: 'v-s1', name: 'this clip' }], tMax: F.duration, yUnit: 'torso lengths/s', bands: [], onSeek: seek, label: 'Hip speed over time', markers: marks,
       legendEl: legend([['This clip', 'border-color:var(--viz-trace-1)']]) });
-    left.append(panel('Hip speed', statusTag(seriesStatus('pelvis_speed', measures)), speedChart.el));
+    left.append(panel('Hip speed', itemTag(seriesStatus('pelvis_speed', measures)), speedChart.el, shadeNote));
 
     // four-state timeline
     const runs = F.runs('state').map((r) => ({ ...r, reason: r.v === 'unknown' ? F.text('state_unknown_reason', r.a) : '' }));
@@ -125,7 +133,7 @@ export async function render(el, detail, alive, reload) {
   const layer = (name, key, avail = true) => h('div', { class: 'ca-layer', 'data-layer-row': key }, h('span', null, name),
     avail ? toggle(name, layers[key], (on) => { layers[key] = on; redraw(); }) : h('span', { class: 'ca-row', style: 'gap:12px' }, statusTag('not_available') || h('span', { class: 'ca-data faint' }, NA), toggle(name, false, () => {}, { disabled: true })));
   // hold layers (contract 0.2.0): on only when the clip has hold data; exploratory whenever shown
-  const holdLayer = (name, key) => holdData ? h('div', { class: 'ca-layer', 'data-layer-row': key }, h('span', null, name, ' ', statusTag('exploratory')), toggle(name, layers[key], (on) => { layers[key] = on; redraw(); })) : layer(name, key, false);
+  const holdLayer = (name, key) => holdData ? h('div', { class: 'ca-layer', 'data-layer-row': key }, h('span', null, name), toggle(name, layers[key], (on) => { layers[key] = on; redraw(); })) : layer(name, key, false);
   // job 3, phase 2: the draft climb window as marked lines on the hip-speed chart (off by default)
   const cwText = !cw ? null : cw.status !== 'ok' ? cw.message
     : `Start ${fmtNum(cw.start.t_s, 1)} s. ${['A', 'B', 'C'].map((k) => `End ${k} (${cw.end_text[k].toLowerCase()}): ${cw.ends[k] ? fmtNum(cw.ends[k].t_s, 1) + ' s' : 'not found'}`).join('. ')}.`;
@@ -133,47 +141,58 @@ export async function render(el, detail, alive, reload) {
       toggle('Climb window (draft)', false, (on) => speedChart && speedChart.showMarkers(on), { disabled: cw.status !== 'ok' })),
     h('p', { class: 'muted', style: 'font-size:13px;margin:4px 0 8px', 'data-testid': 'cw-layer-text' }, cwText, cw.status === 'ok' ? ' Shown as lines on the hip speed chart, marked Start, A, B and C.' : null, cw.note ? ` ${cw.note}` : null));
   const layersTab = h('div', null, h('div', { class: 'ca-panel__head' }, label('Layers')), layer('Skeleton', 'skeleton'), layer('Centre of mass', 'com'), cwLayer,
-    ...(holdOn ? [holdLayer('Holds', 'holds'), holdLayer('Route', 'route'), holdLayer('Contacts', 'contacts'),
+    ...(holdOn ? [h('p', { class: 'muted', style: 'font-size:13px;margin:12px 0 4px', 'data-testid': 'hold-status-line' }, HOLD_STATUS_LINE), holdLayer('Holds', 'holds'), holdLayer('Route', 'route'), holdLayer('Contacts', 'contacts'),
       h('div', { style: 'margin-top:16px' }, btn(holdData ? 'Check the route' : 'Route check (not available)', { kind: 'ghost', sm: true, href: `#/clips/${id}/route`, testid: 'route-check' }))] : []));
 
   const section = (title, right, ...body) => h('div', { class: 'rv-sec' }, h('div', { class: 'ca-panel__head' }, label(title), right || null), ...body);
 
   // measures
   let measuresTab, linesSec = null, redrawMeasures = () => {};
-  if (!measures) measuresTab = h('div', null, empty('Not available', 'No measures were written for this clip'));
+  if (!hl.measures) measuresTab = h('div', null, empty('Not available', 'No measures were written for this clip'));
   else {
     const listBox = h('div', { 'data-testid': 'measure-list' });
     const cwNote = h('p', { class: 'muted', style: 'font-size:13px;margin:4px 0 0', 'aria-live': 'polite', 'data-testid': 'cw-note' });
-    const corrNote = h('p', { class: 'muted', style: 'font-size:13px;margin:4px 0 8px', 'data-testid': 'corrected-window-note' });
+    // D-098 item 4: the basis is marked once per block: an asterisk on the heading, one line, one Corrected by you label
+    const headSlot = h('div', { class: 'ca-panel__head' });
+    const basisNote = h('p', { style: 'font-size:13px;margin:4px 0 8px', 'data-testid': 'basis-note', 'aria-live': 'polite' });
+    const linesHead = h('div', { class: 'ca-panel__head' });
+    const linesBasis = h('p', { style: 'font-size:13px;margin:0 0 8px', 'data-testid': 'lines-basis-note' });
+    const linesBox = h('div', { style: 'display:flex;flex-direction:column', 'data-testid': 'lines' });
     redrawMeasures = () => drawList();
     let rule = null;
-    const inWindow = (m, w) => { const val = w && !isMissing(w.value) ? mValue({ ...m, value: w.value }) : null; return val === null ? NA : val.replace(/share of (the whole clip|the clip)$/, 'share of the window'); };
+    const inWindow = (m, w) => { const val = w && !isMissing(w.value) ? mValue({ ...m, basis: 'whole_clip', value: w.value }) : null; return val === null ? NA : val.replace(/share of (the whole clip|the clip)/, 'share of the window'); };
     const winFor = (m) => {
       const out = [];
-      const cwin = corr && corr.window && corr.window.available ? corr.window : null;     // job 7: the climber's own window
-      if (cwin) out.push({ label: 'Your climb window', text: inWindow(m, cwin.measures.find((x) => x.id === m.id)), corrected: true });
       if (rule && cw && cw.windowed[rule] && cw.windowed[rule].available)
         out.push({ label: `Climb window, draft end ${rule}`, text: inWindow(m, cw.windowed[rule].measures.find((x) => x.id === m.id)) });   // a share of the whole clip becomes a share of the window
       return out;
     };
+    const star = () => (hl.corrected_by_you ? ' *' : '');
     const drawList = () => {
-      listBox.replaceChildren(...measureList(measures, winFor));
-      corrNote.replaceChildren(...(corr && corr.window ? [`Your climb window: ${corr.window.start_s === null ? 'the start of the clip' : fmtNum(corr.window.start_s, 2) + ' s'} to ${corr.window.end_s === null ? 'the end of the clip' : fmtNum(corr.window.end_s, 2) + ' s'}${corr.window.available ? '' : `. ${corr.window.reason}`}. The whole-clip values stay the main result. `, corrPill()] : []));
+      const ms = hl.measures || [];
+      listBox.replaceChildren(...measureList(ms, winFor));
+      headSlot.replaceChildren(label(`Measures${star()}`), h('span', { class: 'ca-row', style: 'gap:8px;align-items:center' }, hl.corrected_by_you ? corrPill() : null, data(String(ms.length), 'faint')));
+      basisNote.textContent = hl.corrected_by_you ? hl.note : hl.unavailable_reason || '';
+      basisNote.hidden = !basisNote.textContent;
+      const main = hl.corrected_by_you ? 'The values for your corrected start and end stay the main result.' : 'The whole-clip values stay the main result.';
       const wv = rule && cw && cw.windowed[rule];
-      cwNote.textContent = !rule ? 'None: every value is for the whole clip.'
+      cwNote.textContent = !rule ? `None: every value is for ${hl.corrected_by_you ? 'your corrected start and end' : 'the whole clip'}.`
         : cw.status !== 'ok' ? cw.message
-        : !wv || !wv.available ? `${wv ? wv.reason : 'Not available.'} Every value is for the whole clip.`
-        : `Draft window: ${fmtNum(cw.start.t_s, 1)} s to ${fmtNum(cw.ends[rule].t_s, 1)} s (${fmtNum(wv.seconds, 1)} s; end ${rule}: ${cw.end_text[rule].toLowerCase()}). The whole-clip values stay the main result.`;
+        : !wv || !wv.available ? `${wv ? wv.reason : 'Not available.'} ${main}`
+        : `Draft window: ${fmtNum(cw.start.t_s, 1)} s to ${fmtNum(cw.ends[rule].t_s, 1)} s (${fmtNum(wv.seconds, 1)} s; end ${rule}: ${cw.end_text[rule].toLowerCase()}). ${main}`;
+      // the About tab's lines use the same headline numbers and the same single basis mark
+      const lines = groupedRows(ms).flatMap((g) => g.rows).filter((r) => !isMissing(r.m.value));
+      linesHead.replaceChildren(label(`What the clip shows${star()}`));
+      linesBasis.textContent = hl.corrected_by_you ? hl.note : ''; linesBasis.hidden = !hl.corrected_by_you;
+      linesBox.replaceChildren(...(lines.length ? lines.map(({ m }) => h('div', { class: 'mrow' }, h('span', null, mLabel(m), ' ', h('span', { class: 'ca-data' }, mValue(m)), zeroNote(m) ? h('span', { class: 'muted' }, ' ', zeroNote(m)) : null), itemTag(m.status))) : [h('p', { class: 'muted' }, NA)]));
     };
     const ruleSlot = h('div');
     const drawRule = () => ruleSlot.replaceChildren(seg([[null, 'None'], ['A', 'End A'], ['B', 'End B'], ['C', 'End C']], rule, (v) => { rule = v; drawRule(); drawList(); }, { label: 'Draft end rule' }));
     drawRule(); drawList();
     const ruleBox = cw ? h('div', { class: 'rv-sec', 'data-testid': 'cw-control', style: 'margin-bottom:8px' },
       h('div', { class: 'ca-row', style: 'gap:8px;align-items:center;flex-wrap:wrap' }, label('Draft end rule'), h('span', { class: 'ca-tag ca-tag--warn' }, 'Draft'), ruleSlot), cwNote) : null;
-    measuresTab = h('div', null, h('div', { class: 'ca-panel__head' }, label('Measures'), data(String(measures.length), 'faint')), ruleBox, corrNote, listBox);
-    const lines = groupedRows(measures).flatMap((g) => g.rows).filter((r) => !isMissing(r.m.value));
-    linesSec = section('What the clip shows', null, h('div', { style: 'display:flex;flex-direction:column', 'data-testid': 'lines' },
-      lines.length ? lines.map(({ m }) => h('div', { class: 'mrow' }, h('span', null, mLabel(m), ' ', h('span', { class: 'ca-data' }, mValue(m)), zeroNote(m) ? h('span', { class: 'muted' }, ' ', zeroNote(m)) : null), statusTag(m.status))) : h('p', { class: 'muted' }, NA)),
+    measuresTab = h('div', null, headSlot, basisNote, statusNote({ testid: 'measures-status-note' }), ruleBox, listBox);
+    linesSec = h('div', { class: 'rv-sec' }, linesHead, linesBasis, statusNote({ testid: 'lines-status-note' }), linesBox,
       h('p', { class: 'ca-label', style: 'margin-top:12px' }, 'These lines are the measures.'));
   }
 
@@ -230,18 +249,20 @@ export async function render(el, detail, alive, reload) {
     h('div', null, h('div', null, name), h('div', { class: 'ca-data muted', id: `export-desc-${key}` }, text)), button);
   const described = (b, key) => { b.setAttribute('aria-describedby', `export-desc-${key}`); return b; };
   const exportTab = h('div', null, h('div', { class: 'ca-panel__head' }, label('Export')),
-    fileRow('csv', 'CSV', 'One row per frame, as the server wrote it. Your corrections do not change it.',
+    fileRow('csv', 'CSV', 'One row per frame for the whole clip, as the server wrote it. It has no headline numbers, and your corrections do not change it.',
       described(btn('Download CSV', { kind: 'ghost', sm: true, href: api.url(`/clips/${id}/export/csv`), download: `${id}_frames.csv`, testid: 'export-csv' }), 'csv')),
     corrExportSlot,
     fileRow('overlay', 'Overlay video', 'The clip with the skeleton drawn on it, made when you ask.', described(exportBtn('Download video', 'overlay'), 'overlay')),
-    fileRow('pdf', 'PDF report', 'A printable report: a front page with warnings and headline numbers, two charts with their data tables, all measures, what each measure means, and the method and limits. No video frames.', described(exportBtn('Download PDF', 'pdf'), 'pdf')),
+    fileRow('pdf', 'PDF report', 'A printable report: a front page with warnings and headline numbers, two charts with their data tables, all measures, what each measure means, and the method and limits. No video frames. Its front page says which basis the numbers use: the whole clip, or your corrected start and end.', described(exportBtn('Download PDF', 'pdf'), 'pdf')),
     exportMsg);
 
   // job 7: the Moves tab, only with the hold-based switch on (exploratory, unvalidated, never in the PDF)
   const holdsList = holdData ? holdData.holds.holds : [];
   const refreshCorr = async () => {
-    [corr, mv] = await Promise.all([api.corrections(id).catch(() => corr), holdOn ? api.moves(id).catch(() => mv) : null]);
+    let d2 = null;
+    [corr, mv, d2] = await Promise.all([api.corrections(id).catch(() => corr), holdOn ? api.moves(id).catch(() => mv) : null, api.getClip(id).catch(() => null)]);
     if (!alive()) return;
+    if (d2) hl = headlineOf(d2);         // D-098: a saved or undone start and end changes the headline basis
     drawCorrected();
   };
   const mt = holdOn && mv ? movesTab({ id, getMv: () => mv, player, holds: holdsList, onSaved: refreshCorr }) : null;
@@ -263,22 +284,18 @@ export async function render(el, detail, alive, reload) {
   select(0);
   aside.append(h('div', { class: 'ca-panel rv-panel', 'data-testid': 'rv-panel' }, tablist, panes));
 
-  // job 7: corrections (D-090, D-097). The opener is shown after upload on every done clip; the panel opens below it.
-  const cp = done ? correctionsPanel({ id, clip, getCorr: () => corr, getMv: () => mv, player, onSaved: refreshCorr,
+  // job 7, ui-tidy-1228: one Corrections section (collapsed by default) on every done clip (D-090, D-097, D-099)
+  const cp = done ? correctionsPanel({ id, clip, getCorr: () => corr, getMv: () => mv, player, onSaved: refreshCorr, holdOn,
     openMoves: () => { const i = tabs.findIndex(([k]) => k === 'moves'); if (i >= 0) { select(i, true); } } }) : null;
-  if (cp) corrSlot.append(h('div', { class: 'ca-row', style: 'margin-bottom:16px' }, cp.opener), cp.el);
+  if (cp) corrSlot.append(cp.el);
   function drawCorrected() {
-    const parts = (corr && corr.parts) || [];
-    const names = { window: 'the climb start and end', route: 'the route holds', moves: 'the moves' };
-    const shown = parts.filter((p) => p === 'window' || holdOn);
-    corrBanner.replaceChildren(...(shown.length ? [banner('info', 'Corrected by you', `You corrected ${shown.map((p) => names[p]).join(', ')}. Marked Corrected by you wherever it shows. The app’s own output is kept, so you can undo it under Does anything need correcting?`)] : []));
-    if (corrBanner.firstChild) corrBanner.firstChild.dataset.testid = 'corrected-banner';
     corrExportSlot.replaceChildren(
-      ...(corr && corr.corrected ? [fileRow('corrections', 'Your corrections', 'What you corrected and the numbers worked out again from it, each marked corrected by you. Kept apart from the app’s output.',
+      ...(corr && corr.corrected ? [fileRow('corrections', 'Your corrections', 'What you corrected and the numbers worked out again from it, each marked corrected by you, and which basis the headline numbers use. Kept apart from the app’s output.',
         described(btn('Download corrections', { kind: 'ghost', sm: true, href: api.url(`/clips/${id}/export/corrections`), download: `${id}_corrections.json`, testid: 'export-corrections' }), 'corrections'))] : []),
       ...(holdOn && mv && mv.status === 'ok' ? [fileRow('moves', 'Moves (CSV)', 'The Moves tab as a table. Exploratory and unvalidated; rows you changed say corrected by you.',
         described(btn('Download moves', { kind: 'ghost', sm: true, href: api.url(`/clips/${id}/export/moves-csv`), download: `${id}_moves.csv`, testid: 'export-moves' }), 'moves'))] : []));
     redrawMeasures();
+    drawShade();
     if (mt) mt.draw();
     if (cp) cp.draw();
   }
@@ -295,11 +312,11 @@ export async function render(el, detail, alive, reload) {
       h('div', null, label(L.saw), h('p', { style: 'margin:2px 0 4px', 'data-field': 'saw' }, c.saw.join(' ')),
         player ? goTo(c.jump_to_s, c.go_to_label, `tip-seek-${c.card_id}`) : null),
       h('div', null, label(L.try), h('p', { style: 'margin:2px 0 0', 'data-field': 'try' }, c.try)),
-      h('div', { class: 'ca-row', style: 'gap:8px;flex-wrap:wrap;align-items:center' }, h('span', { class: 'ca-tag', 'data-field': 'evidence' }, `${L.evidence}: ${c.evidence.text}`), statusTag('exploratory')),
+      h('div', { class: 'ca-row', style: 'gap:8px;flex-wrap:wrap;align-items:center' }, h('span', { class: 'ca-tag', 'data-field': 'evidence' }, `${L.evidence}: ${c.evidence.text}`)),
       h('p', { class: 'muted', style: 'margin:0;font-size:13px', 'data-field': 'limits' }, `${L.limits}: ${c.limits}`));
     const grid = (cs) => h('div', { style: 'display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px' }, ...cs.map(card));
     tipsSlot.append(h('section', { class: 'ca-panel', style: 'margin-bottom:24px', 'data-testid': 'tips', 'aria-labelledby': 'tips-h' },
-      h('div', { class: 'ca-panel__head' }, h('h2', { id: 'tips-h', class: 'ca-label', style: 'margin:0' }, tips.title), statusTag('exploratory')),
+      h('div', { class: 'ca-panel__head' }, h('h2', { id: 'tips-h', class: 'ca-label', style: 'margin:0' }, tips.title)),
       h('p', { class: 'muted', style: 'font-size:13px;margin:0 0 12px' }, tips.note),
       tips.main.length ? h('div', { 'data-testid': 'tips-main' }, grid(tips.main)) : h('p', { 'data-testid': 'tips-empty', style: 'margin:0' }, tips.empty_text),
       tips.more.length ? h('details', { class: 'ca-details', style: 'margin-top:12px', 'data-testid': 'tips-more' },

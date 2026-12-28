@@ -75,7 +75,7 @@ export async function render(el, _p, alive, notice) {
         h('p', { class: 'ca-label', style: 'margin-top:12px' }, 'Sets the body-mass model used for centre of mass')),
       panel('Things to try', statusTag('exploratory'), obs,
         h('p', { class: 'ca-label', style: 'margin-top:12px' }, 'Ideas to test on your next go, on the Review page and in the PDF. None of them has been checked for this app.')),
-      panel('Hold-based results', h('span', { class: 'ca-row', style: 'gap:6px' }, statusTag('exploratory'), pill('Unvalidated', 'ca-tag--warn')), holdSw,
+      panel('Hold-based results', pill('Exploratory and unvalidated', 'ca-tag--warn'), holdSw,     // ui-tidy-1228 (D-099): one clear status line
         h('p', { class: 'muted', style: 'margin-top:12px;font-size:13px', 'data-testid': 'hold-toggle-note' }, 'For testing only. Shows the Moves tab, the hold layers and the route and move corrections on the Review page. These results have not been checked, so they stay off for normal use until the hold check passes. They are never in the PDF.'))),
     col(storagePanel, panel('Data', null, h('p', { style: 'color:var(--ink-muted);margin-bottom:16px' }, 'Everything stays on this machine. Deleting cannot be undone.'), del),
       panel('About this app', null, ...versionRows(ver))));

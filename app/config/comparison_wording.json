@@ -18,7 +18,8 @@
  "warn_camera": "The camera-motion check differs between these attempts ({a}: {ra}; {b}: {rb}). Comparing needs the same camera position, so these differences may come from the camera.",
  "warn_camera_moved": "The camera may have moved in {which}. Comparing needs the same camera position, so these differences may come from the camera.",
  "warn_size": "The picture size differs between these attempts ({a}: {sa}; {b}: {sb}). Comparing needs the same camera position, so these differences may come from the camera.",
- "intro": "Each line compares {a} with {b}, the whole of each clip. Each attempt runs on its own clock from its first frame; the attempts are not aligned move by move.",
+ "warn_basis": "These two attempts are on different bases: {corrected} uses your corrected start and end ({window}), and {whole} uses the whole clip. Compare with care.",
+ "intro": "Each line compares {a} with {b}, using the headline numbers of each (the whole clip, or your corrected start and end where you saved one). Each attempt runs on its own clock from its first frame; the attempts are not aligned move by move.",
  "check_result": {
   "ok": "ok",
   "info": "no warning",
@@ -26,5 +27,6 @@
   "unknown": "could not run"
  },
  "per_move": null,
- "_comment_raw": "Tips job, phase 3 (OD-36): a measure whose band is 0 (the pause count: pose noise never changed it in 1000 re-runs) has no usable 'similar' band, so it gets 'raw': both values and the raw difference, with no 'similar' label and no claim that the difference is real."
+ "_comment_raw": "Tips job, phase 3 (OD-36): a measure whose band is 0 (the pause count: pose noise never changed it in 1000 re-runs) has no usable 'similar' band, so it gets 'raw': both values and the raw difference, with no 'similar' label and no claim that the difference is real.",
+ "_comment_basis": "ui-tidy-1228 (D-098): the comparison uses each attempt's headline numbers (app/backend/headline.py). When one attempt uses a corrected start and end and the other the whole clip, warn_basis is added to the warnings."
 }

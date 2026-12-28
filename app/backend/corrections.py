@@ -11,7 +11,8 @@ route.json, holds.json) are never changed by a correction, so the climber can al
 What is recalculated, with the light steps only (pose is never re-run; D-097):
   window  the frozen measure chain on frames START..END of frames.csv (rechain.py, the same calls as the draft climb
           window, OD-25); and, when the hold layer ran, the climb start used to number the hand moves and find the first
-          movement. The whole-clip measures stay the app's headline and do not change.
+          movement. ui-tidy-1228 (D-098, superseding D-097 item 1): these window measures ARE the headline numbers while the
+          window is saved (headline.py decides the basis); measures.json, the whole clip, is never changed.
   route   the top route hold and whether both hands reached it (moves.reached_the_top_hold, D-072 item 9).
   moves   the edited rows, their numbers, the count of numbered hand moves and the first movement (moves.first_movement).
 Move numbering after an edit repeats the rule moves.py uses (D-073 item 4: hand moves in time order, those that complete

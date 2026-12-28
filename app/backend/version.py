@@ -12,8 +12,8 @@ from functools import lru_cache
 
 from . import paths
 
-APP_VERSION = "0.8.0"
-CONTRACT_VERSION = "0.8.0"
+APP_VERSION = "0.9.0"
+CONTRACT_VERSION = "0.9.0"
 
 
 @lru_cache(maxsize=1)

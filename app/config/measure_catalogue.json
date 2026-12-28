@@ -146,7 +146,7 @@
   {
    "id": "state_share_unknown",
    "label": "Time the app could not judge",
-   "unit": "share of the whole clip",
+   "unit": "share of the whole clip, judged or not",
    "status": "exploratory",
    "what_it_is": "The share of the whole clip in which the app could not tell whether your hips, hands or feet were moving.",
    "why_you_might_care": "The four time shares above leave these moments out, so a larger share here means they describe less of the clip.",

@@ -1,6 +1,6 @@
 # CONTRACT.md: data contract and API for the ClimbAnalytics local app
 
-Version 0.8.0, status: proposed. This is the hand-off between the back end and the front end. Both sides build to this file. Change it only by editing this file and saying so in the commit message.
+Version 0.9.0, status: proposed. This is the hand-off between the back end and the front end. Both sides build to this file. Change it only by editing this file and saying so in the commit message.
 
 **Version note.** 0.1 was written 2026-12-24. 0.1.1 (join of the two branches, 2026-12-24) changes:
 1. `GET /api/routes/{id}/compare` has a fixed shape (section 8): `{"warning", "clips": [{"id", "label", "outcome", "measures": [{"id", "label", "value", "unit", "status"}]}]}`. The front end uses it for the compare view.
@@ -34,6 +34,13 @@ Version 0.8.0, status: proposed. This is the hand-off between the back end and t
 3. `GET /clips/{id}/observations`: written observations, feedback tier 1 (OD-28). `{"exploratory": true, "show": bool, "sentences": [{"id", "text", "measure_ids", "decision_refs", "time_range_s": [start, end], "jump_to_s", "status": "exploratory"}]}`, at most 6. `show` is the Settings switch; the front end hides the section when false.
 4. `PUT /settings` also accepts `{"show_observations": true | false}` (alone or with `sex`); `GET /settings` returns it once set. Absent means on.
 5. `GET /routes/{id}/compare` adds `comparison` when exactly two distinct clips are given: `{"exploratory", "a": {"id", "name"}, "b", "always": [str, str], "intro", "warnings": [str], "sentences": [{"measure_id", "verdict": "similar" | "higher" | "lower" | "no_floor" | "missing", "text", "band", "difference"}], "noise_floor": {"covers", "not_covered", "sigma_torso"} | null, "decision_refs"}` (OD-29). "similar" uses `app/config/noise_floor.json` (pose noise only, OD-26). All wording is in `app/config/comparison_wording.json`.
+
+**0.9.0** (UI tidy-up, ui-tidy-1228, 2026-12-28; DECISIONS.md D-098, D-099). The API shape is additive: no field is removed or renamed, so a 0.8.0 front end works with a 0.9.0 server and the new front end works with a 0.8.0 server (it then treats the whole-clip measures as the headline, as before). One behaviour change, the author's headline decision (D-098, supersedes D-097 item 1): while a corrected start and end is saved, the headline numbers ARE the measures inside it; the whole-clip set is not shown beside them; undo restores the whole clip. Which basis is used is decided in one place, `backend/headline.py`.
+1. `GET /clips/{id}` adds `headline`: `{"basis": "whole_clip" | "corrected_window", "corrected_by_you", "label": "Corrected by you" | null, "window": {"start_s", "end_s", "first", "last", "seconds", "text"} | null, "note": "* Based on your corrected start and end (1.2 s to 25.55 s)" | null, "unavailable_reason", "decision_refs", "measures": [measure + "basis"]}` (null until done). `measures` stays the whole clip, unchanged. The pause measures (`plateau_*`) are not recalculated in a window and keep `basis: "whole_clip"`. A window too short to measure keeps the whole-clip headline and gives `unavailable_reason`.
+2. `GET /routes/{id}/compare`: each `clips[]` entry adds `basis`, `corrected_by_you`, `window`, `note`, `unavailable_reason`; its `measures` are the headline measures (each with `basis`), so their values are the window's when a correction is saved. `comparison` uses the same values, adds `a.basis` and `b.basis`, and adds the `warn_basis` warning (`app/config/comparison_wording.json`) when one attempt uses a corrected window and the other the whole clip.
+3. `GET /clips/{id}/export/corrections` adds `headline_basis` (`{"basis", "corrected_by_you", "window", "note", "unavailable_reason"}`). The frames CSV stays byte-identical (it has no headline numbers; the Export tab says it is the whole clip).
+4. PDF: one headline set. Page 1 and the "All measures" table use the headline basis, marked once with an asterisk line and one "Corrected by you" label; the separate window section and its per-row "Marked" column are removed. The charts show the whole clip with the corrected window shaded (hip speed) or marked by dashed lines (timeline). Status: one note per section; a row names its status only where it is not exploratory (D-099).
+5. Catalogue: `state_share_unknown` unit reads "share of the whole clip, judged or not" (it is a share of all frames by design, while the four time shares are shares of judged moments). Wording only.
 
 **0.8.0** (Moves tab and corrections, job 7, 2026-12-28; DECISIONS.md D-097). The API is additive and backward compatible: no field of 0.7.0 is removed or renamed, so a 0.7.0 front end works with a 0.8.0 server, and the new front end on a 0.7.0 server gets 404 from the new endpoints and shows nothing new. Two behaviour changes: (a) the front end now hides every hold-based item (hold layers, route check, Moves tab, route and move corrections) unless the new Settings switch is on; (b) the route correction is stored in `corrections.json` instead of `route_correction.json` (the old file is still read; `PUT`/`DELETE /clips/{id}/route/correction` keep their shape) and it now changes the hold-based top hold in the Moves tab.
 1. `PUT /settings` accepts `{"show_hold_results": true | false}` ("Show hold-based results (for testing)", Exploratory, Unvalidated); absent means **off**.
@@ -73,7 +80,7 @@ It is based on the read-only check of 2026-12-24 (what the pipeline saves today)
 - The app is local. One climber per install. No accounts. No hosting.
 - Nothing here invents a measure. A measure exists only if an existing pipeline function already returns it.
 - A missing value is an empty cell or `null`. Never `0`, never a guess.
-- Every measure carries a status tag. The tags are temporary and will be removed once everything is available. Keep them in one place.
+- Every measure carries a status in the data (measures.json, the API, the exports, the catalogue). The tags are temporary and will be removed once everything is available. Keep them in one place. Since 0.9.0 (D-099) the screens and the PDF show one status note per page or section for the default (exploratory) and a tag only on an item whose status differs; the Method page shows every measure's status.
 - Input checks never block. Only an unreadable file stops a clip.
 - The hold layer (holds, route, contacts) is built in 0.2.0 but switched off until its five settings are set (section 10). Everything it shows is exploratory.
 - Ego-Exo4D footage never enters the app, its tests or its fixtures.
@@ -236,7 +243,7 @@ routes.json    [{"id": "r_ab12cd34", "name": "[Route name]", "grade": null | 0..
 
 `sex` has no default. Uploading with `sex` unset is refused (409, code `sex_required`). `grade` is an optional integer from 0 to 15 (V0 to V15). It is a label only. The climber assigns clips to routes by hand.
 
-## 8. API (version 0.8.0)
+## 8. API (version 0.9.0)
 
 All paths start with `/api`. JSON in and out. Errors: `{"error": {"code": "...", "message": "..."}}` with an HTTP status. The server also serves the front end from `/`.
 
@@ -245,7 +252,7 @@ All paths start with `/api`. JSON in and out. Errors: `{"error": {"code": "...",
 | `GET /settings`, `PUT /settings` | read and set `sex`, `show_observations`, `show_hold_results` (0.8.0) |
 | `POST /clips` (multipart field `file`) | upload; returns 202 `{"id": "..."}`; 409 `sex_required` if sex is unset |
 | `GET /clips` | list: id, original_filename, created_at, state, stage, progress, duration_s, route_id, outcome, warnings_count, thumb_url |
-| `GET /clips/{id}` | `{"clip": clip.json, "checks": [...], "measures": [...] or null}` |
+| `GET /clips/{id}` | `{"clip": clip.json, "checks": [...], "measures": [...] or null, "headline": {...} or null}` (`headline` since 0.9.0, D-098) |
 | `GET /clips/{id}/frames` | `{"fps": 29.97, "n_frames": 362, "columns": {"t_s": [...], "com_x": [...], ...}}`; add `?format=csv` for the raw file |
 | `GET /clips/{id}/video` | `play.mp4`, with HTTP range requests |
 | `GET /clips/{id}/thumb` | `thumb.jpg` |
@@ -325,7 +332,7 @@ Hold-based output stays off for normal use until the hold check (D-096) passes (
 
 `corrections.json`: `{"schema": "climbanalytics.climber_corrections.v1", "kind": "climber_correction", "not_a_label": true, "note", "clip_id", "created_at", "updated_at", "window": {"start_s", "end_s"} | null, "route": {"add", "remove", "start_holds", "updated_at"} | null, "moves": {"remove": [key], "merge": [[key, key, ...]], "add": [{"limb", "release_s", "grasp_s", "from_hold", "to_hold"}]} | null, "history": [{"at", "part", "before", "after"}]}`. System files (`measures.json`, `frames.csv`, `contacts.csv`, `route.json`) are never changed, so `DELETE` of a part (or of all) restores the app's output. `limb` is `left_hand`, `right_hand`, `left_foot` or `right_foot`.
 
-`GET /clips/{id}/corrections` → `{"exploratory", "label": "Corrected by you", "corrected", "parts", "can_correct": {"window", "route", "moves"}, "show_hold_results", "window": {"correction", "first", "last", "seconds", "available", "measures": [{"id", "value", "status", "corrected_by_you": true}]} | null, "route", "moves", "history"}`. The window measures are the frozen chain re-run on frames first..last (`backend/rechain.py`, pose not re-run); the whole-clip measures stay the headline. Every `PUT`/`DELETE` returns this view.
+`GET /clips/{id}/corrections` → `{"exploratory", "label": "Corrected by you", "corrected", "parts", "can_correct": {"window", "route", "moves"}, "show_hold_results", "window": {"correction", "first", "last", "seconds", "available", "measures": [{"id", "value", "status", "corrected_by_you": true}]} | null, "route", "moves", "history"}`. The window measures are the frozen chain re-run on frames first..last (`backend/rechain.py`, pose not re-run). Since 0.9.0 (D-098) they are the headline numbers while the window is saved (`GET /clips/{id}` `headline`); before, the whole-clip measures stayed the headline. Every `PUT`/`DELETE` returns this view.
 
 Exports: `export/corrections` (JSON with the marker, 409 `not_available` when nothing is corrected); `export/moves-csv` (columns `number, hand_or_foot, kind, from_hold, to_hold, grasp_time_s, reach_time_s, time_on_previous_hold_s, reliability, source`; `source` is "app" or "corrected by you"). `export/csv` (frames.csv) is unchanged.
 
