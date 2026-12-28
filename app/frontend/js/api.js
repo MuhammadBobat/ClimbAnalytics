@@ -70,6 +70,16 @@ export const api = {
   saveLabelling: (id, lid, body) => req('PUT', `/labelling/clips/${id}/labellings/${lid}`, body),
   revealGuess: (id, lid) => req('POST', `/labelling/clips/${id}/labellings/${lid}/reveal`),
   getGuess: (id, lid) => req('GET', `/labelling/clips/${id}/labellings/${lid}/guess`),
+  // job 7 (contract 0.8.0): the Moves tab (hidden unless the Settings switch show_hold_results is on) and the climber's
+  // corrections (kept apart from the app's output, marked "corrected by you", never labels; D-090). An older server
+  // answers 404 and the review then shows neither.
+  moves: (id) => req('GET', `/clips/${id}/moves`),
+  corrections: (id) => req('GET', `/clips/${id}/corrections`),
+  putWindow: (id, w) => req('PUT', `/clips/${id}/corrections/window`, w),
+  putMoveEdits: (id, e) => req('PUT', `/clips/${id}/corrections/moves`, e),
+  putRoutePart: (id, c) => req('PUT', `/clips/${id}/corrections/route`, c),
+  undoPart: (id, part) => req('DELETE', `/clips/${id}/corrections/${part}`),
+  undoAll: (id) => req('DELETE', `/clips/${id}/corrections`),
   // Export endpoints: fetch only to learn whether the server has built them (501 = not yet).
   probeExport: async (id, kind) => {
     try {

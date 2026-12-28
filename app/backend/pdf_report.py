@@ -66,6 +66,12 @@ def _num(v, nd=3) -> str:
     return str(v)
 
 
+def _win_text(cw: dict) -> str:
+    a, b = cw.get("start_s"), cw.get("end_s")
+    return (f"start {'not changed (the start of the clip)' if a is None else f'{a:.2f} s'}, "
+            f"end {'not changed (the end of the clip)' if b is None else f'{b:.2f} s'}")
+
+
 def _state_names(catalogue: dict) -> dict[str, str]:
     g = catalogue.get("glossary") or {}
     names = {s["id"]: s["name"] for s in g.get("states", [])}
@@ -174,7 +180,15 @@ def _build(target, clip, checks, measures, catalogue, slots, frames, pages, reco
     t = Table(facts, colWidths=[35 * mm, W - 35 * mm])
     t.setStyle(TableStyle([("FONT", (0, 0), (0, -1), "Helvetica-Bold", 9.5), ("FONT", (1, 0), (1, -1), "Helvetica", 9.5),
                            ("BOTTOMPADDING", (0, 0), (-1, -1), 3), ("TOPPADDING", (0, 0), (-1, -1), 3)]))
-    story += [t, Spacer(1, 5 * mm), P(f"Warnings: {len(warns_top)}" if warns_top else "Warnings: none", h2)]
+    story += [t]
+    cw = extras.get("corrected_window")       # job 7 (D-090, D-097): the climber's own start and end, marked corrected by you
+    if cw is not None:
+        story += [Spacer(1, 3 * mm), P("Corrected by you", h2),
+                  P(f"You corrected the climb start and end: {_win_text(cw)}. The headline numbers and the measure table are "
+                    f"the app's own, for the whole clip. The measures inside your window are on page {page_of('corrected')}, "
+                    f"marked corrected by you. Your corrections are kept apart from the app's output and can be undone in the "
+                    f"app.", body)]
+    story += [Spacer(1, 5 * mm), P(f"Warnings: {len(warns_top)}" if warns_top else "Warnings: none", h2)]
     if warns_top:
         bold = ParagraphStyle("wb", parent=body, fontName="Helvetica-Bold")
         wt = Table([[P(c.get("label", c.get("id")), bold), P(c.get("detail") or "", body)] for c in warns_top],
@@ -270,6 +284,25 @@ def _build(target, clip, checks, measures, catalogue, slots, frames, pages, reco
     t.setStyle(TableStyle(line_style))
     story.append(t)
 
+    if cw is not None:                         # job 7: measures inside the climber's own window, each marked corrected by you
+        story += [CondPageBreak(60 * mm), Anchor("corrected"), P("Measures inside your climb window (corrected by you)", h2),
+                  P(f"Window: {_win_text(cw)} ({_secs(cw.get('seconds'))}). Re-calculated from the saved frame data with the same "
+                    f"steps as the whole-clip measures; pose was not run again. Shares are shares of the window.", small)]
+        if not cw.get("available"):
+            story.append(P(cw.get("reason") or "Not available.", body))
+        else:
+            by_id = {m["id"]: m for m in measures}
+            rows = [["Measure", "Value", "Unit", "Marked"]]
+            for wm in cw["measures"]:
+                m = by_id.get(wm["id"])
+                if m is None or wm["id"] in measure_rows.hidden_ids(catalogue):      # the hidden pause group stays out (OD-41)
+                    continue
+                rows.append([P(measure_rows.label(m, cat)), measure_rows.fmt_value(wm.get("value")),
+                             P(measure_rows.unit(m, cat), small), "Corrected by you"])
+            t = Table(rows, colWidths=[72 * mm, 24 * mm, 46 * mm, W - 142 * mm], repeatRows=1)
+            t.setStyle(TableStyle(line_style + [("ALIGN", (1, 1), (1, -1), "RIGHT")]))
+            story.append(t)
+
     # ---------------------------------------------------------------- (4) what each measure means
     story += [PageBreak(), P("What each measure means", h2)]
     if catalogue.get("draft"):
@@ -363,5 +396,9 @@ def build_for_clip(clip_dir: Path, slots: dict | None = None) -> Path:
         if not settings.exists() or paths.load_json(settings).get("show_observations", True):
             from . import tips
             extras["tips"] = tips.build(clip_dir, tips.others_for(clip_dir))
+        from . import corrections                          # job 7: the climber's start and end only; nothing hold-based
+        doc = corrections.load(clip_dir)
+        if doc and doc.get("window"):
+            extras["corrected_window"] = corrections.window_view(clip_dir, clip, doc["window"])
     (clip_dir / "exports").mkdir(exist_ok=True)
     return build(clip_dir / "exports" / "report.pdf", clip, checks, measures, catalogue, slots, frames, extras)

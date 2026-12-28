@@ -7,9 +7,11 @@ import { startMock, launch, openPage, openTab, noHorizontalOverflow } from './li
 let mock, browser;
 test.before(async () => { mock = await startMock(4612); browser = await launch(); });
 test.after(async () => { await browser?.close(); mock?.stop(); });
+// job 7 (0.8.0): hold-based results show only with the Settings switch on (default off); these tests switch it on
+const holdOn = () => fetch(mock.base + '/api/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ show_hold_results: true }) });
 
 test('F12: without hold data the three layers are Not available and Route check says the five settings are unset', async () => {
-  await mock.reset('seeded');
+  await mock.reset('seeded'); await holdOn();
   const { page, errors, ctx } = await openPage(browser, { width: 1280, height: 900, base: mock.base, hash: '#/clips/c_aaaa0002', allow: ['status of 409'] });
   await openTab(page, 'layers');
   for (const k of ['holds', 'route', 'contacts']) {
@@ -25,7 +27,7 @@ test('F12: without hold data the three layers are Not available and Route check 
 });
 
 test('F12: with stand-in hold data the layers draw, tagged exploratory; route check toggles holds by tap and keyboard and saves', async () => {
-  await mock.reset('holds');
+  await mock.reset('holds'); await holdOn();
   const { page, errors, ctx } = await openPage(browser, { width: 1280, height: 900, base: mock.base, hash: '#/clips/c_aaaa0001' });
   await page.locator('[data-testid=chart]').waitFor();
   await openTab(page, 'layers');
@@ -56,7 +58,7 @@ test('F12: with stand-in hold data the layers draw, tagged exploratory; route ch
   const put = page.waitForRequest((r) => r.method() === 'PUT' && r.url().endsWith('/route/correction'));
   await page.locator('[data-testid=save-route]').click();
   assert.deepEqual(JSON.parse((await put).postData()), { add: [1], remove: [2] });
-  await page.locator('[data-testid=route-msg]', { hasText: 'does not change any measure' }).waitFor();
+  await page.locator('[data-testid=route-msg]', { hasText: 'does not change any whole-clip measure' }).waitFor();
   const r = await (await fetch(mock.base + '/api/clips/c_aaaa0001/route')).json();
   assert.deepEqual(r.route_hold_ids, [0, 1, 4]); assert.equal(r.corrected, true);
   await page.locator('[data-testid=reset-route]').click();

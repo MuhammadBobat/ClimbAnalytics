@@ -51,6 +51,24 @@ NOTE = ("Exploratory. Counts and rates only: no pass level and no threshold is s
         "protocol file frozen before scoring (D-087, D-095). tIoU >= 0.5 is reported but is not part of any pass rule.")
 
 
+
+# ------------------------------------------------------------------------------------------------ climber corrections
+CORRECTION_KIND = "climber_correction"      # app/backend/corrections.py marks every corrections file with this kind (job 7)
+
+
+def is_climber_correction(obj) -> bool:
+    """True for a climber's own correction (the app's corrections.json, or anything carrying its marker). Corrections are
+    NEVER labels and never system output (D-090): the scorer refuses them."""
+    return isinstance(obj, dict) and (obj.get("kind") == CORRECTION_KIND or obj.get("not_a_label") is True
+                                      or str(obj.get("schema", "")).startswith("climbanalytics.climber_corrections"))
+
+
+def refuse_corrections(*objs) -> None:
+    for o in objs:
+        if is_climber_correction(o):
+            raise ValueError("a climber correction was given where a label or a system output was expected; corrections "
+                             "are never labels (D-090)")
+
 # ------------------------------------------------------------------------------------------------ intervals
 
 def tiou(a: tuple[float, float], b: tuple[float, float]) -> float:
@@ -145,15 +163,12 @@ def app_hold_for_label(contact: dict, label_layout: dict | None, app_layout: dic
 
 # ------------------------------------------------------------------------------------------------ moves (D-072, D-073)
 
-def derive_from_contacts(contacts: list[dict], fps: float, n_frames: int, unknown: dict | None = None,
-                         route: dict | None = None) -> dict:
-    """Run the move builder (moves.py, default settings) on contact intervals.
+def build_movelist(contacts: list[dict], fps: float, n_frames: int, unknown: dict | None = None):
+    """The move builder (moves.py, default settings) on contact intervals; returns moves.MoveList. Shared by the scorer, the
+    labelling page's guess and the app's Moves tab (job 7), so all three number the same moves.
     contacts: [{'limb': 'left_hand'.., 'hold_id', 'hold_class' ('hold' | 'volume'), 'start_s', 'end_s'}; app contacts may
     also carry 'start_frame', 'end_frame' (used as given)]. unknown: {limb: [[first, last], ...]} frame runs where the
-    limb's point has no position (tier 3 or unavailable); never bridged (D-073 item 2). Labels have none.
-    route: {'holds': [{'id', 'class', 'centroid'}], 'route_hold_ids': [...]} gives the finish (moves.reached_the_top_hold).
-    Returns {'hand_moves' (numbered), 'climb_start_s', 'first_movement_s', 'finish', 'settings'}."""
-    from types import SimpleNamespace
+    limb's point has no position (tier 3 or unavailable); never bridged (D-073 item 2). Labels have none."""
     import moves as mv
     from hold_contact import ContactEvent, FrameContact
     n = int(n_frames)
@@ -176,12 +191,27 @@ def derive_from_contacts(contacts: list[dict], fps: float, n_frames: int, unknow
         end_t = ts[b + 1] if b + 1 < n else ts[b] + 1 / fps
         events.append(ContactEvent(int(c["hold_id"]), p, c.get("hold_class") or "hold", a, b, ts[a], end_t - ts[a], "observed"))
     events.sort(key=lambda e: (e.start_frame, e.limb))
-    ml = mv.build_moves(events, timeline, ts)
-    finish = {"status": "no_route", "time_s": None, "hold_id": None}
-    if route and route.get("route_hold_ids"):
-        lay = [SimpleNamespace(hold_id=h["id"], class_name=h.get("class", "hold"), centroid=tuple(h["centroid"]))
-               for h in route.get("holds", []) if h.get("centroid")]
-        finish = mv.reached_the_top_hold(ml, lay, list(route["route_hold_ids"]))
+    return mv.build_moves(events, timeline, ts)
+
+
+def finish_of(ml, route: dict | None) -> dict:
+    """moves.reached_the_top_hold on route {'holds': [{'id', 'class', 'centroid'}], 'route_hold_ids': [...]}."""
+    from types import SimpleNamespace
+    import moves as mv
+    if not (route and route.get("route_hold_ids")):
+        return {"status": "no_route", "time_s": None, "hold_id": None}
+    lay = [SimpleNamespace(hold_id=h["id"], class_name=h.get("class", "hold"), centroid=tuple(h["centroid"]))
+           for h in route.get("holds", []) if h.get("centroid")]
+    return mv.reached_the_top_hold(ml, lay, list(route["route_hold_ids"]))
+
+
+def derive_from_contacts(contacts: list[dict], fps: float, n_frames: int, unknown: dict | None = None,
+                         route: dict | None = None) -> dict:
+    """Run the move builder (moves.py, default settings) on contact intervals (build_movelist).
+    route: {'holds': [{'id', 'class', 'centroid'}], 'route_hold_ids': [...]} gives the finish (moves.reached_the_top_hold).
+    Returns {'hand_moves' (numbered), 'climb_start_s', 'first_movement_s', 'finish', 'settings'}."""
+    ml = build_movelist(contacts, fps, n_frames, unknown)
+    finish = finish_of(ml, route)
     return {"hand_moves": sum(1 for r in ml.rows if r.number is not None),
             "climb_start_s": ml.climb_start.get("time_s"), "climb_start_status": ml.climb_start.get("status"),
             "first_movement_s": ml.first_movement.get("release_s"), "finish": finish, "settings": ml.settings}
@@ -238,6 +268,7 @@ def _err(lab, app_t, status=None) -> dict:
 def score_clip(label: dict, guess: dict, fps: float | None = None, n_frames: int | None = None) -> dict:
     """Everything above for one clip. `label` is one labelling; `guess` is the app's output for the clip, or a second
     labelling turned into the same shape (labelling_as_guess) for --self."""
+    refuse_corrections(label, guess)
     fps = fps or guess.get("fps") or label.get("fps")
     n_frames = n_frames or guess.get("n_frames") or label.get("n_frames")
     out = {"labelling": label.get("id"), "times": _times(label, guess)}
@@ -314,8 +345,10 @@ def _strip(r: dict) -> dict:
 
 
 def score_all(labels_doc: dict, guesses: dict[str, dict], which: str = "latest", self_check: bool = False) -> dict:
+    refuse_corrections(labels_doc)
     clips, pooled_c, pooled_p, move_diffs, times, left_out = [], {"all": [], "hands": [], "feet": []}, [], [], {}, {}
     for entry in labels_doc.get("clips", []):
+        refuse_corrections(entry)
         name = entry.get("clip")
         labs = labellings_of(entry)
         if self_check:
@@ -359,6 +392,9 @@ def load_guesses(folder: Path) -> dict[str, dict]:
     out = {}
     for p in sorted(Path(folder).glob("*.json")):
         g = json.loads(p.read_text())
+        if is_climber_correction(g):
+            print(f"skipped {p.name}: a climber correction, never a label or a system output (D-090)", file=sys.stderr)
+            continue
         if g.get("schema") == SCHEMA and g.get("clip"):
             out[g["clip"]] = g
     return out

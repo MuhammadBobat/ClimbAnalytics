@@ -88,7 +88,7 @@ test('F8: each screen has the structure of its design file', async () => {
       if (name === 'upload' && head === 'checks') assert.ok(got.heads.includes(head));
       assert.ok(got.heads.includes(head), `${name}: panel "${head}" missing; has ${got.heads}`);
     }
-    const missing = want.classes.filter((c) => !got.classes.includes(c) && !NOT_IN_VERSION.has(c) && !(name === 'route' && c === 'v-band') && !(name === 'review' && c === 'v-band')); // v-band: the design shades a stretch in the route chart; ours shaded pauses on the review chart until the tips follow-up hid them (OD-41)
+    const missing = want.classes.filter((c) => !got.classes.includes(c) && !NOT_IN_VERSION.has(c) && !(name === 'route' && c === 'v-band') && !(name === 'review' && c === 'v-band') && !(name === 'review' && c === 'ca-tag--off')); // ca-tag--off: on the review it marked the hold layers Not available; job 7 hides those rows unless the hold-based switch is on (D-097) // v-band: the design shades a stretch in the route chart; ours shaded pauses on the review chart until the tips follow-up hid them (OD-41)
     assert.deepEqual(missing, [], `${name}: design classes not used`);
     await ctx.close();
   }
@@ -103,7 +103,7 @@ test('F8: each screen has the structure of its design file', async () => {
   // design: the tag set and the layer list
   const { page, ctx } = await openPage(browser, { width: 1280, height: 900, base: mock.base, hash: '#/clips/c_aaaa0001' });
   await page.locator('[data-measure]').first().waitFor();
-  assert.deepEqual(await page.locator('[data-layer-row]').evaluateAll((a) => a.map((x) => x.dataset.layerRow)), ['skeleton', 'com', 'climb_window', 'holds', 'route', 'contacts']);   // climb_window: job 3 draft layer, not in the design file
+  assert.deepEqual(await page.locator('[data-layer-row]').evaluateAll((a) => a.map((x) => x.dataset.layerRow)), ['skeleton', 'com', 'climb_window']);   // climb_window: job 3 draft layer, not in the design file; holds, route, contacts: hidden unless the hold-based switch is on (job 7, D-097; shown in F12)
   await ctx.close(); await design.close();
 });
 

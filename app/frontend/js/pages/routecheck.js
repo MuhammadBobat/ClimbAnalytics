@@ -1,6 +1,8 @@
 // Route check (CONTRACT 0.2.0, hold layer, EXPLORATORY): the reference frame with the hold polygons and the route the
-// app found. Tap (or Enter / Space on) a hold to add it to the route or take it out, then save. The correction is a
-// label only: it never changes a measure. When the hold layer was not run (its five settings are unset), the screen says so.
+// app found. Tap (or Enter / Space on) a hold to add it to the route or take it out, then save. Job 7 (0.8.0): the
+// correction is marked Corrected by you and changes the top hold in the Moves tab; it never changes a whole-clip measure and
+// is never a label (D-090, D-097). Shown only with the Settings switch for hold-based results on. When the hold layer was not
+// run (its five settings are unset), the screen says so.
 import { h } from '../dom.js';
 import { api } from '../api.js';
 import { pageHead, panel, banner, btn, empty, errorBanner } from '../ui.js';
@@ -13,12 +15,18 @@ const EXPLORATORY = 'Exploratory. The holds and the route are found automaticall
 
 export async function render(el, { id }, alive) {
   el.replaceChildren(pageHead('Route check', 'Check the route'));
-  let detail, data, layer;
-  try { [detail, layer] = await Promise.all([api.getClip(id), api.holdLayer().catch(() => null)]); data = api.hasHoldData(detail.clip) ? await api.holdData(id) : null; }
+  let detail, data, layer, settings;
+  try { [detail, layer, settings] = await Promise.all([api.getClip(id), api.holdLayer().catch(() => null), api.getSettings().catch(() => ({}))]); data = settings.show_hold_results === true && api.hasHoldData(detail.clip) ? await api.holdData(id) : null; }
   catch (e) { el.append(errorBanner(e, () => render(el, { id }, alive))); return; }
   if (!alive()) return;
   const clip = detail.clip;
   el.firstChild.replaceWith(pageHead(`${clip.original_filename} \u00b7 Route check`, 'Check the route', btn('Back to the clip', { kind: 'ghost', href: `#/clips/${id}` })));
+  if (settings.show_hold_results !== true) {
+    el.append(empty('Switched off', 'Hold-based results are switched off.', h('div', { class: 'ca-stack', style: 'max-width:60ch;text-align:left' },
+      h('p', { 'data-testid': 'hold-switch-off' }, 'They stay off for normal use until the hold check passes. To test them, turn on Show hold-based results (for testing) in Settings.'),
+      btn('Back to the clip', { kind: 'ghost', href: `#/clips/${id}` }))));
+    return;
+  }
   if (!data) {
     const unset = (layer && layer.unset_params) || [];
     el.append(empty('Not available', 'Holds and route were not found for this clip.',
@@ -51,7 +59,7 @@ export async function render(el, { id }, alive) {
       s.dataset.inRoute = String(on);
     }
     list.querySelectorAll('input[data-hold]').forEach((i) => { i.checked = inRoute.has(Number(i.dataset.hold)); });
-    count.textContent = `${inRoute.size} hold${inRoute.size === 1 ? '' : 's'} in the route${route.corrected || changed() ? ' (corrected)' : ''}`;
+    count.textContent = `${inRoute.size} hold${inRoute.size === 1 ? '' : 's'} in the route${route.corrected ? ' (corrected by you)' : changed() ? ' (not saved)' : ''}`;
   };
   const changed = () => inRoute.size !== new Set(route.route_hold_ids).size || [...inRoute].some((i) => !(route.route_hold_ids || []).includes(i));
   const flip = (hd) => { if (hd.class !== 'hold') return; if (inRoute.has(hd.id)) inRoute.delete(hd.id); else inRoute.add(hd.id); redraw(); };
@@ -72,7 +80,7 @@ export async function render(el, { id }, alive) {
 
   const save = btn('Save correction', { testid: 'save-route', onClick: async () => {
     const add = [...inRoute].filter((i) => !found.has(i)), remove = [...found].filter((i) => !inRoute.has(i));
-    try { const r = await api.putRouteCorrection(id, { add, remove }); route.route_hold_ids = r.route_hold_ids; route.corrected = r.corrected; inRoute = new Set(r.route_hold_ids); redraw(); msg.replaceChildren(banner('info', 'Saved', 'Your correction is saved. It does not change any measure.')); }
+    try { const r = await api.putRouteCorrection(id, { add, remove }); route.route_hold_ids = r.route_hold_ids; route.corrected = r.corrected; inRoute = new Set(r.route_hold_ids); redraw(); msg.replaceChildren(banner('info', 'Saved', 'Your correction is saved and marked Corrected by you. It changes the top hold in the Moves tab. It does not change any whole-clip measure.')); }
     catch (e) { msg.replaceChildren(errorBanner(e)); } } });
   const reset = btn('Back to the found route', { kind: 'ghost', testid: 'reset-route', onClick: async () => {
     try { const r = await api.resetRouteCorrection(id); route.route_hold_ids = r.route_hold_ids; route.corrected = false; inRoute = new Set(r.route_hold_ids); redraw(); msg.replaceChildren(banner('info', 'Reset', 'The route is the one the app found.')); }

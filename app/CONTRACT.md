@@ -1,6 +1,6 @@
 # CONTRACT.md: data contract and API for the ClimbAnalytics local app
 
-Version 0.7.0, status: proposed. This is the hand-off between the back end and the front end. Both sides build to this file. Change it only by editing this file and saying so in the commit message.
+Version 0.8.0, status: proposed. This is the hand-off between the back end and the front end. Both sides build to this file. Change it only by editing this file and saying so in the commit message.
 
 **Version note.** 0.1 was written 2026-12-24. 0.1.1 (join of the two branches, 2026-12-24) changes:
 1. `GET /api/routes/{id}/compare` has a fixed shape (section 8): `{"warning", "clips": [{"id", "label", "outcome", "measures": [{"id", "label", "value", "unit", "status"}]}]}`. The front end uses it for the compare view.
@@ -34,6 +34,13 @@ Version 0.7.0, status: proposed. This is the hand-off between the back end and t
 3. `GET /clips/{id}/observations`: written observations, feedback tier 1 (OD-28). `{"exploratory": true, "show": bool, "sentences": [{"id", "text", "measure_ids", "decision_refs", "time_range_s": [start, end], "jump_to_s", "status": "exploratory"}]}`, at most 6. `show` is the Settings switch; the front end hides the section when false.
 4. `PUT /settings` also accepts `{"show_observations": true | false}` (alone or with `sex`); `GET /settings` returns it once set. Absent means on.
 5. `GET /routes/{id}/compare` adds `comparison` when exactly two distinct clips are given: `{"exploratory", "a": {"id", "name"}, "b", "always": [str, str], "intro", "warnings": [str], "sentences": [{"measure_id", "verdict": "similar" | "higher" | "lower" | "no_floor" | "missing", "text", "band", "difference"}], "noise_floor": {"covers", "not_covered", "sigma_torso"} | null, "decision_refs"}` (OD-29). "similar" uses `app/config/noise_floor.json` (pose noise only, OD-26). All wording is in `app/config/comparison_wording.json`.
+
+**0.8.0** (Moves tab and corrections, job 7, 2026-12-28; DECISIONS.md D-097). The API is additive and backward compatible: no field of 0.7.0 is removed or renamed, so a 0.7.0 front end works with a 0.8.0 server, and the new front end on a 0.7.0 server gets 404 from the new endpoints and shows nothing new. Two behaviour changes: (a) the front end now hides every hold-based item (hold layers, route check, Moves tab, route and move corrections) unless the new Settings switch is on; (b) the route correction is stored in `corrections.json` instead of `route_correction.json` (the old file is still read; `PUT`/`DELETE /clips/{id}/route/correction` keep their shape) and it now changes the hold-based top hold in the Moves tab.
+1. `PUT /settings` accepts `{"show_hold_results": true | false}` ("Show hold-based results (for testing)", Exploratory, Unvalidated); absent means **off**.
+2. New `GET /clips/{id}/moves`, `GET /clips/{id}/corrections`, `PUT /clips/{id}/corrections/window | route | moves`, `DELETE /clips/{id}/corrections/{part}`, `DELETE /clips/{id}/corrections`, `GET /clips/{id}/export/corrections`, `GET /clips/{id}/export/moves-csv` (section 13).
+3. `GET /clips/{id}/route` adds `corrected_by_you` (bool).
+4. The PDF marks a corrected climb window "Corrected by you" on the front page and adds a section of the measures inside it. Nothing hold-based is in the PDF.
+5. `validation/score_own_labels.py` and the labelling tool refuse any object with `kind: "climber_correction"` or `not_a_label: true`.
 
 **0.7.0** (labelling job 6, 2026-12-28). Additive and backward compatible: no field of 0.6.0 is changed or removed, so a 0.6.0 front end works with a 0.7.0 server and the new front end's hidden page answers 404 on a 0.6.0 server.
 1. New hidden labelling endpoints under `/api/labelling/...` (section 12) and a page at `#/labelling` that is not in the navigation.
@@ -89,6 +96,7 @@ app/data/clips/<clip_id>/
     original.<ext>   the uploaded file, untouched
     work/            temporary pipeline output, safe to delete
     exports/         files made on request
+    corrections.json the climber's corrections (0.8.0, section 13); never a label, never a system file
 ```
 
 `clip_id` is `c_` plus 8 lowercase hex characters.
@@ -228,13 +236,13 @@ routes.json    [{"id": "r_ab12cd34", "name": "[Route name]", "grade": null | 0..
 
 `sex` has no default. Uploading with `sex` unset is refused (409, code `sex_required`). `grade` is an optional integer from 0 to 15 (V0 to V15). It is a label only. The climber assigns clips to routes by hand.
 
-## 8. API (version 0.7.0)
+## 8. API (version 0.8.0)
 
 All paths start with `/api`. JSON in and out. Errors: `{"error": {"code": "...", "message": "..."}}` with an HTTP status. The server also serves the front end from `/`.
 
 | Method and path | Purpose |
 |---|---|
-| `GET /settings`, `PUT /settings` | read and set `sex` |
+| `GET /settings`, `PUT /settings` | read and set `sex`, `show_observations`, `show_hold_results` (0.8.0) |
 | `POST /clips` (multipart field `file`) | upload; returns 202 `{"id": "..."}`; 409 `sex_required` if sex is unset |
 | `GET /clips` | list: id, original_filename, created_at, state, stage, progress, duration_s, route_id, outcome, warnings_count, thumb_url |
 | `GET /clips/{id}` | `{"clip": clip.json, "checks": [...], "measures": [...] or null}` |
@@ -259,6 +267,8 @@ All paths start with `/api`. JSON in and out. Errors: `{"error": {"code": "...",
 | `GET /clips/{id}/observations` | written observations: switched off in 0.6.0 (empty, with the reason) |
 | `GET /clips/{id}/hips-still-spans` | spans in which the hips stayed still, data only while the pause measure is checked (0.6.0; was `/pauses` in 0.5.0) |
 | `GET /clips/{id}/tips` | Things to try cards, at most 3 main plus a drop-down; no rule active since 0.7.0, so every clip shows the empty text (0.5.0, 0.6.0, 0.7.0, exploratory) |
+| `GET /clips/{id}/moves`, `/corrections`; `PUT /clips/{id}/corrections/{window,route,moves}`; `DELETE /clips/{id}/corrections[/{part}]` | Moves tab and climber corrections (0.8.0, section 13, exploratory) |
+| `GET /clips/{id}/export/corrections`, `/export/moves-csv` | corrections JSON (marked not a label) and the move list as CSV (0.8.0) |
 | `/labelling/...` (section 12) | hidden labelling page: labels, hold layout for labelling, the system's guess (0.7.0, exploratory) |
 | `GET /storage` | `{"used_bytes", "videos_bytes", "results_bytes"}` |
 | `GET /clips/{id}/export/csv` | `frames.csv` as a download |
@@ -284,7 +294,8 @@ holds.json           {"schema_version": "0.2", "exploratory": true, "layout_sour
 route.json           {"schema_version": "0.2", "exploratory": true, "status", "start_holds", "route_hold_ids", "finish_hold",
                       "progress_holds", "furthest_hold", "params", "unknown_share", "short_dropped"}
 contacts.csv         hold_id, limb, class, start_frame, end_frame, start_s, duration_s, provenance (observed | filled)
-route_correction.json  the user's tap-to-correct: {"add", "remove", "start_holds", "updated_at"}; a label only, never a measure input
+route_correction.json  before 0.8.0: the user's tap-to-correct {"add", "remove", "start_holds", "updated_at"}; since 0.8.0 kept as the
+                      route part of corrections.json (section 13) and changes the Moves tab top hold only, never a whole-clip measure
 ```
 
 `GET /clips/{id}/route` returns `route.json` with the correction applied (`route_hold_ids`, `start_holds`) plus `found_route_hold_ids`, `found_start_holds`, `corrected` and `correction`. Contacts that rest on stale (tier-3) or unavailable keypoints are never events (D-018). `contact_*` columns in `frames.csv` are not added (the events are in `contacts.csv`). The front end requests these files only when the `holds_route` stage is `done`. Overlay layers Holds, Route and Contacts and the Route check screen (`#/clips/<id>/route`) are tagged Exploratory.
@@ -305,6 +316,18 @@ Reached by `#/labelling` and `#/labelling/<clip id>` only; not in the navigation
 | `GET /labelling/clips/{id}/labellings/{lid}/guess` | the same; 409 `guess_hidden` before the reveal |
 
 `limb` is `left_hand`, `right_hand`, `left_foot` or `right_foot` (the app follows the wrist and ankle points). A labelling is `{"id", "app_clip_id", "fps", "n_frames", "duration_s", "started_at", "updated_at", "guess_seen_at", "prior_guess_seen", "layout": {"source": "hold_layer" | "labelling", "fingerprint"}, "start_s", "end_s", "contacts": [{"limb", "hold_id", "hold_class", "hold_centroid", "start_s", "end_s"}], "pauses", "revisions": [{"date", "reason", "post_hoc": true, "field", "before", "after"}]}`, stored in `evaluation/labels/own_clips_v0.json` under each clip's `labellings` (the v0 fields are kept). `guess` has the schema `climbanalytics.system_output.v1` read by `validation/score_own_labels.py`: `start` and `end` (`hold_based`, `pose_only_draft`), `contacts`, `moves`, `pauses` (`hold_based`, `hips_still_spans`), `layout`, each with a `status`; `compare` is that script's `score_clip` result for the labelling.
+
+## 13. Moves tab and climber corrections (0.8.0, exploratory, unvalidated; DECISIONS.md D-090, D-097)
+
+Hold-based output stays off for normal use until the hold check (D-096) passes (D-087). The Settings switch `show_hold_results` is off by default. With it off, `GET /moves` answers `{"status": "hidden", "shown": false, "reason"}` and the route and move corrections answer 409 `hidden`. Without hold data (every real clip today, the hold layer's five settings are unset) they answer `not_available`.
+
+`GET /clips/{id}/moves` → `{"exploratory": true, "unvalidated": true, "display_allowed": false, "shown", "status": "hidden" | "not_available" | "ok", "system": {"rows", "summary", "settings"}, "corrected": {"label", "parts", "rows", "summary", "edits"} | null, "parts", "holds_available", "decision_refs"}`. A row: `{"key": "<limb>@<release_s>", "limb", "limb_name", "is_hand", "kind": "move" | "foot_reset" | "unknown_gap", "number" (hands only), "from_hold", "to_hold", "classes", "release_s", "grasp_time_s", "reach_time_s", "time_on_previous_hold_s", "flags", "reliability": [text], "corrected_by_you", "correction": null | "added" | "merged" | "renumbered"}`, in time order, built from `moves.py` public output. `summary`: `hand_moves`, `foot_rows`, `climb_start`, `first_movement`, `top_hold` (each with `corrected_by_you`).
+
+`corrections.json`: `{"schema": "climbanalytics.climber_corrections.v1", "kind": "climber_correction", "not_a_label": true, "note", "clip_id", "created_at", "updated_at", "window": {"start_s", "end_s"} | null, "route": {"add", "remove", "start_holds", "updated_at"} | null, "moves": {"remove": [key], "merge": [[key, key, ...]], "add": [{"limb", "release_s", "grasp_s", "from_hold", "to_hold"}]} | null, "history": [{"at", "part", "before", "after"}]}`. System files (`measures.json`, `frames.csv`, `contacts.csv`, `route.json`) are never changed, so `DELETE` of a part (or of all) restores the app's output. `limb` is `left_hand`, `right_hand`, `left_foot` or `right_foot`.
+
+`GET /clips/{id}/corrections` → `{"exploratory", "label": "Corrected by you", "corrected", "parts", "can_correct": {"window", "route", "moves"}, "show_hold_results", "window": {"correction", "first", "last", "seconds", "available", "measures": [{"id", "value", "status", "corrected_by_you": true}]} | null, "route", "moves", "history"}`. The window measures are the frozen chain re-run on frames first..last (`backend/rechain.py`, pose not re-run); the whole-clip measures stay the headline. Every `PUT`/`DELETE` returns this view.
+
+Exports: `export/corrections` (JSON with the marker, 409 `not_available` when nothing is corrected); `export/moves-csv` (columns `number, hand_or_foot, kind, from_hold, to_hold, grasp_time_s, reach_time_s, time_on_previous_hold_s, reliability, source`; `source` is "app" or "corrected by you"). `export/csv` (frames.csv) is unchanged.
 
 ## 11. Open points for the author
 
