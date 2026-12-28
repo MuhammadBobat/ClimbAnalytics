@@ -2,14 +2,14 @@
 import { h } from '../dom.js';
 import { api } from '../api.js';
 import { pageHead, panel, label, data, empty, btn, banner, errorBanner, seg, legend, confirmDialog, fieldError } from '../ui.js';
-import { statusTag, outcomeTag, pill, seriesStatus } from '../tags.js';
+import { itemTag, statusNote, outcomeTag, pill, seriesStatus } from '../tags.js';
 import { fmtDate, fmtValue, fmtNum, isMissing, NA } from '../format.js';
 import { prepare } from '../frames.js';
 import { lineChart } from '../charts.js';
 import { createPlayer } from '../player.js';
 import { measureList } from './review.js';
 import { loadCatalogue, entry } from '../catalogue.js';
-import { label as mLabel, value as mValue, isHidden } from '../measures.js';
+import { label as mLabel, value as mValue, isHidden, headlineOf } from '../measures.js';
 import { gradeSelect, gradeOf, gradeText } from './routes.js';
 
 // the two sentences the Route page always shows beside a comparison; the same text as app/config/comparison_wording.json 'always'
@@ -45,7 +45,9 @@ export async function render(el, { id }, alive) {
     if (!alive()) return;
 
     const msg = h('div', { 'aria-live': 'polite' }), fail = (e) => msg.replaceChildren(errorBanner(e));
-    const mlist = (done.length ? (cache.detail[done[0].id].measures || []) : []).filter((m) => !(entry(m.id) || {}).shown_with && !isHidden(m.id));   // a measure shown with another is not a column of its own; a hidden one (OD-41) is not shown
+    // ui-tidy-1228 (D-098): every number here is the attempt's headline (the whole clip, or the corrected start and end)
+    const hlOf = (cid) => headlineOf(cache.detail[cid]);
+    const mlist = (done.length ? (hlOf(done[0].id).measures || []) : []).filter((m) => !(entry(m.id) || {}).shown_with && !isHidden(m.id));   // a measure shown with another is not a column of its own; a hidden one (OD-41) is not shown
     pickedMeasures ||= mlist.slice(0, 2).map((m) => m.id);
     pickedChart ||= done.slice(0, 3).map((c) => c.id);
     pickedChart = pickedChart.filter((x) => done.some((c) => c.id === x));
@@ -57,7 +59,7 @@ export async function render(el, { id }, alive) {
       h('div', { class: 'ca-row' },
         seg([['table', 'Table and chart'], ['compare', 'Compare two']], mode, (v) => { mode = v; load(); }, { label: 'Mode' }),
         btn('Edit', { kind: 'ghost', sm: true, testid: 'edit-route', onClick: () => { editing = !editing; load(); } })));
-    const nodes = [head, msg];
+    const nodes = [head, statusNote({ testid: 'page-status-note', margin: '0 0 16px' }), msg];     // D-099: the page's one note
 
     if (editing) {
       const n = h('input', { class: 'ca-input', value: route.name, 'aria-label': 'Route name', 'data-testid': 'rename-input' }), g = gradeSelect(route.grade, 'rename-grade');
@@ -95,12 +97,12 @@ export async function render(el, { id }, alive) {
       const picker = h('details', { style: 'margin-bottom:16px', 'data-testid': 'measure-picker' }, h('summary', { class: 'ca-label', style: 'cursor:pointer' }, 'Choose measures'),
         h('div', { class: 'ca-stack', style: 'margin-top:12px' }, mlist.map((m) => h('label', { class: 'ca-row', style: 'gap:8px' },
           h('input', { type: 'checkbox', checked: pickedMeasures.includes(m.id), 'data-measure-pick': m.id, onchange: (e) => { pickedMeasures = e.target.checked ? [...pickedMeasures, m.id] : pickedMeasures.filter((x) => x !== m.id); load(); } }), mLabel(m)))));
-      const cell = (c, m) => { const mm = (cache.detail[c.id].measures || []).find((x) => x.id === m.id); const v = mm ? mValue(mm) : null;
+      const cell = (c, m) => { const mm = (hlOf(c.id).measures || []).find((x) => x.id === m.id); const v = mm ? mValue(mm) : null;
         return h('td', { class: 'ca-data', 'data-label': mLabel(m) }, v === null ? h('span', { class: 'faint' }, NA) : v); };
       const table = h('table', { class: 'ca-table stack', 'data-testid': 'attempts' },
-        h('thead', null, h('tr', null, h('th', null, 'Attempt'), h('th', null, 'Outcome'), ...cols.map((m) => h('th', null, mLabel(m), ' ', statusTag(m.status))), h('th'))),
+        h('thead', null, h('tr', null, h('th', null, 'Attempt'), h('th', null, 'Outcome'), ...cols.map((m) => h('th', null, mLabel(m), itemTag(m.status) ? ' ' : null, itemTag(m.status))), h('th'))),
         h('tbody', null, mine.slice().reverse().map((c) => h('tr', { 'data-attempt': c.id },
-          h('td', { class: 'ca-data', 'data-label': 'Attempt' }, `${num[c.id]} \u00b7 ${fmtDate(c.created_at)}`),
+          h('td', { class: 'ca-data', 'data-label': 'Attempt', 'data-basis': c.state === 'done' ? hlOf(c.id).basis : null }, `${num[c.id]} \u00b7 ${fmtDate(c.created_at)}${c.state === 'done' && hlOf(c.id).corrected_by_you ? ' *' : ''}`),
           h('td', { 'data-label': 'Outcome' }, outcomeTag(c.outcome) || h('span', { class: 'ca-data faint' }, NA)),
           ...cols.map((m) => (c.state === 'done' ? cell(c, m) : h('td', { class: 'ca-data faint', 'data-label': mLabel(m) }, NA))),
           h('td', { style: 'text-align:right' }, h('div', { class: 'ca-row', style: 'justify-content:flex-end;gap:8px' },
@@ -118,9 +120,12 @@ export async function render(el, { id }, alive) {
         chartBody = [ch.el, h('p', { class: 'ca-label', style: 'margin-top:8px' }, 'Each attempt runs on its own clock from its first frame. Attempts are not aligned.')];
       } catch (e) { chartBody = [errorBanner(e)]; }
       const status = seriesStatus('pelvis_speed', mlist);
+      const starred = done.filter((c) => hlOf(c.id).corrected_by_you);
+      const starNote = starred.length ? h('p', { style: 'font-size:13px;margin:8px 0 0', 'data-testid': 'basis-note' },
+        `* Based on your corrected start and end (${starred.map((c) => `attempt ${num[c.id]}: ${hlOf(c.id).window.text}`).join('; ')}). The other attempts use the whole clip.`) : null;
       return h('div', { class: 'cols' },
-        h('div', { style: 'flex:1 1 520px;min-width:0' }, panel('Attempts', null, done.length ? picker : null, h('div', { class: 'tbl-wrap' }, table))),
-        h('div', { style: 'flex:1 1 520px;min-width:0' }, panel('Hip speed', statusTag(status), done.length ? choose : null, done.length ? chartBody : empty('Not available', 'No finished attempts yet'))));
+        h('div', { style: 'flex:1 1 520px;min-width:0' }, panel('Attempts', null, done.length ? picker : null, h('div', { class: 'tbl-wrap' }, table), starNote)),
+        h('div', { style: 'flex:1 1 520px;min-width:0' }, panel('Hip speed', itemTag(status), done.length ? choose : null, done.length ? chartBody : empty('Not available', 'No finished attempts yet'))));
     }
 
     async function compareView() {
@@ -131,11 +136,13 @@ export async function render(el, { id }, alive) {
       const cmpData = await api.compare(id, [cmp[0], cmp[1]]);
       const side = async (cid, k) => {
         const d = cache.detail[cid], F = await framesOf(cid);
-        const cm = (cmpData.clips.find((x) => x.id === cid) || {}).measures || [];
+        const cd = cmpData.clips.find((x) => x.id === cid) || {};
+        const cm = cd.measures || [];
         const box = h('div', { style: 'flex:1 1 280px;min-width:0', 'data-side': k }, h('div', { style: 'margin-bottom:8px' }, pick(k)));
         const layers = { skeleton: true, com: true };
         const pl = createPlayer({ clip: d.clip, F, layers }); cleanups.push(() => pl.destroy());
-        box.append(h('div', { style: 'border:1px solid var(--line)' }, pl.stage), pl.controls, h('div', { style: 'margin-top:16px' }, panel('Measures', null, ...measureList(cm))));
+        const sideNote = cd.corrected_by_you ? h('p', { style: 'font-size:13px;margin:0 0 8px', 'data-testid': 'side-basis-note' }, cd.note) : null;
+        box.append(h('div', { style: 'border:1px solid var(--line)' }, pl.stage), pl.controls, h('div', { style: 'margin-top:16px' }, panel(`Measures${cd.corrected_by_you ? ' *' : ''}`, null, sideNote, ...measureList(cm))));
         return { box, F };
       };
       const a = await side(cmp[0], 0), b = await side(cmp[1], 1);
@@ -144,13 +151,13 @@ export async function render(el, { id }, alive) {
       const nameA = C ? C.a.name : `Attempt ${num[cmp[0]]}`, nameB = C ? C.b.name : `Attempt ${num[cmp[1]]}`;
       const ch = lineChart({ series: [{ t: a.F.t, v: a.F.series('pelvis_speed_torso_per_s'), cls: STYLES[0].cls, name: nameA }, { t: b.F.t, v: b.F.series('pelvis_speed_torso_per_s'), cls: STYLES[1].cls, name: nameB }], tMax: Math.max(a.F.duration, b.F.duration), yUnit: 'torso lengths/s', label: 'Hip speed of both attempts',
         legendEl: legend([[`A: ${nameA}`, STYLES[0].leg], [`B: ${nameB}`, STYLES[1].leg]]) });
-      const sentences = !C ? null : panel('What differs between the two', statusTag('exploratory'),
+      const sentences = !C ? null : panel('What differs between the two', null,
         h('p', { class: 'muted', style: 'font-size:13px;margin:0 0 8px', 'data-testid': 'cmp-intro' }, C.intro),
         C.warnings.length ? h('div', { class: 'ca-stack', style: 'margin-bottom:12px', 'data-testid': 'cmp-warnings' }, ...C.warnings.map((w) => banner('warn', 'Compare with care', w))) : null,
         h('ul', { style: 'margin:0;padding-left:18px', 'data-testid': 'cmp-sentences' }, ...C.sentences.map((x) => h('li', { style: 'margin:0 0 6px', 'data-measure': x.measure_id, 'data-verdict': x.verdict }, x.text))));
       return h('div', { 'data-testid': 'compare' }, h('div', { class: 'cols', style: 'gap:16px' }, a.box, b.box),
         sentences ? h('div', { style: 'margin-top:24px' }, sentences) : null,
-        h('div', { style: 'margin-top:24px' }, panel('Hip speed', statusTag(seriesStatus('pelvis_speed', mlist)), ch.el,
+        h('div', { style: 'margin-top:24px' }, panel('Hip speed', itemTag(seriesStatus('pelvis_speed', mlist)), ch.el,
           h('p', { class: 'ca-label', style: 'margin-top:8px' }, 'Both attempts share one time axis, each from its own first frame. They are not aligned move by move.'))));
     }
   }

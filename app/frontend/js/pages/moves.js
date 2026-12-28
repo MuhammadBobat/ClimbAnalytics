@@ -7,12 +7,15 @@
 import { h } from '../dom.js';
 import { api } from '../api.js';
 import { label, banner, btn, seg, empty, errorBanner } from '../ui.js';
-import { statusTag, pill } from '../tags.js';
+import { pill } from '../tags.js';
 import { fmtNum, NA } from '../format.js';
 
 export const CORRECTED = 'Corrected by you';
 export const corrPill = () => { const p = pill(CORRECTED, 'ca-tag--info'); p.dataset.corrected = 'true'; return p; };
 export const unvalidatedPill = () => pill('Unvalidated', 'ca-tag--warn');
+// ui-tidy-1228 (D-099): everything hold-based carries ONE clear status line, not an Exploratory and an Unvalidated tag each
+export const HOLD_STATUS_LINE = 'Exploratory and unvalidated: hold-based results are for testing and have not been checked.';
+export const holdStatusPill = () => pill('Exploratory and unvalidated', 'ca-tag--warn');
 const CLASS = { hold: 'Hold', volume: 'Volume', descent_hold: 'Descent hold' };
 const LIMBS = [['left_hand', 'Left hand'], ['right_hand', 'Right hand'], ['left_foot', 'Left foot'], ['right_foot', 'Right foot']];
 const secs = (v) => (v === null || v === undefined ? NA : `${fmtNum(v, 2)} s`);
@@ -76,7 +79,7 @@ export function movesTab({ id, getMv, player, holds, onSaved }) {
   function draw() {
     const mv = getMv();
     if (!mv || mv.status === 'hidden') { el.replaceChildren(); return; }
-    const head = h('div', { class: 'ca-panel__head' }, label('Moves'), h('span', { class: 'ca-row', style: 'gap:6px;flex-wrap:wrap' }, statusTag('exploratory'), unvalidatedPill(), mv.corrected ? corrPill() : null));
+    const head = h('div', { class: 'ca-panel__head' }, label('Moves'), h('span', { class: 'ca-row', style: 'gap:6px;flex-wrap:wrap' }, holdStatusPill(), mv.corrected ? corrPill() : null));
     const note = h('p', { class: 'muted', style: 'font-size:13px;margin:0 0 8px', 'data-testid': 'moves-note' },
       'For testing. Built from the holds and contacts the app found, which have not been checked. Off for normal use until the hold check passes. Not in the PDF.');
     if (mv.status !== 'ok') { el.replaceChildren(head, note, empty('Not available', mv.reason)); return; }
@@ -137,56 +140,90 @@ export function movesTab({ id, getMv, player, holds, onSaved }) {
   return { el, draw };
 }
 
-// ------------------------------------------------------------------------------------------------ corrections panel
-// opts: { id, clip, getCorr, getMv, player, onSaved, openMoves }. Returns { el, draw, open }.
-export function correctionsPanel({ id, clip, getCorr, getMv, player, onSaved, openMoves }) {
-  const box = h('section', { class: 'ca-panel', hidden: true, 'data-testid': 'corrections-panel', 'aria-labelledby': 'corr-h', style: 'margin-bottom:24px' });
-  const msg = h('div', { 'aria-live': 'polite', 'data-testid': 'corrections-msg' });
+// ------------------------------------------------------------------------------------------------ corrections section
+// ui-tidy-1228 (D-099): ONE Corrections section, collapsed by default. Collapsed: one line saying what is corrected, with
+// Edit and (when something is corrected) Undo. Expanded: the start-and-end form once, the hold-based parts when the testing
+// switch is on, then "Undo all corrections". "Saved" is a short confirmation beside the button that clears itself.
+// opts: { id, clip, getCorr, getMv, player, onSaved, openMoves, holdOn }. Returns { el, draw }.
+export const CONFIRM_MS = 4000;
+export function correctionsPanel({ id, clip, getCorr, getMv, player, onSaved, openMoves, holdOn = false }) {
+  const box = h('section', { class: 'ca-panel', 'data-testid': 'corrections-panel', 'aria-labelledby': 'corr-h', style: 'margin-bottom:24px' });
+  const err = h('div', { 'data-testid': 'corrections-msg' });
   const dur = clip.video.duration_s || 0;
-  const opener = btn('Does anything need correcting?', { kind: 'ghost', testid: 'correct-open', onClick: () => { box.hidden = !box.hidden; opener.setAttribute('aria-expanded', String(!box.hidden)); if (!box.hidden) box.querySelector('h2').focus(); } });
-  opener.setAttribute('aria-expanded', 'false'); opener.setAttribute('aria-controls', 'corrections-box');
-  box.id = 'corrections-box';
-  const act = async (fn, done) => { try { await fn(); await onSaved(); msg.replaceChildren(banner('info', done[0], done[1])); } catch (e) { msg.replaceChildren(errorBanner(e)); } };
+  let open = false, flash = null, flashTimer = null;
+  // a short confirmation next to the button that was pressed; clears itself after CONFIRM_MS
+  // (the clearing touches only the confirmation's text, so nothing typed in the form is lost)
+  const confirm = (key, text) => { clearTimeout(flashTimer); flash = { key, text }; box.querySelectorAll(`[data-confirm="${key}"]`).forEach((e) => { e.textContent = text; });
+    flashTimer = setTimeout(() => { flash = null; box.querySelectorAll('[data-confirm]').forEach((e) => { e.textContent = ''; }); }, CONFIRM_MS); };
+  const ok = (key) => h('span', { class: 'ca-label', role: 'status', 'aria-live': 'polite', 'data-confirm': key, 'data-testid': `confirm-${key}` }, flash && flash.key === key ? flash.text : '');
+  const act = async (key, fn, text, after) => {
+    try { await fn(); err.replaceChildren(); if (after) after(); await onSaved(); confirm(key, text); }
+    catch (e) { err.replaceChildren(errorBanner(e)); }
+  };
+  const fmtT = (v) => `${fmtNum(v, 2)} s`;     // 1.2 s, 25.55 s (fmtNum drops trailing zeros)
+  const winText = (w) => `${w.start_s === null ? 'the start of the clip' : fmtT(w.start_s)} to ${w.end_s === null ? 'the end of the clip' : fmtT(w.end_s)}`;
+
+  function summaryText(c) {
+    const w = c && c.window && c.window.correction;
+    const bits = [];
+    if (w) bits.push(`Start and end corrected: ${winText(w)}`);
+    if (holdOn && c && c.route) bits.push('Route holds corrected');
+    if (holdOn && c && c.moves) bits.push('Moves corrected');
+    return bits.length ? bits.join('. ') : 'Nothing corrected.';
+  }
 
   function draw() {
     const c = getCorr();
     const mv = getMv();
-    if (!c) { box.replaceChildren(h('h2', { id: 'corr-h', tabindex: '-1', class: 'ca-label' }, 'Corrections'), h('p', { class: 'muted' }, 'Corrections are not available from this server.')); return; }
-    const sec = (title, testid, ...body) => h('div', { class: 'rv-sec', 'data-testid': testid, style: 'margin-top:12px' }, h('div', { class: 'ca-panel__head' }, label(title)), ...body);
-    // climb start and end
-    const w = c.window && c.window.correction;
-    const appStart = mv && mv.status === 'ok' && mv.system.summary.climb_start.t_s !== null ? mv.system.summary.climb_start.t_s : null;
-    const start = timeInput('Climb start, in seconds', 'win-start', dur), end = timeInput('Climb end, in seconds', 'win-end', dur);
-    if (w) { if (w.start_s !== null) start.value = w.start_s; if (w.end_s !== null) end.value = w.end_s; }
-    const now = (input, testid) => btn('Use the video time', { kind: 'ghost', sm: true, testid, onClick: () => { if (player) input.value = (player.video.currentTime || 0).toFixed(2); } });
-    const winSec = sec('Climb start and end', 'corr-window',
-      h('p', { style: 'font-size:13px;margin:0 0 8px', 'data-testid': 'win-app' }, appStart !== null
-        ? `The app's start, from the holds: ${secs(appStart)}. The app's numbers are for the whole clip.`
-        : "The app has no checked start or end for this clip, so its numbers are for the whole clip. Set your own and the app also shows the measures inside your window."),
-      h('div', { class: 'ca-row', style: 'gap:8px;flex-wrap:wrap;align-items:center' }, h('span', null, 'Start'), start, now(start, 'win-start-now'), h('span', null, 'End'), end, now(end, 'win-end-now'),
-        btn('Save', { sm: true, testid: 'win-save', onClick: () => act(() => api.putWindow(id, { start_s: start.value === '' ? null : Number(start.value), end_s: end.value === '' ? null : Number(end.value) }), ['Saved', 'Your start and end are saved and marked Corrected by you.']) }),
-        w ? btn("Back to the app's version", { kind: 'ghost', sm: true, testid: 'win-undo', onClick: () => act(() => api.undoPart(id, 'window'), ['Undone', 'The start and end are the app\u2019s again.']) }) : null),
-      w ? h('p', { class: 'ca-data muted', 'data-testid': 'win-current' }, `Yours now: start ${w.start_s === null ? 'not set' : secs(w.start_s)}, end ${w.end_s === null ? 'not set' : secs(w.end_s)}. `, corrPill()) : null);
-    const parts = [h('div', { class: 'ca-panel__head' }, h('h2', { id: 'corr-h', tabindex: '-1', class: 'ca-label', style: 'margin:0' }, 'Does anything need correcting?'), c.corrected ? corrPill() : null),
-      h('p', { class: 'muted', style: 'font-size:13px;margin:0' }, 'Your corrections are kept apart from the app\u2019s own output, marked Corrected by you everywhere (here, in the PDF and in the exports), and never used to check the app. You can undo each one.'),
-      winSec];
-    if (c.can_correct.route) {
-      const r = c.route;
-      parts.push(sec('Route holds', 'corr-route', h('span', { class: 'ca-row', style: 'gap:6px' }, statusTag('exploratory'), unvalidatedPill()),
-        h('p', { style: 'font-size:13px;margin:6px 0' }, 'Tap holds on the route screen to add them to the route or take them out.'),
-        h('div', { class: 'ca-row', style: 'gap:8px' }, btn('Open the route screen', { kind: 'ghost', sm: true, href: `#/clips/${id}/route`, testid: 'corr-route-open' }),
-          r ? btn("Back to the app's route", { kind: 'ghost', sm: true, testid: 'route-undo', onClick: () => act(() => api.undoPart(id, 'route'), ['Undone', 'The route is the one the app found.']) }) : null),
-        r ? h('p', { class: 'ca-data muted' }, `Your route: holds ${(r.route_hold_ids || []).join(', ') || 'none'}. `, corrPill()) : null));
+    const toggleBtn = btn(open ? 'Close' : 'Edit', { kind: 'ghost', sm: true, testid: 'corr-edit', onClick: () => { open = !open; draw(); if (open) { const f = box.querySelector('[data-testid=win-start]'); if (f) f.focus(); } } });
+    toggleBtn.setAttribute('aria-expanded', String(open)); toggleBtn.setAttribute('aria-controls', 'corrections-form');
+    const corrected = !!(c && c.corrected);
+    const head = h('div', { class: 'ca-panel__head', style: 'flex-wrap:wrap;gap:8px' },
+      h('h2', { id: 'corr-h', class: 'ca-label', style: 'margin:0' }, 'Corrections'),
+      h('span', { class: 'ca-row', style: 'gap:8px;flex-wrap:wrap;align-items:center;margin-left:auto' },
+        h('span', { 'data-testid': 'corr-summary' }, c ? summaryText(c) : 'Not available from this server.'),
+        c ? toggleBtn : null,
+        corrected ? btn('Undo', { kind: 'ghost', sm: true, testid: 'corr-undo', onClick: () => act('undo', () => api.undoAll(id), 'Undone') }) : null,
+        ok('undo')));
+    if (!c) { box.replaceChildren(head); return; }
+    const form = h('div', { id: 'corrections-form', hidden: !open, 'data-testid': 'corrections-form' });
+    if (open) {
+      const sec = (title, testid, ...body) => h('div', { class: 'rv-sec', 'data-testid': testid, style: 'margin-top:12px' }, h('div', { class: 'ca-panel__head' }, label(title)), ...body);
+      const w = c.window && c.window.correction;
+      const appStart = mv && mv.status === 'ok' && mv.system.summary.climb_start.t_s !== null ? mv.system.summary.climb_start.t_s : null;
+      const start = timeInput('Climb start, in seconds', 'win-start', dur), end = timeInput('Climb end, in seconds', 'win-end', dur);
+      if (w) { if (w.start_s !== null) start.value = w.start_s; if (w.end_s !== null) end.value = w.end_s; }
+      const now = (input, testid) => btn('Use the video time', { kind: 'ghost', sm: true, testid, onClick: () => { if (player) input.value = (player.video.currentTime || 0).toFixed(2); } });
+      const parts = [
+        h('p', { class: 'muted', style: 'font-size:13px;margin:8px 0 0' }, 'Your corrections are kept apart from the app\u2019s own output and never used to check the app.'),
+        sec('Climb start and end', 'corr-window',
+          h('p', { style: 'font-size:13px;margin:0 0 8px', 'data-testid': 'win-app' }, appStart !== null
+            ? `The app's start, from the holds: ${secs(appStart)}. Without your start and end, the headline numbers are for the whole clip.`
+            : 'The app has no checked start or end for this clip, so its headline numbers are for the whole clip. Save your own and the headline numbers use the time between them.'),
+          h('div', { class: 'ca-row', style: 'gap:8px;flex-wrap:wrap;align-items:center' }, h('span', null, 'Start'), start, now(start, 'win-start-now'), h('span', null, 'End'), end, now(end, 'win-end-now'),
+            btn('Save', { sm: true, testid: 'win-save', onClick: () => act('save', () => api.putWindow(id, { start_s: start.value === '' ? null : Number(start.value), end_s: end.value === '' ? null : Number(end.value) }), 'Saved') }),
+            ok('save'),
+            w ? btn("Back to the app's version", { kind: 'ghost', sm: true, testid: 'win-undo', onClick: () => act('win-undo', () => api.undoPart(id, 'window'), 'Undone') }) : null,
+            w ? ok('win-undo') : null)),
+      ];
+      if (c.can_correct.route) {
+        const r = c.route;
+        parts.push(sec('Route holds', 'corr-route', h('p', { class: 'muted', style: 'font-size:13px;margin:0' }, HOLD_STATUS_LINE),
+          h('p', { style: 'font-size:13px;margin:6px 0' }, 'Tap holds on the route screen to add them to the route or take them out.'),
+          h('div', { class: 'ca-row', style: 'gap:8px' }, btn('Open the route screen', { kind: 'ghost', sm: true, href: `#/clips/${id}/route`, testid: 'corr-route-open' }),
+            r ? btn("Back to the app's route", { kind: 'ghost', sm: true, testid: 'route-undo', onClick: () => act('route-undo', () => api.undoPart(id, 'route'), 'Undone') }) : null, ok('route-undo')),
+          r ? h('p', { class: 'ca-data muted' }, `Your route: holds ${(r.route_hold_ids || []).join(', ') || 'none'}.`) : null));
+      }
+      if (c.can_correct.moves) {
+        parts.push(sec('Moves', 'corr-moves', h('p', { class: 'muted', style: 'font-size:13px;margin:0' }, HOLD_STATUS_LINE),
+          h('p', { style: 'font-size:13px;margin:6px 0' }, 'Add, remove or merge moves in the Moves tab.'),
+          h('div', { class: 'ca-row', style: 'gap:8px' }, btn('Open the Moves tab', { kind: 'ghost', sm: true, testid: 'corr-moves-open', onClick: openMoves }),
+            c.moves ? btn("Back to the app's moves", { kind: 'ghost', sm: true, testid: 'moves-undo-panel', onClick: () => act('moves-undo', () => api.undoPart(id, 'moves'), 'Undone') }) : null, ok('moves-undo'))));
+      }
+      if (corrected) parts.push(h('div', { class: 'ca-row', style: 'margin-top:16px;gap:8px;align-items:center' }, btn('Undo all corrections', { kind: 'ghost', testid: 'undo-all', onClick: () => act('undo-all', () => api.undoAll(id), 'Undone') }), ok('undo-all')));
+      form.replaceChildren(...parts);
     }
-    if (c.can_correct.moves) {
-      parts.push(sec('Moves', 'corr-moves', h('span', { class: 'ca-row', style: 'gap:6px' }, statusTag('exploratory'), unvalidatedPill()),
-        h('p', { style: 'font-size:13px;margin:6px 0' }, 'Add, remove or merge moves in the Moves tab.'),
-        h('div', { class: 'ca-row', style: 'gap:8px' }, btn('Open the Moves tab', { kind: 'ghost', sm: true, testid: 'corr-moves-open', onClick: openMoves }),
-          c.moves ? btn("Back to the app's moves", { kind: 'ghost', sm: true, testid: 'moves-undo-panel', onClick: () => act(() => api.undoPart(id, 'moves'), ['Undone', 'The moves are the ones the app found.']) }) : null)));
-    }
-    if (c.corrected) parts.push(h('div', { class: 'ca-row', style: 'margin-top:16px' }, btn('Undo all corrections', { kind: 'ghost', testid: 'undo-all', onClick: () => act(() => api.undoAll(id), ['Undone', 'Everything is the app\u2019s own output again.']) })));
-    parts.push(msg);
-    box.replaceChildren(...parts);
+    box.replaceChildren(head, form, err);
   }
-  return { el: box, opener, draw };
+  return { el: box, draw };
 }

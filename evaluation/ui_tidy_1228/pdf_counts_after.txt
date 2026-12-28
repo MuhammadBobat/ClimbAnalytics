@@ -1,0 +1,7 @@
+# app/tests/pdf_tag_count.py, run 2026-12-28 on branch ui-tidy-1228 AFTER the changes, same synthetic clip and window as pdf_counts_before.txt.
+plain pages 6 whole: {'Exploratory': 1, 'Not available': 6} page1: {'Exploratory': 1, 'Not available': 1}
+corrected pages 6 whole: {'Exploratory': 1, 'Not available': 6, 'Corrected by you': 1} page1: {'Exploratory': 1, 'Not available': 1, 'Corrected by you': 1}
+# Capitalised 'Exploratory' = the Things-to-try intro line ('Exploratory. Ideas to test ...'). The default is now stated by one
+# lower-case note per section ('Everything here is exploratory: ...') on page 1, above the measure table and in 'What each
+# measure means' (3 notes), plus the method-and-limits sentence. No row in this clip differs from the default, so no row tag.
+# 'Not available' counts missing values and the tips line, not status tags.

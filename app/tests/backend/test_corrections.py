@@ -1,4 +1,4 @@
-"""Job 7 (contract 0.8.0; DECISIONS.md D-090, D-097, D-098): the Moves tab and the climber's corrections. Synthetic clips and
+"""Job 7 (contract 0.8.0; DECISIONS.md D-090, D-097) and ui-tidy-1228 (contract 0.9.0; D-098 headline basis, D-099): the Moves tab and the climber's corrections. Synthetic clips and
 hand-written contact data only ("source": "synthetic"); no footage, no model. The hold layer has no real settings, so
 nothing here says anything about real clips."""
 from __future__ import annotations
@@ -316,11 +316,86 @@ def test_pdf_marks_the_corrected_window_and_has_nothing_hold_based(hc):
     c.put(f"/api/clips/{CID}/corrections/window", json={"start_s": 1.0, "end_s": 8.0})
     c.put(f"/api/clips/{CID}/corrections/moves", json={"remove": [R1]})
     text = _pdf_text(c.clip_dir)
-    assert "Corrected by you" in text and "Measures inside your climb window (corrected by you)" in text
-    assert "start 1.00 s" in text
+    # ui-tidy-1228 (D-098, D-099): one headline set on the corrected basis, marked once with an asterisk line and one
+    # "Corrected by you" label; no separate window section and no per-row "Marked" column
+    assert text.count("Corrected by you") == 1 and "* Based on your corrected start and end (1 s to 8 s)" in text
+    assert "Headline numbers *" in text and "All measures *" in text
+    assert "Measures inside your climb window" not in text and "Marked" not in text
+    assert "The shaded part is your corrected start and end" in text
     for word in ("Moves", "move list", "hand moves", "top hold", "Hold 1"):
         assert word not in text, word
 
 
 def test_pdf_without_corrections_has_no_corrected_section(hc):
     assert "Corrected by you" not in _pdf_text(hc.clip_dir)
+
+
+# ---------------------------------------------------------------- ui-tidy-1228: one set of headline numbers (D-098)
+
+def _hl(c):
+    return c.get(f"/api/clips/{CID}").json()["headline"]
+
+
+def test_headline_is_the_whole_clip_without_a_correction(hc):
+    c = hc
+    d = c.get(f"/api/clips/{CID}").json()
+    h = d["headline"]
+    assert h["basis"] == "whole_clip" and h["corrected_by_you"] is False and h["note"] is None
+    assert [{k: v for k, v in m.items() if k != "basis"} for m in h["measures"]] == d["measures"]
+
+
+def test_headline_is_the_window_after_a_correction_and_undo_restores_it(hc):
+    c = hc
+    whole = c.get(f"/api/clips/{CID}").json()["measures"]
+    w = c.put(f"/api/clips/{CID}/corrections/window", json={"start_s": 1.2, "end_s": 8.55}).json()["window"]
+    h = _hl(c)
+    assert h["basis"] == "corrected_window" and h["corrected_by_you"] and h["label"] == "Corrected by you"
+    assert h["note"] == "* Based on your corrected start and end (1.2 s to 8.55 s)"
+    win = {m["id"]: m["value"] for m in w["measures"]}
+    by = {m["id"]: m for m in h["measures"]}
+    for mid in ("pelvis_speed_median", "state_share_unknown", "state_share_traction"):
+        assert by[mid]["value"] == win[mid] and by[mid]["basis"] == "corrected_window", mid
+    # D-098 item 9: the pause measures are not recalculated; they keep the whole-clip value and say so
+    for mid in ("plateau_count", "plateau_total_s", "plateau_share_of_clip"):
+        if mid in by:
+            assert by[mid]["basis"] == "whole_clip" and by[mid]["value"] == next(m["value"] for m in whole if m["id"] == mid)
+    # the whole-clip measures in `measures` and on disk are unchanged
+    assert c.get(f"/api/clips/{CID}").json()["measures"] == whole
+    c.delete(f"/api/clips/{CID}/corrections/window")
+    assert _hl(c)["basis"] == "whole_clip"
+
+
+def test_export_corrections_states_the_headline_basis(hc):
+    c = hc
+    c.put(f"/api/clips/{CID}/corrections/window", json={"start_s": 1.0})
+    e = c.get(f"/api/clips/{CID}/export/corrections").json()
+    assert e["headline_basis"]["basis"] == "corrected_window"
+    assert e["headline_basis"]["note"] == "* Based on your corrected start and end (1 s to the end of the clip)"
+
+
+def test_compare_uses_each_headline_and_warns_on_different_bases(hc):
+    c = hc
+    from test_tips import write_clip as wc
+    d2 = wc(c.data_dir, "c_0000cc02", _pelvis_path(), name="SYNTH_B.MOV")
+    rid = c.post("/api/routes", json={"name": "R"}).json()["id"]
+    for cid in (CID, "c_0000cc02"):
+        assert c.patch(f"/api/clips/{cid}", json={"route_id": rid}).status_code == 200
+    same = c.get(f"/api/routes/{rid}/compare?clips={CID},c_0000cc02").json()
+    assert not any("different bases" in w for w in same["comparison"]["warnings"])
+    c.put(f"/api/clips/{CID}/corrections/window", json={"start_s": 1.0, "end_s": 8.0})
+    r = c.get(f"/api/routes/{rid}/compare?clips={CID},c_0000cc02").json()
+    a = r["clips"][0]
+    assert a["basis"] == "corrected_window" and a["corrected_by_you"] and r["clips"][1]["basis"] == "whole_clip"
+    hv = {m["id"]: m["value"] for m in _hl(c)["measures"]}
+    assert all(m["value"] == hv[m["id"]] for m in a["measures"])
+    warn = [w for w in r["comparison"]["warnings"] if "different bases" in w]
+    assert len(warn) == 1 and "1 s to 8 s" in warn[0]
+    assert r["comparison"]["a"]["basis"] == "corrected_window" and r["comparison"]["b"]["basis"] == "whole_clip"
+    assert d2.exists()
+
+
+def test_a_window_too_short_keeps_the_whole_clip_headline_and_says_why(hc):
+    c = hc
+    c.put(f"/api/clips/{CID}/corrections/window", json={"start_s": 5.0, "end_s": 5.05})
+    h = _hl(c)
+    assert h["basis"] == "whole_clip" and h["corrected_by_you"] is False and "too close together" in h["unavailable_reason"]

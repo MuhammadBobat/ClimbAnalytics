@@ -109,11 +109,14 @@ def _hatch(group, x0, y0, x1, y1, step, colour, width=0.5):
         c += step
 
 
-def hip_speed_chart(fr: dict, fps: float, duration: float, width: float, height: float, pause_list: list[dict] | None = None):
+def hip_speed_chart(fr: dict, fps: float, duration: float, width: float, height: float, pause_list: list[dict] | None = None,
+                    shade: tuple[float, float] | None = None):
     """Drawing of hip speed over time with numbered, hatched pause bands. Returns (drawing, pause_runs).
     Tips job, phase 1 (OD-34): the bands come from `pause_list` (backend/pauses.py, one band per pause, so two pauses that
     touch stay two numbered bands). Without it the old runs of the 0/1 plateau column are drawn (they can merge pauses).
-    An empty list draws no band (tips follow-up, OD-41: the pauses are hidden while the measure is checked)."""
+    An empty list draws no band (tips follow-up, OD-41: the pauses are hidden while the measure is checked).
+    `shade` (ui-tidy-1228, D-098 item 7): the climber's corrected start and end, a light fill with a dashed outline; the
+    line still covers the whole clip."""
     from reportlab.graphics.shapes import Drawing, Group, Line, PolyLine, Rect, String
     from reportlab.lib import colors
     C = {k: colors.HexColor(v) for k, v in CHART_COLOURS.items()}
@@ -132,6 +135,10 @@ def hip_speed_chart(fr: dict, fps: float, duration: float, width: float, height:
         pruns = [(a, b) for a, b, v in runs(fr["plateau"]) if v]
         spans = [(fr["t"][a] or a / fps, fr["t"][b + 1] if b + 1 < len(fr["t"]) and fr["t"][b + 1] is not None else (b + 1) / fps)
                  for a, b in pruns]
+    if shade is not None:
+        x0, x1 = sx(shade[0]), max(sx(shade[1]), sx(shade[0]) + 1)
+        d.add(Rect(x0, bottom, x1 - x0, ph, fillColor=C["pause_fill"], strokeColor=C["pause_hatch"], strokeWidth=0.6,
+                   strokeDashArray=[3, 2]))
     g = Group()
     for k, (t0, t1) in enumerate(spans, 1):
         x0, x1 = sx(t0), max(sx(t1), sx(t0) + 1)
@@ -170,14 +177,18 @@ def hip_speed_chart(fr: dict, fps: float, duration: float, width: float, height:
     return d, pruns
 
 
-def hip_speed_legend(width: float, pauses: bool = True):
-    """pauses=False (tips follow-up, OD-41): the legend has no pause key, because no pause band is drawn."""
+def hip_speed_legend(width: float, pauses: bool = True, shade: bool = False):
+    """pauses=False (tips follow-up, OD-41): the legend has no pause key, because no pause band is drawn. shade=True
+    (ui-tidy-1228): a key for the shaded corrected start and end."""
     from reportlab.graphics.shapes import Drawing, Line, Rect, String
     from reportlab.lib import colors
     C = {k: colors.HexColor(v) for k, v in CHART_COLOURS.items()}
     d = Drawing(width, 14)
     d.add(Line(40, 7, 60, 7, strokeColor=C["line"], strokeWidth=1.2))
     d.add(String(64, 4.5, "Hip speed", fontName="Helvetica", fontSize=8))
+    if shade:
+        d.add(Rect(130, 2, 18, 10, fillColor=C["pause_fill"], strokeColor=C["pause_hatch"], strokeWidth=0.6, strokeDashArray=[3, 2]))
+        d.add(String(152, 4.5, "Your corrected start and end (shaded)", fontName="Helvetica", fontSize=8))
     if not pauses:
         return d
     d.add(Rect(130, 2, 18, 10, fillColor=C["pause_fill"], strokeColor=C["pause_hatch"], strokeWidth=0.5))
@@ -189,8 +200,10 @@ def hip_speed_legend(width: float, pauses: bool = True):
     return d
 
 
-def timeline_chart(fr: dict, fps: float, duration: float, width: float, names: dict[str, str]):
-    """Drawing of the four-state timeline: one lane per state (label at the left), a bar wherever the clip was in it."""
+def timeline_chart(fr: dict, fps: float, duration: float, width: float, names: dict[str, str],
+                   shade: tuple[float, float] | None = None):
+    """Drawing of the four-state timeline: one lane per state (label at the left), a bar wherever the clip was in it.
+    `shade` (ui-tidy-1228, D-098 item 7): dashed lines across every lane at the corrected start and end."""
     from reportlab.graphics.shapes import Drawing, Group, Line, Rect, String
     from reportlab.lib import colors
     C = {k: colors.HexColor(v) for k, v in CHART_COLOURS.items()}
@@ -216,6 +229,10 @@ def timeline_chart(fr: dict, fps: float, duration: float, width: float, names: d
             if s == "unknown":
                 _hatch(g, x0, y, x1, y + lane_h, 3, colors.HexColor("#777777"), 0.4)
         d.add(g)
+    if shade is not None:
+        top_y = bottom + len(STATE_ORDER) * (lane_h + gap) - gap
+        for tt in shade:
+            d.add(Line(sx(tt), bottom - 1, sx(tt), top_y + 1, strokeColor=colors.black, strokeWidth=0.8, strokeDashArray=[3, 2]))
     step = _tick_step(duration)
     t = 0.0
     while t <= duration + 1e-9:

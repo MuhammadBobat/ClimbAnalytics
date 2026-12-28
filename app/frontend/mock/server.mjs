@@ -179,6 +179,21 @@ function mockCorr(c) {
   return { exploratory: true, label: 'corrected by you', corrected: parts.length > 0, parts, can_correct: { window: true, route: hold, moves: hold }, show_hold_results: S.hold === true,
     window: win, route: S.hold === true && k.route ? { correction: k.route, route_hold_ids: routeView(c).route_hold_ids, corrected_by_you: true } : null, moves: S.hold === true && k.moves ? { correction: k.moves, corrected_by_you: true } : null, history: [], decision_refs: ['D-090', 'D-097'] };
 }
+// ui-tidy-1228 (D-098): the one headline set, as app/backend/headline.py gives it (stand-in values: the window measures above)
+const tS = (v) => `${+(+v).toFixed(2)} s`;
+function mockHeadline(c) {
+  if (view(c).state !== 'done') return null;
+  const whole = makeMeasures(framesFor(c.variant), STATUS);
+  const k = c.corr || {};
+  const base = { basis: 'whole_clip', corrected_by_you: false, label: null, window: null, note: null, unavailable_reason: null, decision_refs: ['D-098'], measures: whole.map((m) => ({ ...m, basis: 'whole_clip' })) };
+  if (!k.window) return base;
+  const w = mockCorr(c).window, by = Object.fromEntries(w.measures.map((x) => [x.id, x]));
+  const text = `${k.window.start_s === null ? 'the start of the clip' : tS(k.window.start_s)} to ${k.window.end_s === null ? 'the end of the clip' : tS(k.window.end_s)}`;
+  const pause = ['plateau_count', 'plateau_total_s', 'plateau_share_of_clip'];
+  return { ...base, basis: 'corrected_window', corrected_by_you: true, label: 'Corrected by you', note: `* Based on your corrected start and end (${text})`,
+    window: { start_s: k.window.start_s, end_s: k.window.end_s, seconds: w.seconds, text }, decision_refs: ['D-090', 'D-097', 'D-098'],
+    measures: whole.map((m) => (pause.includes(m.id) || !by[m.id] ? { ...m, basis: 'whole_clip' } : { ...m, value: by[m.id].value, status: by[m.id].status, basis: 'corrected_window' })) };
+}
 // a one-page synthetic PDF (text "Mock report"); the real one is built by app/backend/pdf_report.py
 const MOCK_PDF = Buffer.from('%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj 2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj 3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 200 100]/Contents 4 0 R/Resources<</Font<</F1<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>>>>>>>endobj 4 0 obj<</Length 44>>stream\nBT /F1 12 Tf 20 50 Td (Mock report) Tj ET\nendstream endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n', 'latin1');
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.woff2': 'font/woff2', '.txt': 'text/plain' };
@@ -271,7 +286,7 @@ async function api(req, res, url) {
     if (!c) return err(res, 404, 'not_found', 'No such clip.');
     const v = view(c);
     if (!sub) {
-      if (m === 'GET') return send(res, 200, { clip: clipJson(c), checks: checksOf(c), measures: v.state === 'done' ? makeMeasures(framesFor(c.variant), STATUS) : null });
+      if (m === 'GET') return send(res, 200, { clip: clipJson(c), checks: checksOf(c), measures: v.state === 'done' ? makeMeasures(framesFor(c.variant), STATUS) : null, headline: mockHeadline(c) });
       if (m === 'DELETE') { S.clips = S.clips.filter((x) => x !== c); return send(res, 200, { deleted: true }); }
       if (m === 'PATCH') {
         const b = await jsonBody(req); if (!b) return err(res, 400, 'bad_request', 'Invalid JSON.');
@@ -350,10 +365,15 @@ async function api(req, res, url) {
     if (g[2] === 'compare' && m === 'GET') {
       const ids = (url.searchParams.get('clips') || '').split(',').filter(Boolean), cl = ids.map(find);
       if (cl.some((c) => !c)) return err(res, 404, 'not_found', 'No such clip.');
-      const out = { warning: 'Camera position was not checked. Compare with care.', clips: cl.map((c) => ({ id: c.id, label: c.name, outcome: c.outcome, measures: view(c).state === 'done' ? makeMeasures(framesFor(c.variant), STATUS).map(({ id, label, value, unit, status }) => ({ id, label, value, unit, status })) : [] })) };
+      const basisOf = (c) => { const hd = mockHeadline(c) || {}; return { basis: hd.basis || null, corrected_by_you: !!hd.corrected_by_you, window: hd.window || null, note: hd.note || null, unavailable_reason: null }; };
+      const out = { warning: 'Camera position was not checked. Compare with care.', clips: cl.map((c) => ({ id: c.id, label: c.name, outcome: c.outcome, measures: view(c).state === 'done' ? mockHeadline(c).measures.map(({ id, label, value, unit, status, basis }) => ({ id, label, value, unit, status, basis })) : [], ...basisOf(c) })) };
       const uniq = [...new Set(ids)];   // job 3 (0.4.0): a whole-clip comparison when exactly two distinct done clips are asked for
       if (uniq.length === 2 && ids.length === 2 && cl.every((c) => view(c).state === 'done'))
         out.comparison = makeComparison(cl.map((c) => ({ ...c, original_filename: c.name, created_at: iso(c.created) })), out.clips);
+      if (out.comparison && out.clips[0].corrected_by_you !== out.clips[1].corrected_by_you) {     // D-098 item 6 (wording: comparison_wording.json warn_basis)
+        const [cor, whole] = out.clips[0].corrected_by_you ? [0, 1] : [1, 0], nm = [out.comparison.a.name, out.comparison.b.name];
+        out.comparison.warnings.push(`These two attempts are on different bases: ${nm[cor]} uses your corrected start and end (${out.clips[cor].window.text}), and ${nm[whole]} uses the whole clip. Compare with care.`);
+      }
       return send(res, 200, out);
     }
     if (m === 'PATCH') {

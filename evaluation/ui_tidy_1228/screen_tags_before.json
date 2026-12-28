@@ -1,0 +1,205 @@
+[
+  {
+    "screen": "clips",
+    "status_tags": 0,
+    "by_word": {},
+    "status_notes": 0,
+    "exploratory_banners": 0,
+    "corrected_by_you": 0,
+    "notes": []
+  },
+  {
+    "screen": "upload",
+    "status_tags": 0,
+    "by_word": {},
+    "status_notes": 0,
+    "exploratory_banners": 0,
+    "corrected_by_you": 0,
+    "notes": []
+  },
+  {
+    "screen": "review: measures",
+    "status_tags": 13,
+    "by_word": {
+      "Exploratory": 10,
+      "Available": 2,
+      "Draft": 1
+    },
+    "status_notes": 0,
+    "exploratory_banners": 0,
+    "corrected_by_you": 0,
+    "notes": []
+  },
+  {
+    "screen": "review: layers",
+    "status_tags": 3,
+    "by_word": {
+      "Exploratory": 1,
+      "Available": 1,
+      "Draft": 1
+    },
+    "status_notes": 0,
+    "exploratory_banners": 0,
+    "corrected_by_you": 0,
+    "notes": []
+  },
+  {
+    "screen": "review: about",
+    "status_tags": 12,
+    "by_word": {
+      "Exploratory": 10,
+      "Available": 2
+    },
+    "status_notes": 0,
+    "exploratory_banners": 0,
+    "corrected_by_you": 0,
+    "notes": []
+  },
+  {
+    "screen": "review: export",
+    "status_tags": 2,
+    "by_word": {
+      "Exploratory": 1,
+      "Available": 1
+    },
+    "status_notes": 0,
+    "exploratory_banners": 0,
+    "corrected_by_you": 0,
+    "notes": []
+  },
+  {
+    "screen": "review corrected: measures",
+    "status_tags": 13,
+    "by_word": {
+      "Exploratory": 10,
+      "Available": 2,
+      "Draft": 1
+    },
+    "status_notes": 0,
+    "exploratory_banners": 0,
+    "corrected_by_you": 12,
+    "notes": []
+  },
+  {
+    "screen": "review corrected: about",
+    "status_tags": 12,
+    "by_word": {
+      "Exploratory": 10,
+      "Available": 2
+    },
+    "status_notes": 0,
+    "exploratory_banners": 0,
+    "corrected_by_you": 1,
+    "notes": []
+  },
+  {
+    "screen": "review corrected: export",
+    "status_tags": 2,
+    "by_word": {
+      "Exploratory": 1,
+      "Available": 1
+    },
+    "status_notes": 0,
+    "exploratory_banners": 0,
+    "corrected_by_you": 1,
+    "notes": []
+  },
+  {
+    "screen": "review hold switch on: moves",
+    "status_tags": 4,
+    "by_word": {
+      "Exploratory": 2,
+      "Available": 1,
+      "Unvalidated": 1
+    },
+    "status_notes": 0,
+    "exploratory_banners": 0,
+    "corrected_by_you": 0,
+    "notes": []
+  },
+  {
+    "screen": "review hold switch on: layers",
+    "status_tags": 6,
+    "by_word": {
+      "Exploratory": 4,
+      "Available": 1,
+      "Draft": 1
+    },
+    "status_notes": 0,
+    "exploratory_banners": 0,
+    "corrected_by_you": 0,
+    "notes": []
+  },
+  {
+    "screen": "route: table",
+    "status_tags": 3,
+    "by_word": {
+      "Exploratory": 2,
+      "Available": 1
+    },
+    "status_notes": 0,
+    "exploratory_banners": 0,
+    "corrected_by_you": 0,
+    "notes": []
+  },
+  {
+    "screen": "route: compare",
+    "status_tags": 22,
+    "by_word": {
+      "Exploratory": 19,
+      "Available": 3
+    },
+    "status_notes": 0,
+    "exploratory_banners": 0,
+    "corrected_by_you": 0,
+    "notes": []
+  },
+  {
+    "screen": "method",
+    "status_tags": 0,
+    "by_word": {},
+    "status_notes": 0,
+    "exploratory_banners": 0,
+    "corrected_by_you": 0,
+    "notes": []
+  },
+  {
+    "screen": "method: measures open",
+    "status_tags": 14,
+    "by_word": {
+      "Exploratory": 12,
+      "Available": 1,
+      "Reference": 1
+    },
+    "status_notes": 0,
+    "exploratory_banners": 0,
+    "corrected_by_you": 0,
+    "notes": []
+  },
+  {
+    "screen": "method: tags open",
+    "status_tags": 4,
+    "by_word": {
+      "Available": 1,
+      "Exploratory": 1,
+      "Reference": 1,
+      "Not available": 1
+    },
+    "status_notes": 0,
+    "exploratory_banners": 0,
+    "corrected_by_you": 0,
+    "notes": []
+  },
+  {
+    "screen": "settings",
+    "status_tags": 3,
+    "by_word": {
+      "Exploratory": 2,
+      "Unvalidated": 1
+    },
+    "status_notes": 0,
+    "exploratory_banners": 0,
+    "corrected_by_you": 0,
+    "notes": []
+  }
+]

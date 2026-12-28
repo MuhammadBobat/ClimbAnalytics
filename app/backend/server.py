@@ -22,7 +22,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from . import cancel, clip_extras, comparison, corrections, holds_route, intake, labelling, observations, overlay, paths, pauses, pdf_report, run_clip, tips, version
+from . import cancel, clip_extras, comparison, corrections, headline, holds_route, intake, labelling, observations, overlay, paths, pauses, pdf_report, run_clip, tips, version
 from .jobs import JobQueue
 from .store import CLIP_ID, OUTCOMES, ROUTE_ID, SEXES, Store
 
@@ -247,8 +247,10 @@ def create_app(data_dir: Path | None = None, run_fn=None, source_label: str = "u
     def get_clip(cid: str):
         clip = need_clip(cid)
         measures = store.read_optional(cid, "measures.json")
-        return {"clip": clip, "checks": store.read_optional(cid, "checks.json") or [],
-                "measures": measures["measures"] if measures and clip["state"] == "done" else None}
+        ms = measures["measures"] if measures and clip["state"] == "done" else None
+        # ui-tidy-1228 (D-098): `measures` stays the whole clip; `headline` is the one set the app shows (additive)
+        return {"clip": clip, "checks": store.read_optional(cid, "checks.json") or [], "measures": ms,
+                "headline": headline.for_clip(store.clip_dir(cid), clip, ms)}
 
     @app.get("/api/clips/{cid}/frames")
     def get_frames(cid: str, format: str | None = None):
@@ -391,8 +393,10 @@ def create_app(data_dir: Path | None = None, run_fn=None, source_label: str = "u
             m = store.read_optional(cid, "measures.json")
             if clip["state"] != "done" or m is None:
                 raise err(409, "not_ready", f"Clip {cid} has no measures yet.")
+            hl = headline.for_clip(store.clip_dir(cid), clip, m["measures"])     # ui-tidy-1228 (D-098): the headline basis
             out.append({"id": cid, "label": clip["original_filename"], "outcome": clip["attempt"]["outcome"],
-                        "measures": [{k: x.get(k) for k in ("id", "label", "value", "unit", "status")} for x in m["measures"]]})
+                        "measures": [{k: x.get(k) for k in ("id", "label", "value", "unit", "status", "basis")} for x in hl["measures"]],
+                        **headline.summary(hl)})
         res = {"warning": COMPARE_WARNING, "clips": out}
         if len(ids) == 2 and ids[0] != ids[1]:          # job 3, phase 6 (contract 0.4.0): whole-attempt comparison sentences
             res["comparison"] = comparison.build(store.clip_dir(ids[0]), store.clip_dir(ids[1]))
@@ -583,7 +587,9 @@ def create_app(data_dir: Path | None = None, run_fn=None, source_label: str = "u
             raise err(409, "not_available", "Nothing was corrected for this clip.")
         out = {"schema": corrections.SCHEMA + ".export", "kind": corrections.KIND, "not_a_label": True, "note": corrections.NOTE,
                "clip": clip["original_filename"], "app_clip_id": clip["id"], "corrections": doc,
-               "recalculated": corrections.view(d, clip, hold_switch())}
+               "recalculated": corrections.view(d, clip, hold_switch()),
+               # ui-tidy-1228 (D-098): which basis the app's headline numbers use for this clip
+               "headline_basis": headline.summary(headline.for_clip(d, clip, (store.read_optional(cid, "measures.json") or {}).get("measures")))}
         if hold_switch() and holds_route.read_contacts(d) is not None:
             out["recalculated"]["moves_list"] = corrections.moves_view(d, clip, True).get("corrected")
         stem = Path(clip["original_filename"]).stem or cid

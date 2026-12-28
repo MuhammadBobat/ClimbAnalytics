@@ -29,7 +29,9 @@ export function groupedRows(measures) {
 export const isHidden = (id) => ((catalogueMeta() || {}).groups || []).some((g) => g.hidden && g.measures.includes(id));
 
 export const label = (m) => (entry(m.id) || m).label;
-export const unit = (m) => { const c = entry(m.id); return (c && c.unit) || m.unit || ''; };
+// ui-tidy-1228 (D-098): on the corrected-window basis a share of the whole clip is a share of that window (as measure_rows.unit)
+export const WINDOW_UNIT = ['the whole clip', 'the time between your corrected start and end'];
+export const unit = (m) => { const c = entry(m.id); const u = (c && c.unit) || m.unit || ''; return m.basis === 'corrected_window' ? u.replace(...WINDOW_UNIT) : u; };
 export const value = (m) => (isMissing(m.value) ? null : `${fmtNum(m.value)}${unit(m) ? ' ' + unit(m) : ''}`);
 
 // "This did not happen in this clip." for a listed measure whose value is exactly 0, else null
@@ -45,4 +47,12 @@ export function alsoText(r) {
   const parts = r.also.filter((x) => value(x) !== own).map((x) => `${label(x)}: ${value(x) ?? 'Not available'}`);
   const same = r.also.filter((x) => value(x) === own).map((x) => label(x));
   return { differs: parts, same };
+}
+
+// ui-tidy-1228 (D-098): the ONE set of headline numbers of a clip, as GET /clips/{id} gives it in `headline` (the whole clip,
+// or the climber's corrected start and end). An older server has no `headline`: the whole-clip measures are the headline.
+export function headlineOf(detail) {
+  const hl = detail && detail.headline;
+  if (hl && Array.isArray(hl.measures)) return hl;
+  return { basis: 'whole_clip', corrected_by_you: false, note: null, window: null, measures: (detail && detail.measures) || null };
 }

@@ -1,0 +1,6 @@
+# app/tests/pdf_tag_count.py logic, run 2026-12-28 on branch ui-tidy-1228 BEFORE any code change (code = main 1aae6fd),
+# synthetic clip (test_tips.write_clip, 10 s, 100 frames), corrected window 1.2 s to 8.5 s. Word counts (whole report, page 1).
+plain pages 6 whole: {'Exploratory': 25, 'Available': 1, 'Reference': 1, 'Not available': 7} page1: {'Exploratory': 4, 'Available': 1, 'Reference': 1, 'Not available': 2}
+corrected pages 7 whole: {'Exploratory': 25, 'Available': 1, 'Reference': 1, 'Not available': 8, 'Corrected by you': 12, 'corrected by you': 2, 'Marked': 2} page1: {'Exploratory': 4, 'Available': 1, 'Reference': 1, 'Not available': 2, 'Corrected by you': 1, 'corrected by you': 1}
+# Note: "Available" and "Reference" on page 1 are the tag-legend sentence ("The status tags (Available, Exploratory,
+# Reference, Not available) are temporary"); "Not available" also counts missing values, not only status tags.

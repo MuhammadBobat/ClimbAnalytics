@@ -51,7 +51,7 @@ test('F5: review draws skeleton and CoM from frames, layers toggle, charts are l
   await ctx.close();
 });
 
-test('F5: measures with tags, only contract data, null shows Not available, banners, attempt, exports', async () => {
+test('F5: measures with tags where the status differs, only contract data, null shows Not available, banners, attempt, exports', async () => {
   await mock.reset('seeded');
   const { page, errors, ctx } = await openPage(browser, { width: 1280, height: 900, base: mock.base, hash: '#/clips/c_aaaa0002', allow: ['status of 501'] });  // the export probe expects a 501
   await page.locator('[data-measure]').first().waitFor();
@@ -66,11 +66,14 @@ test('F5: measures with tags, only contract data, null shows Not available, bann
   for (const id of shownWith) assert.equal(await page.locator(`[data-also~="${id}"]`).count(), 1);
   for (const m of api.measures.filter((x) => !shownWith.has(x.id) && !hidden.has(x.id))) {
     const row = page.locator(`[data-measure=${m.id}]`);
-    assert.equal(await row.locator('.ca-tag').count(), 1, `tag on ${m.id}`);
+    // ui-tidy-1228 (D-099): a row carries a tag only where its status is not the default (exploratory); the section's
+    // one note says the default
+    assert.equal(await row.locator('.ca-tag').count(), m.status === 'exploratory' ? 0 : 1, `tag on ${m.id}`);
     const shown = await row.locator('[data-testid=value]').innerText();
     if (m.value === null) { assert.equal(shown, 'Not available'); assert.equal(await row.locator('.ca-tag').getAttribute('data-status'), 'not_available'); }
     else assert.ok(shown.includes(String(Math.round(m.value * 1000) / 1000)) || shown.replace(/,/g, '').startsWith(String(Math.round(m.value * 1000) / 1000)), `${m.id}: ${shown} vs ${m.value}`);
   }
+  assert.equal(await page.locator('[data-pane=measures] [data-status-note]').count(), 1, 'one default-status note in the Measures tab');
   // warnings from checks: banners, and review still opens
   const warnTitles = await page.locator('.ca-banner--warn .ca-banner__label').allInnerTexts();
   assert.ok(warnTitles.some((t) => /second person/i.test(t)) && warnTitles.some((t) => /empty wall/i.test(t)));

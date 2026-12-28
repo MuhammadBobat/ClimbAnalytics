@@ -9,7 +9,9 @@ const f2 = (v) => (Math.round(v * 100) / 100).toString();
 // Tips job, phase 1: a band given as {a, b, n} is a numbered pause from GET /clips/{id}/pauses; it gets its number above the
 // plot and an outline, so two pauses that touch stay two bands (one band per pause, the same count as the text).
 // markers (job 3, phase 2): [{t, text, dash}] vertical lines with a short label, drawn hidden; showMarkers(on) shows them.
-export function lineChart({ series, tMax, yUnit, bands: bandsIn = [], onSeek, label, legendEl = null, markers = [] }) {
+// shade (ui-tidy-1228, D-098 item 7): {a, b} in seconds, the climber's corrected start and end, drawn as a light band with a
+// dashed outline; the series still cover the whole clip, and the data table is not changed.
+export function lineChart({ series, tMax, yUnit, bands: bandsIn = [], onSeek, label, legendEl = null, markers = [], shade = null }) {
   const nb = bandsIn.map((x) => (Array.isArray(x) ? { a: x[0], b: x[1], n: null } : x));
   const bands = nb.map((x) => [x.a, x.b]);
   const all = series.flatMap((s) => s.v.filter((x) => x !== null));
@@ -23,6 +25,10 @@ export function lineChart({ series, tMax, yUnit, bands: bandsIn = [], onSeek, la
   el('text', { class: 'v-axt', x: X0, y: 11 }, yUnit);
   const step = tMax > 40 ? 10 : tMax > 16 ? 5 : tMax > 8 ? 2 : 1;
   for (let t = 0; t <= tMax + 1e-9; t += step) el('text', { class: 'v-axt', x: sx(t), y: 190, 'text-anchor': 'middle' }, `${t} s`);
+  const shadeEl = el('rect', { class: 'v-band', y: Y0, height: Y1 - Y0, stroke: 'var(--ink-muted)', 'stroke-width': 1, 'stroke-dasharray': '4 3', 'data-testid': 'chart-shade' });
+  const setShade = (w) => { if (!w) { shadeEl.setAttribute('visibility', 'hidden'); shadeEl.setAttribute('x', X0); shadeEl.setAttribute('width', 0); return; }
+    const a = Math.max(0, Math.min(tMax, w.a)), b = Math.max(a, Math.min(tMax, w.b)); shadeEl.setAttribute('visibility', 'visible'); shadeEl.setAttribute('x', sx(a)); shadeEl.setAttribute('width', Math.max(1, sx(b) - sx(a))); };
+  setShade(shade);
   for (const x of nb) {
     el('rect', { class: 'v-band', x: sx(x.a), y: Y0, width: Math.max(1, sx(x.b) - sx(x.a)), height: Y1 - Y0, 'data-band': x.n ?? '', ...(x.n ? { stroke: 'var(--ink-muted)', 'stroke-width': 0.75 } : {}) });
     if (x.n) el('text', { class: 'v-axt', x: (sx(x.a) + sx(x.b)) / 2, y: Y1 - 6, 'text-anchor': 'middle', 'data-band-label': x.n }, String(x.n));
@@ -50,7 +56,7 @@ export function lineChart({ series, tMax, yUnit, bands: bandsIn = [], onSeek, la
     svg.addEventListener('pointercancel', () => { down = false; });
   }
   // the legend (if given) sits right under the chart, then the small Data table button
-  return { el: h('div', { class: 'ca-chartwrap' }, svg, legendEl, dataTable(label || 'Chart', () => lineRows(series, tMax, yUnit, bands))), setCursor,
+  return { el: h('div', { class: 'ca-chartwrap' }, svg, legendEl, dataTable(label || 'Chart', () => lineRows(series, tMax, yUnit, bands))), setCursor, setShade,
     showMarkers: (on) => mk.setAttribute('visibility', on ? 'visible' : 'hidden') };
 }
 
@@ -106,14 +112,17 @@ function lineRows(series, tMax, yUnit, bands = []) {
 }
 
 // The four-state timeline: one lane per state, "unknown" hollow. Clicking a lane seeks the video.
-export function stateTimeline({ runs, n, fps, onSeek, calmerLine = '' }) {
+// shade (ui-tidy-1228): {a, b} in seconds, the corrected start and end, as a light band with dashed edges across every lane
+export function stateTimeline({ runs, n, fps, onSeek, calmerLine = '', shade = null }) {
   const root = h('div', { 'data-testid': 'timeline', role: 'group', 'aria-label': 'Four-state timeline' });
-  const heads = [];
+  const heads = [], shades = [];
   for (const [key, name] of STATE_LANES) {
     const bar = h('div', { class: 'lane__bar', 'data-lane': key });
     for (const r of runs.filter((x) => x.v === key || (key === 'unknown' && !STATE_LANES.some(([k]) => k === x.v)))) {
       bar.append(h('i', { class: key === 'unknown' ? 'unk' : null, style: { left: `${(r.a / n) * 100}%`, width: `${((r.b - r.a + 1) / n) * 100}%` }, 'data-run': `${r.a}-${r.b}`, title: r.reason || null }));
     }
+    const sh = h('b', { 'data-testid': 'timeline-shade', 'aria-hidden': 'true', style: { position: 'absolute', top: '-3px', bottom: '-3px', borderLeft: '1px dashed var(--ink)', borderRight: '1px dashed var(--ink)', pointerEvents: 'none' } });
+    bar.append(sh); shades.push(sh);
     const head = h('span', { class: 'lane__head' }); bar.append(head); heads.push(head);
     const at = (e) => { const r = bar.getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * (n / fps); };
     let down = false;
@@ -131,5 +140,8 @@ export function stateTimeline({ runs, n, fps, onSeek, calmerLine = '' }) {
     return { note: `In 5 s bins: the seconds of each bin in each kind of moment. Moving means moving more than usual for this clip.${calmerLine ? ' ' + calmerLine : ''}`,
       head: ['Time', ...STATE_LANES.map(([, name]) => name)], body: B.map((bin) => [binLabel(bin), ...STATE_LANES.map(([k]) => (Math.round(secs(bin, k) * 10) / 10).toString())]) };
   }));
-  return { el: wrap, setCursor: (t) => heads.forEach((hd) => { hd.style.left = `${Math.max(0, Math.min(1, t / (n / fps))) * 100}%`; }) };
+  const T = n / fps || 1;
+  const setShade = (w) => shades.forEach((sh) => { sh.hidden = !w; if (w) { const a = Math.max(0, Math.min(T, w.a)), b = Math.max(a, Math.min(T, w.b)); sh.style.left = `${(a / T) * 100}%`; sh.style.width = `${((b - a) / T) * 100}%`; } });
+  setShade(shade);
+  return { el: wrap, setShade, setCursor: (t) => heads.forEach((hd) => { hd.style.left = `${Math.max(0, Math.min(1, t / (n / fps))) * 100}%`; }) };
 }

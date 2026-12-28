@@ -16,8 +16,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 from xml.sax.saxutils import escape
 
-from . import measure_rows, paths, pdf_charts, version
+from . import headline, measure_rows, paths, pdf_charts, version
 
+# ui-tidy-1228 (D-099): one status note per section states the default; a row names its status only where it differs
+DEFAULT_STATUS = "exploratory"
+STATUS_NOTE = ("Everything here is exploratory: these measures have not been validated. The status of each measure is "
+               "listed on the Method page of the app.")
 STATUS_TEXT = {"available": "Available", "exploratory": "Exploratory", "reference": "Reference", "not_available": "Not available"}
 CHECK_TEXT = {"ok": "Ok", "info": "Info", "warn": "Warning", "unknown": "Unknown"}
 # Labelled slots of the shell. "charts" is now always drawn (phase 2); "evaluation" only when content is passed.
@@ -32,9 +36,11 @@ METHOD_NOTE = [
     "evidence and its limits. They are exploratory and have not been checked for this app.",
     "The pause measure is being checked, so this report shows no pauses. The spans in which the hips stayed still are kept "
     "in the CSV export as hips_still_spans.",
-    "The draft climb window (start and three possible ends, from the body points only) is not used here: every measure in "
-    "this report uses the whole clip.",
-    "Every measure carries a status tag. Exploratory means it rests on a decision that is still proposed, not validated.",
+    "The draft climb window (start and three possible ends, from the body points only) is not used here. The measures use "
+    "the whole clip, or your corrected start and end when you saved one (marked with an asterisk on page 1). The charts "
+    "always show the whole clip; a corrected start and end is shaded.",
+    "Everything in this report is exploratory unless a row says otherwise: exploratory means a measure rests on a decision "
+    "that is still proposed, not validated. The status of every measure is kept in the app's data and on its Method page.",
     "The plain-language text is a draft. The names of the timeline lanes are a draft too.",
     "This PDF is not tagged for screen readers. The data of each chart is given as a table in the appendix.",
 ]
@@ -66,10 +72,18 @@ def _num(v, nd=3) -> str:
     return str(v)
 
 
-def _win_text(cw: dict) -> str:
-    a, b = cw.get("start_s"), cw.get("end_s")
-    return (f"start {'not changed (the start of the clip)' if a is None else f'{a:.2f} s'}, "
-            f"end {'not changed (the end of the clip)' if b is None else f'{b:.2f} s'}")
+def _differs(m: dict, pre: str = "", post: str = "") -> str:
+    """The status of a row only where it is not the default (D-099); '' otherwise. Nothing is hidden from the data."""
+    st = m.get("status")
+    return "" if st == DEFAULT_STATUS else f"{pre}{STATUS_TEXT.get(st, 'Not available')}{post}"
+
+
+def _shade(hl: dict | None, duration: float) -> tuple[float, float] | None:
+    """(start, end) in seconds of the corrected window for the charts, or None (D-098 item 7)."""
+    if not hl or not hl.get("corrected_by_you") or not hl.get("window"):
+        return None
+    w = hl["window"]
+    return (w["start_s"] or 0.0, duration if w["end_s"] is None else w["end_s"])
 
 
 def _state_names(catalogue: dict) -> dict[str, str]:
@@ -85,23 +99,25 @@ def _calmer_line(catalogue: dict) -> str:
     return f"{line} " if line else ""
 
 
-def _summary_speed(mv: dict) -> str:
+def _summary_speed(mv: dict, star: str = "") -> str:
     med, p90 = mv.get("pelvis_speed_median"), mv.get("pelvis_speed_p90")
     if med is None:
         return "There are no hip speed values in this clip, so the chart is empty."
-    return (f"The typical hip speed was {_num(med)} torso lengths per second. One measured moment in ten was faster than "
-            f"{_num(p90)}.")
+    where = " between your corrected start and end" if star else ""
+    return (f"The typical hip speed{where} was {_num(med)} torso lengths per second. One measured moment in ten was faster "
+            f"than {_num(p90)}.{star}")
 
 
-def _summary_states(mv: dict, names: dict) -> str:
+def _summary_states(mv: dict, names: dict, star: str = "") -> str:
     shares = {s: mv.get(f"state_share_{s}") for s in pdf_charts.STATE_ORDER[:4]}
     known = {s: v for s, v in shares.items() if v is not None}
     unk = mv.get("state_share_unknown")
     if not known:
         return "The app could not judge any part of this clip, so only the last lane has bars."
     top = max(known, key=known.get)
+    where = "your corrected start and end" if star else "the whole clip"
     return (f"Of the judged moments, the largest share was '{names[top]}' ({_pct(known[top])}); "
-            f"the app could not judge {_pct(unk or 0)} of the whole clip.")
+            f"the app could not judge {_pct(unk or 0)} of {where}.{star}")
 
 
 def _pct(x: float) -> str:
@@ -144,6 +160,11 @@ def _build(target, clip, checks, measures, catalogue, slots, frames, pages, reco
                 pages[self.key] = self.canv.getPageNumber()
 
     cat = {m["id"]: m for m in catalogue.get("measures", [])}
+    hl = extras.get("headline")              # ui-tidy-1228 (D-098): ONE set of headline numbers, on the basis headline.py picks
+    if hl is not None:
+        measures = hl["measures"]
+    corrected = bool(hl and hl.get("corrected_by_you"))
+    star = " *" if corrected else ""
     mv = {m["id"]: m.get("value") for m in measures}
     names = _state_names(catalogue)
     ss = getSampleStyleSheet()
@@ -181,13 +202,6 @@ def _build(target, clip, checks, measures, catalogue, slots, frames, pages, reco
     t.setStyle(TableStyle([("FONT", (0, 0), (0, -1), "Helvetica-Bold", 9.5), ("FONT", (1, 0), (1, -1), "Helvetica", 9.5),
                            ("BOTTOMPADDING", (0, 0), (-1, -1), 3), ("TOPPADDING", (0, 0), (-1, -1), 3)]))
     story += [t]
-    cw = extras.get("corrected_window")       # job 7 (D-090, D-097): the climber's own start and end, marked corrected by you
-    if cw is not None:
-        story += [Spacer(1, 3 * mm), P("Corrected by you", h2),
-                  P(f"You corrected the climb start and end: {_win_text(cw)}. The headline numbers and the measure table are "
-                    f"the app's own, for the whole clip. The measures inside your window are on page {page_of('corrected')}, "
-                    f"marked corrected by you. Your corrections are kept apart from the app's output and can be undone in the "
-                    f"app.", body)]
     story += [Spacer(1, 5 * mm), P(f"Warnings: {len(warns_top)}" if warns_top else "Warnings: none", h2)]
     if warns_top:
         bold = ParagraphStyle("wb", parent=body, fontName="Helvetica-Bold")
@@ -198,7 +212,13 @@ def _build(target, clip, checks, measures, catalogue, slots, frames, pages, reco
         story += [P("A warning never stops a clip. It says the results may be less reliable.", small), Spacer(1, 2 * mm), wt]
     else:
         story.append(P("None of the input checks found a problem, and every body point was seen well enough. All checks are listed after the measures.", small))
-    story += [Spacer(1, 4 * mm), P("Headline numbers", h2)]
+    story += [Spacer(1, 4 * mm), P(f"Headline numbers{star}", h2)]
+    if corrected:                              # one "Corrected by you" label for the block, and the basis line once
+        story += [P(headline.LABEL, ParagraphStyle("lab", parent=small, fontName="Helvetica-Bold", textColor=colors.black)),
+                  P(hl["note"], body)]
+    elif hl and hl.get("unavailable_reason"):
+        story.append(P(hl["unavailable_reason"], small))
+    story.append(P(STATUS_NOTE, small))
     cells = []
     for mid in HEADLINE:
         m = next((x for x in measures if x["id"] == mid), None)
@@ -208,15 +228,14 @@ def _build(target, clip, checks, measures, catalogue, slots, frames, pages, reco
         note = measure_rows.zero_note(m, catalogue)
         cells.append([P(measure_rows.label(m, cat)),
                       [P(measure_rows.fmt_value(m.get("value")), big), P(f"{measure_rows.unit(m, cat)}{extra}", small)] + ([P(note, small)] if note else []),
-                      P(STATUS_TEXT.get(m.get("status"), "Not available"), small)])
+                      P(_differs(m), small)])
     if cells:
         ht = Table(cells, colWidths=[70 * mm, 65 * mm, W - 135 * mm])
         ht.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("LINEBELOW", (0, 0), (-1, -1), 0.3, colors.HexColor("#999999")),
                                 ("BOTTOMPADDING", (0, 0), (-1, -1), 6)]))
         story.append(ht)
     story += [Spacer(1, 3 * mm),
-              P(f"Charts: page {page_of('charts')}. All measures: page {page_of('table')}. The status tags (Available, Exploratory, "
-                f"Reference, Not available) are temporary, and the plain-language text is a draft.", small)]
+              P(f"Charts: page {page_of('charts')}. All measures: page {page_of('table')}. The plain-language text is a draft.", small)]
 
     tp = extras.get("tips")                  # tips job, phase 5 (OD-30): page 1, after the headline numbers
     if tp is not None:
@@ -246,34 +265,40 @@ def _build(target, clip, checks, measures, catalogue, slots, frames, pages, reco
     story += [PageBreak(), Anchor("charts"), P("Charts", h2)]
     if frames and frames["t"]:
         # tips follow-up, item 4 (OD-41): no pause band, caption, table or sentence while the pause measure is checked
-        d1, _ = pdf_charts.hip_speed_chart(frames, fps, duration, W, 72 * mm, [])
-        fig = [P("Hip speed over time", h3), d1, pdf_charts.hip_speed_legend(W, pauses=False),
+        shade = _shade(hl, duration)          # D-098 item 7: the whole clip, with the corrected window shaded
+        d1, _ = pdf_charts.hip_speed_chart(frames, fps, duration, W, 72 * mm, [], shade=shade)
+        shaded = " The shaded part is your corrected start and end." if shade else ""
+        fig = [P("Hip speed over time", h3), d1, pdf_charts.hip_speed_legend(W, pauses=False, shade=bool(shade)),
                R(f"<b>Figure 1.</b> How fast the point between your hips moved, in torso lengths per second, over the "
-                 f"clip. Data table: page {page_of('data')}.", caption),
-               P(_summary_speed(mv), body)]
+                 f"whole clip.{shaded} Data table: page {page_of('data')}.", caption),
+               P(_summary_speed(mv, star), body)]
         story += [KeepTogether(fig), Spacer(1, 4 * mm)]
-        d2 = pdf_charts.timeline_chart(frames, fps, duration, W, names)
+        d2 = pdf_charts.timeline_chart(frames, fps, duration, W, names, shade=shade)
         story += [KeepTogether([P("Timeline", h3), d2,
                                 R(f"<b>Figure 2.</b> What the app judged your hips and your hands or feet were doing: one lane for each "
                                   f"kind of moment, and a bar each time the clip was in it. Moving means moving more than usual for "
-                                  f"this clip. {_calmer_line(catalogue)}The lane names are a draft. Data table: page {page_of('data')}.", caption),
-                                P(_summary_states(mv, names), body)])]
+                                  f"this clip. {_calmer_line(catalogue)}{'Your corrected start and end are marked with dashed lines. ' if shade else ''}"
+                                  f"The lane names are a draft. Data table: page {page_of('data')}.", caption),
+                                P(_summary_states(mv, names, star), body)])]
     else:
         story.append(P("Charts not available: this clip has no saved frame data.", body))
 
     # ---------------------------------------------------------------- (3) full table and checks
-    story += [PageBreak(), Anchor("table"), P("All measures", h2)]
-    rows, heads = [["Measure", "Value", "Unit", "Status"]], []
+    story += [PageBreak(), Anchor("table"), P(f"All measures{star}", h2)]
+    if corrected:
+        story.append(P(f"{hl['note']}, as on page 1. The pause measures are not recalculated and stay hidden.", small))
+    story.append(P(STATUS_NOTE + " A row names its status only where it is not exploratory.", small))
+    rows, heads = [["Measure", "Value", "Unit"]], []
     for g in measure_rows.grouped(measures, catalogue):
         if g["group"]:
             heads.append(len(rows))
-            rows.append([P(g["group"]["title"], h3), "", "", ""])
+            rows.append([P(g["group"]["title"], h3), "", ""])
         for r in g["rows"]:
             m = r["m"]
-            notes = [n for n in [measure_rows.zero_note(m, catalogue), *measure_rows.also_lines(r, catalogue)] if n]
+            notes = [n for n in [measure_rows.zero_note(m, catalogue), *measure_rows.also_lines(r, catalogue), _differs(m, "Status: ")] if n]
             rows.append([[P(measure_rows.label(m, cat))] + [P(n, small) for n in notes], measure_rows.fmt_value(m.get("value")),
-                         P(measure_rows.unit(m, cat), small), STATUS_TEXT.get(m.get("status"), "Not available")])
-    t = Table(rows, colWidths=[72 * mm, 24 * mm, 46 * mm, W - 142 * mm], repeatRows=1)
+                         P(measure_rows.unit(m, cat), small)])
+    t = Table(rows, colWidths=[80 * mm, 26 * mm, W - 106 * mm], repeatRows=1)
     t.setStyle(TableStyle(line_style + [("ALIGN", (1, 1), (1, -1), "RIGHT")] + [("SPAN", (0, i), (-1, i)) for i in heads]))
     story += [t, Spacer(1, 4 * mm), CondPageBreak(50 * mm), P("Input checks", h2),
               P(f"{len(warns)} warning{'s' if len(warns) != 1 else ''}. None of the checks stops a clip.")]
@@ -284,27 +309,8 @@ def _build(target, clip, checks, measures, catalogue, slots, frames, pages, reco
     t.setStyle(TableStyle(line_style))
     story.append(t)
 
-    if cw is not None:                         # job 7: measures inside the climber's own window, each marked corrected by you
-        story += [CondPageBreak(60 * mm), Anchor("corrected"), P("Measures inside your climb window (corrected by you)", h2),
-                  P(f"Window: {_win_text(cw)} ({_secs(cw.get('seconds'))}). Re-calculated from the saved frame data with the same "
-                    f"steps as the whole-clip measures; pose was not run again. Shares are shares of the window.", small)]
-        if not cw.get("available"):
-            story.append(P(cw.get("reason") or "Not available.", body))
-        else:
-            by_id = {m["id"]: m for m in measures}
-            rows = [["Measure", "Value", "Unit", "Marked"]]
-            for wm in cw["measures"]:
-                m = by_id.get(wm["id"])
-                if m is None or wm["id"] in measure_rows.hidden_ids(catalogue):      # the hidden pause group stays out (OD-41)
-                    continue
-                rows.append([P(measure_rows.label(m, cat)), measure_rows.fmt_value(wm.get("value")),
-                             P(measure_rows.unit(m, cat), small), "Corrected by you"])
-            t = Table(rows, colWidths=[72 * mm, 24 * mm, 46 * mm, W - 142 * mm], repeatRows=1)
-            t.setStyle(TableStyle(line_style + [("ALIGN", (1, 1), (1, -1), "RIGHT")]))
-            story.append(t)
-
     # ---------------------------------------------------------------- (4) what each measure means
-    story += [PageBreak(), P("What each measure means", h2)]
+    story += [PageBreak(), P("What each measure means", h2), P(STATUS_NOTE, small)]
     if catalogue.get("draft"):
         story.append(P("This text is a draft.", ParagraphStyle("small_kwn", parent=small, keepWithNext=1)))
     h4 = ParagraphStyle("h4", parent=body, fontName="Helvetica-Bold", keepWithNext=1, spaceBefore=4)
@@ -322,7 +328,7 @@ def _build(target, clip, checks, measures, catalogue, slots, frames, pages, reco
             parts = [P(c["label"], h4), P(c.get("what_it_is", ""))]
             if not grp:
                 parts += [P(c.get("why_you_might_care", "")), P("Cannot say: " + c.get("cannot_say", ""))]
-            parts.append(P(f"Status: {STATUS_TEXT.get(m.get('status'), 'Not available')}. Decisions: {refs}.", small))
+            parts.append(P(f"{_differs(m, 'Status: ', '. ')}Decisions: {refs}.", small))
             story.append(KeepTogether(parts))
     for sid, title in SLOTS[1:]:          # written evaluation: only when given
         if slots.get(sid):
@@ -396,9 +402,7 @@ def build_for_clip(clip_dir: Path, slots: dict | None = None) -> Path:
         if not settings.exists() or paths.load_json(settings).get("show_observations", True):
             from . import tips
             extras["tips"] = tips.build(clip_dir, tips.others_for(clip_dir))
-        from . import corrections                          # job 7: the climber's start and end only; nothing hold-based
-        doc = corrections.load(clip_dir)
-        if doc and doc.get("window"):
-            extras["corrected_window"] = corrections.window_view(clip_dir, clip, doc["window"])
+    # job 7 / ui-tidy-1228 (D-098): the headline basis (the climber's start and end only; nothing hold-based)
+    extras["headline"] = headline.for_clip(clip_dir, clip, measures)
     (clip_dir / "exports").mkdir(exist_ok=True)
     return build(clip_dir / "exports" / "report.pdf", clip, checks, measures, catalogue, slots, frames, extras)

@@ -26,15 +26,17 @@ test('F12: without hold data the three layers are Not available and Route check 
   await ctx.close();
 });
 
-test('F12: with stand-in hold data the layers draw, tagged exploratory; route check toggles holds by tap and keyboard and saves', async () => {
+test('F12: with stand-in hold data the layers draw, under one exploratory line; route check toggles holds by tap and keyboard and saves', async () => {
   await mock.reset('holds'); await holdOn();
   const { page, errors, ctx } = await openPage(browser, { width: 1280, height: 900, base: mock.base, hash: '#/clips/c_aaaa0001' });
   await page.locator('[data-testid=chart]').waitFor();
   await openTab(page, 'layers');
   for (const k of ['holds', 'route', 'contacts']) {
     assert.equal(await page.locator(`[data-layer-row=${k}] input`).isDisabled(), false, k);
-    assert.match(await page.locator(`[data-layer-row=${k}]`).innerText(), /Exploratory/i);
+    // ui-tidy-1228 (D-099): no tag per layer; the hold layers share one "Exploratory and unvalidated" line
+    assert.doesNotMatch(await page.locator(`[data-layer-row=${k}]`).innerText(), /Exploratory/i);
   }
+  assert.match(await page.locator('[data-testid=hold-status-line]').innerText(), /^Exploratory and unvalidated/);
   assert.equal(await page.locator('[data-testid=overlay] g[data-layer=holds]').evaluate((g) => g.style.display), 'none', 'off by default');
   await page.locator('[data-layer-row=holds] label').click();
   await page.locator('[data-layer-row=route] label').click();

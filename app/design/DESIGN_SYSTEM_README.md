@@ -42,7 +42,7 @@ Button, Nav, Tag, Panel, IndexList, DropZone. See each folder's README and previ
 
 ## Honest status styling
 
-The product separates results by how far they can be trusted. Use the tags the same way everywhere: `Available` (accent), `Exploratory` (amber), `Reference` (blue), `Not available` (dashed grey). Never show a number without its tag.
+The product separates results by how far they can be trusted. Use the tags the same way everywhere: `Available` (accent), `Exploratory` (amber), `Reference` (blue), `Not available` (dashed grey). Since ui-tidy-1228 (DECISIONS.md D-099): each page or section shows ONE status note for the default ("Everything here is exploratory: these measures have not been validated.", linking to the Method page), and an item carries a tag only where its status differs from that default. Hold-based results carry one "Exploratory and unvalidated" line. Provenance ("Corrected by you") is not a status: show it once per block. The full status of every measure stays on the Method page and in the data.
 
 ## Content
 
@@ -56,7 +56,7 @@ Everything drawn from analysis (footage overlays, charts, heatmaps) uses the `vi
 - **Reliability is a shape, not only a colour.** Solid means seen, dotted or dashed means filled across a gap, hollow means unknown. This applies to the skeleton, the timeline and chart bands alike.
 - **Never colour alone.** Add a dash pattern, a label or a marker. Blue and orange are used for left and right because they stay distinct for colour-blind viewers.
 - **Heat uses one ramp.** Five steps from near-ground to the lightest tint (dark theme) or darkest tint (light theme). Always show the key with plain end labels. Do not add rainbow scales.
-- **Charts follow the interface.** Hairline gridlines, mono axis text, square marks, units on every axis, and a status tag on the panel head. Series colours come from `viz-trace-1` to `viz-trace-3`.
+- **Charts follow the interface.** Hairline gridlines, mono axis text, square marks, units on every axis, and a status tag on the panel head only when the chart's status differs from the page's default (D-099). A corrected start and end is shaded with the band style and a dashed outline; the chart still shows the whole clip. Series colours come from `viz-trace-1` to `viz-trace-3`.
 - **Every overlay has a legend.** Use the legend row from the VideoOverlay preview.
 - **Add a token only for something that exists.** New analysis types reuse these tokens first. A new colour needs a reason written here.
 
