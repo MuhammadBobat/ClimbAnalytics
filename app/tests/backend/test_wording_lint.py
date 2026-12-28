@@ -110,8 +110,14 @@ def _warning_strings() -> list[tuple[str, str]]:
     return out + [(f"catalogue group {g['id']}.hidden_note", g["hidden_note"]) for g in CATALOGUE["groups"] if g.get("hidden_note")]
 
 
+def _guide_strings() -> list[tuple[str, str]]:
+    """Job 9 (D-101): every line of the filming guide (docs/FILMING_GUIDE.md), shown on first use and on the Method page."""
+    from test_filming_guide import guide_lines
+    return [("docs/FILMING_GUIDE.md", t) for t in guide_lines()]
+
+
 def _user_strings() -> list[tuple[str, str]]:
-    out: list[tuple[str, str]] = _tips_strings() + _obs_strings() + _warning_strings()
+    out: list[tuple[str, str]] = _tips_strings() + _obs_strings() + _warning_strings() + _guide_strings()
     for m in CATALOGUE["measures"]:
         for k in ("label", "unit", "what_it_is", "why_you_might_care", "cannot_say"):
             out.append((f"catalogue {m['id']}.{k}", m.get(k) or ""))

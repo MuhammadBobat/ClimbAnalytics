@@ -249,3 +249,18 @@ export function makeComparison(cs, clips) {
   return { exploratory: true, a: { id: cs[0].id, name: a }, b: { id: cs[1].id, name: b }, always: WORD.always, intro: f(WORD.intro, { a, b }), warnings, sentences,
     noise_floor: null, decision_refs: ['D-008', 'D-020', 'D-052', 'D-054'] };
 }
+
+// job 9 (D-101): frame rate and picture size of the attempts compared, the same rule and wording as app/backend/comparison.py
+// recording() (frame rates differ when apart by more than 2% of the higher one; sizes differ when not equal).
+export function makeRecording(cjs, names) {
+  const f = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k]);
+  const fmt = (v) => (Number.isInteger(v) ? String(v) : String(Number(v.toFixed(2))));
+  const rows = cjs.map((c, i) => ({ id: c.id, name: names ? names[i] : c.original_filename, fps: c.video.fps, width: c.video.width, height: c.video.height }));
+  const fps = rows.map((r) => r.fps).filter((x) => x > 0);
+  const fpsD = fps.some((a, i) => fps.slice(i + 1).some((b) => Math.abs(a - b) > 0.02 * Math.max(a, b)));
+  const sizeD = new Set(rows.filter((r) => r.width && r.height).map((r) => `${r.width}x${r.height}`)).size > 1;
+  const warning = fpsD || sizeD ? f(WORD.warn_recording, { what: WORD.warn_recording_what[fpsD && sizeD ? 'both' : fpsD ? 'fps' : 'size'],
+    details: rows.map((r) => f(WORD.recording_item, { name: r.name, fps: r.fps ? fmt(r.fps) : 'unknown', w: r.width, h: r.height })).join('; ') }) : null;
+  return { frame_rate_differs: fpsD, picture_size_differs: sizeD, differs: fpsD || sizeD, clips: rows.map(({ id, fps: x, width, height }) => ({ id, fps: x, width, height })),
+    fps_tolerance_share: 0.02, warning, decision_refs: ['D-069', 'D-101'] };
+}

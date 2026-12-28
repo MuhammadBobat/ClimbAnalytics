@@ -30,7 +30,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import cancel, holds_route, input_warnings, paths
+from . import cancel, holds_route, input_warnings, offline, paths
 
 REPO = paths.REPO
 sys.path.insert(0, str(REPO))
@@ -227,7 +227,8 @@ def camera_motion(video: Path, boxes: np.ndarray, pelvis: np.ndarray, work: Path
 
 
 def _helper(script: str, args: list[str]) -> dict:
-    r = _run([str(paths.PIPELINE_PYTHON), "-u", str(Path(__file__).parent / "helpers" / script), *args], cwd=str(REPO))
+    r = _run([str(paths.PIPELINE_PYTHON), "-u", str(Path(__file__).parent / "helpers" / script), *args], cwd=str(REPO),
+             env=offline.env())          # job 9 (D-100): the helpers load YOLO weights; offline switches on
     for line in reversed(r.stdout.strip().splitlines()):
         if line.startswith("{"):
             try:
@@ -249,10 +250,9 @@ POSE_FAILED = ("The pose step could not finish on this video. Press Retry once; 
 
 def run_pose(video: Path, work: Path, n_frames: int, progress=None) -> Path:
     """validation/validate_vitpose.py, unedited, as a subprocess of the pipeline python. Returns the pose output folder."""
-    weights = REPO / "validation" / "weights" / "yolov8l-pose.pt"     # overnight phase 9: a setup problem, not the video
-    if not weights.exists():
-        raise StageError("pose", "The pose model file is missing (validation/weights/yolov8l-pose.pt), so no clip can be "
-                                 "processed. Link it as app/README.md says (section Needs), then press Retry.")
+    problem = offline.pose_model_problem()     # overnight phase 9, job 9 (D-100): a setup problem, not the video; never a download
+    if problem:
+        raise StageError("pose", problem)
     import os
     in_dir, out_dir = work / "pose_in", work / "pose"
     in_dir.mkdir(parents=True, exist_ok=True)
@@ -264,7 +264,7 @@ def run_pose(video: Path, work: Path, n_frames: int, progress=None) -> Path:
         shutil.rmtree(out_dir)
     cmd = [str(paths.PIPELINE_PYTHON), "-u", str(REPO / "validation" / "validate_vitpose.py"), "--input-dir", str(in_dir),
            "--output-dir", str(out_dir), "--preset", POSE_PRESET, "--no-overlay"]
-    env = dict(os.environ, HF_HUB_OFFLINE="1", PYTHONUNBUFFERED="1")
+    env = offline.env(PYTHONUNBUFFERED="1")          # job 9 (D-100): every model library offline
     with open(work / "pose.log", "w") as log:
         p = cancel.popen(cmd, cwd=str(REPO), env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
         try:

@@ -49,6 +49,8 @@ def layout(video: Path, boxes, first_free_frame, work: Path) -> dict:
     from . import run_clip
     np.save(work / "hold_boxes.npy", boxes)
     ckpt = paths.REPO / config()["detector_checkpoint"]
+    if not ckpt.exists():          # job 9 (D-100): a missing checkpoint is named, never looked up or downloaded
+        return {"error": f"hold detector checkpoint missing: {config()['detector_checkpoint']} (gitignored; the hold layer needs it)"}
     res = run_clip._helper("hold_layout.py", [str(video), str(work / "hold_boxes.npy"),
                                               str(-1 if first_free_frame is None else int(first_free_frame)), str(work), str(ckpt)])
     if "error" in res:

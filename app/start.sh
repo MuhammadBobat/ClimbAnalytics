@@ -16,7 +16,9 @@ command -v ffmpeg >/dev/null || fail "ffmpeg not found (brew install ffmpeg)."
 [ -e validation/weights/yolov8l-pose.pt ] || echo "start.sh: warning: validation/weights/yolov8l-pose.pt is missing. Uploads will fail at the pose stage (DECISIONS.md D-050)." >&2
 [ -e validation/weights/yolov8n.pt ] || echo "start.sh: warning: validation/weights/yolov8n.pt is missing. The empty-wall check may show Unknown. See app/README.md, Needs." >&2
 
-export HF_HUB_OFFLINE=1
+# offline running (job 9, DECISIONS.md D-100): no model library reaches the network; the same switches are set again by
+# the server (app/backend/offline.py) for itself and every subprocess. A missing model file stops a stage with its name.
+export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 HF_HUB_DISABLE_TELEMETRY=1 YOLO_OFFLINE=1 YOLO_AUTOINSTALL=false
 [ "${OPEN_BROWSER:-0}" = "1" ] && (sleep 2; open "http://127.0.0.1:$PORT" 2>/dev/null || true) &
 echo "ClimbAnalytics app on http://127.0.0.1:$PORT   (Ctrl+C to stop; data in ${CLIMB_APP_DATA:-app/data})"
 exec "$VENV/bin/python" -m uvicorn app.backend.server:get_app --factory --host 127.0.0.1 --port "$PORT" --log-level warning

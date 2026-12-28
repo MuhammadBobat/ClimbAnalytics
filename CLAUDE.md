@@ -46,4 +46,5 @@ This is a third-year university dissertation project (40/120 credits). Correctne
 - **Report format for every task: one screen, three headings.** **Done** (what changed or ran, with commit hashes and file paths). **Decided and logged** (each decision made without asking, with its `DECISIONS.md` ID). **Needs me** (at most three items, each a specific question or action; none if nothing is needed).
 - **Commits:** no co-author or session lines (enforced by `.githooks/commit-msg`); add files by name; run `git fetch` before pushing; leave other sessions' uncommitted work alone.
 - **Hooks:** `.githooks/` is tracked; switch it on in each clone with `git config core.hooksPath .githooks`.
+- **Core suite:** run it with pytest (`python -m pytest tests`); `python -m unittest discover` misses 11 tests.
 - **Custom commands:** `/next-step <plan file>` runs the next step of a plan file; `/run-pipeline` runs the pipeline on all clips into a new dated folder and writes the tables (`.claude/commands/`).

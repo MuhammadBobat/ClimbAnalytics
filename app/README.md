@@ -32,6 +32,14 @@ Then open <http://127.0.0.1:8765>. The server serves the front end from `/` and 
 
 Processing: the upload screen shows the file's facts and a time estimate (laptop only) before it starts. A queued or running clip can be cancelled (its files are deleted). Ctrl+C stops the server and the running job. That clip is kept, marked "The app was stopped while this clip was processing", and can be retried.
 
+## Offline and local only (0.10.0, DECISIONS.md D-100)
+
+The app and the pipeline never need the network. Models are read from this computer only (the two weight files above and the ViTPose folder `models--usyd-community--vitpose-plus-large` in the Hugging Face cache, `~/.cache/huggingface/hub` unless `HF_HUB_CACHE` or `HF_HOME` is set); a missing one stops the pose stage with a message that names it, and nothing is downloaded. `app/backend/offline.py` turns off the model libraries' network calls, telemetry and update checks. The server listens on 127.0.0.1 only and refuses requests that name another host or come from another website (403); there is no cross-origin setting.
+
+## Filming guide
+
+`docs/FILMING_GUIDE.md` is the one source. The app shows it once on first use (Upload page) and in full on the Method page, with a checklist for a test filming session. It is a guide; none of it has been tested as a rule.
+
 ## Where data lives
 
 Everything the app writes is under `app/data/` (gitignored): `settings.json`, `routes.json` and one folder per clip, `clips/c_xxxxxxxx/`, with the uploaded file, `play.mp4`, `thumb.jpg`, `clip.json`, `checks.json`, `measures.json`, `frames.csv`, and `work/` (temporary). Deleting a clip in the app removes its whole folder. Settings that are not code: `app/config/`:
@@ -58,6 +66,7 @@ It copies the whole data folder (or `$CLIMB_APP_DATA`) to a new dated folder **o
     ~/venvs/climbanalytics-app/bin/python -m pytest app/tests/backend      # back end, synthetic stand-in for the pose model
     cd app/tests/frontend && npm test                                       # front end against the mock API (synthetic)
     cd app/tests/e2e && npm install && npm test                             # real server, real pose model, a 12 s own clip (see its README)
+    ~/venvs/climbanalytics-app/bin/python -m pytest app/tests/offline     # network blocked: real model, a 12 s own clip, port 8770 (about 3 min)
 
 Test output and screenshots go outside the repo or under `app/tmp/` (gitignored). No test uses Ego-Exo4D footage.
 

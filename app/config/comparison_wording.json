@@ -19,6 +19,13 @@
  "warn_camera_moved": "The camera may have moved in {which}. Comparing needs the same camera position, so these differences may come from the camera.",
  "warn_size": "The picture size differs between these attempts ({a}: {sa}; {b}: {sb}). Comparing needs the same camera position, so these differences may come from the camera.",
  "warn_basis": "These two attempts are on different bases: {corrected} uses your corrected start and end ({window}), and {whole} uses the whole clip. Compare with care.",
+ "warn_recording": "These attempts were filmed with different {what} ({details}). Hip speed changes with both. In the app's own check on four clips, halving the frame rate moved hip speed by more than the 'similar' band on all four, and halving the picture size did so on most. Other changes were not tested. So 'similar' must not be read as 'the same' here. Compare with care.",
+ "warn_recording_what": {
+  "fps": "frame rates",
+  "size": "picture sizes",
+  "both": "frame rates and picture sizes"
+ },
+ "recording_item": "{name}: {fps} frames per second, {w} x {h} pixels",
  "intro": "Each line compares {a} with {b}, using the headline numbers of each (the whole clip, or your corrected start and end where you saved one). Each attempt runs on its own clock from its first frame; the attempts are not aligned move by move.",
  "check_result": {
   "ok": "ok",
@@ -28,5 +35,6 @@
  },
  "per_move": null,
  "_comment_raw": "Tips job, phase 3 (OD-36): a measure whose band is 0 (the pause count: pose noise never changed it in 1000 re-runs) has no usable 'similar' band, so it gets 'raw': both values and the raw difference, with no 'similar' label and no claim that the difference is real.",
- "_comment_basis": "ui-tidy-1228 (D-098): the comparison uses each attempt's headline numbers (app/backend/headline.py). When one attempt uses a corrected start and end and the other the whole clip, warn_basis is added to the warnings."
+ "_comment_basis": "ui-tidy-1228 (D-098): the comparison uses each attempt's headline numbers (app/backend/headline.py). When one attempt uses a corrected start and end and the other the whole clip, warn_basis is added to the warnings.",
+ "_comment_recording": "Job 9 (D-101): warn_recording is added when the attempts differ in frame rate (by more than 2% of the higher rate) or in upright picture size, on the Route page (all attempts compared) and in the two-attempt comparison. The robustness check it cites is D-069 (evaluation/6.3_robustness/robustness_comparison.csv): only halving was tested. warn_size (camera position) is kept unchanged beside it, so the contract change stays additive."
 }
