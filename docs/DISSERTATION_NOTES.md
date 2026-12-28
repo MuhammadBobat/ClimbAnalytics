@@ -14,7 +14,7 @@ Working notes for the dissertation write-up: one section per topic, one referenc
 
 | Topic | Decisions |
 |---|---|
-| A. Scope and evaluation plan | D-001, D-010, D-014; feedback and suggestion rules: D-066, D-074 to D-092 |
+| A. Scope and evaluation plan | D-001, D-010, D-014; feedback and suggestion rules: D-066, D-074 to D-093 |
 | B. Pose model and keypoint set | D-002, D-002a, D-011, D-012, D-016, D-023 |
 | C. Person detection and single-climber tracking | D-024, D-027 |
 | D. Camera assumption, scale calibration and depth | D-008, D-013, D-021 |
@@ -84,6 +84,11 @@ D-025 (the full 14-joint segment-model CoM is not adopted as it stands; the trun
 - **Decision and status:** D-075, D-071, D-088 proposed; nothing upgraded. With R6 hidden, no rule can show a card once the app switch is made.
 - **What it cannot show:** whether the hold-based start is closer to the labels; whether 1.143 s means anything on a hold-based start.
 - **References:** none new.
+
+**Update 2026-12-28 (empty Things to try until a hold-based rule passes; `DECISIONS.md` D-093, proposed; docs only).**
+- **Tried:** the author decided the section shows "Nothing stood out in this clip." on every clip until a hold-based rule is written and passes the hold check; the section stays. Takes effect with the next app job's R6 switch. Commit on branch `logging-1227`, recorded in the git log.
+- **Data, results:** none. **Decision and status:** D-093 proposed.
+- **What it cannot show:** nothing; no rule runs. **References:** none new.
 
 ## B. Pose model and keypoint set
 

@@ -1563,3 +1563,9 @@ Also: the sex table is assumed (male); the effect on x was not measured. The usa
 **Decision (author's; proposed):** per-move smoothness starts as the count of speed peaks per segment (D-072 item 13, D-073 item 8; its smoothing and minimum height stay `None` until set from the noise floor). LDLJ and SPARC (D-006) stay out of the app until the known-groups test (paused, D-065).
 **Source(s):** no literature source for the choice; LDLJ and SPARC from Balasubramanian et al. (2015), as in D-006.
 **Status:** proposed.
+
+## D-093: Things to try shows "Nothing stood out in this clip." until a hold-based rule passes (proposed)
+**Date:** 2026-12-28 (author's decision)
+**Decision (author's; proposed):** with R6 hidden (D-075) and R1, R7, R15 not shown (D-074, D-076, D-077), no rule can show a card. Until a hold-based rule has a written evidence and wording rule (D-066 item 2) and passes the hold check (D-087), the section shows its empty text, "Nothing stood out in this clip." (`app/config/tips.json` `empty_text`), on every clip. The section is not removed. This takes effect when the next app job switches R6 off; no app code is changed here.
+**Source(s):** no literature source — product decision.
+**Status:** proposed.
