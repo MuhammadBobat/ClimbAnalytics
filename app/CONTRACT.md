@@ -1,6 +1,6 @@
 # CONTRACT.md: data contract and API for the ClimbAnalytics local app
 
-Version 0.6.0, status: proposed. This is the hand-off between the back end and the front end. Both sides build to this file. Change it only by editing this file and saying so in the commit message.
+Version 0.7.0, status: proposed. This is the hand-off between the back end and the front end. Both sides build to this file. Change it only by editing this file and saying so in the commit message.
 
 **Version note.** 0.1 was written 2026-12-24. 0.1.1 (join of the two branches, 2026-12-24) changes:
 1. `GET /api/routes/{id}/compare` has a fixed shape (section 8): `{"warning", "clips": [{"id", "label", "outcome", "measures": [{"id", "label", "value", "unit", "status"}]}]}`. The front end uses it for the compare view.
@@ -35,8 +35,12 @@ Version 0.6.0, status: proposed. This is the hand-off between the back end and t
 4. `PUT /settings` also accepts `{"show_observations": true | false}` (alone or with `sex`); `GET /settings` returns it once set. Absent means on.
 5. `GET /routes/{id}/compare` adds `comparison` when exactly two distinct clips are given: `{"exploratory", "a": {"id", "name"}, "b", "always": [str, str], "intro", "warnings": [str], "sentences": [{"measure_id", "verdict": "similar" | "higher" | "lower" | "no_floor" | "missing", "text", "band", "difference"}], "noise_floor": {"covers", "not_covered", "sigma_torso"} | null, "decision_refs"}` (OD-29). "similar" uses `app/config/noise_floor.json` (pose noise only, OD-26). All wording is in `app/config/comparison_wording.json`.
 
+**0.7.0** (labelling job 6, 2026-12-28). Additive and backward compatible: no field of 0.6.0 is changed or removed, so a 0.6.0 front end works with a 0.7.0 server and the new front end's hidden page answers 404 on a 0.6.0 server.
+1. New hidden labelling endpoints under `/api/labelling/...` (section 12) and a page at `#/labelling` that is not in the navigation.
+2. `GET /clips/{id}/tips`: R6's status in `app/config/tips.json` is now "hidden pending a hold-based start" (D-075 update, D-088, D-094), so **no rule is active**, `main` and `more` are empty on every clip and the front end shows `empty_text` ("Nothing stood out in this clip.", D-093). `hidden_rules` lists R6. The shape is unchanged.
+
 **0.6.0** (tips follow-up, 2026-12-26). Not additive: items 2, 3 and 5 change or remove fields of 0.5.0. A 0.5.0 front end on a 0.6.0 server shows no pauses (the old endpoint answers 404) and an empty observations section.
-1. Things to try (`GET /clips/{id}/tips`): only rules whose status in `app/config/tips.json` is `active` run, and only R6 is active. R1 is "hidden until the pause measure is evaluated" (OD-41), R7 is "retired, to return per move" with its cut retired (OD-40), and R15 is removed: filming and data-quality problems are warnings only (OD-38). `hidden_rules` lists them. No card has `about: "filming"`.
+1. Things to try (`GET /clips/{id}/tips`): only rules whose status in `app/config/tips.json` is `active` run, and only R6 is active (0.7.0: R6 hidden too, no rule active). R1 is "hidden until the pause measure is evaluated" (OD-41), R7 is "retired, to return per move" with its cut retired (OD-40), and R15 is removed: filming and data-quality problems are warnings only (OD-38). `hidden_rules` lists them. No card has `about: "filming"`.
 2. `GET /clips/{id}/pauses` is removed. `GET /clips/{id}/hips-still-spans` returns the same spans as data only: `{"name": "hips_still_spans", "status", "shown": false, "note", "count", "spans": [{"n", "first", "last", "start_s", "end_s", "duration_s"}], "total_s", "min_duration_s", "displacement_torso", "decision_refs"}` (OD-41).
 3. `GET /clips/{id}/export/csv`: the `plateau` column is exported as `hips_still_spans` (1 inside a span). Every row is byte-identical to frames.csv; frames.csv on disk keeps the pipeline name `plateau`.
 4. `GET /catalogue`: a group may carry `"hidden": true`, `hidden_note` and `hidden_refs`. The pause group is hidden (OD-41): its measures stay in `measures.json` and `GET /clips/{id}`, but the review, the Route page, the comparison and the PDF do not show them. The comparison has no `plateau_*` sentence.
@@ -224,7 +228,7 @@ routes.json    [{"id": "r_ab12cd34", "name": "[Route name]", "grade": null | 0..
 
 `sex` has no default. Uploading with `sex` unset is refused (409, code `sex_required`). `grade` is an optional integer from 0 to 15 (V0 to V15). It is a label only. The climber assigns clips to routes by hand.
 
-## 8. API (version 0.6.0)
+## 8. API (version 0.7.0)
 
 All paths start with `/api`. JSON in and out. Errors: `{"error": {"code": "...", "message": "..."}}` with an HTTP status. The server also serves the front end from `/`.
 
@@ -254,7 +258,8 @@ All paths start with `/api`. JSON in and out. Errors: `{"error": {"code": "...",
 | `GET /clips/{id}/reliability` | seconds and frames each body group was seen, filled, not estimated (0.4.0); longest gaps and body-point warnings (0.6.0) |
 | `GET /clips/{id}/observations` | written observations: switched off in 0.6.0 (empty, with the reason) |
 | `GET /clips/{id}/hips-still-spans` | spans in which the hips stayed still, data only while the pause measure is checked (0.6.0; was `/pauses` in 0.5.0) |
-| `GET /clips/{id}/tips` | Things to try cards, at most 3 main plus a drop-down; only R6 active (0.5.0, 0.6.0, exploratory) |
+| `GET /clips/{id}/tips` | Things to try cards, at most 3 main plus a drop-down; no rule active since 0.7.0, so every clip shows the empty text (0.5.0, 0.6.0, 0.7.0, exploratory) |
+| `/labelling/...` (section 12) | hidden labelling page: labels, hold layout for labelling, the system's guess (0.7.0, exploratory) |
 | `GET /storage` | `{"used_bytes", "videos_bytes", "results_bytes"}` |
 | `GET /clips/{id}/export/csv` | `frames.csv` as a download |
 | `GET /clips/{id}/export/overlay` | overlay video (skeleton), H.264, made on request; `501` until built |
@@ -283,6 +288,23 @@ route_correction.json  the user's tap-to-correct: {"add", "remove", "start_holds
 ```
 
 `GET /clips/{id}/route` returns `route.json` with the correction applied (`route_hold_ids`, `start_holds`) plus `found_route_hold_ids`, `found_start_holds`, `corrected` and `correction`. Contacts that rest on stale (tier-3) or unavailable keypoints are never events (D-018). `contact_*` columns in `frames.csv` are not added (the events are in `contacts.csv`). The front end requests these files only when the `holds_route` stage is `done`. Overlay layers Holds, Route and Contacts and the Route check screen (`#/clips/<id>/route`) are tagged Exploratory.
+
+## 12. Hidden labelling page (0.7.0, exploratory; DECISIONS.md D-095)
+
+Reached by `#/labelling` and `#/labelling/<clip id>` only; not in the navigation. Nothing here is shown in the review, and nothing here changes a measure, a status or a threshold.
+
+| Method and path | Purpose |
+|---|---|
+| `GET /labelling/clips` | `{"labels_file", "clips": [{"id", "original_filename", "created_at", "duration_s", "labellings": [summary]}]}`, done clips only |
+| `GET /labelling/clips/{id}` | `{"clip", "app_clip_id", "labels_file", "labellings": [summary], "current": labelling or null, "v0", "layout", "video", "hold_layer_ran"}`; earlier labellings only as summaries |
+| `POST /labelling/clips/{id}/layout` | find the holds once for labelling (the hold layer's layout step, unedited) into `<clip>/labelling/holds.json` and `reference.jpg`; 201 layout; 409 `exists` (never overwritten) |
+| `GET /labelling/clips/{id}/reference-frame` | the layout's reference frame (JPEG); 409 `not_available` |
+| `POST /labelling/clips/{id}/labellings` | start a labelling (`L1`, `L2`, ...); 201 |
+| `PUT /labelling/clips/{id}/labellings/{lid}` | `{"start_s", "end_s", "contacts": [{"limb", "hold_id", "start_s", "end_s"}], "pauses": [{"start_s", "end_s"}], "reason"?}`; 400 `reason_required` after the guess was seen; 409 `not_latest`, `no_layout`, `layout_changed` |
+| `POST /labelling/clips/{id}/labellings/{lid}/reveal` | records `guess_seen_at`, then returns `{"guess", "compare", "labelling"}` |
+| `GET /labelling/clips/{id}/labellings/{lid}/guess` | the same; 409 `guess_hidden` before the reveal |
+
+`limb` is `left_hand`, `right_hand`, `left_foot` or `right_foot` (the app follows the wrist and ankle points). A labelling is `{"id", "app_clip_id", "fps", "n_frames", "duration_s", "started_at", "updated_at", "guess_seen_at", "prior_guess_seen", "layout": {"source": "hold_layer" | "labelling", "fingerprint"}, "start_s", "end_s", "contacts": [{"limb", "hold_id", "hold_class", "hold_centroid", "start_s", "end_s"}], "pauses", "revisions": [{"date", "reason", "post_hoc": true, "field", "before", "after"}]}`, stored in `evaluation/labels/own_clips_v0.json` under each clip's `labellings` (the v0 fields are kept). `guess` has the schema `climbanalytics.system_output.v1` read by `validation/score_own_labels.py`: `start` and `end` (`hold_based`, `pose_only_draft`), `contacts`, `moves`, `pauses` (`hold_based`, `hips_still_spans`), `layout`, each with a `status`; `compare` is that script's `score_clip` result for the labelling.
 
 ## 11. Open points for the author
 

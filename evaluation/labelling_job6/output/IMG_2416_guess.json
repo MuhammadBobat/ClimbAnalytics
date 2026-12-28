@@ -1,0 +1,89 @@
+{
+ "schema": "climbanalytics.system_output.v1",
+ "clip": "IMG_2416.MOV",
+ "app_clip_id": "c_2416f0d5",
+ "fps": 29.9967,
+ "n_frames": 917,
+ "duration_s": 30.57,
+ "made_at": "2026-12-28T00:22:39Z",
+ "app_version": "0.6.0",
+ "git_commit": "f530218+changes",
+ "exploratory": true,
+ "display_allowed": false,
+ "decision_refs": [
+  "D-058",
+  "D-072",
+  "D-073",
+  "D-088",
+  "D-089",
+  "D-095"
+ ],
+ "layout": {
+  "status": "not_available"
+ },
+ "contacts": {
+  "status": "not_available",
+  "reason": "The hold layer did not run for this clip (its five settings are unset), so the app has no contacts, moves or hold-based start, end or pauses for it.",
+  "events": []
+ },
+ "moves": {
+  "status": "not_available",
+  "reason": "The hold layer did not run for this clip (its five settings are unset), so the app has no contacts, moves or hold-based start, end or pauses for it.",
+  "hand_moves": null
+ },
+ "start": {
+  "hold_based": {
+   "status": "not_available",
+   "t_s": null,
+   "reason": "The hold layer did not run for this clip (its five settings are unset), so the app has no contacts, moves or hold-based start, end or pauses for it."
+  },
+  "pose_only_draft": {
+   "status": "ok",
+   "t_s": 4.3
+  }
+ },
+ "end": {
+  "hold_based": {
+   "status": "not_available",
+   "t_s": null,
+   "reason": "The hold layer did not run for this clip (its five settings are unset), so the app has no contacts, moves or hold-based start, end or pauses for it."
+  },
+  "pose_only_draft": {
+   "status": "ok",
+   "ends": {
+    "A": 24.903,
+    "B": null,
+    "C": 30.537
+   }
+  }
+ },
+ "pauses": {
+  "hold_based": {
+   "status": "not_available",
+   "reason": "The hold layer did not run for this clip (its five settings are unset), so the app has no contacts, moves or hold-based start, end or pauses for it."
+  },
+  "hips_still_spans": {
+   "status": "ok",
+   "note": "pose only, hidden in the review (OD-41, D-089)",
+   "spans": [
+    {
+     "start_s": 5.467,
+     "end_s": 8.468
+    },
+    {
+     "start_s": 15.602,
+     "end_s": 19.035
+    },
+    {
+     "start_s": 21.136,
+     "end_s": 24.169
+    },
+    {
+     "start_s": 24.169,
+     "end_s": 28.436
+    }
+   ]
+  }
+ },
+ "made_from": "frozen D-050 pose output, app measures stage in a scratch folder; no pose re-run, no video"
+}

@@ -9,7 +9,7 @@ let mock, browser;
 test.before(async () => { mock = await startMock(4615); browser = await launch(); });
 test.after(async () => { await browser?.close(); mock?.stop(); });
 
-test('F15a: Things to try sits above the charts; its card is traceable and its Go-to button seeks the video', async () => {
+test('F15a: Things to try sits above the charts and shows its empty text: no rule can show a card (R6 hidden, D-075, D-093)', async () => {
   await mock.reset('seeded');
   const { page, errors, ctx } = await openPage(browser, { width: 1280, height: 900, theme: 'light', base: mock.base, hash: '#/clips/c_aaaa0001' });
   const sec = page.locator('[data-testid=tips]');
@@ -18,18 +18,9 @@ test('F15a: Things to try sits above the charts; its card is traceable and its G
   const above = await page.evaluate(() => { const t = document.querySelector('[data-testid=tips]'), c = document.querySelector('[data-testid=chart]');
     return !!(t.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING); });
   assert.ok(above, 'the section comes before the charts');
-  const cards = sec.locator('article');
-  assert.equal(await cards.count(), 1, 'only R6 can fire now; it fires on this synthetic clip (1.0 s, below the 1.143 s cut)');
-  const a = cards.first();
-  assert.equal(await a.getAttribute('data-rule'), 'R6');
-  for (const f of ['saw', 'try', 'evidence', 'limits']) assert.ok((await a.locator(`[data-field=${f}]`).innerText()).trim().length > 0, `card has ${f}`);
-  assert.ok(await a.locator('[data-status=exploratory]').count(), 'Exploratory tag');
-  for (const k of ['data-rule', 'data-decisions', 'data-time']) assert.ok(await a.getAttribute(k), `card carries ${k}`);
+  assert.equal(await sec.locator('article').count(), 0, 'no card: R6 is hidden pending a hold-based start');
+  assert.equal(await sec.locator('[data-testid=tips-empty]').innerText(), 'Nothing stood out in this clip.');
   assert.equal(await sec.locator('[data-testid=tips-more]').count(), 0, 'nothing for the drop-down');
-  assert.equal(await sec.locator('article[data-rule=R1], article[data-rule=R7], article[data-rule^=R15], article[data-about=filming]').count(), 0);
-  await a.locator('button').click();
-  const t = Number((await a.getAttribute('data-time')).split('-')[1]);
-  await page.waitForFunction((x) => Math.abs(document.querySelector('video').currentTime - x) < 0.3, t, { timeout: 5000 });
   assert.deepEqual(errors, []);
   await ctx.close();
 });

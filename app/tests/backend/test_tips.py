@@ -216,7 +216,8 @@ def test_body_point_warning_fires_only_on_a_long_gap_and_shows_at_the_top(client
 def test_rule_statuses_and_retired_cut():
     T = paths.load_json(tips.CONFIG)
     st = {r["id"]: r["status"] for r in T["rules"]}
-    assert st["R6"] == "active"
+    assert st["R6"] == "hidden pending a hold-based start", "R6 is hidden pending a hold-based start (D-075, D-088, D-094)"
+    assert not [r for r in T["rules"] if r.get("status") == "active"], "no rule can show a card (D-093)"
     assert st["R1"] == "hidden until the pause measure is evaluated"
     assert st["R7"] == "retired, to return per move"
     assert st["R15"].startswith("removed") and "items" not in next(r for r in T["rules"] if r["id"] == "R15"), "no filming wording left"
@@ -250,6 +251,7 @@ def test_r6_fires_from_its_cut_and_stays_silent_when_the_camera_warned(root, mon
     d = write_clip(root, "c_0000aa12", _pelvis_path())
     T = paths.load_json(tips.CONFIG)
     T["cutoffs"]["R6_min_s"]["value"] = 1e9
+    next(r for r in T["rules"] if r["id"] == "R6")["status"] = "active"     # the rule code, switched on in this copy only
     monkeypatch.setattr(tips.paths, "load_json", lambda p, _orig=paths.load_json: T if Path(p) == tips.CONFIG else _orig(p))
     monkeypatch.setattr(tips.clip_extras, "climb_window_view", lambda _d: {"status": "ok", "start": {"frame": 20, "t_s": 2.0}})
     t = tips.build(d)
@@ -272,11 +274,24 @@ def test_tips_switch_hides_the_section(client, root):
 def test_label_file_holds_the_author_labels_for_img_2416_only():
     L = json.loads((paths.REPO / "evaluation/labels/own_clips_v0.json").read_text())
     by = {c["clip"]: c for c in L["clips"]}
-    assert set(by) == {"IMG_2412.MOV", "IMG_2416.MOV", "IMG_2417.MOV", "IMG_2419.MOV", "IMG_2420.MOV"}
+    assert set(by) >= {"IMG_2412.MOV", "IMG_2416.MOV", "IMG_2417.MOV", "IMG_2419.MOV", "IMG_2420.MOV"}   # job 6: more clips may be labelled
     c = by["IMG_2416.MOV"]
     assert (c["start_s"], c["end_s"]) == (1.1, 25.4)
     assert [(p["n"], p["real"]) for p in c["pauses"]] == [(1, False), (2, False), (3, False), (4, False)], "revised 2026-12-27 (post hoc)"
     assert c["events"] == [{"t_s": 7.4, "limb": "right_hand", "event": "moves to a new hold", "added": "2026-12-27, post hoc"}]
     assert L["revisions"][0]["post_hoc"] is True
-    assert all(by[k]["start_s"] is None and by[k]["pauses"] == [] for k in by if k != "IMG_2416.MOV"), "left for the author"
+    assert all(by[k].get("start_s") is None and by[k].get("pauses") == [] for k in by if k != "IMG_2416.MOV"), "v0 fields left for the author (job 6 labels go in labellings)"
     assert "different hold" in L["pause_definition"]
+
+
+def test_r6_hidden_every_clip_shows_the_empty_text(root, monkeypatch):
+    """Labelling job 6 (D-075 update, D-093, D-094): with the real tips.json no card fires, even where R6's trigger holds."""
+    d = write_clip(root, "c_0000aa19", _pelvis_path())
+    T = paths.load_json(tips.CONFIG)
+    T["cutoffs"]["R6_min_s"]["value"] = 1e9                 # R6's trigger would hold on any clip
+    monkeypatch.setattr(tips.paths, "load_json", lambda p, _orig=paths.load_json: T if Path(p) == tips.CONFIG else _orig(p))
+    monkeypatch.setattr(tips.clip_extras, "climb_window_view", lambda _d: {"status": "ok", "start": {"frame": 20, "t_s": 2.0}})
+    t = tips.build(d)
+    assert t["main"] == [] and t["more"] == []
+    assert t["empty_text"] == "Nothing stood out in this clip."
+    assert "R6" in t["hidden_rules"]

@@ -180,7 +180,8 @@
   {
    "id": "R6",
    "name": "Time before leaving the floor",
-   "status": "active",
+   "status": "hidden pending a hold-based start",
+   "status_note": "Hidden by the author's decision of 2026-12-27 (DECISIONS.md D-075 update, D-088): the pose-only start is a hidden draft, so R6 waits for the hold-based climb start (D-072 item 8). The cut-off R6_min_s stays provisional and must be re-derived on the hold-based start before R6 shows; its wording must then follow D-066 item 4. Switched off in labelling job 6 (D-094).",
    "where": "main",
    "about": "climbing",
    "trigger": "the draft climb window found a start, the camera-motion check did not warn, and the time from the first frame the climber was found to the start is below cutoffs.R6_min_s",

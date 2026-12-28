@@ -20,7 +20,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from . import cancel, clip_extras, comparison, holds_route, intake, observations, overlay, paths, pauses, pdf_report, run_clip, tips, version
+from . import cancel, clip_extras, comparison, holds_route, intake, labelling, observations, overlay, paths, pauses, pdf_report, run_clip, tips, version
 from .jobs import JobQueue
 from .store import CLIP_ID, OUTCOMES, ROUTE_ID, SEXES, Store
 
@@ -547,6 +547,75 @@ def create_app(data_dir: Path | None = None, run_fn=None, source_label: str = "u
             raise err(500, "pdf_failed", f"The PDF could not be made ({type(e).__name__}).")
         stem = Path(clip["original_filename"]).stem or cid
         return FileResponse(out, media_type="application/pdf", filename=f"{stem}_report.pdf")
+
+    # ----------------------------------------------------------------------------- labelling job 6 (0.7.0): hidden labelling page
+    # Reached by a direct address only (#/labelling); not in the navigation. Labels go to evaluation/labels/own_clips_v0.json
+    # (CLIMB_LABELS_FILE overrides it). The system's guess stays hidden until reveal records that it was seen (D-095).
+    def lab(fn, *a):
+        try:
+            return fn(*a)
+        except labelling.LabelError as e:
+            raise err(e.status, e.code, e.message)
+
+    def lab_clip(cid: str) -> tuple[dict, Path]:
+        clip = need_clip(cid)
+        if clip["state"] != "done":
+            raise err(409, "not_ready", "The clip is not done yet. Wait until processing has finished.")
+        return clip, store.clip_dir(cid)
+
+    @app.get("/api/labelling/clips")
+    def labelling_list():
+        doc = labelling.load_doc()
+        by_name = {e.get("clip"): e for e in doc.get("clips", [])}
+        out = []
+        for cid in store.list_ids():
+            clip = store.read_clip(cid)
+            if not clip or clip.get("state") != "done":
+                continue
+            labs = (by_name.get(clip["original_filename"]) or {}).get("labellings") or []
+            out.append({"id": clip["id"], "original_filename": clip["original_filename"], "created_at": clip.get("created_at"),
+                        "duration_s": (clip.get("video") or {}).get("duration_s"), "labellings": [labelling._summary(l) for l in labs]})
+        return {"labels_file": str(labelling.labels_path()), "clips": out}
+
+    @app.get("/api/labelling/clips/{cid}")
+    def labelling_clip(cid: str):
+        clip, d = lab_clip(cid)
+        return {**labelling.clip_labels(clip), "layout": labelling.layout_view(labelling.layout_for(d)),
+                "video": clip["video"], "hold_layer_ran": holds_route.read_contacts(d) is not None}
+
+    @app.post("/api/labelling/clips/{cid}/layout", status_code=201)
+    def labelling_layout(cid: str):
+        clip, d = lab_clip(cid)
+        return labelling.layout_view(lab(labelling.make_layout, clip, d))
+
+    @app.get("/api/labelling/clips/{cid}/reference-frame")
+    def labelling_reference(cid: str):
+        clip, d = lab_clip(cid)
+        lay = labelling.layout_for(d)
+        if lay is None or lay.get("reference") is None:
+            raise err(409, "not_available", "This clip has no reference frame yet. Find the holds first.")
+        return FileResponse(lay["reference"], media_type="image/jpeg")
+
+    @app.post("/api/labelling/clips/{cid}/labellings", status_code=201)
+    def labelling_start(cid: str):
+        clip, _d = lab_clip(cid)
+        return labelling.start_labelling(clip)
+
+    @app.put("/api/labelling/clips/{cid}/labellings/{lid}")
+    async def labelling_save(cid: str, lid: str, request: Request):
+        clip, d = lab_clip(cid)
+        body = await _body(request)
+        return lab(labelling.save_labelling, clip, d, lid, body)
+
+    @app.post("/api/labelling/clips/{cid}/labellings/{lid}/reveal")
+    def labelling_reveal(cid: str, lid: str):
+        clip, d = lab_clip(cid)
+        return labelling.guess_with_compare(clip, d, lab(labelling.reveal, clip, lid))
+
+    @app.get("/api/labelling/clips/{cid}/labellings/{lid}/guess")
+    def labelling_guess(cid: str, lid: str):
+        clip, d = lab_clip(cid)
+        return labelling.guess_with_compare(clip, d, lab(labelling.seen_labelling, clip, lid))
 
     @app.api_route("/api/{rest:path}", methods=["GET", "POST", "PUT", "PATCH", "DELETE"])
     def unknown(rest: str):
