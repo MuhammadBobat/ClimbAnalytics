@@ -22,7 +22,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from . import cancel, clip_extras, comparison, corrections, headline, holds_route, intake, labelling, observations, overlay, paths, pauses, pdf_report, run_clip, tips, version
+from . import cancel, clip_extras, comparison, corrections, headline, holds_route, intake, labelling, local_only, observations, offline, overlay, paths, pauses, pdf_report, run_clip, tips, version
 from .jobs import JobQueue
 from .store import CLIP_ID, OUTCOMES, ROUTE_ID, SEXES, Store
 
@@ -68,6 +68,7 @@ def create_app(data_dir: Path | None = None, run_fn=None, source_label: str = "u
         cancel.stop_all()          # Ctrl+C on start.sh: the pose process has its own session and would run on (phase 9)
 
     app = FastAPI(title="ClimbAnalytics local app", docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
+    app.add_middleware(local_only.LocalOnly)      # job 9 (D-100): Host and Origin checks; no CORS headers are ever added
     app.state.store, app.state.jobs = store, jobs
 
     @app.exception_handler(ApiError)
@@ -397,7 +398,8 @@ def create_app(data_dir: Path | None = None, run_fn=None, source_label: str = "u
             out.append({"id": cid, "label": clip["original_filename"], "outcome": clip["attempt"]["outcome"],
                         "measures": [{k: x.get(k) for k in ("id", "label", "value", "unit", "status", "basis")} for x in hl["measures"]],
                         **headline.summary(hl)})
-        res = {"warning": COMPARE_WARNING, "clips": out}
+        res = {"warning": COMPARE_WARNING, "clips": out,
+               "recording": comparison.recording([need_clip(c) for c in dict.fromkeys(ids)])}     # job 9 (D-101), contract 0.10.0
         if len(ids) == 2 and ids[0] != ids[1]:          # job 3, phase 6 (contract 0.4.0): whole-attempt comparison sentences
             res["comparison"] = comparison.build(store.clip_dir(ids[0]), store.clip_dir(ids[1]))
         return res
@@ -737,6 +739,15 @@ def create_app(data_dir: Path | None = None, run_fn=None, source_label: str = "u
         clip, d = lab_clip(cid)
         return labelling.guess_with_compare(clip, d, lab(labelling.seen_labelling, clip, lid))
 
+    @app.get("/api/filming-guide")
+    def filming_guide():
+        """Job 9 (D-101, contract 0.10.0): docs/FILMING_GUIDE.md as written, the one source of the guide (first-use dialog and
+        Method page). The front end reads its headings, lines and checklist (js/guide.js)."""
+        f = paths.REPO / "docs" / "FILMING_GUIDE.md"
+        if not f.exists():
+            raise err(409, "not_available", "The filming guide file is missing (docs/FILMING_GUIDE.md).")
+        return {"source": "docs/FILMING_GUIDE.md", "markdown": f.read_text(encoding="utf-8"), "decision_refs": ["D-101"]}
+
     @app.api_route("/api/{rest:path}", methods=["GET", "POST", "PUT", "PATCH", "DELETE"])
     def unknown(rest: str):
         raise err(404, "not_found", "No such endpoint.")
@@ -797,6 +808,7 @@ app = None
 def get_app() -> FastAPI:
     global app
     if app is None:
+        offline.apply()            # job 9 (D-100): no model library reaches the network, in this process or its subprocesses
         app = create_app()
     return app
 

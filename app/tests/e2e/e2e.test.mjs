@@ -16,6 +16,8 @@ const BASE = `http://127.0.0.1:${PORT}`;
 const WORK = process.env.E2E_WORK || path.join(REPO, 'app/tmp/e2e');   // job 6: a scratch folder outside the repo may be given
 const DATA = path.join(WORK, `data_${Date.now()}`);
 const SHOTS = process.env.SHOTS_DIR || path.join(os.tmpdir(), 'climbanalytics-e2e-shots');
+// job 9 (D-100): the server runs with the network blocked (app/tests/offline/no_network.sh); every attempt is logged here
+const GUARD_LOG = path.join(WORK, `guard_${Date.now()}.log`);
 fs.mkdirSync(WORK, { recursive: true }); fs.mkdirSync(SHOTS, { recursive: true });
 
 function sourceClip() {
@@ -31,7 +33,7 @@ let server, browser, CUT;
 test.before(async () => {
   CUT = path.join(WORK, 'cut12.MOV');
   execFileSync('ffmpeg', ['-y', '-v', 'error', '-ss', '0', '-t', '12', '-i', sourceClip(), '-c', 'copy', CUT]);
-  server = spawn(path.join(REPO, 'app/start.sh'), [], { env: { ...process.env, PORT: String(PORT), CLIMB_APP_DATA: DATA }, stdio: ['ignore', 'pipe', 'inherit'] });
+  server = spawn(path.join(REPO, 'app/tests/offline/no_network.sh'), [path.join(REPO, 'app/start.sh')], { env: { ...process.env, PORT: String(PORT), CLIMB_APP_DATA: DATA, CA_NET_GUARD_LOG: GUARD_LOG }, stdio: ['ignore', 'pipe', 'inherit'] });
   let up = false;
   for (let i = 0; i < 60 && !up; i++) { try { up = (await fetch(BASE + '/api/settings')).ok; } catch (e) { await new Promise((r) => setTimeout(r, 500)); } }
   assert.ok(up, 'the one-command start brought the server up');
@@ -59,6 +61,7 @@ COMBOS.forEach(([width, height, theme], n) => {
       const errors = [];
       page.on('console', (m) => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
       page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
+      page.on('request', (r) => { const u = new URL(r.url()); if (!['data:', 'blob:'].includes(u.protocol) && u.host !== new URL(BASE).host) errors.push('outside request: ' + r.url()); });   // job 9 (D-100)
       const shot = (name) => page.screenshot({ path: path.join(SHOTS, `e2e-${name}-${width}-${theme}.png`), fullPage: true });
 
       // ---- Settings: sex (no default; uploading is refused until it is set)
@@ -233,4 +236,10 @@ COMBOS.forEach(([width, height, theme], n) => {
       await ctx.close();
     }
   });
+});
+
+// job 9 (D-100): after every run above, nothing in the server, the pose script or the helpers tried to reach the network
+test('offline: no network attempt by the server or the pipeline', () => {
+  const lines = fs.existsSync(GUARD_LOG) ? fs.readFileSync(GUARD_LOG, 'utf8').split('\n').filter(Boolean) : [];
+  assert.deepEqual(lines, [], lines.join('\n'));
 });

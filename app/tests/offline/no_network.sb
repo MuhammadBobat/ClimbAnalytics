@@ -1,0 +1,7 @@
+;; macOS sandbox profile for the offline tests (job 9, DECISIONS.md D-100). Test tooling only.
+;; Everything is allowed except outgoing network traffic: only connections to this computer (localhost) pass.
+;; Name lookups go through the mDNSResponder socket, which the blanket deny also refuses.
+(version 1)
+(allow default)
+(deny network-outbound)
+(allow network-outbound (remote ip "localhost:*"))

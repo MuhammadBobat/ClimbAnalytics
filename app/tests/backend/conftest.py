@@ -24,6 +24,7 @@ from app.backend import paths, run_clip, server  # noqa: E402
 
 TMP_ROOT = Path(os.environ["CLIMB_TEST_TMP"]) if os.environ.get("CLIMB_TEST_TMP") else REPO / "app" / "tmp" / "pytest"   # job 6: scratch under /tmp
 FPS, N_FRAMES = 10, 60
+LOCAL = "http://127.0.0.1"      # job 9 (D-100): the server refuses any other Host, so test clients use the real local name
 
 
 @pytest.fixture(scope="session")
@@ -109,7 +110,7 @@ def fake_stages(monkeypatch):
 def client(data_dir, fake_stages):
     from fastapi.testclient import TestClient
     app = server.create_app(data_dir=data_dir, source_label="synthetic")
-    with TestClient(app) as c:
+    with TestClient(app, base_url=LOCAL) as c:
         c.app_ = app
         c.data_dir = data_dir
         yield c

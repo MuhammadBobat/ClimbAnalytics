@@ -33,7 +33,8 @@ test('v0.1.1: filming guide says "5 s of empty wall first" (upload and method)',
   const { page, errors, ctx } = await openPage(browser, { width: 1280, height: 900, base: mock.base, hash: '#/upload' });
   await page.getByText('5 s of empty wall first').first().waitFor();
   await page.goto(mock.base + '/#/method');
-  await page.getByText('5 s of empty wall first').first().waitFor();
+  // 0.10.0 (job 9, D-101): the Method page shows the filming guide of docs/FILMING_GUIDE.md, whose empty-wall line is this one
+  await page.locator('[data-testid=filming-guide]', { hasText: 'Start each clip with about 5 seconds of empty wall' }).waitFor();
   assert.equal(await page.getByText('Empty wall at the start', { exact: true }).count(), 0);
   assert.deepEqual(errors, []);
   await ctx.close();

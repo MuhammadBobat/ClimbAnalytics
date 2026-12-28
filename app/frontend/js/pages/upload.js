@@ -4,6 +4,7 @@ import { api } from '../api.js';
 import { panel, label, btn, banner, errorBanner, infoDialog, progress } from '../ui.js';
 import { pill } from '../tags.js';
 import { fmtBytes, fmtSeconds, fmtNum } from '../format.js';
+import { loadGuide, guideNodes } from '../guide.js';
 
 const GUIDE = ['Camera fixed, square-on', 'Whole climb in frame', '5 s of empty wall first'];
 // The four checks of CONTRACT section 6. They run after upload and never stop a clip.
@@ -87,11 +88,19 @@ export async function render(el, _p, alive) {
     h('div', { class: 'cols', style: 'align-items:stretch' }, zone, h('div', { style: 'flex:1 1 320px;min-width:0' }, checks)),
     notice,
     h('section', { class: 'inv', 'data-testid': 'filming', style: 'margin-top:64px;padding:0 32px' }, h('div', { class: 'cols', style: 'padding:64px 0;gap:48px' },
-      h('div', { style: 'flex:1 1 260px' }, label('Filming')), h('div', { style: 'flex:2 1 520px;min-width:0' }, guideItems()))));
+      h('div', { style: 'flex:1 1 260px' }, label('Filming')), h('div', { style: 'flex:2 1 520px;min-width:0' }, guideItems(),
+        h('p', { style: 'margin:24px 0 0' }, h('a', { href: '#/method', 'data-testid': 'guide-link' }, 'Full filming guide on the Method page'))))));
 
   let seen = false; try { seen = localStorage.getItem(SEEN) === '1'; } catch (e) { /* ignore */ }
   if (!seen) {
-    await infoDialog({ kicker: 'Before you film', title: 'Filming guide', body: h('div', null, ...guideItems()) });
+    // job 9 (D-101): the guide of docs/FILMING_GUIDE.md, without its session list (that is on the Method page); it scrolls
+    // inside the dialog, so the button stays on the screen
+    const g = await loadGuide();
+    if (!alive()) return;
+    const body = g.fallback ? h('div', null, ...guideItems())
+      : h('div', { class: 'ca-stack', style: 'gap:16px;max-height:60vh;overflow:auto', tabindex: '0', role: 'region', 'aria-label': 'Filming guide text', 'data-testid': 'guide-body' },
+        ...guideNodes(g, { only: (sec) => sec.kind !== 'checklist' }), h('p', { class: 'muted', style: 'margin:0' }, 'The full guide, with a list for a test filming session, is on the Method page.'));
+    await infoDialog({ kicker: 'Before you film', title: g.title || 'Filming guide', body });
     try { localStorage.setItem(SEEN, '1'); } catch (e) { /* ignore */ }
   }
 }

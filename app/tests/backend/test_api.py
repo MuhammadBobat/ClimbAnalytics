@@ -7,7 +7,7 @@ import io
 import json
 import threading
 
-from conftest import upload, wait_state
+from conftest import LOCAL, upload, wait_state
 from app.backend import jobs as jobs_mod, paths, run_clip, server
 
 
@@ -241,7 +241,7 @@ def test_patch_routes_and_compare(client, video_file):
 
     cmp_ = client.get(f"/api/routes/{rid}/compare?clips={a},{b}").json()
     assert cmp_["warning"] == "Camera position was not checked. Compare with care."
-    assert set(cmp_) == {"warning", "clips", "comparison"}          # 0.4.0: 'comparison' added for exactly two distinct clips
+    assert set(cmp_) == {"warning", "clips", "comparison", "recording"}   # 0.4.0: 'comparison' for exactly two distinct clips; 0.10.0: 'recording' (D-101)
     assert cmp_["comparison"]["always"][0].startswith("Repeating a route changes these numbers on its own")
     assert [c["id"] for c in cmp_["clips"]] == [a, b] and cmp_["clips"][0]["measures"]
     # ui-tidy-1228 (contract 0.9.0, additive; D-098): each clip also says which basis its headline numbers use
@@ -311,7 +311,7 @@ def test_one_job_at_a_time(data_dir, video_file, fake_stages):
                 seen["now"] -= 1
 
     app = server.create_app(data_dir=data_dir, run_fn=counting, source_label="synthetic")
-    with TestClient(app) as c:
+    with TestClient(app, base_url=LOCAL) as c:
         set_sex(c)
         ids = [upload(c, video_file).json()["id"] for _ in range(3)]
         states = {c.get(f"/api/clips/{i}").json()["clip"]["state"] for i in ids}
@@ -342,7 +342,7 @@ def test_job_survives_restart_as_failed(data_dir, video_file, fake_stages):
         gate.wait(30)
 
     app1 = server.create_app(data_dir=data_dir, run_fn=blocking, source_label="synthetic")
-    with TestClient(app1) as c1:
+    with TestClient(app1, base_url=LOCAL) as c1:
         set_sex(c1)
         first = upload(c1, video_file).json()["id"]
         assert started.wait(10)
@@ -351,7 +351,7 @@ def test_job_survives_restart_as_failed(data_dir, video_file, fake_stages):
         assert c1.get(f"/api/clips/{second}").json()["clip"]["state"] == "queued"
         # a second service on the same folder starts while the first is "killed" (its worker is blocked)
         app2 = server.create_app(data_dir=data_dir, source_label="synthetic", start_worker=False)
-        with TestClient(app2) as c2:
+        with TestClient(app2, base_url=LOCAL) as c2:
             a = c2.get(f"/api/clips/{first}").json()["clip"]
             assert a["state"] == "failed" and a["failure"] == {"stage": "pose", "message": jobs_mod.INTERRUPTED}
             assert [s["status"] for s in a["stages"]] == ["done", "wait", "failed", "wait", "skipped"]
@@ -359,7 +359,7 @@ def test_job_survives_restart_as_failed(data_dir, video_file, fake_stages):
             assert list(app2.state.jobs.queue) == [second]
         gate.set()
     # and a retry of the interrupted clip works with the real chain
-    with TestClient(server.create_app(data_dir=data_dir, source_label="synthetic")) as c3:
+    with TestClient(server.create_app(data_dir=data_dir, source_label="synthetic"), base_url=LOCAL) as c3:
         assert c3.post(f"/api/clips/{first}/retry").status_code == 202
         assert wait_state(c3, first, timeout=120)["state"] == "done"
         assert wait_state(c3, second, timeout=120)["state"] == "done"      # the clip that was only queued runs too
@@ -373,7 +373,7 @@ def test_delete_refused_while_running(data_dir, video_file, fake_stages):
         started.set()
         gate.wait(30)
 
-    with TestClient(server.create_app(data_dir=data_dir, run_fn=blocking, source_label="synthetic")) as c:
+    with TestClient(server.create_app(data_dir=data_dir, run_fn=blocking, source_label="synthetic"), base_url=LOCAL) as c:
         set_sex(c)
         cid = upload(c, video_file).json()["id"]
         assert started.wait(10)
@@ -492,7 +492,7 @@ def test_cancel_queued_clip(data_dir, video_file, fake_stages):
         started.set()
         gate.wait(30)
 
-    with TestClient(server.create_app(data_dir=data_dir, run_fn=blocking, source_label="synthetic")) as c:
+    with TestClient(server.create_app(data_dir=data_dir, run_fn=blocking, source_label="synthetic"), base_url=LOCAL) as c:
         set_sex(c)
         first = upload(c, video_file).json()["id"]
         assert started.wait(10)

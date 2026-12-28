@@ -73,7 +73,13 @@ export async function render(el, { id }, alive) {
 
     // camera warning, from the API
     if (done.length >= 2) {
-      try { const c = await api.compare(id, done.map((x) => x.id)); if (c && c.warning) nodes.push(h('div', { style: 'margin-bottom:24px' }, banner('warn', 'Compare with care', c.warning))); } catch (e) { /* no warning shown if the call fails */ }
+      try {
+        const c = await api.compare(id, done.map((x) => x.id));
+        if (c && c.warning) nodes.push(h('div', { style: 'margin-bottom:24px' }, banner('warn', 'Compare with care', c.warning)));
+        // job 9 (D-101): the attempts differ in frame rate or picture size (contract 0.10.0 `recording`); the two-attempt view
+        // gets the same sentence in its own warnings, for the two attempts chosen there
+        if (mode === 'table' && c && c.recording && c.recording.warning) nodes.push(h('div', { style: 'margin-bottom:24px', 'data-testid': 'recording-warning' }, banner('warn', 'Compare with care', c.recording.warning)));
+      } catch (e) { /* no warning shown if the call fails */ }
       // job 3, phase 6: always shown when attempts can be compared (the sentences are fixed; app/config/comparison_wording.json)
       nodes.push(h('div', { class: 'ca-stack', style: 'margin-bottom:24px', 'data-testid': 'cmp-always' }, ...ALWAYS.map((t) => h('p', { class: 'muted', style: 'margin:0' }, t))));
     }

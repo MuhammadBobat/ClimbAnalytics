@@ -6,6 +6,7 @@ import { pageHead, panel, label, empty, btn, errorBanner } from '../ui.js';
 import { statusTag, STATUS_ORDER, STATUS_NAMES } from '../tags.js';
 import { NA, isMissing } from '../format.js';
 import { versionRows } from './settings.js';
+import { loadGuide, guideNodes, FALLBACK } from '../guide.js';
 
 const SECTIONS = [['filming', 'Filming'], ['measures', 'Measures'], ['words', 'Words used'], ['tags', 'Reliability tags'], ['limits', 'What it cannot say'], ['version', 'Version']];
 
@@ -18,7 +19,9 @@ export async function render(el, _p, alive) {
 
   // Measures and tag meanings come from GET /catalogue (CONTRACT v0.1.1, section 5a). The catalogue is a draft.
   let cat = null, err = null, ver = null;
-  try { [cat, ver] = await Promise.all([api.catalogue(), api.version().catch(() => null)]); } catch (e) { err = e; }
+  let guide = null;
+  try { [cat, ver, guide] = await Promise.all([api.catalogue(), api.version().catch(() => null), loadGuide()]); } catch (e) { err = e; }
+  guide ||= FALLBACK;
   // Each catalogue entry carries its own status tag (measure_catalogue.json "status", overnight phase 2).
   const statusOf = {};
   ((cat && cat.measures) || []).forEach((m) => { if (m.status) statusOf[m.id] = m.status; });
@@ -31,11 +34,8 @@ export async function render(el, _p, alive) {
   const technical = (m) => m.technical ? h('details', { class: 'ca-details', style: 'margin-top:12px' }, h('summary', { class: 'ca-label' }, 'Technical wording'),
     h('p', { class: 'muted', style: 'margin-top:8px' }, `${m.technical.label}. ${m.technical.shows} ${m.technical.cannot_say}`)) : null;
 
-  secs.filming = [panel('Filming', null, h('ul', { class: 'ca-index' },
-    h('li', { style: 'color:var(--ink)' }, h('span', null, 'Camera fixed, square-on')),
-    h('li', { style: 'color:var(--ink)' }, h('span', null, 'Whole climb in frame')),
-    h('li', { style: 'color:var(--ink)' }, h('span', null, '5 s of empty wall first')),
-    h('li', { style: 'color:var(--ink)' }, h('span', null, 'One climber'))))];
+  // job 9 (D-101): the whole filming guide, from docs/FILMING_GUIDE.md (GET /filming-guide), with its session list
+  secs.filming = [panel(guide.title || 'Filming guide', null, h('div', { class: 'ca-stack', style: 'gap:24px', 'data-testid': 'filming-guide' }, ...guideNodes(guide)))];
 
   const draftNote = () => h('p', { class: 'ca-label', 'data-testid': 'draft-note' }, 'This text is a draft.');
   // second overnight run: measures in the catalogue's groups, one shared explanation per group (each sentence with its

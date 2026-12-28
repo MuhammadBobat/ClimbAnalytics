@@ -61,6 +61,7 @@ export const api = {
   tips: (id) => req('GET', `/clips/${id}/tips`),
   catalogue: () => req('GET', '/catalogue'),
   version: () => req('GET', '/version'),        // 0.3.0; an older server answers 404
+  filmingGuide: () => req('GET', '/filming-guide'),   // 0.10.0 (job 9, D-101); an older server answers 404
   storage: () => req('GET', '/storage'),
   // labelling job 6 (contract 0.7.0): the hidden labelling page
   labellingClips: () => req('GET', '/labelling/clips'),
