@@ -34,7 +34,7 @@ export async function render(el, _p, alive) {
   const technical = (m) => m.technical ? h('details', { class: 'ca-details', style: 'margin-top:12px' }, h('summary', { class: 'ca-label' }, 'Technical wording'),
     h('p', { class: 'muted', style: 'margin-top:8px' }, `${m.technical.label}. ${m.technical.shows} ${m.technical.cannot_say}`)) : null;
 
-  // job 9 (D-101): the whole filming guide, from docs/FILMING_GUIDE.md (GET /filming-guide), with its session list
+  // job 9 (D-101): the whole filming guide, from docs/FILMING_GUIDE.md (GET /filming-guide); no session list since guide-and-log-tidy
   secs.filming = [panel(guide.title || 'Filming guide', null, h('div', { class: 'ca-stack', style: 'gap:24px', 'data-testid': 'filming-guide' }, ...guideNodes(guide)))];
 
   const draftNote = () => h('p', { class: 'ca-label', 'data-testid': 'draft-note' }, 'This text is a draft.');

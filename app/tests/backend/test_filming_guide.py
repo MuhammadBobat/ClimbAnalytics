@@ -42,13 +42,14 @@ def test_endpoint_serves_the_file_as_written(client):
     assert r.json()["source"] == "docs/FILMING_GUIDE.md"
 
 
-def test_one_screen_per_section_and_a_short_checklist():
+def test_one_screen_per_section_and_no_session_list():
     s = sections()
-    assert list(s)[1:] == ["Same phone settings every time", "Camera in one place", "What to have in frame", "Start and light",
-                           "Filming session list"]
+    assert list(s)[1:] == ["Same phone settings every time", "Camera in one place", "What to have in frame", "Start and light"]
     for name, lines in s.items():
         assert len(lines) <= MAX_LINES, f"{name}: {len(lines)} lines"
-    assert len(re.findall(r"^- \[ \] ", GUIDE.read_text(), re.M)) == 9
+    # guide-and-log-tidy (D-101, 2026-12-28): the author removed the filming session list; it is not moved anywhere
+    t = GUIDE.read_text(encoding="utf-8")
+    assert "session list" not in t.lower() and not re.search(r"^- \[[ xX]\] ", t, re.M)
 
 
 def test_reading_grade_in_range():
@@ -64,11 +65,23 @@ def test_content_the_brief_asks_for():
     t = GUIDE.read_text(encoding="utf-8").lower()
     for need in ("same frame rate", "same resolution", "do not zoom", "stabilisation", "same spot", "keep the camera still",
                  "tripod", "whole wall", "the climber, all the time", "5 seconds of empty wall", "one climber only",
-                 "plenty of even light", "towards a window",
-                 # the session list
-                 "tripod not moved", "tripod moved", "pause of 3 seconds or more", "small, low start hold", "overhang or with volumes",
-                 "filmed by hand", "10 seconds of standing still", "three repeats in a row", "consent recorded for each person"):
+                 "plenty of even light", "towards a window"):
         assert need in t, need
+
+
+def test_the_session_list_is_nowhere_in_the_app():
+    """guide-and-log-tidy: nothing the app serves or draws carries the removed session list or its lines."""
+    gone = ("filming session list", "tripod not moved", "pause of 3 seconds or more", "small, low start hold",
+            "overhang or with volumes", "10 seconds of standing still", "three repeats in a row", "consent recorded for each person",
+            "list for a test filming session")
+    hits = []
+    for sub in ("app/backend", "app/frontend", "app/config", "docs"):
+        for p in (REPO / sub).rglob("*"):
+            if p.is_file() and p.suffix in (".py", ".js", ".mjs", ".json", ".html", ".css", ".md") and "node_modules" not in p.parts \
+                    and p.name != "DISSERTATION_NOTES.md":
+                s = p.read_text(encoding="utf-8", errors="ignore").lower()
+                hits += [f"{p.relative_to(REPO)}: {g}" for g in gone if g in s]
+    assert hits == []
 
 
 def test_no_claim_of_validation():

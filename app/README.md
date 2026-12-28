@@ -38,7 +38,7 @@ The app and the pipeline never need the network. Models are read from this compu
 
 ## Filming guide
 
-`docs/FILMING_GUIDE.md` is the one source. The app shows it once on first use (Upload page) and in full on the Method page, with a checklist for a test filming session. It is a guide; none of it has been tested as a rule.
+`docs/FILMING_GUIDE.md` is the one source. The app shows it once on first use (Upload page) and in full on the Method page. The author has read and approved it (2026-12-28); it is not tested with real users, and none of it has been tested as a rule. It has no filming session list (removed 2026-12-28; the author's own research checklist is not in the repo).
 
 ## Where data lives
 
