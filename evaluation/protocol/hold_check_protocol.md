@@ -117,7 +117,7 @@ Missing output is "not_available" or "not_labelled", never 0 (D-095 item 8).
 
 | # | Date | Post hoc | Test clip scored at the time? | What changed | Reason |
 |---|---|---|---|---|---|
-| (none yet) | | | | | |
+| 1 | 2026-12-28 | yes | no test clip scored yet (no clip split, no labels for this check) | Settles section 10 items 9 to 12 (author's decisions). Item 9: rule (a) is judged **pooled over the 10 test clips**; per-clip precision and sensitivity are also reported. Item 10: a labelled hand contact that the system marks unknown (tier 3 or unavailable) counts as a **miss**. Item 11: a labelled contact on a hold the detector never found (unplaced, D-095 item 8) counts as a **miss**. Item 12: contacts on `volume` count **like contacts on `hold`** in (a). Items 1 and 2 (clip IDs, how the split is drawn) stay NOT SET; the author's stated plan, not yet set: drawn after filming by a fixed random seed (seed NOT SET), the four hard cases of section 2 put in the test set by rule, and the five existing clips (IMG_2412, IMG_2416, IMG_2417, IMG_2419, IMG_2420) allowed only as rule-setting clips. | Filling NOT SET items needed before scoring; the proposal in section 5 accepted. Treating unknown and unplaced labels as misses keeps (a) from rising when the system abstains or misses a hold. |
 
 **Freeze commit (filled in by amendment):** NOT SET.
 
