@@ -139,6 +139,46 @@ const MOCK_ROUTE0 = { schema_version: '0.2', exploratory: true, status: 'ok', st
 const MOCK_CONTACTS = [{ hold_id: 0, limb: 'left_wrist', class: 'hold', start_frame: 0, end_frame: 40, start_s: 0, duration_s: 1.6, provenance: 'observed' }, { hold_id: 2, limb: 'right_wrist', class: 'hold', start_frame: 30, end_frame: 90, start_s: 1.2, duration_s: 2.4, provenance: 'filled' }];
 const routeView = (c) => { const k = c.routeCorr; const found = MOCK_ROUTE0.route_hold_ids; const ids = k ? [...found.filter((i) => !k.remove.includes(i)), ...k.add.filter((i) => !found.includes(i))].sort((a, b) => a - b) : found;
   return { ...MOCK_ROUTE0, found_route_hold_ids: found, found_start_holds: MOCK_ROUTE0.start_holds, route_hold_ids: ids, corrected: !!k, correction: k || null }; };
+// job 7: a stand-in move list for c_aaaa0001 (synthetic, no accuracy meaning) and a plain re-implementation of the edits,
+// enough for the front-end wiring; the real rules and numbers are in app/backend/corrections.py and its tests
+const MR = (key, limb, name, isHand, from, to, rel, grasp, dwell, extra = {}) => ({ key, limb, limb_name: name, is_hand: isHand, kind: 'move', number: null, from_hold: from, to_hold: to, from_class: from === 3 ? 'volume' : 'hold', to_class: to === 3 ? 'volume' : 'hold',
+  release_s: rel, grasp_time_s: grasp, reach_time_s: +(grasp - rel).toFixed(3), time_on_previous_hold_s: dwell, flags: isHand ? [] : ['lower_reliability_ankle_point'], reliability: isHand ? [] : [{ id: 'lower_reliability_ankle_point', text: 'Lower reliability: the foot point is the ankle' }], corrected_by_you: false, correction: null, ...extra });
+const MOCK_MOVES = [MR('left_wrist@1.600', 'left_wrist', 'Left hand', true, 0, 1, 1.6, 2.2, 1.6), MR('left_ankle@2.000', 'left_ankle', 'Left foot', false, 0, 3, 2.0, 2.8, 2.0),
+  MR('right_wrist@3.600', 'right_wrist', 'Right hand', true, 2, 4, 3.6, 4.2, 2.4, { flags: ['filled_keypoints'], reliability: [{ id: 'filled_keypoints', text: 'Partly filled across a gap' }] }), MR('left_wrist@5.000', 'left_wrist', 'Left hand', true, 1, 2, 5.0, 5.8, 2.8)];
+const numberRows = (rows, start) => { let k = 0; for (const r of rows) { r.number = null; r.flags = r.flags.filter((f) => f !== 'before_climb_start'); if (!r.is_hand || r.kind !== 'move') continue; if (start !== null && r.grasp_time_s <= start) { r.flags.push('before_climb_start'); continue; } r.number = ++k; } return rows; };
+const sysStart = 0.4;
+function mockMoves(c) {
+  const base = { exploratory: true, unvalidated: true, display_allowed: false, shown: S.hold === true, decision_refs: ['D-072', 'D-073', 'D-087', 'D-090', 'D-097'] };
+  if (S.hold !== true) return { ...base, status: 'hidden', reason: 'Hold-based results are switched off. They stay off for normal use until the hold check passes. To test them, turn on "Show hold-based results (for testing)" in Settings.' };
+  if (!hasHolds(c)) return { ...base, status: 'not_available', reason: 'The hold layer did not run for this clip (its five settings are unset), so the app has no holds, contacts or moves for it.' };
+  const sysRows = numberRows(MOCK_MOVES.map((r) => ({ ...r, flags: [...r.flags] })), sysStart);
+  const route = routeView(c).route_hold_ids, top = (corrected) => route.includes(4) ? { status: 'reached_the_top_hold', hold_id: 4, time_s: 4.2, corrected_by_you: corrected } : { status: 'not_reached', hold_id: Math.min(...route.map((i) => MOCK_HOLDS.holds.find((x) => x.id === i).centroid[1])) === 300 ? 2 : route[0], time_s: null, corrected_by_you: corrected };
+  const summ = (rows, start, t) => ({ hand_moves: rows.filter((r) => r.number !== null).length, foot_rows: rows.filter((r) => !r.is_hand).length, climb_start: start, first_movement: { status: 'ok', release_s: rows[0] ? rows[0].release_s : null, grasp_s: null, limb: null }, top_hold: t });
+  const sStart = { t_s: sysStart, status: 'ok', source: 'holds', corrected_by_you: false };
+  const system = { rows: sysRows, summary: summ(sysRows, sStart, top(false)), settings: {} };
+  const k = c.corr || {}, parts = ['window', 'route', 'moves'].filter((p) => k[p]);
+  if (!parts.length) return { ...base, status: 'ok', system, corrected: null, parts, holds_available: true };
+  const start = k.window && k.window.start_s !== null ? { t_s: k.window.start_s, status: 'ok', source: 'corrected by you', corrected_by_you: true } : sStart;
+  const e = k.moves || { remove: [], merge: [], add: [] };
+  let rows = MOCK_MOVES.map((r) => ({ ...r, flags: [...r.flags] }));
+  for (const g2 of e.merge) { const ps = g2.map((kk) => rows.find((r) => r.key === kk)); rows = rows.filter((r) => !g2.includes(r.key)); const a = ps[0], b = ps[ps.length - 1];
+    rows.push({ ...a, key: g2.join('+'), to_hold: b.to_hold, to_class: b.to_class, grasp_time_s: b.grasp_time_s, reach_time_s: +(b.grasp_time_s - a.release_s).toFixed(3), corrected_by_you: true, correction: 'merged' }); }
+  rows = rows.filter((r) => !e.remove.includes(r.key));
+  e.add.forEach((a, i) => { const limb = { left_hand: 'left_wrist', right_hand: 'right_wrist', left_foot: 'left_ankle', right_foot: 'right_ankle' }[a.limb]; const hand = limb.endsWith('wrist');
+    rows.push(MR(`added-${i + 1}`, limb, { left_wrist: 'Left hand', right_wrist: 'Right hand', left_ankle: 'Left foot', right_ankle: 'Right foot' }[limb], hand, a.from_hold ?? null, a.to_hold ?? null, a.release_s, a.grasp_s, null, { corrected_by_you: true, correction: 'added' })); });
+  rows.sort((a, b) => a.release_s - b.release_s);
+  numberRows(rows, start.t_s);
+  const sysNum = Object.fromEntries(sysRows.map((r) => [r.key, r.number]));
+  for (const r of rows) if (!r.correction && sysNum[r.key] !== r.number) { r.corrected_by_you = true; r.correction = 'renumbered'; }
+  return { ...base, status: 'ok', system, parts, holds_available: true, corrected: { label: 'corrected by you', parts, rows, summary: summ(rows, start, top(!!k.route)), edits: k.moves } };
+}
+function mockCorr(c) {
+  const k = c.corr || { window: null, route: null, moves: null }, parts = ['window', 'route', 'moves'].filter((p) => k[p]), hold = S.hold === true && hasHolds(c);
+  const win = k.window ? { correction: k.window, corrected_by_you: true, label: 'corrected by you', start_s: k.window.start_s, end_s: k.window.end_s, available: true, seconds: 6,
+    measures: makeMeasures(framesFor(c.variant), STATUS).map((x) => ({ id: x.id, value: x.value === null ? null : +(x.value * 0.9).toFixed(4), status: x.status, corrected_by_you: true })) } : null;
+  return { exploratory: true, label: 'corrected by you', corrected: parts.length > 0, parts, can_correct: { window: true, route: hold, moves: hold }, show_hold_results: S.hold === true,
+    window: win, route: S.hold === true && k.route ? { correction: k.route, route_hold_ids: routeView(c).route_hold_ids, corrected_by_you: true } : null, moves: S.hold === true && k.moves ? { correction: k.moves, corrected_by_you: true } : null, history: [], decision_refs: ['D-090', 'D-097'] };
+}
 // a one-page synthetic PDF (text "Mock report"); the real one is built by app/backend/pdf_report.py
 const MOCK_PDF = Buffer.from('%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj 2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj 3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 200 100]/Contents 4 0 R/Resources<</Font<</F1<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>>>>>>>endobj 4 0 obj<</Length 44>>stream\nBT /F1 12 Tf 20 50 Td (Mock report) Tj ET\nendstream endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n', 'latin1');
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.woff2': 'font/woff2', '.txt': 'text/plain' };
@@ -149,9 +189,10 @@ async function api(req, res, url) {
   let g;
   if (LATENCY) await sleep(LATENCY);
   if (p === '/settings') {
-    const out = () => ({ schema_version: '0.1', sex: S.sex, ...(S.obs === false ? { show_observations: false } : {}) });
+    const out = () => ({ schema_version: '0.1', sex: S.sex, ...(S.obs === false ? { show_observations: false } : {}), ...(S.hold !== undefined ? { show_hold_results: S.hold } : {}) });
     if (m === 'GET') return send(res, 200, out());
     if (m === 'PUT') { const b = await jsonBody(req);
+      if (b && 'show_hold_results' in b) { if (typeof b.show_hold_results !== 'boolean') return err(res, 400, 'bad_request', 'show_hold_results must be true or false.'); S.hold = b.show_hold_results; if (!('sex' in b) && !('show_observations' in b)) return send(res, 200, out()); }
       if (b && 'show_observations' in b) { if (typeof b.show_observations !== 'boolean') return err(res, 400, 'bad_request', 'show_observations must be true or false.'); S.obs = b.show_observations; if (!('sex' in b)) return send(res, 200, out()); }
       if (!b || !['male', 'female', null].includes(b.sex)) return err(res, 400, 'bad_request', 'Sex must be male or female.'); S.sex = b.sex; return send(res, 200, out()); }
   }
@@ -240,14 +281,40 @@ async function api(req, res, url) {
         return send(res, 200, clipJson(c));
       }
     }
+    // job 7 (contract 0.8.0): Moves tab and corrections, stand-in data (synthetic; the real ones: app/backend/corrections.py)
+    if (sub === 'moves' || sub === 'corrections' || (sub || '').startsWith('corrections/') || sub === 'export/corrections' || sub === 'export/moves-csv') {
+      if (v.state !== 'done') return err(res, 409, 'not_ready', 'The clip is not done yet. Wait until processing has finished.');
+      c.corr = c.corr || { window: null, route: null, moves: null };
+      const holdOk = S.hold === true && hasHolds(c);
+      if (sub === 'moves' && m === 'GET') return send(res, 200, mockMoves(c));
+      if (sub === 'corrections' && m === 'GET') return send(res, 200, mockCorr(c));
+      if (sub === 'corrections' && m === 'DELETE') { c.corr = { window: null, route: null, moves: null }; c.routeCorr = null; return send(res, 200, mockCorr(c)); }
+      if (sub === 'corrections/window' && m === 'PUT') { const b = await jsonBody(req); const okT = (x) => x === null || x === undefined || (typeof x === 'number' && x >= 0 && x <= 12);
+        if (!b || !okT(b.start_s) || !okT(b.end_s) || (b.start_s == null && b.end_s == null) || (b.start_s != null && b.end_s != null && b.end_s <= b.start_s)) return err(res, 400, 'bad_request', 'The climb end must come after the climb start.');
+        c.corr.window = { start_s: b.start_s ?? null, end_s: b.end_s ?? null }; return send(res, 200, mockCorr(c)); }
+      if ((sub === 'corrections/moves' || sub === 'corrections/route') && m === 'PUT') {
+        if (S.hold !== true) return err(res, 409, 'hidden', 'Hold-based results are switched off.');
+        if (!hasHolds(c)) return err(res, 409, 'not_available', 'The hold layer did not run for this clip.');
+        const b = await jsonBody(req); if (!b) return err(res, 400, 'bad_request', 'Invalid JSON.');
+        if (sub === 'corrections/route') { c.routeCorr = { add: b.add || [], remove: b.remove || [], start_holds: null }; c.corr.route = c.routeCorr; return send(res, 200, mockCorr(c)); }
+        const keys = MOCK_MOVES.map((r) => r.key);
+        if ([...(b.remove || []), ...(b.merge || []).flat()].some((k) => !keys.includes(k))) return err(res, 400, 'bad_request', 'Each move to remove or merge must be one of the app’s moves.');
+        if ((b.merge || []).some((g2) => g2.length < 2 || new Set(g2.map((k) => MOCK_MOVES.find((r) => r.key === k).limb)).size > 1)) return err(res, 400, 'bad_request', 'Only moves of the same hand or foot can be merged.');
+        c.corr.moves = { remove: b.remove || [], merge: b.merge || [], add: b.add || [] }; return send(res, 200, mockCorr(c)); }
+      if (sub.startsWith('corrections/') && m === 'DELETE') { const part = sub.split('/')[1]; if (!['window', 'route', 'moves'].includes(part)) return err(res, 404, 'not_found', 'No such part.'); c.corr[part] = null; if (part === 'route') c.routeCorr = null; return send(res, 200, mockCorr(c)); }
+      if (sub === 'export/corrections' && m === 'GET') { const k = mockCorr(c); if (!k.corrected) return err(res, 409, 'not_available', 'Nothing was corrected for this clip.');
+        return send(res, 200, { schema: 'climbanalytics.climber_corrections.v1.export', kind: 'climber_correction', not_a_label: true, corrections: c.corr, recalculated: k }, { 'Content-Disposition': `attachment; filename="${c.id}_corrections.json"` }); }
+      if (sub === 'export/moves-csv' && m === 'GET') { if (!holdOk) return err(res, 409, 'hidden', 'Hold-based results are switched off.'); const mv = mockMoves(c), use = mv.corrected || mv.system;
+        return send(res, 200, ['number,hand_or_foot,kind,from_hold,to_hold,grasp_time_s,reach_time_s,time_on_previous_hold_s,reliability,source', ...use.rows.map((r) => [r.number ?? '', r.limb_name, r.kind, r.from_hold ?? '', r.to_hold ?? '', r.grasp_time_s, r.reach_time_s, r.time_on_previous_hold_s ?? '', r.reliability.map((x) => x.text).join('; '), r.corrected_by_you ? 'corrected by you' : 'app'].join(','))].join('\n') + '\n', { 'Content-Type': 'text/csv' }); }
+    }
     if (['holds', 'route', 'contacts', 'reference-frame', 'route/correction'].includes(sub)) {
       if (!hasHolds(c) || v.state !== 'done') return err(res, 409, 'not_available', 'Holds and route were not found for this clip. The hold layer is switched off until its five settings are set.');
       if (sub === 'holds' && m === 'GET') return send(res, 200, MOCK_HOLDS);
       if (sub === 'route' && m === 'GET') return send(res, 200, routeView(c));
       if (sub === 'contacts' && m === 'GET') return send(res, 200, { exploratory: true, contacts: MOCK_CONTACTS });
       if (sub === 'reference-frame' && m === 'GET') return serveFile(req, res, media.jpg, 'image/jpeg');
-      if (sub === 'route/correction' && m === 'PUT') { const b = await jsonBody(req); const ok = (a) => Array.isArray(a) && a.every((i) => MOCK_HOLDS.holds.some((x) => x.id === i)); if (!b || !ok(b.add || []) || !ok(b.remove || [])) return err(res, 400, 'bad_request', 'Not hold ids.'); c.routeCorr = { add: b.add || [], remove: b.remove || [], start_holds: null }; return send(res, 200, routeView(c)); }
-      if (sub === 'route/correction' && m === 'DELETE') { c.routeCorr = null; return send(res, 200, routeView(c)); }
+      if (sub === 'route/correction' && m === 'PUT') { const b = await jsonBody(req); const ok = (a) => Array.isArray(a) && a.every((i) => MOCK_HOLDS.holds.some((x) => x.id === i)); if (!b || !ok(b.add || []) || !ok(b.remove || [])) return err(res, 400, 'bad_request', 'Not hold ids.'); c.routeCorr = { add: b.add || [], remove: b.remove || [], start_holds: null }; c.corr = { ...(c.corr || { window: null, moves: null }), route: c.routeCorr }; return send(res, 200, routeView(c)); }
+      if (sub === 'route/correction' && m === 'DELETE') { c.routeCorr = null; if (c.corr) c.corr.route = null; return send(res, 200, routeView(c)); }
     }
     if (sub === 'cancel' && m === 'POST') { if (!['queued', 'running'].includes(v.state)) return err(res, 409, 'not_running', 'Only a queued or running clip can be cancelled. Delete it instead.'); S.clips = S.clips.filter((x) => x !== c); return send(res, 200, { id: c.id, cancelled: true, deleted: true }); }
     if (sub === 'retry' && m === 'POST') { if (v.state !== 'failed') return err(res, 409, 'not_failed', 'Only a failed clip can be retried.'); startJob(c, 1); return send(res, 202, { id: c.id }); }

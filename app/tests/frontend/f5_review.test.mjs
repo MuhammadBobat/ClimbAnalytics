@@ -21,8 +21,8 @@ test('F5: review draws skeleton and CoM from frames, layers toggle, charts are l
   await page.locator('[data-layer-row=skeleton] label').click(); await page.locator('[data-layer-row=com] label').click();
   await page.waitForFunction(() => getComputedStyle(document.querySelector('[data-layer=skeleton]')).display !== 'none');
   // hold layers are not available in this version
-  assert.equal(await page.locator('[data-layer-row=holds] input').isDisabled(), true);
-  assert.match(await page.locator('[data-layer-row=holds]').innerText(), /Not available/i);
+  // job 7 (0.8.0): the hold layers are hidden unless the Settings switch for hold-based results is on (F12, F17)
+  assert.equal(await page.locator('[data-layer-row=holds]').count(), 0);
   // seek by clicking the chart -> video time follows, cursor and timeline head follow
   const chart = page.locator('[data-testid=chart]');
   await chart.scrollIntoViewIfNeeded();

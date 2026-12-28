@@ -5,6 +5,8 @@ Serves app/frontend/ at / and the API under /api. One job at a time (jobs.py). L
 """
 from __future__ import annotations
 
+import json
+
 import csv
 import re
 import shutil
@@ -20,7 +22,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from . import cancel, clip_extras, comparison, holds_route, intake, labelling, observations, overlay, paths, pauses, pdf_report, run_clip, tips, version
+from . import cancel, clip_extras, comparison, corrections, holds_route, intake, labelling, observations, overlay, paths, pauses, pdf_report, run_clip, tips, version
 from .jobs import JobQueue
 from .store import CLIP_ID, OUTCOMES, ROUTE_ID, SEXES, Store
 
@@ -126,12 +128,17 @@ def create_app(data_dir: Path | None = None, run_fn=None, source_label: str = "u
     @app.put("/api/settings")
     async def put_settings(request: Request):
         body = await _body(request)
-        if "show_observations" in body:              # job 3 (0.4.0): written observations on or off; default on when absent
-            if not isinstance(body["show_observations"], bool):
-                raise err(400, "bad_request", "show_observations must be true or false.")
-            if "sex" not in body:
-                return store.set_flag("show_observations", body["show_observations"])
-            store.set_flag("show_observations", body["show_observations"])
+        # job 3 (0.4.0): show_observations, default on when absent. Job 7 (0.8.0): show_hold_results, the testing switch for
+        # hold-based results (Moves tab, route and move corrections), default OFF when absent (D-087, D-097)
+        flags = [k for k in ("show_observations", "show_hold_results") if k in body]
+        for k in flags:
+            if not isinstance(body[k], bool):
+                raise err(400, "bad_request", f"{k} must be true or false.")
+        out = None
+        for k in flags:
+            out = store.set_flag(k, body[k])
+        if flags and "sex" not in body:
+            return out
         if "sex" not in body or body["sex"] not in (*SEXES, None):
             raise err(400, "bad_request", "sex must be 'male', 'female' or null.")
         return store.set_sex(body["sex"])
@@ -422,22 +429,22 @@ def create_app(data_dir: Path | None = None, run_fn=None, source_label: str = "u
     @app.put("/api/clips/{cid}/route/correction")
     async def put_route_correction(cid: str, request: Request):
         """The user's tap-to-correct: holds added to or removed from the found route, and optionally the start holds.
-        A label only; it is never an input to any measure."""
-        holds = paths.load_json(need_hold_file(cid, "holds.json"))
+        Job 7 (0.8.0): stored as the `route` part of corrections.json, marked "corrected by you" (D-090, D-097)."""
         need_hold_file(cid, "route.json")
         body = await _body(request)
+        holds = paths.load_json(need_hold_file(cid, "holds.json"))
         try:
             corr = holds_route.validate_correction(body, {h["id"] for h in holds["holds"]})
         except ValueError as e:
             raise err(400, "bad_request", str(e))
         corr["updated_at"] = run_clip.now_iso()
-        paths.write_json_atomic(store.clip_dir(cid) / "route_correction.json", corr)
+        corrections.save_part(store.clip_dir(cid), "route", corr)
         return holds_route.read_route(store.clip_dir(cid))
 
     @app.delete("/api/clips/{cid}/route/correction")
     def delete_route_correction(cid: str):
         need_hold_file(cid, "route.json")
-        (store.clip_dir(cid) / "route_correction.json").unlink(missing_ok=True)
+        corrections.save_part(store.clip_dir(cid), "route", None)
         return holds_route.read_route(store.clip_dir(cid))
 
     @app.get("/api/clips/{cid}/contacts")
@@ -487,6 +494,113 @@ def create_app(data_dir: Path | None = None, run_fn=None, source_label: str = "u
     def reliability(cid: str):
         """Seconds and frames each body part was seen, filled across a gap, or not estimated (phase 4, OD-27). Counts only."""
         return clip_extras.reliability_view(need_done(cid))
+
+    # ----------------------------------------------------------------------------- job 7 (0.8.0): Moves tab and corrections
+    # Hold-based output stays behind the Settings switch show_hold_results (default off, "for testing"; D-087, D-097).
+    # Corrections live in corrections.json, apart from the system output, and are never labels (D-090).
+    def hold_switch() -> bool:
+        return store.get_settings().get(corrections.HOLD_SWITCH, False) is True
+
+    def corr(fn, *a):
+        try:
+            return fn(*a)
+        except corrections.CorrectionError as e:
+            raise err(e.status, e.code, e.message)
+
+    def done_clip(cid: str) -> tuple[dict, Path]:
+        d = need_done(cid)
+        return store.read_clip(cid), d
+
+    @app.get("/api/clips/{cid}/moves")
+    def get_moves(cid: str):
+        """The Moves tab: one move list in time order from moves.py (D-072, D-073). Hidden unless the switch is on."""
+        clip, d = done_clip(cid)
+        return corrections.moves_view(d, clip, hold_switch())
+
+    @app.get("/api/clips/{cid}/corrections")
+    def get_corrections(cid: str):
+        clip, d = done_clip(cid)
+        return corrections.view(d, clip, hold_switch())
+
+    @app.put("/api/clips/{cid}/corrections/window")
+    async def put_window(cid: str, request: Request):
+        clip, d = done_clip(cid)
+        w = corr(corrections.validate_window, await _body(request), float(clip["video"]["duration_s"]))
+        corrections.save_part(d, "window", w)
+        return corrections.view(d, clip, hold_switch())
+
+    def need_hold_correction(cid: str) -> tuple[dict, Path]:
+        clip, d = done_clip(cid)
+        if not hold_switch():
+            raise err(409, "hidden", corrections.SWITCH_OFF)
+        if holds_route.read_contacts(d) is None:
+            raise err(409, "not_available", corrections.NO_HOLDS)
+        return clip, d
+
+    @app.put("/api/clips/{cid}/corrections/route")
+    async def put_route_part(cid: str, request: Request):
+        clip, d = need_hold_correction(cid)
+        holds = paths.load_json(need_hold_file(cid, "holds.json"))
+        try:
+            c = holds_route.validate_correction(await _body(request), {h["id"] for h in holds["holds"]})
+        except ValueError as e:
+            raise err(400, "bad_request", str(e))
+        c["updated_at"] = run_clip.now_iso()
+        corrections.save_part(d, "route", c)
+        return corrections.view(d, clip, True)
+
+    @app.put("/api/clips/{cid}/corrections/moves")
+    async def put_moves(cid: str, request: Request):
+        clip, d = need_hold_correction(cid)
+        body = await _body(request)
+        rows, hold_ids = corr(corrections.system_rows_for_validation, d, clip)
+        edits = corr(corrections.validate_moves, body, rows, hold_ids, float(clip["video"]["duration_s"]))
+        corrections.save_part(d, "moves", edits)
+        return corrections.view(d, clip, True)
+
+    @app.delete("/api/clips/{cid}/corrections/{part}")
+    def delete_part(cid: str, part: str):
+        """Undo one part: back to the app's own output for it (the system files were never changed)."""
+        clip, d = done_clip(cid)
+        if part not in corrections.PARTS:
+            raise err(404, "not_found", "No such part. Use window, route or moves.")
+        corrections.save_part(d, part, None)
+        return corrections.view(d, clip, hold_switch())
+
+    @app.delete("/api/clips/{cid}/corrections")
+    def delete_corrections(cid: str):
+        clip, d = done_clip(cid)
+        corrections.clear_all(d)
+        return corrections.view(d, clip, hold_switch())
+
+    @app.get("/api/clips/{cid}/export/corrections")
+    def export_corrections(cid: str):
+        """The climber's corrections and the numbers recalculated from them, every value marked corrected by you. Carries
+        kind "climber_correction" and not_a_label true, so the label scorer refuses it (D-090)."""
+        clip, d = done_clip(cid)
+        doc = corrections.load(d)
+        if not corrections.is_corrected(doc):
+            raise err(409, "not_available", "Nothing was corrected for this clip.")
+        out = {"schema": corrections.SCHEMA + ".export", "kind": corrections.KIND, "not_a_label": True, "note": corrections.NOTE,
+               "clip": clip["original_filename"], "app_clip_id": clip["id"], "corrections": doc,
+               "recalculated": corrections.view(d, clip, hold_switch())}
+        if hold_switch() and holds_route.read_contacts(d) is not None:
+            out["recalculated"]["moves_list"] = corrections.moves_view(d, clip, True).get("corrected")
+        stem = Path(clip["original_filename"]).stem or cid
+        return Response(json.dumps(out, indent=1), media_type="application/json",
+                        headers={"Content-Disposition": _disp(f"{stem}_corrections.json")})
+
+    @app.get("/api/clips/{cid}/export/moves-csv")
+    def export_moves_csv(cid: str):
+        clip, d = done_clip(cid)
+        mv = corrections.moves_view(d, clip, hold_switch())
+        if mv["status"] == "hidden":
+            raise err(409, "hidden", corrections.SWITCH_OFF)
+        if mv["status"] != "ok":
+            raise err(409, "not_available", mv["reason"])
+        stem = Path(clip["original_filename"]).stem or cid
+        return Response(corrections.moves_csv(mv), media_type="text/csv",
+                        headers={"Content-Disposition": _disp(f"{stem}_moves.csv")})
 
     # ----------------------------------------------------------------------------- catalogue
     @app.get("/api/catalogue")
@@ -653,6 +767,12 @@ def _route_fields(body: dict, require_name: bool):
             raise err(400, "bad_request", "grade must be a whole number from 0 to 15, or null.")
         grade["grade"] = g
     return name, grade
+
+
+def _disp(fname: str) -> str:
+    """Content-Disposition for a download, as starlette's FileResponse writes it."""
+    return (f'attachment; filename="{fname}"' if fname.isascii() and '"' not in fname
+            else f"attachment; filename*=utf-8''{quote(fname)}")
 
 
 def _cell(col: str, v: str):

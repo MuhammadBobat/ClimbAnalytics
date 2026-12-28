@@ -6,8 +6,10 @@ hold or route accuracy is claimed. Wired to the existing modules, unedited:
   layout     helpers/hold_layout.py (hold_detection D-022/D-049 arm B by path; hold_contact.build_layout D-046)
   contacts   hold_contact.contact_timeline / events_from_timeline (D-018, D-046; tier-3 and unavailable stay unknown)
   route      hold_contact.route_from_start_holds (D-019, D-045, D-047)
-Files written in the clip folder: reference.jpg, holds.json, route.json, contacts.csv. The user's route correction is
-route_correction.json: a label only, never an input to any measure (like the attempt record).
+Files written in the clip folder: reference.jpg, holds.json, route.json, contacts.csv. The user's route correction is the
+`route` part of corrections.json (job 7, contract 0.8.0; corrections.py): marked "corrected by you", never an accuracy
+label (D-090), and never an input to any whole-clip measure. It does change the hold-based numbers that rest on the route
+(the top hold in the Moves tab, D-097). A route_correction.json written before 0.8.0 is still read.
 """
 from __future__ import annotations
 
@@ -20,6 +22,8 @@ from . import paths
 PARAM_KEYS = ("contact_margin_sqrt_area", "min_contact_duration_s", "second_start_window_s", "colour_cutoff_delta_e",
               "cluster_radius_k")
 CONTACT_COLUMNS = ["hold_id", "limb", "class", "start_frame", "end_frame", "start_s", "duration_s", "provenance"]
+CORRECTIONS_FILE = "corrections.json"          # job 7: every climber correction (corrections.py)
+LEGACY_ROUTE_FILE = "route_correction.json"     # 0.2.0 to 0.7.0: the route correction alone
 
 
 def config() -> dict:
@@ -109,7 +113,7 @@ def read_route(clip_dir: Path) -> dict | None:
     if not p.exists():
         return None
     r = paths.load_json(p)
-    corr = paths.load_json(clip_dir / "route_correction.json") if (clip_dir / "route_correction.json").exists() else None
+    corr = route_correction(clip_dir)
     found_route, found_start = list(r.get("route_hold_ids") or []), list(r.get("start_holds") or [])
     route, start = list(found_route), list(found_start)
     if corr:
@@ -117,7 +121,19 @@ def read_route(clip_dir: Path) -> dict | None:
         if corr.get("start_holds") is not None:
             start = list(corr["start_holds"])
     return {**r, "found_route_hold_ids": found_route, "found_start_holds": found_start, "route_hold_ids": sorted(route),
-            "start_holds": start, "corrected": bool(corr), "correction": corr}
+            "start_holds": start, "corrected": bool(corr), "corrected_by_you": bool(corr), "correction": corr}
+
+
+def route_correction(clip_dir: Path) -> dict | None:
+    """The route part of corrections.json, else a legacy route_correction.json, else None."""
+    clip_dir = Path(clip_dir)
+    p = clip_dir / CORRECTIONS_FILE
+    if p.exists():
+        part = paths.load_json(p).get("route")
+        if part is not None:
+            return part
+    q = clip_dir / LEGACY_ROUTE_FILE
+    return paths.load_json(q) if q.exists() else None
 
 
 def read_contacts(clip_dir: Path) -> list[dict] | None:

@@ -13,6 +13,8 @@ Rules the server enforces (D-095):
 - Only the latest labelling of a clip can be changed. A new labelling records whether the guess was seen in an earlier one.
 - Hold ids are tied to one layout (its fingerprint is stored with the labelling); a changed layout is refused, never mixed.
 Nothing here is shown in the review, and nothing here changes a measure, a status or a threshold.
+The climber's corrections (corrections.json, job 7) are never read here: the guess is built from the system's own files
+only (contacts.csv, route.json's found holds, frames.csv), and a corrections file is refused as a labels file (D-090).
 """
 from __future__ import annotations
 
@@ -66,7 +68,10 @@ def load_doc() -> dict:
     p = labels_path()
     if not p.exists():
         return {"version": "v0", "labelled_by": "author", "clips": []}
-    return json.loads(p.read_text())
+    doc = json.loads(p.read_text())
+    if doc.get("kind") == "climber_correction" or doc.get("not_a_label") is True:    # job 7: corrections are never labels (D-090)
+        raise LabelError(409, "not_labels", "This file holds a climber's corrections, not labels. Corrections are never used as labels.")
+    return doc
 
 
 def _save_doc(doc: dict) -> None:

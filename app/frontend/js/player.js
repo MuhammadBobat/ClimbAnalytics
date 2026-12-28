@@ -18,7 +18,12 @@ export function createPlayer({ clip, F, layers, onTime, compact, holdData }) {
   const svg = mk('svg', { viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: 'xMidYMid meet', 'data-testid': 'overlay', 'aria-hidden': 'true' });
   const gSkel = mk('g', { 'data-layer': 'skeleton' }), gCom = mk('g', { 'data-layer': 'com' });
   const gHolds = mk('g', { 'data-layer': 'holds' }), gRoute = mk('g', { 'data-layer': 'route' }), gContacts = mk('g', { 'data-layer': 'contacts' });
-  svg.append(gHolds, gRoute, gContacts, gSkel, gCom);
+  // job 7: the hold of a Moves-tab row, lit, with the rest of the picture darkened (one path: the frame minus the hold)
+  const gFocus = mk('g', { 'data-layer': 'focus', 'data-testid': 'hold-focus' }); gFocus.style.display = 'none';
+  const focusShade = mk('path', { 'fill-rule': 'evenodd', fill: '#000', 'fill-opacity': '0.6', 'data-testid': 'focus-shade' });
+  const focusRing = mk('polygon', { fill: 'none', stroke: 'var(--viz-hold-route)', 'stroke-width': '3', 'vector-effect': 'non-scaling-stroke', 'data-testid': 'focus-ring' });
+  gFocus.append(focusShade, focusRing);
+  svg.append(gHolds, gRoute, gContacts, gSkel, gCom, gFocus);
   // hold layer: static polygons (holds, route) and per-frame contacts. Outline style differs, not only colour.
   const holdPoly = new Map();
   const contactsAt = [];
@@ -138,5 +143,14 @@ export function createPlayer({ clip, F, layers, onTime, compact, holdData }) {
   raf = requestAnimationFrame(tick);
   restyle();
 
-  return { stage, controls, video, seek, failed, refresh: () => { dirty = true; }, destroy: () => { alive = false; cancelAnimationFrame(raf); ro.disconnect(); video.pause(); video.removeAttribute('src'); video.load(); } };
+  // job 7: light up one hold and darken the rest (null: clear). Returns false when the hold has no polygon.
+  const highlightHold = (holdId) => {
+    const pts = holdId === null || holdId === undefined ? null : holdPoly.get(holdId);
+    if (!pts) { gFocus.style.display = 'none'; gFocus.removeAttribute('data-hold'); return false; }
+    focusShade.setAttribute('d', `M0 0H${W}V${H}H0Z M${pts.split(' ').join(' L')}Z`);
+    focusRing.setAttribute('points', pts);
+    gFocus.dataset.hold = String(holdId); gFocus.style.display = '';
+    return true;
+  };
+  return { stage, controls, video, seek, failed, highlightHold, refresh: () => { dirty = true; }, destroy: () => { alive = false; cancelAnimationFrame(raf); ro.disconnect(); video.pause(); video.removeAttribute('src'); video.load(); } };
 }

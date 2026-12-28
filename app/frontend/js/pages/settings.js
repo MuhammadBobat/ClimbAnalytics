@@ -46,6 +46,12 @@ export async function render(el, _p, alive, notice) {
     try { settings = await api.putSettings({ show_observations: on }); status.replaceChildren(); } catch (e) { status.replaceChildren(errorBanner(e)); }
   }, { showText: true, testid: 'obs-toggle' });
 
+  // job 7 (contract 0.8.0, D-087, D-097): hold-based results (the Moves tab, the hold layers, route and move corrections).
+  // OFF unless switched on. For testing only: they stay off for normal use until the hold check passes.
+  const holdSw = toggle('Show hold-based results (for testing)', settings.show_hold_results === true, async (on) => {
+    try { settings = await api.putSettings({ show_hold_results: on }); status.replaceChildren(); } catch (e) { status.replaceChildren(errorBanner(e)); }
+  }, { showText: true, testid: 'hold-toggle' });
+
   const col = (...k) => h('div', { style: 'flex:1 1 420px;min-width:0;display:flex;flex-direction:column;gap:24px' }, ...k);
   const row = (name, val, last) => h('div', { style: `display:flex;justify-content:space-between;padding:14px 0;${last ? '' : 'border-bottom:1px solid var(--line);'}` }, h('span', null, name), data(val));
 
@@ -68,7 +74,9 @@ export async function render(el, _p, alive, notice) {
       panel('Climber profile', profileTag, h('div', { class: 'ca-field' }, label('Sex'), sexSlot),
         h('p', { class: 'ca-label', style: 'margin-top:12px' }, 'Sets the body-mass model used for centre of mass')),
       panel('Things to try', statusTag('exploratory'), obs,
-        h('p', { class: 'ca-label', style: 'margin-top:12px' }, 'Ideas to test on your next go, on the Review page and in the PDF. None of them has been checked for this app.'))),
+        h('p', { class: 'ca-label', style: 'margin-top:12px' }, 'Ideas to test on your next go, on the Review page and in the PDF. None of them has been checked for this app.')),
+      panel('Hold-based results', h('span', { class: 'ca-row', style: 'gap:6px' }, statusTag('exploratory'), pill('Unvalidated', 'ca-tag--warn')), holdSw,
+        h('p', { class: 'muted', style: 'margin-top:12px;font-size:13px', 'data-testid': 'hold-toggle-note' }, 'For testing only. Shows the Moves tab, the hold layers and the route and move corrections on the Review page. These results have not been checked, so they stay off for normal use until the hold check passes. They are never in the PDF.'))),
     col(storagePanel, panel('Data', null, h('p', { style: 'color:var(--ink-muted);margin-bottom:16px' }, 'Everything stays on this machine. Deleting cannot be undone.'), del),
       panel('About this app', null, ...versionRows(ver))));
   return () => window.removeEventListener('ca-theme', sync);
