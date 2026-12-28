@@ -231,9 +231,9 @@ export function makeTips(frames, checks, cw, empty = false) {
 
 // job 3 phase 6: a synthetic whole-clip comparison in the real shape; wording read from the real config file. No noise floor in
 // the mock, so every sentence is 'no_floor' (the app does not say similar, higher or lower without one).
-const WORD = JSON.parse(fs.readFileSync(new URL('../../config/comparison_wording.json', import.meta.url), 'utf8'));
+export const WORD = JSON.parse(fs.readFileSync(new URL('../../config/comparison_wording.json', import.meta.url), 'utf8'));
 const CAT = JSON.parse(fs.readFileSync(new URL('../../config/measure_catalogue.json', import.meta.url), 'utf8'));
-export function makeComparison(cs, clips) {
+export function makeComparison(cs, clips, camera = [null, null]) {
   const nm = (c) => WORD.attempt_name.replace('{name}', c.original_filename).replace('{date}', c.created_at.slice(0, 10));
   const a = nm(cs[0]), b = nm(cs[1]);
   const f = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k]);
@@ -245,22 +245,43 @@ export function makeComparison(cs, clips) {
     if (va == null || vb == null) return { measure_id: m.id, verdict: 'missing', text: f(WORD.missing, { label: m.label }) };
     return { measure_id: m.id, verdict: 'no_floor', text: f(WORD.no_floor, { label: m.label, a, b, va: fmt(va) + u, vb: fmt(vb) + u }) };
   });
-  const warnings = cs.some((c) => c.variant === 1) ? [f(WORD.warn_camera_moved, { which: 'at least one attempt' })] : [];
-  return { exploratory: true, a: { id: cs[0].id, name: a }, b: { id: cs[1].id, name: b }, always: WORD.always, intro: f(WORD.intro, { a, b }), warnings, sentences,
+  // D-102: the camera line as app/backend/comparison.py build() writes it, from each attempt's camera_motion check result
+  const lines = [], [ca, cb] = camera, cr = (x) => WORD.check_result[x] || 'not checked';
+  if (ca !== cb) lines.push({ id: 'camera_motion', text: f(WORD.cause_camera_motion, { a, b, ra: cr(ca), rb: cr(cb) }) });
+  else if (ca === 'warn') lines.push({ id: 'camera_moved', text: f(WORD.cause_camera_moved, { which: 'both attempts' }) });
+  lines.push(...recordingLines(makeRecording(cs.map((c) => c.cj), [a, b])));
+  return { exploratory: true, a: { id: cs[0].id, name: a }, b: { id: cs[1].id, name: b }, always: WORD.always, intro: f(WORD.intro, { a, b }), lines, sentences,
     noise_floor: null, decision_refs: ['D-008', 'D-020', 'D-052', 'D-054'] };
 }
 
-// job 9 (D-101): frame rate and picture size of the attempts compared, the same rule and wording as app/backend/comparison.py
-// recording() (frame rates differ when apart by more than 2% of the higher one; sizes differ when not equal).
+// job 9 (D-101): frame rate and picture size of the attempts compared, the same rule as app/backend/comparison.py recording()
+// (frame rates differ when apart by more than 2% of the higher one; sizes differ when not equal).
 export function makeRecording(cjs, names) {
-  const f = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k]);
-  const fmt = (v) => (Number.isInteger(v) ? String(v) : String(Number(v.toFixed(2))));
   const rows = cjs.map((c, i) => ({ id: c.id, name: names ? names[i] : c.original_filename, fps: c.video.fps, width: c.video.width, height: c.video.height }));
   const fps = rows.map((r) => r.fps).filter((x) => x > 0);
   const fpsD = fps.some((a, i) => fps.slice(i + 1).some((b) => Math.abs(a - b) > 0.02 * Math.max(a, b)));
   const sizeD = new Set(rows.filter((r) => r.width && r.height).map((r) => `${r.width}x${r.height}`)).size > 1;
-  const warning = fpsD || sizeD ? f(WORD.warn_recording, { what: WORD.warn_recording_what[fpsD && sizeD ? 'both' : fpsD ? 'fps' : 'size'],
-    details: rows.map((r) => f(WORD.recording_item, { name: r.name, fps: r.fps ? fmt(r.fps) : 'unknown', w: r.width, h: r.height })).join('; ') }) : null;
-  return { frame_rate_differs: fpsD, picture_size_differs: sizeD, differs: fpsD || sizeD, clips: rows.map(({ id, fps: x, width, height }) => ({ id, fps: x, width, height })),
-    fps_tolerance_share: 0.02, warning, decision_refs: ['D-069', 'D-101'] };
+  const out = { frame_rate_differs: fpsD, picture_size_differs: sizeD, differs: fpsD || sizeD, clips: rows.map(({ id, fps: x, width, height }) => ({ id, fps: x, width, height })),
+    fps_tolerance_share: 0.02, decision_refs: ['D-069', 'D-101'] };
+  Object.defineProperty(out, 'rows', { value: rows, enumerable: false });     // not sent (JSON skips it)
+  return out;
+}
+
+// D-102 (contract 0.11.0): the picture-size and frame-rate lines, then the robustness-check line once; as recording_lines() in
+// app/backend/comparison.py
+export function recordingLines(rec) {
+  const f = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => o[k]);
+  const fmt = (v) => (Number.isInteger(v) ? String(v) : String(Number(v.toFixed(2))));
+  const lines = [];
+  if (rec.picture_size_differs) lines.push({ id: 'picture_size', text: f(WORD.cause_picture_size, { details: rec.rows.map((r) => f(WORD.size_item, { name: r.name, w: r.width, h: r.height })).join('; ') }) });
+  if (rec.frame_rate_differs) lines.push({ id: 'frame_rate', text: f(WORD.cause_frame_rate, { details: rec.rows.map((r) => f(WORD.fps_item, { name: r.name, fps: r.fps ? fmt(r.fps) : 'unknown' })).join('; ') }) });
+  if (lines.length) lines.push({ id: 'speed_check', text: WORD.speed_check });
+  return lines;
+}
+
+// D-102: ONE 'Compare with care' warning from its lines, as caution() in app/backend/comparison.py; null when nothing differs
+export function makeCaution(lines) {
+  if (!lines.length) return null;
+  const all = [...lines, { id: 'end', text: WORD.caution_end }];
+  return { title: WORD.caution_title, causes: all.map((x) => x.id).filter((x) => x !== 'speed_check' && x !== 'end'), lines: all, text: all.map((x) => x.text).join(' '), decision_refs: ['D-098', 'D-101', 'D-102'] };
 }

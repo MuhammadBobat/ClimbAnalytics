@@ -8,7 +8,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { makeFrames, makeMeasures, csvOf, CHECKS_OK, CHECKS_WARN, makeClimbWindow, makeReliability, makeObservations, makeComparison, makeHipsStillSpans, makeTips, makeRecording } from './synth.mjs';
+import { makeFrames, makeMeasures, csvOf, CHECKS_OK, CHECKS_WARN, makeClimbWindow, makeReliability, makeObservations, makeComparison, makeHipsStillSpans, makeTips, makeRecording, recordingLines, makeCaution, WORD } from './synth.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const FRONT = path.resolve(here, '..');
@@ -48,13 +48,15 @@ function newClip({ id = 'c_' + hex8(), name, ageMin = 0, variant = 0, state = 'd
 const hasHolds = (c) => S.holds && c.id === 'c_aaaa0001';
 function reset(scenario = 'seeded') {
   S = { sex: scenario === 'nosex' ? null : 'female', clips: [], routes: [], scenario, holds: scenario === 'holds' };
-  // job 9 (D-101): rec_fps, rec_size, rec_both = seeded, with attempt c_aaaa0002 filmed at another frame rate, picture size or both
-  const REC = { rec_fps: { fps: 60 }, rec_size: { width: 720, height: 1280 }, rec_both: { fps: 60, width: 720, height: 1280 } }[scenario] || null;
+  // job 9 (D-101): rec_fps, rec_size, rec_both = seeded, with attempt c_aaaa0002 filmed at another frame rate, picture size or both.
+  // D-102: in rec_none, rec_fps, rec_size and rec_both c_aaaa0002 has no check warnings, so its camera check matches c_aaaa0001's
+  // and the frame rate or picture size is the only cause; in seeded the camera check is the only cause.
+  const REC = { rec_none: {}, rec_fps: { fps: 60 }, rec_size: { width: 720, height: 1280 }, rec_both: { fps: 60, width: 720, height: 1280 } }[scenario] || null;
   if (scenario === 'seeded' || scenario === 'nosex' || scenario === 'holds' || scenario === 'notips' || scenario === 'bodywarn' || REC) {   // notips (tips job): no card fires; bodywarn (tips follow-up): a body-point warning at a test cut
     S.routes = [{ id: 'r_00000001', name: 'Blue arete', grade: 4 }, { id: 'r_00000002', name: 'Overhang left', grade: null }];
     S.clips = [
       newClip({ id: 'c_aaaa0001', name: 'IMG_2412.MOV', ageMin: 30, variant: 0, route: 'r_00000001', outcome: 'topped', note: 'Clean.' }),
-      newClip({ id: 'c_aaaa0002', name: 'IMG_2419.MOV', ageMin: 90, variant: 1, warn: true, route: 'r_00000001', outcome: 'not_topped', video: REC }),
+      newClip({ id: 'c_aaaa0002', name: 'IMG_2419.MOV', ageMin: 90, variant: 1, warn: !REC, route: 'r_00000001', outcome: 'not_topped', video: REC && Object.keys(REC).length ? REC : null }),
       newClip({ id: 'c_aaaa0003', name: 'IMG_2420.MOV', ageMin: 150, variant: 2, route: 'r_00000001', outcome: 'not_sure' }),
       newClip({ id: 'c_aaaa0004', name: 'IMG_2421.MOV', ageMin: 200, state: 'failed', failure: { stage: 'checks', message: 'The file could not be read.' } }),
       newClip({ id: 'c_aaaa0005', name: 'IMG_2430.MOV', ageMin: 1, variant: 1, speed: 0.04, state: 'done' }), // runs slowly so tests can watch it
@@ -368,14 +370,18 @@ async function api(req, res, url) {
       const ids = (url.searchParams.get('clips') || '').split(',').filter(Boolean), cl = ids.map(find);
       if (cl.some((c) => !c)) return err(res, 404, 'not_found', 'No such clip.');
       const basisOf = (c) => { const hd = mockHeadline(c) || {}; return { basis: hd.basis || null, corrected_by_you: !!hd.corrected_by_you, window: hd.window || null, note: hd.note || null, unavailable_reason: null }; };
-      const out = { warning: 'Camera position was not checked. Compare with care.', recording: makeRecording([...new Set(ids)].map((x) => clipJson(find(x)))), clips: cl.map((c) => ({ id: c.id, label: c.name, outcome: c.outcome, measures: view(c).state === 'done' ? mockHeadline(c).measures.map(({ id, label, value, unit, status, basis }) => ({ id, label, value, unit, status, basis })) : [], ...basisOf(c) })) };
+      const rec = makeRecording([...new Set(ids)].map((x) => clipJson(find(x))));
+      const out = { warning: 'Camera position was not checked. Compare with care.', recording: rec, caution: makeCaution(recordingLines(rec)), clips: cl.map((c) => ({ id: c.id, label: c.name, outcome: c.outcome, measures: view(c).state === 'done' ? mockHeadline(c).measures.map(({ id, label, value, unit, status, basis }) => ({ id, label, value, unit, status, basis })) : [], ...basisOf(c) })) };
       const uniq = [...new Set(ids)];   // job 3 (0.4.0): a whole-clip comparison when exactly two distinct done clips are asked for
-      if (uniq.length === 2 && ids.length === 2 && cl.every((c) => view(c).state === 'done'))
-        out.comparison = makeComparison(cl.map((c) => ({ ...c, original_filename: c.name, created_at: iso(c.created) })), out.clips);
-      if (out.comparison) { const rec = makeRecording(cl.map(clipJson), [out.comparison.a.name, out.comparison.b.name]); if (rec.warning) out.comparison.warnings.push(rec.warning); }   // job 9 (D-101)
-      if (out.comparison && out.clips[0].corrected_by_you !== out.clips[1].corrected_by_you) {     // D-098 item 6 (wording: comparison_wording.json warn_basis)
-        const [cor, whole] = out.clips[0].corrected_by_you ? [0, 1] : [1, 0], nm = [out.comparison.a.name, out.comparison.b.name];
-        out.comparison.warnings.push(`These two attempts are on different bases: ${nm[cor]} uses your corrected start and end (${out.clips[cor].window.text}), and ${nm[whole]} uses the whole clip. Compare with care.`);
+      if (uniq.length === 2 && ids.length === 2 && cl.every((c) => view(c).state === 'done')) {
+        const cam = cl.map((c) => (checksOf(c).find((x) => x.id === 'camera_motion') || {}).result || null);
+        out.comparison = makeComparison(cl.map((c) => ({ ...c, original_filename: c.name, created_at: iso(c.created), cj: clipJson(c) })), out.clips, cam);
+        const lines = out.comparison.lines; delete out.comparison.lines;
+        if (out.clips[0].corrected_by_you !== out.clips[1].corrected_by_you) {     // D-098 item 6 (wording: comparison_wording.json cause_basis)
+          const [cor, whole] = out.clips[0].corrected_by_you ? [0, 1] : [1, 0], nm = [out.comparison.a.name, out.comparison.b.name];
+          lines.push({ id: 'basis', text: WORD.cause_basis.replace('{corrected}', nm[cor]).replace('{whole}', nm[whole]).replace('{window}', out.clips[cor].window.text) });
+        }
+        out.comparison.caution = makeCaution(lines);    // D-102: one warning for the two attempts
       }
       return send(res, 200, out);
     }

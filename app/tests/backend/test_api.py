@@ -241,7 +241,7 @@ def test_patch_routes_and_compare(client, video_file):
 
     cmp_ = client.get(f"/api/routes/{rid}/compare?clips={a},{b}").json()
     assert cmp_["warning"] == "Camera position was not checked. Compare with care."
-    assert set(cmp_) == {"warning", "clips", "comparison", "recording"}   # 0.4.0: 'comparison' for exactly two distinct clips; 0.10.0: 'recording' (D-101)
+    assert set(cmp_) == {"warning", "clips", "comparison", "recording", "caution"}   # 0.4.0: 'comparison' for exactly two distinct clips; 0.10.0: 'recording' (D-101); 0.11.0: 'caution' (D-102)
     assert cmp_["comparison"]["always"][0].startswith("Repeating a route changes these numbers on its own")
     assert [c["id"] for c in cmp_["clips"]] == [a, b] and cmp_["clips"][0]["measures"]
     # ui-tidy-1228 (contract 0.9.0, additive; D-098): each clip also says which basis its headline numbers use

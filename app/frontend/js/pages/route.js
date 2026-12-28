@@ -12,6 +12,14 @@ import { loadCatalogue, entry } from '../catalogue.js';
 import { label as mLabel, value as mValue, isHidden, headlineOf } from '../measures.js';
 import { gradeSelect, gradeOf, gradeText } from './routes.js';
 
+// finish-1228-merge (DECISIONS.md D-102, contract 0.11.0): one 'Compare with care' warning banner, in the style of the
+// different-bases warning (D-098). Each cause is one line; with no cause, the standing sentence alone.
+function cautionBanner(caution, standing) {
+  if (!caution) return h('div', { 'data-testid': 'compare-caution', 'data-causes': '' }, banner('warn', 'Compare with care', standing || null));
+  return h('div', { 'data-testid': 'compare-caution', 'data-causes': caution.causes.join(' ') }, banner('warn', caution.title, null,
+    h('ul', { style: 'margin:4px 0 0;padding-left:18px' }, ...caution.lines.map((x) => h('li', { 'data-line': x.id, style: 'margin:0 0 4px' }, x.text)))));
+}
+
 // the two sentences the Route page always shows beside a comparison; the same text as app/config/comparison_wording.json 'always'
 // (a front-end test checks that they match), so they show even when the server is older or the compare call fails
 export const ALWAYS = ['Repeating a route changes these numbers on its own, so a difference does not show that anything was done differently or better.',
@@ -75,10 +83,10 @@ export async function render(el, { id }, alive) {
     if (done.length >= 2) {
       try {
         const c = await api.compare(id, done.map((x) => x.id));
-        if (c && c.warning) nodes.push(h('div', { style: 'margin-bottom:24px' }, banner('warn', 'Compare with care', c.warning)));
-        // job 9 (D-101): the attempts differ in frame rate or picture size (contract 0.10.0 `recording`); the two-attempt view
-        // gets the same sentence in its own warnings, for the two attempts chosen there
-        if (mode === 'table' && c && c.recording && c.recording.warning) nodes.push(h('div', { style: 'margin-bottom:24px', 'data-testid': 'recording-warning' }, banner('warn', 'Compare with care', c.recording.warning)));
+        // finish-1228-merge (D-102, contract 0.11.0): ONE 'Compare with care' warning per view. Table and chart: the page
+        // `caution` (frame rate, picture size over every attempt), or the standing `warning` alone when nothing differs.
+        // Compare two: the comparison's own caution takes this place (compareView), so the page warning is not shown twice.
+        if (mode === 'table' && c) nodes.push(h('div', { style: 'margin-bottom:24px' }, cautionBanner(c.caution, c.warning)));
       } catch (e) { /* no warning shown if the call fails */ }
       // job 3, phase 6: always shown when attempts can be compared (the sentences are fixed; app/config/comparison_wording.json)
       nodes.push(h('div', { class: 'ca-stack', style: 'margin-bottom:24px', 'data-testid': 'cmp-always' }, ...ALWAYS.map((t) => h('p', { class: 'muted', style: 'margin:0' }, t))));
@@ -159,9 +167,10 @@ export async function render(el, { id }, alive) {
         legendEl: legend([[`A: ${nameA}`, STYLES[0].leg], [`B: ${nameB}`, STYLES[1].leg]]) });
       const sentences = !C ? null : panel('What differs between the two', null,
         h('p', { class: 'muted', style: 'font-size:13px;margin:0 0 8px', 'data-testid': 'cmp-intro' }, C.intro),
-        C.warnings.length ? h('div', { class: 'ca-stack', style: 'margin-bottom:12px', 'data-testid': 'cmp-warnings' }, ...C.warnings.map((w) => banner('warn', 'Compare with care', w))) : null,
         h('ul', { style: 'margin:0;padding-left:18px', 'data-testid': 'cmp-sentences' }, ...C.sentences.map((x) => h('li', { style: 'margin:0 0 6px', 'data-measure': x.measure_id, 'data-verdict': x.verdict }, x.text))));
-      return h('div', { 'data-testid': 'compare' }, h('div', { class: 'cols', style: 'gap:16px' }, a.box, b.box),
+      // D-102: the one warning for these two attempts, above both players (the comparison's caution, else the standing sentence)
+      const warn = h('div', { style: 'margin-bottom:24px' }, cautionBanner(C ? C.caution : null, cmpData.warning));
+      return h('div', { 'data-testid': 'compare' }, warn, h('div', { class: 'cols', style: 'gap:16px' }, a.box, b.box),
         sentences ? h('div', { style: 'margin-top:24px' }, sentences) : null,
         h('div', { style: 'margin-top:24px' }, panel('Hip speed', itemTag(seriesStatus('pelvis_speed', mlist)), ch.el,
           h('p', { class: 'ca-label', style: 'margin-top:8px' }, 'Both attempts share one time axis, each from its own first frame. They are not aligned move by move.'))));

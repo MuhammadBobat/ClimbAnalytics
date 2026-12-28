@@ -381,15 +381,15 @@ def test_compare_uses_each_headline_and_warns_on_different_bases(hc):
     for cid in (CID, "c_0000cc02"):
         assert c.patch(f"/api/clips/{cid}", json={"route_id": rid}).status_code == 200
     same = c.get(f"/api/routes/{rid}/compare?clips={CID},c_0000cc02").json()
-    assert not any("different bases" in w for w in same["comparison"]["warnings"])
+    assert same["comparison"]["caution"] is None or "basis" not in same["comparison"]["caution"]["causes"]
     c.put(f"/api/clips/{CID}/corrections/window", json={"start_s": 1.0, "end_s": 8.0})
     r = c.get(f"/api/routes/{rid}/compare?clips={CID},c_0000cc02").json()
     a = r["clips"][0]
     assert a["basis"] == "corrected_window" and a["corrected_by_you"] and r["clips"][1]["basis"] == "whole_clip"
     hv = {m["id"]: m["value"] for m in _hl(c)["measures"]}
     assert all(m["value"] == hv[m["id"]] for m in a["measures"])
-    warn = [w for w in r["comparison"]["warnings"] if "different bases" in w]
-    assert len(warn) == 1 and "1 s to 8 s" in warn[0]
+    warn = [x["text"] for x in r["comparison"]["caution"]["lines"] if x["id"] == "basis"]       # D-102: one line of the one caution
+    assert len(warn) == 1 and "different bases" in warn[0] and "1 s to 8 s" in warn[0]
     assert r["comparison"]["a"]["basis"] == "corrected_window" and r["comparison"]["b"]["basis"] == "whole_clip"
     assert d2.exists()
 
